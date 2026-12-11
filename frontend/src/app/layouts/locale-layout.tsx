@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { routing } from "@/shared/i18n";
 import { AppFooter } from "@/widgets/app-footer";
 import { AppHeader } from "@/widgets/app-header";
+import { QueryProvider } from "../providers/query-provider";
 
 interface LocaleLayoutProps {
   children: ReactNode;
@@ -45,9 +46,11 @@ export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutPr
     <html lang={locale}>
       <body className="flex min-h-screen flex-col">
         <NextIntlClientProvider>
-          <AppHeader />
-          <div className="flex-1">{children}</div>
-          <AppFooter />
+          <QueryProvider>
+            <AppHeader />
+            <div className="flex-1">{children}</div>
+            <AppFooter />
+          </QueryProvider>
         </NextIntlClientProvider>
       </body>
     </html>

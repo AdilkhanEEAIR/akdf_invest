@@ -85,7 +85,7 @@
 
 **Цель дня:** оба приложения запускаются локально, линтеры и тесты работают с первого коммита.
 
-Порядок выполнения по решению владельца: сначала фронтенд, затем бэкенд. Идентификаторы коммитов сохранены, строки таблицы стоят в порядке выполнения. D02-C7 идёт последним, потому что его проверка требует работающего бэкенда.
+Порядок выполнения по решению владельца: сначала фронтенд, затем бэкенд. Идентификаторы коммитов сохранены, строки таблицы стоят в порядке выполнения. D02-C7a и D02-C7b идут последними, потому что проверка прокси требует работающего бэкенда.
 
 | ID | Что делается | Области | Сообщение коммита | FR | Как проверить |
 |---|---|---|---|---|---|
@@ -97,7 +97,8 @@
 | D02-C2a | Фабрика приложения FastAPI, настройки из окружения, идентификатор запроса, структурированные логи, `/health`, настройки `ruff`, `mypy`, `pytest`, первые тесты | `BE` `core` | `build(backend): scaffold fastapi app with health check` | нет | `GET /api/v1/health` отвечает 200. В ответе есть заголовок `X-Request-ID`. В логе есть строка `http.request` с тем же идентификатором |
 | D02-C2b | Единый формат ошибки, коды ошибок, сообщения на трёх языках по `Accept-Language`, ответ 500 без подробностей | `BE` `core`, `i18n` | `feat(core): add unified error format with localized messages` | нет | Несуществующий путь возвращает ошибку в едином формате. С `Accept-Language: en` сообщение по-английски. `request_id` в теле совпадает с заголовком `X-Request-ID` |
 | D02-C3 | Движок и сессия SQLAlchemy, базовый класс моделей, тип `UtcDateTime`, Alembic, `/health/ready` | `BE` `core` | `feat(core): add database session and migrations` | нет | `alembic upgrade head` создаёт файл базы. `GET /health/ready` отвечает 200 |
-| D02-C7 | Клиент API с разбором ошибок, провайдер запросов, прокси `/api`, компоненты состояний: загрузка, пусто, ошибка, нет доступа | `FE` `shared` | `feat(shared): add api client and query provider` | FR-154 | При работающем бэкенде `/api/v1/health` отвечает через порт фронтенда. Тесты клиента проходят |
+| D02-C7a | Клиент API с разбором ошибок в `ApiError` и проверкой ответа схемой Zod, провайдер TanStack Query, прокси `/api` из Next.js на бэкенд | `FE` `shared`, `app` | `feat(shared): add api client and query provider` | FR-154 | При работающем бэкенде `http://localhost:3000/api/v1/health` отвечает через порт фронтенда. Тесты клиента проходят |
+| D02-C7b | Компоненты состояний в `shared/ui`: загрузка, пусто, ошибка с повтором и идентификатором запроса, нет доступа. Тексты ошибок по кодам на трёх языках | `FE` `shared`, `i18n` | `feat(shared): add loading, empty, error and forbidden states` | FR-154 | Тесты компонентов проходят. Ошибка показывает текст по коду и идентификатор запроса, кнопка повтора вызывает запрос заново |
 
 **Чек-лист владельца**
 
@@ -435,7 +436,8 @@
 | D02-C2a | `build(backend): scaffold fastapi app with health check` | [ ] |
 | D02-C2b | `feat(core): add unified error format with localized messages` | [ ] |
 | D02-C3 | `feat(core): add database session and migrations` | [ ] |
-| D02-C7 | `feat(shared): add api client and query provider` | [ ] |
+| D02-C7a | `feat(shared): add api client and query provider` | [ ] |
+| D02-C7b | `feat(shared): add loading, empty, error and forbidden states` | [ ] |
 | D03-C1 | `feat(users): add user and organization models` | [ ] |
 | D03-C2 | `feat(auth): add password hashing and session tokens` | [ ] |
 | D03-C3 | `feat(auth): add auth routes and role guards` | [ ] |
@@ -595,7 +597,7 @@
 | FR-151 | D02-C1, D02-C5a, D02-C5b, D12-C6 |
 | FR-152 | D02-C6, D12-C5 |
 | FR-153 | D04-C1, D06-C7, D07-C5 |
-| FR-154 | D02-C7, D12-C3 |
+| FR-154 | D02-C7a, D02-C7b, D12-C3 |
 
 ## 7. Связанные документы и правило сомнения
 
