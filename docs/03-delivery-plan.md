@@ -91,7 +91,8 @@
 |---|---|---|---|---|---|
 | D02-C1 | `.gitignore`, `.gitattributes` с окончаниями строк LF, `.editorconfig`, `README.md` с описанием и оговоркой о прототипе | `REPO` | `chore(repo): add gitignore, editorconfig and readme` | FR-151 | В `README.md` есть оговорка. `git status` не показывает лишних файлов. `git add` не выводит предупреждений LF и CRLF |
 | D02-C4 | Приложение Next.js, строгий TypeScript, ESLint, Prettier, Vitest, первый тест | `FE` | `build(frontend): scaffold next app with strict typescript` | нет | `pnpm dev` открывает страницу. `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` проходят |
-| D02-C5 | Слои FSD, пустая корневая `pages/`, проверка границ слоёв, Tailwind и shadcn/ui, базовые компоненты, шапка и подвал с оговоркой, заготовка главной | `FE` `shared`, `widgets` | `feat(frontend): add fsd layers, ui kit and app shell` | FR-150, FR-151 | Главная открывается с шапкой и подвалом. Импорт из верхнего слоя в нижний ломает `pnpm lint` |
+| D02-C5a | Слои FSD в `src/`, псевдоним `@/`, пустая корневая `pages/`, проверка границ слоёв линтером, главная в слое `pages`, шапка и подвал с оговоркой без оформления | `FE` `pages`, `widgets`, `app` | `feat(frontend): add fsd layers with import boundaries` | FR-150, FR-151 | Главная открывается с шапкой и подвалом. Импорт из верхнего слоя в нижний, между слайсами одного слоя и в обход `index.ts` ломает `pnpm lint` |
+| D02-C5b | Tailwind CSS и shadcn/ui, тема и базовые компоненты в `shared/ui`, оформление шапки, подвала и главной | `FE` `shared`, `widgets`, `pages` | `feat(shared): add tailwind and shadcn ui kit` | FR-150, FR-151 | Главная оформлена, кнопки работают с клавиатуры, фокус виден |
 | D02-C6 | next-intl, языки `ru`, `ky`, `en`, язык в адресе, переключатель, тест равенства ключей | `FE` `i18n`, `locale-switch` | `feat(i18n): add ru, ky and en locales with switcher` | FR-152 | Переключатель меняет язык и адрес. После перезагрузки язык сохраняется |
 | D02-C2 | Фабрика приложения FastAPI, настройки из окружения, единый формат ошибки, идентификатор запроса, логи, `/health`, настройки `ruff`, `mypy`, `pytest`, первый тест | `BE` `core` | `build(backend): scaffold fastapi app with health check` | нет | `GET /health` отвечает 200. В ответе есть заголовок `X-Request-ID`. Несуществующий путь возвращает ошибку в едином формате |
 | D02-C3 | Движок и сессия SQLAlchemy, базовый класс моделей, тип `UtcDateTime`, Alembic, `/health/ready` | `BE` `core` | `feat(core): add database session and migrations` | нет | `alembic upgrade head` создаёт файл базы. `GET /health/ready` отвечает 200 |
@@ -427,7 +428,8 @@
 | D01-C4 | `docs: add claude working rules` | [ ] |
 | D02-C1 | `chore(repo): add gitignore, editorconfig and readme` | [ ] |
 | D02-C4 | `build(frontend): scaffold next app with strict typescript` | [ ] |
-| D02-C5 | `feat(frontend): add fsd layers, ui kit and app shell` | [ ] |
+| D02-C5a | `feat(frontend): add fsd layers with import boundaries` | [ ] |
+| D02-C5b | `feat(shared): add tailwind and shadcn ui kit` | [ ] |
 | D02-C6 | `feat(i18n): add ru, ky and en locales with switcher` | [ ] |
 | D02-C2 | `build(backend): scaffold fastapi app with health check` | [ ] |
 | D02-C3 | `feat(core): add database session and migrations` | [ ] |
@@ -587,8 +589,8 @@
 | FR-136 | D11-C2, D11-C3 |
 | FR-140 | D11-C5, D11-C6 |
 | FR-141 | D11-C5 |
-| FR-150 | D02-C5, D04-C7 |
-| FR-151 | D02-C1, D02-C5, D12-C6 |
+| FR-150 | D02-C5a, D02-C5b, D04-C7 |
+| FR-151 | D02-C1, D02-C5a, D02-C5b, D12-C6 |
 | FR-152 | D02-C6, D12-C5 |
 | FR-153 | D04-C1, D06-C7, D07-C5 |
 | FR-154 | D02-C7, D12-C3 |
