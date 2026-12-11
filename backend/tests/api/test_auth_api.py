@@ -1,5 +1,4 @@
-from datetime import date
-from typing import Annotated, Any
+from typing import Annotated
 
 import pytest
 from fastapi import Depends, FastAPI
@@ -7,31 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.modules.auth.public import require_roles
 from app.modules.users.public import UserRead, UserRole
-
-CLIENT = {"X-Requested-With": "akdf-web"}
-PASSWORD = "correct-horse-battery"
-
-
-def registration(email: str = "owner@example.test") -> dict[str, Any]:
-    return {
-        "user": {"email": email, "password": PASSWORD, "full_name": "Асель Токтогулова"},
-        "organization": {
-            "legal_name": "ОсОО «Ала-Тоо Агро»",
-            "legal_form": "llc",
-            "inn": "01234567890123",
-            "registration_date": date(2019, 3, 14).isoformat(),
-            "address": "Бишкек, ул. Примерная, 1",
-            "director_full_name": "Токтогулова Асель",
-            "contact_phone": "+996555000111",
-            "contact_email": "office@example.test",
-            "employees_count": 25,
-        },
-    }
-
-
-def register(client: TestClient) -> None:
-    response = client.post("/api/v1/auth/register", json=registration(), headers=CLIENT)
-    assert response.status_code == 201
+from tests.api.auth_helpers import CLIENT, register, registration
 
 
 def test_register_sets_http_only_cookies_and_me_returns_the_user(client: TestClient) -> None:

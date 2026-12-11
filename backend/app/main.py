@@ -34,5 +34,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix=API_PREFIX, dependencies=[Depends(auth.verify_csrf)])
     api.include_router(health.router)
     api.include_router(auth.router)
+    api.include_router(auth.account_router)
     app.include_router(api)
     return app

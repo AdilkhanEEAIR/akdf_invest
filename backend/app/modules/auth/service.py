@@ -1,4 +1,5 @@
 from datetime import timedelta
+from uuid import UUID
 
 from sqlalchemy.orm import Session
 
@@ -24,8 +25,10 @@ from app.modules.users.public import (
     create_user,
     email_taken,
     get_credentials,
+    get_credentials_by_id,
     get_user,
     record_login,
+    set_password_hash,
 )
 
 USER_AGENT_MAX_LENGTH = 300
@@ -128,6 +131,19 @@ class AuthService:
         if token is not None and token.revoked_at is None:
             self.tokens.revoke(token, clock.utc_now())
             self.session.commit()
+
+    def change_password(
+        self, user_id: UUID, current_password: str, new_password: str, user_agent: str | None
+    ) -> AuthSession:
+        credentials = get_credentials_by_id(self.session, user_id)
+        if credentials is None or not verify_password(credentials.password_hash, current_password):
+            raise AppError("auth.invalid_credentials", 401)
+        set_password_hash(self.session, user_id, hash_password(new_password))
+        self.tokens.revoke_all_for_user(user_id, clock.utc_now())
+        user = UserRead.model_validate(credentials.model_dump())
+        session = self._issue_session(user, user_agent)
+        self.session.commit()
+        return session
 
     def _issue_session(
         self,

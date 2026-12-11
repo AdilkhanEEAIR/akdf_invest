@@ -33,7 +33,7 @@ class AuthUserResponse(BaseModel):
     organization: OrganizationRead | None = None
 
 
-def _set_session_cookies(response: Response, session: AuthSession, settings: Settings) -> None:
+def set_session_cookies(response: Response, session: AuthSession, settings: Settings) -> None:
     response.set_cookie(
         ACCESS_COOKIE,
         session.access_token,
@@ -74,7 +74,7 @@ def register(
     settings: AppSettings,
 ) -> AuthUserResponse:
     result = AuthService(session, settings).register(payload, request.headers.get("user-agent"))
-    _set_session_cookies(response, result, settings)
+    set_session_cookies(response, result, settings)
     return AuthUserResponse(user=result.user, organization=result.organization)
 
 
@@ -89,7 +89,7 @@ def login(
     result = AuthService(session, settings).login(
         payload.email, payload.password, request.headers.get("user-agent")
     )
-    _set_session_cookies(response, result, settings)
+    set_session_cookies(response, result, settings)
     return AuthUserResponse(user=result.user)
 
 
@@ -99,7 +99,7 @@ def refresh(
 ) -> AuthUserResponse:
     raw_token = request.cookies.get(REFRESH_COOKIE, "")
     result = AuthService(session, settings).refresh(raw_token, request.headers.get("user-agent"))
-    _set_session_cookies(response, result, settings)
+    set_session_cookies(response, result, settings)
     return AuthUserResponse(user=result.user)
 
 

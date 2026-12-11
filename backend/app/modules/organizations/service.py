@@ -2,9 +2,14 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.core.errors import AppError, conflict_error
 from app.modules.organizations.models import Organization
 from app.modules.organizations.repository import OrganizationRepository
-from app.modules.organizations.schemas import OrganizationCreate, OrganizationRead
+from app.modules.organizations.schemas import (
+    OrganizationCreate,
+    OrganizationRead,
+    OrganizationUpdate,
+)
 
 
 def inn_taken(session: Session, inn: str) -> bool:
@@ -19,3 +24,20 @@ def create_organization(session: Session, data: OrganizationCreate) -> Organizat
 def get_organization(session: Session, organization_id: UUID) -> OrganizationRead | None:
     organization = OrganizationRepository(session).get(organization_id)
     return OrganizationRead.model_validate(organization) if organization else None
+
+
+def update_organization(
+    session: Session, organization_id: UUID, changes: OrganizationUpdate
+) -> OrganizationRead:
+    repository = OrganizationRepository(session)
+    organization = repository.get(organization_id)
+    if organization is None:
+        raise AppError("resource.not_found", 404)
+    values = changes.model_dump(exclude_unset=True)
+    new_inn = values.get("inn")
+    if new_inn is not None and new_inn != organization.inn and repository.inn_exists(new_inn):
+        raise conflict_error("inn")
+    for field, value in values.items():
+        setattr(organization, field, value)
+    session.flush()
+    return OrganizationRead.model_validate(organization)

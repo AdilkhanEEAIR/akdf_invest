@@ -28,10 +28,35 @@ class OrganizationCreate(BaseModel):
     @field_validator("registration_date")
     @classmethod
     def _not_in_future(cls, value: date) -> date:
-        if value > clock.utc_now().date():
-            msg = "registration date cannot be in the future"
-            raise ValueError(msg)
+        _date_not_in_future(value)
         return value
+
+
+def _date_not_in_future(value: date | None) -> date | None:
+    if value is not None and value > clock.utc_now().date():
+        msg = "registration date cannot be in the future"
+        raise ValueError(msg)
+    return value
+
+
+class OrganizationUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    legal_name: str | None = Field(default=None, min_length=2, max_length=200)
+    legal_form: LegalForm | None = None
+    inn: str | None = Field(default=None, pattern=r"^\d{14}$")
+    registration_date: date | None = None
+    address: str | None = Field(default=None, min_length=5, max_length=300)
+    director_full_name: str | None = Field(default=None, min_length=5, max_length=150)
+    contact_phone: str | None = Field(default=None, pattern=r"^\+996\d{9}$")
+    contact_email: str | None = Field(default=None, max_length=254, pattern=EMAIL_PATTERN)
+    employees_count: int | None = Field(default=None, ge=0, le=100_000)
+    website: str | None = Field(default=None, max_length=300, pattern=r"^https?://\S+$")
+
+    @field_validator("registration_date")
+    @classmethod
+    def _not_in_future(cls, value: date | None) -> date | None:
+        return _date_not_in_future(value)
 
 
 class OrganizationRead(BaseModel):

@@ -3,9 +3,10 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.core.errors import AppError
 from app.modules.users.models import User
 from app.modules.users.repository import UserRepository
-from app.modules.users.schemas import NewUser, UserCredentials, UserRead
+from app.modules.users.schemas import NewUser, ProfileUpdate, UserCredentials, UserRead
 
 
 def email_taken(session: Session, email: str) -> bool:
@@ -32,3 +33,26 @@ def record_login(session: Session, user_id: UUID, at: datetime) -> None:
     if user is not None:
         user.last_login_at = at
         session.flush()
+
+
+def get_credentials_by_id(session: Session, user_id: UUID) -> UserCredentials | None:
+    user = UserRepository(session).get(user_id)
+    return UserCredentials.model_validate(user) if user else None
+
+
+def update_profile(session: Session, user_id: UUID, changes: ProfileUpdate) -> UserRead:
+    user = UserRepository(session).get(user_id)
+    if user is None:
+        raise AppError("resource.not_found", 404)
+    for field, value in changes.model_dump(exclude_unset=True).items():
+        setattr(user, field, value)
+    session.flush()
+    return UserRead.model_validate(user)
+
+
+def set_password_hash(session: Session, user_id: UUID, password_hash: str) -> None:
+    user = UserRepository(session).get(user_id)
+    if user is None:
+        raise AppError("resource.not_found", 404)
+    user.password_hash = password_hash
+    session.flush()
