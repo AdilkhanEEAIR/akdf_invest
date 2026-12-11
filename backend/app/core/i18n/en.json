@@ -3,5 +3,9 @@
   "errors.http.method_not_allowed": "This address does not accept this request method",
   "errors.http.error": "The request cannot be completed",
   "errors.validation.failed": "The request data did not pass validation",
-  "errors.internal.error": "Internal server error. Please report the request ID"
+  "errors.internal.error": "Internal server error. Please report the request ID",
+  "errors.resource.conflict": "This data already exists in the system",
+  "errors.auth.invalid_credentials": "Invalid email or password",
+  "errors.auth.account_disabled": "The account is disabled",
+  "errors.auth.unauthenticated": "You need to sign in"
 }

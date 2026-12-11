@@ -3,5 +3,9 @@
   "errors.http.method_not_allowed": "Этот адрес не принимает такой метод запроса",
   "errors.http.error": "Запрос не может быть выполнен",
   "errors.validation.failed": "Данные запроса не прошли проверку",
-  "errors.internal.error": "Внутренняя ошибка сервера. Сообщите идентификатор запроса"
+  "errors.internal.error": "Внутренняя ошибка сервера. Сообщите идентификатор запроса",
+  "errors.resource.conflict": "Такие данные уже есть в системе",
+  "errors.auth.invalid_credentials": "Неверный email или пароль",
+  "errors.auth.account_disabled": "Учётная запись заблокирована",
+  "errors.auth.unauthenticated": "Нужно войти в систему"
 }

@@ -3,5 +3,9 @@
   "errors.http.method_not_allowed": "Бул дарек мындай сурам ыкмасын кабыл албайт",
   "errors.http.error": "Сурамды аткарууга мүмкүн эмес",
   "errors.validation.failed": "Сурамдын маалыматтары текшерүүдөн өткөн жок",
-  "errors.internal.error": "Сервердин ички катасы. Сурамдын идентификаторун билдириңиз"
+  "errors.internal.error": "Сервердин ички катасы. Сурамдын идентификаторун билдириңиз",
+  "errors.resource.conflict": "Мындай маалымат системада бар",
+  "errors.auth.invalid_credentials": "Email же сырсөз туура эмес",
+  "errors.auth.account_disabled": "Каттоо эсеби бөгөттөлгөн",
+  "errors.auth.unauthenticated": "Системага кириңиз"
 }

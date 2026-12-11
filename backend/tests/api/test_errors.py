@@ -4,7 +4,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.core.errors import AppError
+from app.core.errors import AppError, conflict_error
 
 
 @pytest.fixture
@@ -15,11 +15,15 @@ def app_with_failing_routes(app: FastAPI) -> FastAPI:
     def require_number(value: int) -> dict[str, int]:
         return {"value": value}
 
+    def raise_conflict() -> None:
+        raise conflict_error("user.email")
+
     def crash() -> None:
         raise RuntimeError("secret internal detail")
 
     app.add_api_route("/test/app-error", raise_app_error)
     app.add_api_route("/test/number", require_number)
+    app.add_api_route("/test/conflict", raise_conflict)
     app.add_api_route("/test/crash", crash)
     return app
 
@@ -94,3 +98,14 @@ def test_unhandled_error_hides_details(failing_client: TestClient) -> None:
     assert error["code"] == "internal.error"
     assert "secret" not in response.text
     assert error["request_id"] == response.headers["X-Request-ID"]
+
+
+def test_conflict_error_names_the_field(failing_client: TestClient) -> None:
+    response = failing_client.get("/test/conflict", headers={"Accept-Language": "en"})
+    error = error_of(response.json())
+
+    assert response.status_code == 409
+    assert error["message"] == "This data already exists in the system"
+    assert error["details"] == [
+        {"field": "user.email", "code": "already_exists", "message": "already exists"}
+    ]

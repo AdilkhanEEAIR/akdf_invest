@@ -16,23 +16,25 @@ _HTTP_ERROR_CODES: Mapping[int, str] = {
 }
 
 
+class ErrorDetail(BaseModel):
+    field: str
+    code: str
+    message: str
+
+
 class AppError(Exception):
     def __init__(
         self,
         code: str,
         status_code: int,
         params: dict[str, str | int | float] | None = None,
+        details: list[ErrorDetail] | None = None,
     ) -> None:
         super().__init__(code)
         self.code = code
         self.status_code = status_code
         self.params = params
-
-
-class ErrorDetail(BaseModel):
-    field: str
-    code: str
-    message: str
+        self.details = details
 
 
 class ErrorBody(BaseModel):
@@ -82,6 +84,7 @@ def _handle_app_error(request: Request, exc: Exception) -> JSONResponse:
         status_code=exc.status_code,
         headers=request.headers,
         params=exc.params,
+        details=exc.details,
     )
 
 
@@ -118,3 +121,14 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, _handle_app_error)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)
     app.add_exception_handler(StarletteHTTPException, _handle_http_error)
+
+
+def conflict_error(*fields: str) -> AppError:
+    return AppError(
+        "resource.conflict",
+        409,
+        details=[
+            ErrorDetail(field=field, code="already_exists", message="already exists")
+            for field in fields
+        ],
+    )
