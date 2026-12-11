@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -9,8 +10,18 @@ from app.main import create_app
 
 
 @pytest.fixture
-def app() -> FastAPI:
-    return create_app(Settings(app_env="test", log_level="WARNING", log_format="json"))
+def settings(tmp_path: Path) -> Settings:
+    return Settings(
+        app_env="test",
+        log_level="WARNING",
+        log_format="json",
+        database_url=f"sqlite:///{tmp_path / 'test.db'}",
+    )
+
+
+@pytest.fixture
+def app(settings: Settings) -> FastAPI:
+    return create_app(settings)
 
 
 @pytest.fixture

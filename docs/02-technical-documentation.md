@@ -1035,7 +1035,7 @@ erDiagram
 | Метод | Путь | Роль | Запрос | Ответ | Ошибки |
 |---|---|---|---|---|---|
 | GET | `/health` | public | | `{status}` | |
-| GET | `/health/ready` | public | | `{status, database}` | 503, если база недоступна |
+| GET | `/health/ready` | public | | `{"status": "ok", "database": "ok"}` | 503 с телом `{"status": "unavailable", "database": "unavailable"}`, если база недоступна. Это ответ проверки состояния, а не ошибка в едином формате |
 
 **`auth`, `users`, `organizations`**
 

@@ -36,8 +36,10 @@ def test_invalid_incoming_request_id_is_replaced(client: TestClient) -> None:
     assert UUID(response.headers["X-Request-ID"])
 
 
-def test_request_is_logged_with_request_id(capsys: pytest.CaptureFixture[str]) -> None:
-    app = create_app(Settings(app_env="test", log_level="INFO", log_format="json"))
+def test_request_is_logged_with_request_id(
+    settings: Settings, capsys: pytest.CaptureFixture[str]
+) -> None:
+    app = create_app(settings.model_copy(update={"log_level": "INFO"}))
     with TestClient(app) as client:
         response = client.get("/api/v1/health")
 
