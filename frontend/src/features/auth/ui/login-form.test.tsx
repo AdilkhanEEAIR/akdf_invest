@@ -8,8 +8,8 @@ import { LoginForm } from "./login-form";
 const push = vi.fn();
 const fetchMock = vi.fn<typeof fetch>();
 
-vi.mock(import("next/navigation"), async (importOriginal) => ({
-  ...(await importOriginal()),
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   usePathname: () => "/ru/login",
   useRouter: () => ({
     push,
