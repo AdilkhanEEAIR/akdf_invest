@@ -1,0 +1,51 @@
+import type { ReactNode } from "react";
+import { cn } from "@/shared/lib";
+import { Label } from "./label";
+
+export interface FieldA11yProps {
+  id: string;
+  "aria-invalid": boolean;
+  "aria-describedby"?: string;
+}
+
+export function fieldA11yProps(id: string, error: string | undefined): FieldA11yProps {
+  return error
+    ? { id, "aria-invalid": true, "aria-describedby": `${id}-error` }
+    : { id, "aria-invalid": false };
+}
+
+interface FormFieldProps {
+  id: string;
+  label: string;
+  error?: string | undefined;
+  className?: string;
+  children: ReactNode;
+}
+
+export function FormField({ id, label, error, className, children }: FormFieldProps) {
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+      {error ? (
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function FormError({ message }: { message: string | undefined }) {
+  if (!message) {
+    return null;
+  }
+  return (
+    <p
+      role="alert"
+      className="rounded-md border border-destructive/40 p-3 text-sm text-destructive"
+    >
+      {message}
+    </p>
+  );
+}

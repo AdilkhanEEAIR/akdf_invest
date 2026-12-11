@@ -126,8 +126,11 @@
 | D03-C2d | Команда `create-user` для сотрудников фонда | `BE` `auth` | `feat(auth): add create-user command` | FR-120 | `uv run python -m app.cli create-user --help`. Тесты: создание, дубликат, короткий пароль |
 | D03-C3 | Маршруты `/auth/*`, зависимости проверки роли, защита от CSRF, ограничение частоты, тесты доступа | `BE` `auth` | `feat(auth): add auth routes and role guards` | FR-002, FR-003, FR-005 | В `/docs` зарегистрироваться и войти. `GET /auth/me` без cookie отвечает 401 |
 | D03-C4 | `/users/me`, смена пароля, `/organizations/me` | `BE` `users`, `organizations` | `feat(organizations): add company and user profile api` | FR-006, FR-010 | Изменить имя и данные компании через `/docs`. Чужая организация недоступна |
-| D03-C5 | Страницы входа и регистрации, формы с проверкой, ошибки у полей | `FE` `auth`, `login`, `register` | `feat(auth): add login and register pages` | FR-001, FR-002 | Зарегистрировать компанию, выйти, войти. Неверный пароль показывает общее сообщение |
-| D03-C6 | Сущность сессии, `proxy.ts`, макеты кабинетов по ролям, боковое меню, экран «Нет доступа», выход | `FE` `session`, `cabinet-sidebar`, `forbidden` | `feat(session): add route protection and role cabinets` | FR-003, FR-005 | Без входа кабинет ведёт на вход. Заявитель на `/analyst/pipeline` видит «Нет доступа» |
+| D03-C5a | Набор полей форм в `shared/ui` (поле ввода, подпись, ошибка у поля), сущность сессии: схемы Zod, запросы `/auth/*`, текущий пользователь, путь кабинета по роли | `FE` `shared`, `session` | `feat(session): add session api and form fields` | FR-002, FR-154 | Тесты: схемы ответа, запросы входа и выхода, поле формы связывает подпись и ошибку |
+| D03-C5b | Страница входа: форма с проверкой, общее сообщение при неверном пароле | `FE` `auth`, `login` | `feat(auth): add login page` | FR-002 | Войти созданным пользователем. Неверный пароль показывает общее сообщение |
+| D03-C5c | Страница регистрации заявителя: данные пользователя и компании, ошибки у полей, конфликт email и ИНН | `FE` `auth`, `register` | `feat(auth): add register page` | FR-001 | Зарегистрировать компанию. Повторный email показывает ошибку у поля |
+| D03-C6a | Обновление сессии при 401 в клиенте API, `proxy.ts` ведёт в кабинеты только с cookie, после входа переход в кабинет роли, меню пользователя в шапке с выходом | `FE` `session`, `shared`, `app-header` | `feat(session): add session refresh, logout and sign-in redirect` | FR-003, FR-005 | Без входа адрес кабинета ведёт на вход. После выхода кнопка «Назад» не возвращает в кабинет |
+| D03-C6b | Макеты кабинетов по ролям с проверкой роли на сервере, боковое меню, экран «Нет доступа», стартовые страницы кабинетов | `FE` `cabinet-sidebar`, `forbidden`, кабинеты | `feat(session): add role cabinets and route protection` | FR-005 | Заявитель на `/analyst/pipeline` видит «Нет доступа». Каждая роль попадает в свой кабинет |
 
 **Чек-лист владельца**
 
@@ -451,8 +454,11 @@
 | D03-C2d | `feat(auth): add create-user command` | [ ] |
 | D03-C3 | `feat(auth): add auth routes and role guards` | [ ] |
 | D03-C4 | `feat(organizations): add company and user profile api` | [ ] |
-| D03-C5 | `feat(auth): add login and register pages` | [ ] |
-| D03-C6 | `feat(session): add route protection and role cabinets` | [ ] |
+| D03-C5a | `feat(session): add session api and form fields` | [ ] |
+| D03-C5b | `feat(auth): add login page` | [ ] |
+| D03-C5c | `feat(auth): add register page` | [ ] |
+| D03-C6a | `feat(session): add session refresh, logout and sign-in redirect` | [ ] |
+| D03-C6b | `feat(session): add role cabinets and route protection` | [ ] |
 | D04-C1 | `feat(rules): add fund profile and reference data` | [ ] |
 | D04-C2 | `feat(rules): add rule engine with evaluators` | [ ] |
 | D04-C3 | `feat(applications): add application model` | [ ] |
@@ -522,11 +528,11 @@
 
 | Требование | Коммиты |
 |---|---|
-| FR-001 | D03-C1, D03-C2a, D03-C2b, D03-C2c, D03-C5 |
-| FR-002 | D03-C2a, D03-C2c, D03-C3, D03-C5 |
-| FR-003 | D03-C2a, D03-C2c, D03-C3, D03-C6 |
+| FR-001 | D03-C1, D03-C2a, D03-C2b, D03-C2c, D03-C5c |
+| FR-002 | D03-C2a, D03-C2c, D03-C3, D03-C5a, D03-C5b |
+| FR-003 | D03-C2a, D03-C2c, D03-C3, D03-C6a |
 | FR-004 | D12-C1, D12-C2 |
-| FR-005 | D03-C3, D03-C6 |
+| FR-005 | D03-C3, D03-C6a, D03-C6b |
 | FR-006 | D03-C4, D12-C2 |
 | FR-010 | D03-C2b, D03-C4, D05-C2 |
 | FR-011 | D04-C5 |
@@ -605,7 +611,7 @@
 | FR-151 | D02-C1, D02-C5a, D02-C5b, D12-C6 |
 | FR-152 | D02-C6, D12-C5 |
 | FR-153 | D04-C1, D06-C7, D07-C5 |
-| FR-154 | D02-C7a, D02-C7b, D12-C3 |
+| FR-154 | D03-C5a, D02-C7a, D02-C7b, D12-C3 |
 
 ## 7. Связанные документы и правило сомнения
 

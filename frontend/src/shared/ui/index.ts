@@ -11,5 +11,8 @@ export {
 export { EmptyState } from "./empty-state";
 export { ErrorState } from "./error-state";
 export { ForbiddenState } from "./forbidden-state";
+export { FormError, FormField, fieldA11yProps, type FieldA11yProps } from "./form-field";
+export { Input } from "./input";
+export { Label } from "./label";
 export { LoadingState } from "./loading-state";
 export { Skeleton } from "./skeleton";
