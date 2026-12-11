@@ -87,7 +87,7 @@
 
 | ID | Что делается | Области | Сообщение коммита | FR | Как проверить |
 |---|---|---|---|---|---|
-| D02-C1 | `.gitignore`, `.editorconfig`, `README.md` с описанием и оговоркой о прототипе | `REPO` | `chore(repo): add gitignore, editorconfig and readme` | FR-151 | В `README.md` есть оговорка. `git status` не показывает лишних файлов |
+| D02-C1 | `.gitignore`, `.gitattributes` с окончаниями строк LF, `.editorconfig`, `README.md` с описанием и оговоркой о прототипе | `REPO` | `chore(repo): add gitignore, editorconfig and readme` | FR-151 | В `README.md` есть оговорка. `git status` не показывает лишних файлов. `git add` не выводит предупреждений LF и CRLF |
 | D02-C2 | Фабрика приложения FastAPI, настройки из окружения, единый формат ошибки, идентификатор запроса, логи, `/health`, настройки `ruff`, `mypy`, `pytest`, первый тест | `BE` `core` | `build(backend): scaffold fastapi app with health check` | нет | `GET /health` отвечает 200. В ответе есть заголовок `X-Request-ID`. Несуществующий путь возвращает ошибку в едином формате |
 | D02-C3 | Движок и сессия SQLAlchemy, базовый класс моделей, тип `UtcDateTime`, Alembic, `/health/ready` | `BE` `core` | `feat(core): add database session and migrations` | нет | `alembic upgrade head` создаёт файл базы. `GET /health/ready` отвечает 200 |
 | D02-C4 | Приложение Next.js, строгий TypeScript, ESLint, Prettier, Vitest, первый тест | `FE` | `build(frontend): scaffold next app with strict typescript` | нет | `pnpm dev` открывает страницу. `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` проходят |
