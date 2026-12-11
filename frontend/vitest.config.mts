@@ -8,5 +8,10 @@ export default defineConfig({
     environment: "jsdom",
     include: ["**/*.test.{ts,tsx}"],
     exclude: [...configDefaults.exclude, ".next/**", "e2e/**"],
+    server: {
+      deps: {
+        inline: ["next-intl"],
+      },
+    },
   },
 });

@@ -1,2 +1,5 @@
-export { RootLayout } from "./layouts/root-layout";
-export { rootMetadata } from "./layouts/root-metadata";
+export {
+  LocaleLayout,
+  generateLocaleMetadata,
+  generateLocaleParams,
+} from "./layouts/locale-layout";

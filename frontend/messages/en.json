@@ -1,0 +1,48 @@
+{
+  "app": {
+    "name": "AKDF Invest",
+    "description": "A prototype platform for a development fund. Not an official service of the fund."
+  },
+  "widgets": {
+    "app-footer": {
+      "disclaimer": "A prototype, not an official service of the fund. All companies, applications and figures are synthetic."
+    }
+  },
+  "features": {
+    "locale-switch": {
+      "label": "Interface language",
+      "names": {
+        "ru": "Русский",
+        "ky": "Кыргызча",
+        "en": "English"
+      }
+    }
+  },
+  "pages": {
+    "home": {
+      "title": "AKDF Invest",
+      "lead": "A platform for a development fund: a company submits an application, the system checks it against the fund's rules and prepares a full picture of the project for the analyst. A person always makes the decision.",
+      "howItWorksLink": "How it works",
+      "howItWorksTitle": "How it works",
+      "steps": {
+        "application": {
+          "title": "Step-by-step application",
+          "description": "The company fills in the form and uploads a business plan. The draft saves itself."
+        },
+        "rules": {
+          "title": "Fund rules check",
+          "description": "Every fund condition is checked by code and explained: actual value, threshold, result."
+        },
+        "documents": {
+          "title": "Document analysis",
+          "description": "AI extracts figures from the business plan and highlights mismatches with the form."
+        },
+        "decision": {
+          "title": "A person decides",
+          "description": "The analyst prepares a conclusion, a board member makes a reasoned decision."
+        }
+      },
+      "disclaimer": "A prototype, not an official service of the fund."
+    }
+  }
+}

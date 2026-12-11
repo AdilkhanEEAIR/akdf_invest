@@ -1,0 +1,55 @@
+import "../styles/globals.css";
+import type { Metadata } from "next";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { routing } from "@/shared/i18n";
+import { AppFooter } from "@/widgets/app-footer";
+import { AppHeader } from "@/widgets/app-header";
+
+interface LocaleLayoutProps {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}
+
+export function generateLocaleParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateLocaleMetadata({
+  params,
+}: Omit<LocaleLayoutProps, "children">): Promise<Metadata> {
+  const { locale } = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+
+  const t = await getTranslations({ locale, namespace: "app" });
+
+  return {
+    title: t("name"),
+    description: t("description"),
+  };
+}
+
+export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutProps>) {
+  const { locale } = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+
+  return (
+    <html lang={locale}>
+      <body className="flex min-h-screen flex-col">
+        <NextIntlClientProvider>
+          <AppHeader />
+          <div className="flex-1">{children}</div>
+          <AppFooter />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}
