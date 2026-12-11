@@ -15,5 +15,6 @@ export { FormError, FormField, fieldA11yProps, type FieldA11yProps } from "./for
 export { Input } from "./input";
 export { Label } from "./label";
 export { LoadingState } from "./loading-state";
+export { NativeSelect } from "./native-select";
 export { Skeleton } from "./skeleton";
 export { useErrorMessage } from "./use-error-message";
