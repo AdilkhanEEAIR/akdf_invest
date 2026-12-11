@@ -5,7 +5,8 @@
   },
   "errors": {
     "resource": {
-      "not_found": "The requested data was not found"
+      "not_found": "The requested data was not found",
+      "conflict": "This data already exists in the system"
     },
     "http": {
       "method_not_allowed": "This action is not available",
@@ -23,7 +24,17 @@
     "response": {
       "invalid": "The server returned an unexpected response"
     },
-    "unknown": "Something went wrong"
+    "unknown": "Something went wrong",
+    "auth": {
+      "invalid_credentials": "Invalid email or password",
+      "account_disabled": "The account is disabled",
+      "unauthenticated": "You need to sign in",
+      "forbidden": "You do not have permission for this action",
+      "csrf_failed": "The request was rejected by a security check"
+    },
+    "rate_limit": {
+      "exceeded": "Too many attempts. Please try again later"
+    }
   },
   "shared": {
     "states": {
@@ -47,6 +58,18 @@
         "ru": "Русский",
         "ky": "Кыргызча",
         "en": "English"
+      }
+    },
+    "auth": {
+      "validation": {
+        "required": "Fill in this field",
+        "email": "Enter an email like name@example.com"
+      },
+      "login": {
+        "email": "Email",
+        "password": "Password",
+        "submit": "Sign in",
+        "submitting": "Signing in…"
       }
     }
   },
@@ -75,6 +98,12 @@
         }
       },
       "disclaimer": "A prototype, not an official service of the fund."
+    },
+    "login": {
+      "title": "Sign in",
+      "description": "Sign in to submit an application or work with the fund's applications.",
+      "noAccount": "No account yet?",
+      "register": "Register a company"
     }
   }
 }

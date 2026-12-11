@@ -4,22 +4,7 @@ import { useTranslations } from "next-intl";
 import { isApiError } from "@/shared/api";
 import { cn } from "@/shared/lib";
 import { Button } from "./button";
-
-const translatedErrorCodes = [
-  "resource.not_found",
-  "http.method_not_allowed",
-  "http.error",
-  "validation.failed",
-  "internal.error",
-  "network.unavailable",
-  "response.invalid",
-] as const;
-
-type TranslatedErrorCode = (typeof translatedErrorCodes)[number];
-
-function isTranslatedErrorCode(code: string): code is TranslatedErrorCode {
-  return (translatedErrorCodes as readonly string[]).includes(code);
-}
+import { useErrorMessage } from "./use-error-message";
 
 interface ErrorStateProps {
   error: unknown;
@@ -29,14 +14,9 @@ interface ErrorStateProps {
 
 export function ErrorState({ error, onRetry, className }: ErrorStateProps) {
   const t = useTranslations("shared.states");
-  const tErrors = useTranslations("errors");
-
-  let message = tErrors("unknown");
-  let requestId: string | null = null;
-  if (isApiError(error)) {
-    message = isTranslatedErrorCode(error.code) ? tErrors(error.code) : error.message;
-    requestId = error.requestId;
-  }
+  const errorMessage = useErrorMessage();
+  const message = errorMessage(error);
+  const requestId = isApiError(error) ? error.requestId : null;
 
   return (
     <div
