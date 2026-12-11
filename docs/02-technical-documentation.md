@@ -1861,7 +1861,11 @@ sequenceDiagram
 | Сторона | Команды |
 |---|---|
 | Бэкенд | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy app tests`, `uv run pytest` |
-| Фронтенд | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` |
+| Фронтенд | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` |
+
+`pnpm typecheck` идёт первым: он запускает `next typegen`, который создаёт типы маршрутов и `next/root-params` в `.next/types`. Линтер с проверкой типов читает их, и на чистой копии без них падает.
+
+Те же команды выполняет GitHub Actions (`.github/workflows/ci.yml`) при каждой отправке в `dev` и `prod` и на каждый запрос слияния в эти ветки. Задачи бэкенда и фронтенда идут параллельно. Красная проверка означает, что коммит нарушает определение готовности.
 
 ### 19.2. Варианты бесплатного размещения
 

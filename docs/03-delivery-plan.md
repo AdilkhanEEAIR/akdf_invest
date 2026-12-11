@@ -114,15 +114,17 @@
 
 **Цель дня:** пользователь регистрируется, входит и попадает только в кабинет своей роли.
 
+Порядок выполнения по решению владельца: первым идёт D03-C7 (CI), чтобы остальные коммиты дня проверялись на GitHub с первого пуша. Идентификаторы коммитов сохранены, строки таблицы стоят в порядке выполнения.
+
 | ID | Что делается | Области | Сообщение коммита | FR | Как проверить |
 |---|---|---|---|---|---|
+| D03-C7 | GitHub Actions: линтеры, типы, тесты и сборка обеих сторон на запрос слияния и на отправку в `dev` и `prod` | `REPO` | `ci(repo): add lint, type check and test workflow` | нет | После отправки в `dev` проверка на GitHub зелёная |
 | D03-C1 | Таблицы `users`, `organizations`, миграция, хранилища | `BE` `users`, `organizations` | `feat(users): add user and organization models` | FR-001 | Миграция применяется и откатывается. Тесты уникальности email и ИНН проходят |
 | D03-C2 | Хэш Argon2id, токен доступа, токен обновления с заменой, таблица `refresh_tokens`, сервис: регистрация, вход, обновление, выход, команда `create-user` для сотрудников фонда | `BE` `auth`, `core` | `feat(auth): add password hashing and session tokens` | FR-001, FR-002, FR-003 | Тесты сервиса: верный и неверный пароль, замена токена, повторное использование отозванного токена |
 | D03-C3 | Маршруты `/auth/*`, зависимости проверки роли, защита от CSRF, ограничение частоты, тесты доступа | `BE` `auth` | `feat(auth): add auth routes and role guards` | FR-002, FR-003, FR-005 | В `/docs` зарегистрироваться и войти. `GET /auth/me` без cookie отвечает 401 |
 | D03-C4 | `/users/me`, смена пароля, `/organizations/me` | `BE` `users`, `organizations` | `feat(organizations): add company and user profile api` | FR-006, FR-010 | Изменить имя и данные компании через `/docs`. Чужая организация недоступна |
 | D03-C5 | Страницы входа и регистрации, формы с проверкой, ошибки у полей | `FE` `auth`, `login`, `register` | `feat(auth): add login and register pages` | FR-001, FR-002 | Зарегистрировать компанию, выйти, войти. Неверный пароль показывает общее сообщение |
 | D03-C6 | Сущность сессии, `proxy.ts`, макеты кабинетов по ролям, боковое меню, экран «Нет доступа», выход | `FE` `session`, `cabinet-sidebar`, `forbidden` | `feat(session): add route protection and role cabinets` | FR-003, FR-005 | Без входа кабинет ведёт на вход. Заявитель на `/analyst/pipeline` видит «Нет доступа» |
-| D03-C7 | GitHub Actions: линтеры, типы, тесты и сборка обеих сторон на запрос слияния и на отправку в `dev` и `prod` | `REPO` | `ci(repo): add lint, type check and test workflow` | нет | После отправки в `dev` проверка на GitHub зелёная |
 
 **Чек-лист владельца**
 
@@ -438,13 +440,13 @@
 | D02-C3 | `feat(core): add database session and migrations` | [ ] |
 | D02-C7a | `feat(shared): add api client and query provider` | [ ] |
 | D02-C7b | `feat(shared): add loading, empty, error and forbidden states` | [ ] |
+| D03-C7 | `ci(repo): add lint, type check and test workflow` | [ ] |
 | D03-C1 | `feat(users): add user and organization models` | [ ] |
 | D03-C2 | `feat(auth): add password hashing and session tokens` | [ ] |
 | D03-C3 | `feat(auth): add auth routes and role guards` | [ ] |
 | D03-C4 | `feat(organizations): add company and user profile api` | [ ] |
 | D03-C5 | `feat(auth): add login and register pages` | [ ] |
 | D03-C6 | `feat(session): add route protection and role cabinets` | [ ] |
-| D03-C7 | `ci(repo): add lint, type check and test workflow` | [ ] |
 | D04-C1 | `feat(rules): add fund profile and reference data` | [ ] |
 | D04-C2 | `feat(rules): add rule engine with evaluators` | [ ] |
 | D04-C3 | `feat(applications): add application model` | [ ] |
