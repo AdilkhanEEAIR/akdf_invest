@@ -3,6 +3,38 @@
     "name": "AKDF Invest",
     "description": "A prototype platform for a development fund. Not an official service of the fund."
   },
+  "errors": {
+    "resource": {
+      "not_found": "The requested data was not found"
+    },
+    "http": {
+      "method_not_allowed": "This action is not available",
+      "error": "The server returned an error. Please try again"
+    },
+    "validation": {
+      "failed": "Please check the entered data"
+    },
+    "internal": {
+      "error": "A server error occurred. Please try again later"
+    },
+    "network": {
+      "unavailable": "No connection to the server. Please check your connection"
+    },
+    "response": {
+      "invalid": "The server returned an unexpected response"
+    },
+    "unknown": "Something went wrong"
+  },
+  "shared": {
+    "states": {
+      "loading": "Loading",
+      "errorTitle": "The request could not be completed",
+      "retry": "Retry",
+      "requestId": "Request ID: {requestId}",
+      "forbiddenTitle": "Access denied",
+      "forbiddenDescription": "Your role does not have access to this section. If this is a mistake, contact the administrator."
+    }
+  },
   "widgets": {
     "app-footer": {
       "disclaimer": "A prototype, not an official service of the fund. All companies, applications and figures are synthetic."
