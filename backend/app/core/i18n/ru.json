@@ -1,0 +1,7 @@
+{
+  "errors.resource.not_found": "Запрошенный ресурс не найден",
+  "errors.http.method_not_allowed": "Этот адрес не принимает такой метод запроса",
+  "errors.http.error": "Запрос не может быть выполнен",
+  "errors.validation.failed": "Данные запроса не прошли проверку",
+  "errors.internal.error": "Внутренняя ошибка сервера. Сообщите идентификатор запроса"
+}

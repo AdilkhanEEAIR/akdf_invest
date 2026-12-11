@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.core import health
 from app.core.config import Settings, get_settings
+from app.core.errors import internal_error_response, register_error_handlers
 from app.core.logging import configure_logging
 from app.core.request_context import RequestContextMiddleware
 
@@ -13,6 +14,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging(resolved_settings)
 
     app = FastAPI(title="AKDF Invest API", version="0.1.0")
-    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(RequestContextMiddleware, on_unhandled_error=internal_error_response)
+    register_error_handlers(app)
     app.include_router(health.router, prefix=API_PREFIX)
     return app

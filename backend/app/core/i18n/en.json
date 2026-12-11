@@ -1,0 +1,7 @@
+{
+  "errors.resource.not_found": "The requested resource was not found",
+  "errors.http.method_not_allowed": "This address does not accept this request method",
+  "errors.http.error": "The request cannot be completed",
+  "errors.validation.failed": "The request data did not pass validation",
+  "errors.internal.error": "Internal server error. Please report the request ID"
+}

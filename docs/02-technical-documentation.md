@@ -516,7 +516,7 @@ export default AnalystPipelinePage;
 }
 ```
 
-`details` присутствует только у ошибок проверки. `message` приходит на языке заголовка `Accept-Language`.
+`details` присутствует только у ошибок проверки. `message` приходит на языке заголовка `Accept-Language` (`ru`, `ky` или `en`, по умолчанию `ru`), выбранный язык возвращается в заголовке `Content-Language`. Тексты сообщений лежат в `app/core/i18n/<locale>.json` под ключами `errors.<code>`.
 
 | Код | HTTP | Когда |
 |---|---|---|
