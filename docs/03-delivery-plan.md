@@ -119,7 +119,7 @@
 | ID | Что делается | Области | Сообщение коммита | FR | Как проверить |
 |---|---|---|---|---|---|
 | D03-C7 | GitHub Actions: линтеры, типы, тесты и сборка обеих сторон на запрос слияния и на отправку в `dev` и `prod` | `REPO` | `ci(repo): add lint, type check and test workflow` | нет | После отправки в `dev` проверка на GitHub зелёная |
-| D03-C1 | Таблицы `users`, `organizations`, миграция, хранилища | `BE` `users`, `organizations` | `feat(users): add user and organization models` | FR-001 | Миграция применяется и откатывается. Тесты уникальности email и ИНН проходят |
+| D03-C1 | Таблицы `users`, `organizations`, миграция, хранилища. `organizations.region_id` пока без внешнего ключа и необязателен | `BE` `users`, `organizations` | `feat(users): add user and organization models` | FR-001 | Миграция применяется и откатывается. Тесты уникальности email и ИНН проходят |
 | D03-C2 | Хэш Argon2id, токен доступа, токен обновления с заменой, таблица `refresh_tokens`, сервис: регистрация, вход, обновление, выход, команда `create-user` для сотрудников фонда | `BE` `auth`, `core` | `feat(auth): add password hashing and session tokens` | FR-001, FR-002, FR-003 | Тесты сервиса: верный и неверный пароль, замена токена, повторное использование отозванного токена |
 | D03-C3 | Маршруты `/auth/*`, зависимости проверки роли, защита от CSRF, ограничение частоты, тесты доступа | `BE` `auth` | `feat(auth): add auth routes and role guards` | FR-002, FR-003, FR-005 | В `/docs` зарегистрироваться и войти. `GET /auth/me` без cookie отвечает 401 |
 | D03-C4 | `/users/me`, смена пароля, `/organizations/me` | `BE` `users`, `organizations` | `feat(organizations): add company and user profile api` | FR-006, FR-010 | Изменить имя и данные компании через `/docs`. Чужая организация недоступна |
@@ -142,7 +142,7 @@
 
 | ID | Что делается | Области | Сообщение коммита | FR | Как проверить |
 |---|---|---|---|---|---|
-| D04-C1 | Таблицы `fund_profiles`, `sectors`, `regions`, схема проверки конфигурации профиля, начальные данные: профиль по умолчанию, отрасли, регионы | `BE` `rules` | `feat(rules): add fund profile and reference data` | FR-020, FR-153 | После миграции и команды наполнения в базе один активный профиль, 10 отраслей, 9 регионов |
+| D04-C1 | Таблицы `fund_profiles`, `sectors`, `regions`, внешний ключ и NOT NULL для `organizations.region_id` (организациям без региона проставляется регион по умолчанию), схема проверки конфигурации профиля, начальные данные: профиль по умолчанию, отрасли, регионы | `BE` `rules` | `feat(rules): add fund profile and reference data` | FR-020, FR-153 | После миграции и команды наполнения в базе один активный профиль, 10 отраслей, 9 регионов |
 | D04-C2 | Движок правил: четыре вида проверок, результат с фактом, порогом и объяснением на трёх языках, итог, тесты обоих исходов и границ | `BE` `rules` | `feat(rules): add rule engine with evaluators` | FR-021, FR-022 | Тесты: доля 49% проходит, 49,01% нет. Срок 84 проходит, 85 нет. Покрытие модуля 100% |
 | D04-C3 | Таблицы `applications`, `application_status_history`, `rule_evaluations`, миграция, хранилище | `BE` `applications`, `rules` | `feat(applications): add application model` | FR-030 | Миграция применяется и откатывается |
 | D04-C4 | Конечный автомат как данные, функция `apply_transition`, запись истории, тесты каждого разрешённого и запрещённого перехода | `BE` `applications` | `feat(applications): add status state machine` | FR-034, FR-035 | Тесты автомата проходят, покрытие файла автомата 100% |

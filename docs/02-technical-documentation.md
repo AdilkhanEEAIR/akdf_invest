@@ -174,9 +174,11 @@ akdf-invest/
 │   │   └── stub_responses/        ответы провайдера-заглушки
 │   ├── app/
 │   │   ├── main.py                фабрика приложения, подключение модулей
+│   │   ├── models.py              импорт моделей всех модулей для Alembic
 │   │   ├── worker.py              запуск исполнителя задач отдельным процессом
 │   │   ├── cli.py                 команды: create-user, seed, train-risk-model, build-demo-documents
 │   │   ├── core/
+│   │   │   ├── clock.py           текущее время в UTC, подменяется в тестах
 │   │   │   ├── config.py          настройки из переменных окружения
 │   │   │   ├── db.py              движок, сессия, базовый класс моделей, типы
 │   │   │   ├── errors.py          исключения приложения и формат ошибки
@@ -562,6 +564,8 @@ export default AnalystPipelinePage;
 7. Имена ограничений задаются соглашением об именовании в метаданных, чтобы миграции были одинаковыми на обеих СУБД.
 8. Функции и синтаксис одной СУБД не используются. Исключение одно: блокировка строки задачи в PostgreSQL, она включается по имени диалекта.
 9. SQLite открывается с `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`.
+10. Новая миграция создаётся командой `uv run alembic revision --autogenerate --rev-id NNNN -m "<что меняется>"`, где `NNNN` следующий номер по порядку. Хук в `alembic.ini` форматирует файл ruff, тип `UtcDateTime` записывается как `sa.DateTime(timezone=True)`, поэтому миграции не импортируют код приложения. Служебные строки `# ### ... ###` автогенерации удаляются вручную. После `alembic upgrade head` команда `alembic check` не должна находить расхождений, это проверяет тест.
+11. Модели всех модулей импортируются в `app/models.py`, оттуда Alembic берёт `metadata`.
 
 Все таблицы, кроме указанных отдельно, имеют колонки `id Uuid PK`, `created_at UtcDateTime NOT NULL`. Колонка `updated_at` есть у таблиц, строки которых изменяются.
 
@@ -625,7 +629,7 @@ erDiagram
 | `inn` | String(14) | NOT NULL, уникален |
 | `registration_date` | Date | NOT NULL |
 | `country_code` | String(2) | NOT NULL |
-| `region_id` | Uuid | FK `regions.id`, NOT NULL |
+| `region_id` | Uuid | FK `regions.id`, NOT NULL. До дня 4 колонка без внешнего ключа и допускает NULL: справочник `regions` появляется в D04-C1, его миграция добавляет внешний ключ и NOT NULL |
 | `address` | String(300) | NOT NULL |
 | `director_full_name` | String(150) | NOT NULL |
 | `contact_phone` | String(20) | NOT NULL |

@@ -4,9 +4,12 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.core.db import Database
 from app.main import create_app
+from tests.db import migrate
 
 
 @pytest.fixture
@@ -28,3 +31,17 @@ def app(settings: Settings) -> FastAPI:
 def client(app: FastAPI) -> Iterator[TestClient]:
     with TestClient(app, raise_server_exceptions=False) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def migrated_database(settings: Settings) -> Iterator[Database]:
+    migrate(settings.database_url)
+    database = Database.from_url(settings.database_url)
+    yield database
+    database.engine.dispose()
+
+
+@pytest.fixture
+def db_session(migrated_database: Database) -> Iterator[Session]:
+    with migrated_database.session_factory() as session:
+        yield session

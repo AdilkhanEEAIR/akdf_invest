@@ -1,31 +1,25 @@
 from pathlib import Path
 
 from alembic import command
-from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, inspect, text
 
-BACKEND_DIR = Path(__file__).resolve().parents[2]
+from tests.db import alembic_config
 
 
-def alembic_config(database_url: str) -> Config:
-    config = Config(str(BACKEND_DIR / "alembic.ini"))
-    config.set_main_option("sqlalchemy.url", database_url)
-    return config
-
-
-def test_upgrade_and_downgrade_run_cleanly(tmp_path: Path) -> None:
+def test_upgrade_matches_models_and_downgrade_runs_cleanly(tmp_path: Path) -> None:
     database_url = f"sqlite:///{tmp_path / 'migrations.db'}"
     config = alembic_config(database_url)
+    head = ScriptDirectory.from_config(config).get_current_head()
 
     command.upgrade(config, "head")
+    command.check(config)
     engine = create_engine(database_url)
     with engine.connect() as connection:
         version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
-    assert version == "0001"
+    assert version == head
+    assert {"users", "organizations"} <= set(inspect(engine).get_table_names())
 
     command.downgrade(config, "base")
-    with engine.connect() as connection:
-        remaining = connection.execute(text("SELECT COUNT(*) FROM alembic_version")).scalar()
-    assert remaining == 0
-    assert "alembic_version" in inspect(engine).get_table_names()
+    assert set(inspect(engine).get_table_names()) == {"alembic_version"}
     engine.dispose()

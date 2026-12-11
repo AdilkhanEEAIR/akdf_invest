@@ -1,16 +1,22 @@
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any, ClassVar
 
 import pytest
-from sqlalchemy import Engine, String, select, text
+from sqlalchemy import Engine, MetaData, String, select, text
 from sqlalchemy.exc import StatementError
-from sqlalchemy.orm import Mapped, Session, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
-from app.core.db import Base, create_db_engine
+from app.core.db import NAMING_CONVENTION, Base, create_db_engine
 
 
-class Probe(Base):
+class ProbeBase(DeclarativeBase):
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+    type_annotation_map: ClassVar[dict[Any, Any]] = Base.type_annotation_map
+
+
+class Probe(ProbeBase):
     __tablename__ = "probe"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -21,7 +27,7 @@ class Probe(Base):
 @pytest.fixture
 def engine(tmp_path: Path) -> Iterator[Engine]:
     engine = create_db_engine(f"sqlite:///{tmp_path / 'nested' / 'db.sqlite'}")
-    Base.metadata.create_all(engine, tables=[Base.metadata.tables["probe"]])
+    ProbeBase.metadata.create_all(engine)
     yield engine
     engine.dispose()
 
@@ -58,6 +64,8 @@ def test_utc_datetime_rejects_naive_values(engine: Engine) -> None:
 
 
 def test_constraint_names_follow_the_convention() -> None:
-    constraint_names = {constraint.name for constraint in Base.metadata.tables["probe"].constraints}
+    constraint_names = {
+        constraint.name for constraint in ProbeBase.metadata.tables["probe"].constraints
+    }
 
     assert constraint_names == {"pk_probe", "uq_probe_name"}
