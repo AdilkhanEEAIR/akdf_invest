@@ -63,13 +63,46 @@
     "auth": {
       "validation": {
         "required": "Fill in this field",
-        "email": "Enter an email like name@example.com"
+        "email": "Enter an email like name@example.com",
+        "minLength": "Too short",
+        "inn": "The tax ID has 14 digits",
+        "phone": "Phone in the format +996XXXXXXXXX",
+        "number": "Enter a whole number from 0 to 100,000",
+        "url": "The website starts with http:// or https://",
+        "futureDate": "The date cannot be in the future",
+        "alreadyExists": "This value is already in use"
       },
       "login": {
         "email": "Email",
         "password": "Password",
         "submit": "Sign in",
         "submitting": "Signing in…"
+      },
+      "register": {
+        "userSection": "User",
+        "organizationSection": "Company",
+        "fullName": "Full name",
+        "email": "Email",
+        "password": "Password, at least 10 characters",
+        "legalName": "Full legal name",
+        "legalForm": "Legal form",
+        "inn": "Tax ID (INN)",
+        "registrationDate": "Registration date",
+        "address": "Legal address",
+        "directorFullName": "Director",
+        "contactPhone": "Phone",
+        "contactEmail": "Company email",
+        "employeesCount": "Number of employees",
+        "website": "Website, if any",
+        "submit": "Register",
+        "submitting": "Registering…",
+        "legalForms": {
+          "llc": "LLC",
+          "jsc_open": "Public JSC",
+          "jsc_closed": "Private JSC",
+          "cooperative": "Cooperative",
+          "other": "Other"
+        }
       }
     }
   },
@@ -104,6 +137,12 @@
       "description": "Sign in to submit an application or work with the fund's applications.",
       "noAccount": "No account yet?",
       "register": "Register a company"
+    },
+    "register": {
+      "title": "Company registration",
+      "description": "Create an applicant account to submit an application to the fund. Use fictional data only.",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in"
     }
   }
 }

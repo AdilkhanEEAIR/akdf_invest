@@ -1,0 +1,213 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import { useForm, type FieldPath } from "react-hook-form";
+import { registerRequest, sessionKeys } from "@/entities/session";
+import { isApiError } from "@/shared/api";
+import { useRouter } from "@/shared/i18n";
+import {
+  Button,
+  FormError,
+  FormField,
+  Input,
+  NativeSelect,
+  fieldA11yProps,
+  useErrorMessage,
+} from "@/shared/ui";
+import {
+  createRegistrationSchema,
+  toRegistrationPayload,
+  type RegistrationValues,
+} from "../model/registration-schema";
+import { legalForms } from "../model/validation";
+
+type FieldName = FieldPath<RegistrationValues>;
+
+const userFields = [
+  { name: "user.full_name", label: "fullName", type: "text", autoComplete: "name" },
+  { name: "user.email", label: "email", type: "email", autoComplete: "email" },
+  { name: "user.password", label: "password", type: "password", autoComplete: "new-password" },
+] as const;
+
+const organizationFields = [
+  {
+    name: "organization.legal_name",
+    label: "legalName",
+    type: "text",
+    autoComplete: "organization",
+  },
+  { name: "organization.inn", label: "inn", type: "text", autoComplete: "off" },
+  {
+    name: "organization.registration_date",
+    label: "registrationDate",
+    type: "date",
+    autoComplete: "off",
+  },
+  { name: "organization.address", label: "address", type: "text", autoComplete: "street-address" },
+  {
+    name: "organization.director_full_name",
+    label: "directorFullName",
+    type: "text",
+    autoComplete: "off",
+  },
+  { name: "organization.contact_phone", label: "contactPhone", type: "tel", autoComplete: "tel" },
+  {
+    name: "organization.contact_email",
+    label: "contactEmail",
+    type: "email",
+    autoComplete: "email",
+  },
+  { name: "organization.website", label: "website", type: "url", autoComplete: "url" },
+] as const;
+
+const fieldNames: readonly string[] = [
+  ...userFields.map((field) => field.name),
+  ...organizationFields.map((field) => field.name),
+  "organization.legal_form",
+  "organization.employees_count",
+];
+
+function isFieldName(name: string): name is FieldName {
+  return fieldNames.includes(name);
+}
+
+export function RegisterForm() {
+  const t = useTranslations("features.auth.register");
+  const tValidation = useTranslations("features.auth.validation");
+  const errorMessage = useErrorMessage();
+  const locale = useLocale();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [fieldErrorsFromServer, setFieldErrorsFromServer] = useState(false);
+
+  const schema = useMemo(() => createRegistrationSchema((key) => tValidation(key)), [tValidation]);
+  const form = useForm<RegistrationValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      user: { full_name: "", email: "", password: "" },
+      organization: {
+        legal_name: "",
+        legal_form: "llc",
+        inn: "",
+        registration_date: "",
+        address: "",
+        director_full_name: "",
+        contact_phone: "+996",
+        contact_email: "",
+        employees_count: 0,
+        website: "",
+      },
+    },
+  });
+
+  const registration = useMutation({
+    mutationFn: (values: RegistrationValues) =>
+      registerRequest(toRegistrationPayload(values, locale)),
+    onSuccess: (session) => {
+      queryClient.setQueryData(sessionKeys.current(), session);
+      router.push("/");
+    },
+    onError: (error) => {
+      const details = isApiError(error) ? error.details : [];
+      const known = details.filter((detail) => isFieldName(detail.field));
+      for (const detail of known) {
+        if (isFieldName(detail.field)) {
+          form.setError(detail.field, {
+            message:
+              detail.code === "already_exists" ? tValidation("alreadyExists") : detail.message,
+          });
+        }
+      }
+      setFieldErrorsFromServer(known.length > 0);
+    },
+  });
+
+  const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
+  const idOf = (name: FieldName) => name.replace(".", "-");
+
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-6"
+      onSubmit={(event) => {
+        void form.handleSubmit((values) => {
+          registration.mutate(values);
+        })(event);
+      }}
+    >
+      <FormError
+        message={
+          registration.error && !fieldErrorsFromServer
+            ? errorMessage(registration.error)
+            : undefined
+        }
+      />
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-2 text-base font-semibold">{t("userSection")}</legend>
+        {userFields.map((field) => (
+          <FormField
+            key={field.name}
+            id={idOf(field.name)}
+            label={t(field.label)}
+            error={errorOf(field.name)}
+          >
+            <Input
+              type={field.type}
+              autoComplete={field.autoComplete}
+              {...fieldA11yProps(idOf(field.name), errorOf(field.name))}
+              {...form.register(field.name)}
+            />
+          </FormField>
+        ))}
+      </fieldset>
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-2 text-base font-semibold">{t("organizationSection")}</legend>
+        <FormField id="organization-legal_form" label={t("legalForm")}>
+          <NativeSelect id="organization-legal_form" {...form.register("organization.legal_form")}>
+            {legalForms.map((legalForm) => (
+              <option key={legalForm} value={legalForm}>
+                {t(`legalForms.${legalForm}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        {organizationFields.map((field) => (
+          <FormField
+            key={field.name}
+            id={idOf(field.name)}
+            label={t(field.label)}
+            error={errorOf(field.name)}
+          >
+            <Input
+              type={field.type}
+              autoComplete={field.autoComplete}
+              {...fieldA11yProps(idOf(field.name), errorOf(field.name))}
+              {...form.register(field.name)}
+            />
+          </FormField>
+        ))}
+        <FormField
+          id="organization-employees_count"
+          label={t("employeesCount")}
+          error={errorOf("organization.employees_count")}
+        >
+          <Input
+            type="number"
+            min={0}
+            {...fieldA11yProps(
+              "organization-employees_count",
+              errorOf("organization.employees_count"),
+            )}
+            {...form.register("organization.employees_count", { valueAsNumber: true })}
+          />
+        </FormField>
+      </fieldset>
+      <Button type="submit" disabled={registration.isPending}>
+        {registration.isPending ? t("submitting") : t("submit")}
+      </Button>
+    </form>
+  );
+}

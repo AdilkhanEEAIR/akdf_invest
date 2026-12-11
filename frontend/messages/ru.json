@@ -63,13 +63,46 @@
     "auth": {
       "validation": {
         "required": "Заполните поле",
-        "email": "Введите email в формате name@example.com"
+        "email": "Введите email в формате name@example.com",
+        "minLength": "Слишком коротко",
+        "inn": "ИНН состоит из 14 цифр",
+        "phone": "Телефон в формате +996XXXXXXXXX",
+        "number": "Введите целое число от 0 до 100 000",
+        "url": "Адрес сайта начинается с http:// или https://",
+        "futureDate": "Дата не может быть в будущем",
+        "alreadyExists": "Это значение уже используется"
       },
       "login": {
         "email": "Email",
         "password": "Пароль",
         "submit": "Войти",
         "submitting": "Входим…"
+      },
+      "register": {
+        "userSection": "Пользователь",
+        "organizationSection": "Компания",
+        "fullName": "ФИО",
+        "email": "Email",
+        "password": "Пароль, не короче 10 символов",
+        "legalName": "Полное наименование",
+        "legalForm": "Организационно-правовая форма",
+        "inn": "ИНН",
+        "registrationDate": "Дата регистрации",
+        "address": "Юридический адрес",
+        "directorFullName": "Руководитель",
+        "contactPhone": "Телефон",
+        "contactEmail": "Email компании",
+        "employeesCount": "Число сотрудников",
+        "website": "Сайт, если есть",
+        "submit": "Зарегистрироваться",
+        "submitting": "Регистрируем…",
+        "legalForms": {
+          "llc": "ОсОО",
+          "jsc_open": "ОАО",
+          "jsc_closed": "ЗАО",
+          "cooperative": "Кооператив",
+          "other": "Другое"
+        }
       }
     }
   },
@@ -104,6 +137,12 @@
       "description": "Войдите, чтобы подать заявку или работать с заявками фонда.",
       "noAccount": "Нет учётной записи?",
       "register": "Зарегистрировать компанию"
+    },
+    "register": {
+      "title": "Регистрация компании",
+      "description": "Создайте учётную запись заявителя, чтобы подать заявку в фонд. Используйте только вымышленные данные.",
+      "haveAccount": "Уже есть учётная запись?",
+      "login": "Войти"
     }
   }
 }

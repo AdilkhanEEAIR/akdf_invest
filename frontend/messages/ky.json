@@ -63,13 +63,46 @@
     "auth": {
       "validation": {
         "required": "Талааны толтуруңуз",
-        "email": "Email'ди name@example.com форматында жазыңыз"
+        "email": "Email'ди name@example.com форматында жазыңыз",
+        "minLength": "Өтө кыска",
+        "inn": "ИСН 14 цифрадан турат",
+        "phone": "Телефон +996XXXXXXXXX форматында",
+        "number": "0дөн 100 000ге чейин бүтүн сан жазыңыз",
+        "url": "Сайттын дареги http:// же https:// менен башталат",
+        "futureDate": "Дата келечекте болбойт",
+        "alreadyExists": "Бул маани колдонулуп жатат"
       },
       "login": {
         "email": "Email",
         "password": "Сырсөз",
         "submit": "Кирүү",
         "submitting": "Кирүүдө…"
+      },
+      "register": {
+        "userSection": "Колдонуучу",
+        "organizationSection": "Компания",
+        "fullName": "Аты-жөнү",
+        "email": "Email",
+        "password": "Сырсөз, 10 белгиден кем эмес",
+        "legalName": "Толук аталышы",
+        "legalForm": "Уюштуруу-укуктук формасы",
+        "inn": "ИСН",
+        "registrationDate": "Каттоо датасы",
+        "address": "Юридикалык дареги",
+        "directorFullName": "Жетекчи",
+        "contactPhone": "Телефон",
+        "contactEmail": "Компаниянын email'и",
+        "employeesCount": "Кызматкерлердин саны",
+        "website": "Сайт, бар болсо",
+        "submit": "Катталуу",
+        "submitting": "Катталууда…",
+        "legalForms": {
+          "llc": "ЖЧК",
+          "jsc_open": "ААК",
+          "jsc_closed": "ЖАК",
+          "cooperative": "Кооператив",
+          "other": "Башка"
+        }
       }
     }
   },
@@ -104,6 +137,12 @@
       "description": "Өтүнмө берүү же фонддун өтүнмөлөрү менен иштөө үчүн кириңиз.",
       "noAccount": "Каттоо эсебиңиз жокпу?",
       "register": "Компанияны каттоо"
+    },
+    "register": {
+      "title": "Компанияны каттоо",
+      "description": "Фондго өтүнмө берүү үчүн арыз берүүчүнүн каттоо эсебин түзүңүз. Ойдон чыгарылган маалыматтарды гана колдонуңуз.",
+      "haveAccount": "Каттоо эсебиңиз барбы?",
+      "login": "Кирүү"
     }
   }
 }
