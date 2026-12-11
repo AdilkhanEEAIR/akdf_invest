@@ -1,7 +1,8 @@
 import secrets
 from functools import cache
-from typing import Literal, Self
+from typing import Literal, Self, cast
 
+from fastapi import Request
 from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -23,6 +24,9 @@ class Settings(BaseSettings):
     secret_key: SecretStr | None = None
     access_token_ttl_minutes: int = 15
     refresh_token_ttl_days: int = 14
+    cookie_secure: bool = True
+    allowed_origins: str = "http://localhost:3000,http://localhost:8000"
+    rate_limit_enabled: bool = True
 
     @field_validator("secret_key", mode="before")
     @classmethod
@@ -44,6 +48,13 @@ class Settings(BaseSettings):
             raise ValueError(msg)
         return self
 
+    def origins(self) -> frozenset[str]:
+        return frozenset(
+            origin.strip().rstrip("/")
+            for origin in self.allowed_origins.split(",")
+            if origin.strip()
+        )
+
     def signing_key(self) -> str:
         if self.secret_key is None:
             return _development_signing_key()
@@ -53,3 +64,7 @@ class Settings(BaseSettings):
 @cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def get_app_settings(request: Request) -> Settings:
+    return cast("Settings", request.app.state.settings)

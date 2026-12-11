@@ -7,5 +7,8 @@
   "errors.resource.conflict": "Такие данные уже есть в системе",
   "errors.auth.invalid_credentials": "Неверный email или пароль",
   "errors.auth.account_disabled": "Учётная запись заблокирована",
-  "errors.auth.unauthenticated": "Нужно войти в систему"
+  "errors.auth.unauthenticated": "Нужно войти в систему",
+  "errors.auth.forbidden": "Недостаточно прав для этого действия",
+  "errors.auth.csrf_failed": "Запрос отклонён проверкой безопасности",
+  "errors.rate_limit.exceeded": "Слишком много запросов. Попробуйте позже"
 }

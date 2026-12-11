@@ -1,0 +1,51 @@
+import math
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass
+from threading import Lock
+
+from fastapi import Request
+
+from app.core import clock
+from app.core.errors import AppError
+
+
+@dataclass(frozen=True)
+class RateLimitRule:
+    group: str
+    limit: int
+    window_seconds: int
+
+
+AUTH_RULE = RateLimitRule(group="auth", limit=10, window_seconds=60)
+
+
+class RateLimiter:
+    def __init__(self, *, enabled: bool) -> None:
+        self.enabled = enabled
+        self._hits: dict[tuple[str, str], deque[float]] = {}
+        self._lock = Lock()
+
+    def hit(self, rule: RateLimitRule, client: str) -> int | None:
+        if not self.enabled:
+            return None
+        now = clock.utc_now().timestamp()
+        with self._lock:
+            hits = self._hits.setdefault((rule.group, client), deque())
+            while hits and hits[0] <= now - rule.window_seconds:
+                hits.popleft()
+            if len(hits) >= rule.limit:
+                return max(1, math.ceil(hits[0] + rule.window_seconds - now))
+            hits.append(now)
+            return None
+
+
+def rate_limited(rule: RateLimitRule) -> Callable[[Request], None]:
+    def dependency(request: Request) -> None:
+        limiter: RateLimiter = request.app.state.rate_limiter
+        client = request.client.host if request.client else "unknown"
+        retry_after = limiter.hit(rule, client)
+        if retry_after is not None:
+            raise AppError("rate_limit.exceeded", 429, headers={"Retry-After": str(retry_after)})
+
+    return dependency

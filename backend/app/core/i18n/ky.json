@@ -7,5 +7,8 @@
   "errors.resource.conflict": "Мындай маалымат системада бар",
   "errors.auth.invalid_credentials": "Email же сырсөз туура эмес",
   "errors.auth.account_disabled": "Каттоо эсеби бөгөттөлгөн",
-  "errors.auth.unauthenticated": "Системага кириңиз"
+  "errors.auth.unauthenticated": "Системага кириңиз",
+  "errors.auth.forbidden": "Бул аракет үчүн укук жетишсиз",
+  "errors.auth.csrf_failed": "Сурам коопсуздук текшерүүсүнөн өтпөй калды",
+  "errors.rate_limit.exceeded": "Сурамдар өтө көп. Кийинчерээк аракет кылыңыз"
 }

@@ -7,5 +7,8 @@
   "errors.resource.conflict": "This data already exists in the system",
   "errors.auth.invalid_credentials": "Invalid email or password",
   "errors.auth.account_disabled": "The account is disabled",
-  "errors.auth.unauthenticated": "You need to sign in"
+  "errors.auth.unauthenticated": "You need to sign in",
+  "errors.auth.forbidden": "You do not have permission for this action",
+  "errors.auth.csrf_failed": "The request was rejected by a security check",
+  "errors.rate_limit.exceeded": "Too many requests. Please try again later"
 }

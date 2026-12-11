@@ -23,11 +23,14 @@ def settings(tmp_path: Path) -> Settings:
         log_format="json",
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
         secret_key=SecretStr(TEST_SECRET_KEY),
+        cookie_secure=False,
+        allowed_origins="http://localhost:3000",
     )
 
 
 @pytest.fixture
-def app(settings: Settings) -> FastAPI:
+def app(settings: Settings, migrated_database: Database) -> FastAPI:
+    migrated_database.engine.dispose()
     return create_app(settings)
 
 

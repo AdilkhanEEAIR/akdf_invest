@@ -1,0 +1,119 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Request, Response, status
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings, get_app_settings
+from app.core.db import get_session
+from app.core.rate_limit import AUTH_RULE, rate_limited
+from app.modules.auth.deps import ACCESS_COOKIE, REFRESH_COOKIE, CurrentUser
+from app.modules.auth.schemas import AuthSession, RegistrationRequest
+from app.modules.auth.service import AuthService
+from app.modules.organizations.public import OrganizationRead, get_organization
+from app.modules.users.public import UserRead
+
+REFRESH_COOKIE_PATH = "/api/v1/auth"
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+
+DbSession = Annotated[Session, Depends(get_session)]
+AppSettings = Annotated[Settings, Depends(get_app_settings)]
+
+
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=128)
+
+
+class AuthUserResponse(BaseModel):
+    user: UserRead
+    organization: OrganizationRead | None = None
+
+
+def _set_session_cookies(response: Response, session: AuthSession, settings: Settings) -> None:
+    response.set_cookie(
+        ACCESS_COOKIE,
+        session.access_token,
+        max_age=settings.access_token_ttl_minutes * 60,
+        path="/",
+        secure=settings.cookie_secure,
+        httponly=True,
+        samesite="lax",
+    )
+    response.set_cookie(
+        REFRESH_COOKIE,
+        session.refresh_token,
+        max_age=settings.refresh_token_ttl_days * 24 * 60 * 60,
+        path=REFRESH_COOKIE_PATH,
+        secure=settings.cookie_secure,
+        httponly=True,
+        samesite="lax",
+    )
+
+
+def _clear_session_cookies(response: Response, settings: Settings) -> None:
+    for name, path in ((ACCESS_COOKIE, "/"), (REFRESH_COOKIE, REFRESH_COOKIE_PATH)):
+        response.delete_cookie(
+            name, path=path, secure=settings.cookie_secure, httponly=True, samesite="lax"
+        )
+
+
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limited(AUTH_RULE))],
+)
+def register(
+    payload: RegistrationRequest,
+    request: Request,
+    response: Response,
+    session: DbSession,
+    settings: AppSettings,
+) -> AuthUserResponse:
+    result = AuthService(session, settings).register(payload, request.headers.get("user-agent"))
+    _set_session_cookies(response, result, settings)
+    return AuthUserResponse(user=result.user, organization=result.organization)
+
+
+@router.post("/login", dependencies=[Depends(rate_limited(AUTH_RULE))])
+def login(
+    payload: LoginRequest,
+    request: Request,
+    response: Response,
+    session: DbSession,
+    settings: AppSettings,
+) -> AuthUserResponse:
+    result = AuthService(session, settings).login(
+        payload.email, payload.password, request.headers.get("user-agent")
+    )
+    _set_session_cookies(response, result, settings)
+    return AuthUserResponse(user=result.user)
+
+
+@router.post("/refresh")
+def refresh(
+    request: Request, response: Response, session: DbSession, settings: AppSettings
+) -> AuthUserResponse:
+    raw_token = request.cookies.get(REFRESH_COOKIE, "")
+    result = AuthService(session, settings).refresh(raw_token, request.headers.get("user-agent"))
+    _set_session_cookies(response, result, settings)
+    return AuthUserResponse(user=result.user)
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(request: Request, session: DbSession, settings: AppSettings) -> Response:
+    raw_token = request.cookies.get(REFRESH_COOKIE)
+    if raw_token:
+        AuthService(session, settings).logout(raw_token)
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    _clear_session_cookies(response, settings)
+    return response
+
+
+@router.get("/me")
+def me(user: CurrentUser, session: DbSession) -> AuthUserResponse:
+    organization = get_organization(session, user.organization_id) if user.organization_id else None
+    return AuthUserResponse(user=user, organization=organization)

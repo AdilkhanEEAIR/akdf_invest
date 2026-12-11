@@ -1248,7 +1248,7 @@ stateDiagram-v2
 |---|---|
 | `get_current_user` | Проверяет подпись и срок токена, загружает пользователя, проверяет `is_active`. Иначе `auth.unauthenticated` |
 | `require_roles(*roles)` | Проверяет роль. Иначе `auth.forbidden` |
-| `verify_csrf` | Для методов, кроме GET, HEAD и OPTIONS, требует `X-Requested-With: akdf-web` и `Origin` из списка `ALLOWED_ORIGINS`. Иначе `auth.csrf_failed` |
+| `verify_csrf` | Для методов, кроме GET, HEAD и OPTIONS, требует `X-Requested-With: akdf-web`, а если браузер прислал `Origin`, он должен быть в списке `ALLOWED_ORIGINS`. Иначе `auth.csrf_failed`. Подключена ко всем маршрутам `/api/v1`. Заголовок объявлен параметром, поэтому в `/docs` для него есть поле ввода |
 
 Владение объектом проверяет сервис, а не маршрут. Правила доступа к заявке собраны в одной функции `applications.public.get_accessible_application(user, application_id)`:
 
@@ -1791,7 +1791,7 @@ sequenceDiagram
 | `ACCESS_TOKEN_TTL_MINUTES` | `15` | Срок токена доступа |
 | `REFRESH_TOKEN_TTL_DAYS` | `14` | Срок токена обновления |
 | `COOKIE_SECURE` | `true` | `false` только для локального HTTP |
-| `ALLOWED_ORIGINS` | `http://localhost:3000` | Разрешённые значения `Origin` через запятую |
+| `ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:8000` | Разрешённые значения `Origin` через запятую. Второй адрес нужен для запросов из `/docs` бэкенда при разработке |
 | `FRONTEND_URL` | `http://localhost:3000` | Основа ссылки восстановления доступа |
 | `STORAGE_DIR` | `./var/storage` | Каталог файлов |
 | `TEMPLATES_DIR` | `./templates` | Каталог шаблонов отчётов |
