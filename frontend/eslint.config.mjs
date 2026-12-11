@@ -96,6 +96,10 @@ export default defineConfig([
               from: { element: { type: "entities" } },
               allow: { to: { element: { type: "shared", fileInternalPath: publicApi } } },
             },
+            {
+              from: { element: { type: "shared" } },
+              allow: { to: { element: { type: "shared", fileInternalPath: publicApi } } },
+            },
           ],
         },
       ],
