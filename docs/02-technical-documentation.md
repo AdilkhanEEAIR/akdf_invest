@@ -1785,7 +1785,7 @@ sequenceDiagram
 |---|---|---|
 | `APP_ENV` | `development` | `development`, `test`, `production` |
 | `DATABASE_URL` | `sqlite:///./var/akdf.db` | Строка подключения SQLAlchemy |
-| `SECRET_KEY` | нет, обязательна вне `development` | Подпись токенов доступа |
+| `SECRET_KEY` | нет, обязательна вне `development` | Подпись токенов доступа, не короче 32 символов. В `development` без значения создаётся случайный ключ на время работы процесса: после перезапуска токены доступа перестают действовать, сессия восстанавливается через токен обновления |
 | `ACCESS_TOKEN_TTL_MINUTES` | `15` | Срок токена доступа |
 | `REFRESH_TOKEN_TTL_DAYS` | `14` | Срок токена обновления |
 | `COOKIE_SECURE` | `true` | `false` только для локального HTTP |

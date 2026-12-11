@@ -120,7 +120,8 @@
 |---|---|---|---|---|---|
 | D03-C7 | GitHub Actions: линтеры, типы, тесты и сборка обеих сторон на запрос слияния и на отправку в `dev` и `prod` | `REPO` | `ci(repo): add lint, type check and test workflow` | нет | После отправки в `dev` проверка на GitHub зелёная |
 | D03-C1 | Таблицы `users`, `organizations`, миграция, хранилища. `organizations.region_id` пока без внешнего ключа и необязателен | `BE` `users`, `organizations` | `feat(users): add user and organization models` | FR-001 | Миграция применяется и откатывается. Тесты уникальности email и ИНН проходят |
-| D03-C2 | Хэш Argon2id, токен доступа, токен обновления с заменой, таблица `refresh_tokens`, сервис: регистрация, вход, обновление, выход, команда `create-user` для сотрудников фонда | `BE` `auth`, `core` | `feat(auth): add password hashing and session tokens` | FR-001, FR-002, FR-003 | Тесты сервиса: верный и неверный пароль, замена токена, повторное использование отозванного токена |
+| D03-C2a | Хэш паролей Argon2id, токен доступа JWT, непрозрачный токен обновления и его хэш, настройки `SECRET_KEY` и сроков жизни, таблица `refresh_tokens` с хранилищем | `BE` `auth`, `core` | `feat(auth): add password hashing and session tokens` | FR-002, FR-003 | Тесты: хэш и проверка пароля, токен доступа с истёкшим сроком и чужой подписью отклоняется, отзыв токенов обновления |
+| D03-C2b | Сервис регистрации, входа, обновления сессии с заменой токена и выхода, публичные интерфейсы `users` и `organizations`, команда `create-user` для сотрудников фонда | `BE` `auth`, `users`, `organizations` | `feat(auth): add registration, login and create-user command` | FR-001, FR-002, FR-003 | Тесты сервиса: регистрация и дубликаты, верный и неверный пароль, заблокированный пользователь, замена токена, повторное использование отозванного токена отзывает все сессии |
 | D03-C3 | Маршруты `/auth/*`, зависимости проверки роли, защита от CSRF, ограничение частоты, тесты доступа | `BE` `auth` | `feat(auth): add auth routes and role guards` | FR-002, FR-003, FR-005 | В `/docs` зарегистрироваться и войти. `GET /auth/me` без cookie отвечает 401 |
 | D03-C4 | `/users/me`, смена пароля, `/organizations/me` | `BE` `users`, `organizations` | `feat(organizations): add company and user profile api` | FR-006, FR-010 | Изменить имя и данные компании через `/docs`. Чужая организация недоступна |
 | D03-C5 | Страницы входа и регистрации, формы с проверкой, ошибки у полей | `FE` `auth`, `login`, `register` | `feat(auth): add login and register pages` | FR-001, FR-002 | Зарегистрировать компанию, выйти, войти. Неверный пароль показывает общее сообщение |
@@ -442,7 +443,8 @@
 | D02-C7b | `feat(shared): add loading, empty, error and forbidden states` | [ ] |
 | D03-C7 | `ci(repo): add lint, type check and test workflow` | [ ] |
 | D03-C1 | `feat(users): add user and organization models` | [ ] |
-| D03-C2 | `feat(auth): add password hashing and session tokens` | [ ] |
+| D03-C2a | `feat(auth): add password hashing and session tokens` | [ ] |
+| D03-C2b | `feat(auth): add registration, login and create-user command` | [ ] |
 | D03-C3 | `feat(auth): add auth routes and role guards` | [ ] |
 | D03-C4 | `feat(organizations): add company and user profile api` | [ ] |
 | D03-C5 | `feat(auth): add login and register pages` | [ ] |
@@ -516,9 +518,9 @@
 
 | Требование | Коммиты |
 |---|---|
-| FR-001 | D03-C1, D03-C2, D03-C5 |
-| FR-002 | D03-C2, D03-C3, D03-C5 |
-| FR-003 | D03-C2, D03-C3, D03-C6 |
+| FR-001 | D03-C1, D03-C2a, D03-C2b, D03-C5 |
+| FR-002 | D03-C2a, D03-C2b, D03-C3, D03-C5 |
+| FR-003 | D03-C2a, D03-C2b, D03-C3, D03-C6 |
 | FR-004 | D12-C1, D12-C2 |
 | FR-005 | D03-C3, D03-C6 |
 | FR-006 | D03-C4, D12-C2 |

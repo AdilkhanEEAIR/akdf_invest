@@ -4,12 +4,15 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.db import Database
 from app.main import create_app
 from tests.db import migrate
+
+TEST_SECRET_KEY = "test-secret-key-for-signing-tokens-0123456789"
 
 
 @pytest.fixture
@@ -19,6 +22,7 @@ def settings(tmp_path: Path) -> Settings:
         log_level="WARNING",
         log_format="json",
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
+        secret_key=SecretStr(TEST_SECRET_KEY),
     )
 
 

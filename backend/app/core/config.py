@@ -1,7 +1,16 @@
+import secrets
 from functools import cache
-from typing import Literal
+from typing import Literal, Self
 
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+MIN_SECRET_KEY_LENGTH = 32
+
+
+@cache
+def _development_signing_key() -> str:
+    return secrets.token_urlsafe(48)
 
 
 class Settings(BaseSettings):
@@ -11,6 +20,34 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_format: Literal["console", "json"] = "console"
     database_url: str = "sqlite:///./var/akdf.db"
+    secret_key: SecretStr | None = None
+    access_token_ttl_minutes: int = 15
+    refresh_token_ttl_days: int = 14
+
+    @field_validator("secret_key", mode="before")
+    @classmethod
+    def _empty_secret_is_missing(cls, value: object) -> object:
+        return None if value == "" else value
+
+    @field_validator("secret_key")
+    @classmethod
+    def _secret_is_long_enough(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and len(value.get_secret_value()) < MIN_SECRET_KEY_LENGTH:
+            msg = f"SECRET_KEY must be at least {MIN_SECRET_KEY_LENGTH} characters"
+            raise ValueError(msg)
+        return value
+
+    @model_validator(mode="after")
+    def _secret_required_outside_development(self) -> Self:
+        if self.app_env != "development" and self.secret_key is None:
+            msg = "SECRET_KEY is required outside development"
+            raise ValueError(msg)
+        return self
+
+    def signing_key(self) -> str:
+        if self.secret_key is None:
+            return _development_signing_key()
+        return self.secret_key.get_secret_value()
 
 
 @cache
