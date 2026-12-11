@@ -108,7 +108,7 @@ flowchart LR
 ### ADR-008. Синхронный доступ к базе
 
 - **Контекст.** FastAPI поддерживает асинхронные и синхронные обработчики. SQLite не даёт выигрыша от асинхронности, а асинхронный код сложнее читать и тестировать.
-- **Решение.** Синхронные сессии SQLAlchemy и синхронные обработчики (`def`), которые FastAPI выполняет в пуле потоков. HTTP-вызовы провайдеров идут из исполнителя задач синхронным клиентом `httpx`.
+- **Решение.** Синхронные сессии SQLAlchemy и синхронные обработчики (`def`), которые FastAPI выполняет в пуле потоков. HTTP-вызовы провайдеров идут из исполнителя задач синхронным клиентом `httpx2`.
 - **Альтернативы.** Полностью асинхронный стек с `aiosqlite` и `asyncpg`: больше кода и ловушек при том же результате на нагрузке прототипа.
 - **Последствия.** Проще код и отладка. Единственный потоковый ответ (помощник) не используется: помощник отвечает целым сообщением.
 
@@ -157,6 +157,7 @@ akdf-invest/
 ├── backend/
 │   ├── pyproject.toml             зависимости, настройки ruff, mypy, pytest
 │   ├── uv.lock                    блокировка зависимостей
+│   ├── .python-version            версия Python для uv
 │   ├── alembic.ini
 │   ├── .env.example               образец переменных окружения без значений секретов
 │   ├── alembic/
@@ -179,6 +180,7 @@ akdf-invest/
 │   │   │   ├── config.py          настройки из переменных окружения
 │   │   │   ├── db.py              движок, сессия, базовый класс моделей, типы
 │   │   │   ├── errors.py          исключения приложения и формат ошибки
+│   │   │   ├── health.py          маршруты /health и /health/ready
 │   │   │   ├── logging.py         структурированные логи
 │   │   │   ├── request_context.py идентификатор запроса, текущий пользователь
 │   │   │   ├── security.py        хэш паролей, токены
@@ -286,7 +288,7 @@ akdf-invest/
 | python-multipart | 0.0.34 | Загрузка файлов |
 | PyJWT | 2.15.1 | |
 | argon2-cffi | 25.1.0 | |
-| httpx | 0.29.0 | Вызовы провайдеров, тестовый клиент |
+| httpx2 | 2.18.1 | Вызовы провайдеров, тестовый клиент FastAPI. Продолжение `httpx` от команды Pydantic: Starlette 1.10 считает связку с `httpx` устаревшей и выдаёт предупреждение |
 | structlog | 26.1.0 | |
 | pypdf | 7.3.1 | С дня 7 |
 | openpyxl | 3.1.5 | С дня 10 |
@@ -524,7 +526,9 @@ export default AnalystPipelinePage;
 | `auth.forbidden` | 403 | Роль или владение не позволяют действие |
 | `auth.csrf_failed` | 403 | Нет заголовка `X-Requested-With` или чужой `Origin` |
 | `auth.token_invalid` | 400 | Ссылка восстановления неверна или просрочена |
-| `resource.not_found` | 404 | Объект не найден или недоступен заявителю |
+| `resource.not_found` | 404 | Объект не найден или недоступен заявителю, а также несуществующий маршрут |
+| `http.method_not_allowed` | 405 | Маршрут существует, но не принимает этот метод |
+| `http.error` | по исходной ошибке | Прочие ошибки HTTP уровня фреймворка, для которых нет отдельного кода |
 | `resource.conflict` | 409 | Нарушение уникальности: email, ИНН, код справочника |
 | `validation.failed` | 422 | Ошибка проверки входных данных |
 | `application.invalid_transition` | 409 | Переход не разрешён автоматом |
@@ -1839,7 +1843,7 @@ sequenceDiagram
 | Миграции | `backend` | `uv run alembic upgrade head` |
 | Демо-данные | `backend` | `uv run python -m app.cli seed` |
 | Модель риска (с дня 9) | `backend` | `uv run python -m app.cli train-risk-model` |
-| Запуск бэкенда | `backend` | `uv run uvicorn app.main:create_app --factory --reload --port 8000` |
+| Запуск бэкенда | `backend` | `uv run uvicorn app.main:create_app --factory --reload --port 8000 --no-access-log` |
 | Зависимости фронтенда | `frontend` | `pnpm install` |
 | Запуск фронтенда | `frontend` | `pnpm dev` |
 
@@ -1849,7 +1853,7 @@ sequenceDiagram
 
 | Сторона | Команды |
 |---|---|
-| Бэкенд | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy app`, `uv run pytest` |
+| Бэкенд | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy app tests`, `uv run pytest` |
 | Фронтенд | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` |
 
 ### 19.2. Варианты бесплатного размещения

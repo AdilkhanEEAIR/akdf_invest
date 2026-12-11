@@ -1,0 +1,18 @@
+from fastapi import FastAPI
+
+from app.core import health
+from app.core.config import Settings, get_settings
+from app.core.logging import configure_logging
+from app.core.request_context import RequestContextMiddleware
+
+API_PREFIX = "/api/v1"
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    resolved_settings = settings or get_settings()
+    configure_logging(resolved_settings)
+
+    app = FastAPI(title="AKDF Invest API", version="0.1.0")
+    app.add_middleware(RequestContextMiddleware)
+    app.include_router(health.router, prefix=API_PREFIX)
+    return app
