@@ -243,9 +243,11 @@ akdf-invest/
 |---|---|---|
 | Node.js | 24 LTS | У владельца 24.22.3. Новейшая LTS на дату проверки 26.15.0, Next.js требует `>=20.9.0` |
 | pnpm | 10.x | У владельца 10.16.1 |
-| Next.js | 16.5.1 | App Router |
+| Next.js | 16.5.1 | App Router. Создание файла `AGENTS.md` при запуске отключено в `next.config.ts` (`agentRules`, `experimental.agentUpgrade`) |
 | React, React DOM | 19.3.1 | |
-| TypeScript | 6.0.x | В npm `latest` 7.0.2, причина выбора в ADR-009 |
+| TypeScript | 6.0.3 | В npm `latest` 7.0.2, причина выбора в ADR-009 |
+| `@types/react`, `@types/react-dom` | 19.3.3, 19.3.0 | Типы React |
+| `@types/node` | 24.x | Типы Node.js под версию 24 LTS |
 | TanStack Query | 5.108.7 | `@tanstack/react-query` |
 | React Hook Form | 7.93.0 | |
 | Zod | 4.6.7 | |
@@ -258,12 +260,15 @@ akdf-invest/
 | class-variance-authority | 0.7.1 | |
 | recharts | 3.11.3 | С дня 9 |
 | leaflet, react-leaflet | 1.9.4, 5.0.0 | С дня 11 |
-| ESLint | 10.16.0 | |
+| ESLint | 10.16.0 | Плагины внутри `eslint-config-next` (`react`, `import`, `jsx-a11y`) пока объявляют поддержку до ESLint 9. Проверено при установке: их правила срабатывают. Если плагин сломается, ESLint опускается до 9.x отдельным коммитом `build` |
 | eslint-config-next | 16.5.1 | |
 | typescript-eslint | 8.75.0 | |
 | eslint-plugin-boundaries | 7.4.5 | Границы слоёв FSD |
 | Prettier | 3.10.2 | |
 | Vitest | 5.1.2 | |
+| Vite | 8.4.2 | Нужен Vitest как обязательная внешняя зависимость |
+| jsdom | 31.2.0 | Среда браузера для тестов компонентов |
+| `@testing-library/dom` | 10.4.2 | Обязательная зависимость `@testing-library/react` |
 | `@testing-library/react` | 16.3.3 | |
 | msw | 3.0.10 | Подмена API в тестах |
 | `@playwright/test` | 1.66.0 | С дня 12 |

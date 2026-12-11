@@ -85,14 +85,16 @@
 
 **Цель дня:** оба приложения запускаются локально, линтеры и тесты работают с первого коммита.
 
+Порядок выполнения по решению владельца: сначала фронтенд, затем бэкенд. Идентификаторы коммитов сохранены, строки таблицы стоят в порядке выполнения. D02-C7 идёт последним, потому что его проверка требует работающего бэкенда.
+
 | ID | Что делается | Области | Сообщение коммита | FR | Как проверить |
 |---|---|---|---|---|---|
 | D02-C1 | `.gitignore`, `.gitattributes` с окончаниями строк LF, `.editorconfig`, `README.md` с описанием и оговоркой о прототипе | `REPO` | `chore(repo): add gitignore, editorconfig and readme` | FR-151 | В `README.md` есть оговорка. `git status` не показывает лишних файлов. `git add` не выводит предупреждений LF и CRLF |
-| D02-C2 | Фабрика приложения FastAPI, настройки из окружения, единый формат ошибки, идентификатор запроса, логи, `/health`, настройки `ruff`, `mypy`, `pytest`, первый тест | `BE` `core` | `build(backend): scaffold fastapi app with health check` | нет | `GET /health` отвечает 200. В ответе есть заголовок `X-Request-ID`. Несуществующий путь возвращает ошибку в едином формате |
-| D02-C3 | Движок и сессия SQLAlchemy, базовый класс моделей, тип `UtcDateTime`, Alembic, `/health/ready` | `BE` `core` | `feat(core): add database session and migrations` | нет | `alembic upgrade head` создаёт файл базы. `GET /health/ready` отвечает 200 |
 | D02-C4 | Приложение Next.js, строгий TypeScript, ESLint, Prettier, Vitest, первый тест | `FE` | `build(frontend): scaffold next app with strict typescript` | нет | `pnpm dev` открывает страницу. `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` проходят |
 | D02-C5 | Слои FSD, пустая корневая `pages/`, проверка границ слоёв, Tailwind и shadcn/ui, базовые компоненты, шапка и подвал с оговоркой, заготовка главной | `FE` `shared`, `widgets` | `feat(frontend): add fsd layers, ui kit and app shell` | FR-150, FR-151 | Главная открывается с шапкой и подвалом. Импорт из верхнего слоя в нижний ломает `pnpm lint` |
 | D02-C6 | next-intl, языки `ru`, `ky`, `en`, язык в адресе, переключатель, тест равенства ключей | `FE` `i18n`, `locale-switch` | `feat(i18n): add ru, ky and en locales with switcher` | FR-152 | Переключатель меняет язык и адрес. После перезагрузки язык сохраняется |
+| D02-C2 | Фабрика приложения FastAPI, настройки из окружения, единый формат ошибки, идентификатор запроса, логи, `/health`, настройки `ruff`, `mypy`, `pytest`, первый тест | `BE` `core` | `build(backend): scaffold fastapi app with health check` | нет | `GET /health` отвечает 200. В ответе есть заголовок `X-Request-ID`. Несуществующий путь возвращает ошибку в едином формате |
+| D02-C3 | Движок и сессия SQLAlchemy, базовый класс моделей, тип `UtcDateTime`, Alembic, `/health/ready` | `BE` `core` | `feat(core): add database session and migrations` | нет | `alembic upgrade head` создаёт файл базы. `GET /health/ready` отвечает 200 |
 | D02-C7 | Клиент API с разбором ошибок, провайдер запросов, прокси `/api`, компоненты состояний: загрузка, пусто, ошибка, нет доступа | `FE` `shared` | `feat(shared): add api client and query provider` | FR-154 | При работающем бэкенде `/api/v1/health` отвечает через порт фронтенда. Тесты клиента проходят |
 
 **Чек-лист владельца**
@@ -424,11 +426,11 @@
 | D01-C3 | `docs: add delivery plan` | [ ] |
 | D01-C4 | `docs: add claude working rules` | [ ] |
 | D02-C1 | `chore(repo): add gitignore, editorconfig and readme` | [ ] |
-| D02-C2 | `build(backend): scaffold fastapi app with health check` | [ ] |
-| D02-C3 | `feat(core): add database session and migrations` | [ ] |
 | D02-C4 | `build(frontend): scaffold next app with strict typescript` | [ ] |
 | D02-C5 | `feat(frontend): add fsd layers, ui kit and app shell` | [ ] |
 | D02-C6 | `feat(i18n): add ru, ky and en locales with switcher` | [ ] |
+| D02-C2 | `build(backend): scaffold fastapi app with health check` | [ ] |
+| D02-C3 | `feat(core): add database session and migrations` | [ ] |
 | D02-C7 | `feat(shared): add api client and query provider` | [ ] |
 | D03-C1 | `feat(users): add user and organization models` | [ ] |
 | D03-C2 | `feat(auth): add password hashing and session tokens` | [ ] |
