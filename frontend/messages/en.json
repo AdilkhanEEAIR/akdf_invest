@@ -43,7 +43,8 @@
       "retry": "Retry",
       "requestId": "Request ID: {requestId}",
       "forbiddenTitle": "Access denied",
-      "forbiddenDescription": "Your role does not have access to this section. If this is a mistake, contact the administrator."
+      "forbiddenDescription": "Your role does not have access to this section. If this is a mistake, contact the administrator.",
+      "backToCabinet": "Go to your cabinet"
     }
   },
   "widgets": {
@@ -53,6 +54,21 @@
     "app-header": {
       "signIn": "Sign in",
       "signedInAs": "Signed in as {name}"
+    },
+    "cabinet-layout": {
+      "navigation": "Cabinet sections",
+      "roles": {
+        "applicant": "Applicant cabinet",
+        "analyst": "Analyst cabinet",
+        "board": "Board cabinet",
+        "admin": "Administration"
+      },
+      "items": {
+        "applicantOverview": "My applications",
+        "analystPipeline": "Application board",
+        "boardQueue": "Decision queue",
+        "adminUsers": "Users"
+      }
     }
   },
   "features": {
@@ -150,6 +166,26 @@
       "description": "Create an applicant account to submit an application to the fund. Use fictional data only.",
       "haveAccount": "Already have an account?",
       "login": "Sign in"
+    },
+    "applicant-overview": {
+      "title": "My applications",
+      "emptyTitle": "No applications yet",
+      "emptyDescription": "Your applications and their statuses will appear here. Submitting an application opens in later versions."
+    },
+    "analyst-pipeline": {
+      "title": "Application board",
+      "emptyTitle": "No applications under review",
+      "emptyDescription": "Submitted applications by stage and decision deadlines will appear here."
+    },
+    "board-queue": {
+      "title": "Decision queue",
+      "emptyTitle": "No applications awaiting a decision",
+      "emptyDescription": "Applications sent to the committee will appear here."
+    },
+    "admin-users": {
+      "title": "Users",
+      "emptyTitle": "User management comes later",
+      "emptyDescription": "For now fund staff are created with the create-user command on the server."
     }
   }
 }

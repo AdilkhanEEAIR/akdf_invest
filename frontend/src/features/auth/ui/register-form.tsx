@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
-import { registerRequest, sessionKeys } from "@/entities/session";
+import { registerRequest, roleHomePath, sessionKeys } from "@/entities/session";
 import { isApiError } from "@/shared/api";
 import { useRouter } from "@/shared/i18n";
 import {
@@ -108,7 +108,7 @@ export function RegisterForm() {
       registerRequest(toRegistrationPayload(values, locale)),
     onSuccess: (session) => {
       queryClient.setQueryData(sessionKeys.current(), session);
-      router.push("/");
+      router.push(roleHomePath(session.user.role));
     },
     onError: (error) => {
       const details = isApiError(error) ? error.details : [];

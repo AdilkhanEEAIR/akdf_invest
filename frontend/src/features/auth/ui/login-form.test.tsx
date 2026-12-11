@@ -135,7 +135,7 @@ describe("LoginForm", () => {
     fill("owner@example.test", "correct-horse-battery");
 
     await waitFor(() => {
-      expect(push).toHaveBeenCalledWith("/ru");
+      expect(push).toHaveBeenCalledWith("/ru/applicant");
     });
   });
 
@@ -144,7 +144,7 @@ describe("LoginForm", () => {
     renderForm();
 
     await waitFor(() => {
-      expect(replace).toHaveBeenCalledWith("/ru");
+      expect(replace).toHaveBeenCalledWith("/ru/applicant");
     });
   });
 });

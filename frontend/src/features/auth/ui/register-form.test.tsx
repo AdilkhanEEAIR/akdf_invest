@@ -85,7 +85,7 @@ describe("RegisterForm", () => {
     fillAndSubmit();
 
     await waitFor(() => {
-      expect(push).toHaveBeenCalledWith("/ru");
+      expect(push).toHaveBeenCalledWith("/ru/applicant");
     });
     const rawBody = fetchMock.mock.calls[0]?.[1]?.body;
     if (typeof rawBody !== "string") {
