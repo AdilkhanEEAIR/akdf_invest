@@ -75,24 +75,54 @@ async function toApiError(response: Response): Promise<ApiError> {
   });
 }
 
-export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>): Promise<T> {
-  const { schema, method = "GET", body, locale, signal } = options;
-  const hasBody = body !== undefined;
+const PATHS_WITHOUT_REFRESH = new Set([
+  "/auth/login",
+  "/auth/register",
+  "/auth/refresh",
+  "/auth/logout",
+]);
 
-  let response: Response;
-  try {
-    response = await fetch(`${API_PREFIX}${path}`, {
-      method,
-      headers: buildHeaders(locale, hasBody),
-      body: hasBody ? JSON.stringify(body) : null,
-      credentials: "same-origin",
-      signal: signal ?? null,
+let refreshInFlight: Promise<boolean> | null = null;
+
+function refreshSession(): Promise<boolean> {
+  refreshInFlight ??= fetch(`${API_PREFIX}/auth/refresh`, {
+    method: "POST",
+    headers: buildHeaders(undefined, false),
+    credentials: "same-origin",
+  })
+    .then((response) => response.ok)
+    .catch(() => false)
+    .finally(() => {
+      refreshInFlight = null;
     });
+  return refreshInFlight;
+}
+
+async function send(path: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(`${API_PREFIX}${path}`, init);
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
       throw error;
     }
     throw new ApiError({ status: 0, code: "network.unavailable", message: "Network unavailable" });
+  }
+}
+
+export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>): Promise<T> {
+  const { schema, method = "GET", body, locale, signal } = options;
+  const hasBody = body !== undefined;
+  const init: RequestInit = {
+    method,
+    headers: buildHeaders(locale, hasBody),
+    body: hasBody ? JSON.stringify(body) : null,
+    credentials: "same-origin",
+    signal: signal ?? null,
+  };
+
+  let response = await send(path, init);
+  if (response.status === 401 && !PATHS_WITHOUT_REFRESH.has(path) && (await refreshSession())) {
+    response = await send(path, init);
   }
 
   if (!response.ok) {

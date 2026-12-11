@@ -1,0 +1,69 @@
+import messages from "@messages/ru.json";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sessionKeys, type AuthUserResponse } from "@/entities/session";
+import { UserMenu } from "./user-menu";
+
+const replace = vi.fn();
+const fetchMock = vi.fn<typeof fetch>();
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePathname: () => "/ru/applicant",
+  useRouter: () => ({ push: vi.fn(), replace, prefetch: vi.fn() }),
+}));
+
+function renderMenu(session: AuthUserResponse | null) {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(sessionKeys.current(), session);
+  render(
+    <NextIntlClientProvider locale="ru" messages={messages}>
+      <QueryClientProvider client={queryClient}>
+        <UserMenu />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+  fetchMock.mockReset();
+  replace.mockReset();
+  vi.unstubAllGlobals();
+});
+
+describe("UserMenu", () => {
+  it("offers to sign in without a session", () => {
+    renderMenu(null);
+
+    expect(screen.getByRole("link", { name: "Войти" }).getAttribute("href")).toBe("/ru/login");
+  });
+
+  it("shows the user and signs out to the login page", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    renderMenu({
+      user: {
+        id: "u1",
+        email: "owner@example.test",
+        full_name: "Асель",
+        role: "applicant",
+        organization_id: "o1",
+        locale: "ru",
+        is_active: true,
+      },
+    });
+
+    expect(screen.getByText("Вы вошли как Асель")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Выйти" }));
+
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith("/ru/login");
+    });
+    expect(fetchMock.mock.calls.map(([url]) => url)).toContain("/api/v1/auth/logout");
+  });
+});

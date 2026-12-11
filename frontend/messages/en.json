@@ -49,6 +49,10 @@
   "widgets": {
     "app-footer": {
       "disclaimer": "A prototype, not an official service of the fund. All companies, applications and figures are synthetic."
+    },
+    "app-header": {
+      "signIn": "Sign in",
+      "signedInAs": "Signed in as {name}"
     }
   },
   "features": {
@@ -104,6 +108,9 @@
           "other": "Other"
         }
       }
+    },
+    "logout": {
+      "submit": "Sign out"
     }
   },
   "pages": {

@@ -139,3 +139,42 @@ describe("apiRequest", () => {
     );
   });
 });
+
+describe("apiRequest session refresh", () => {
+  const unauthenticated = () =>
+    jsonResponse({ error: { code: "auth.unauthenticated", message: "x" } }, { status: 401 });
+
+  it("refreshes the session once and repeats the request", async () => {
+    fetchMock
+      .mockResolvedValueOnce(unauthenticated())
+      .mockResolvedValueOnce(jsonResponse({ user: "renewed" }))
+      .mockResolvedValueOnce(jsonResponse({ status: "ok" }));
+
+    await expect(apiRequest("/health", { schema: healthSchema })).resolves.toEqual({
+      status: "ok",
+    });
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/health",
+      "/api/v1/auth/refresh",
+      "/api/v1/health",
+    ]);
+  });
+
+  it("reports the original 401 when the refresh fails", async () => {
+    fetchMock.mockResolvedValueOnce(unauthenticated()).mockResolvedValueOnce(unauthenticated());
+
+    const error = await captureError(apiRequest("/health", { schema: healthSchema }));
+
+    expect(error.code).toBe("auth.unauthenticated");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not refresh for the sign-in request itself", async () => {
+    fetchMock.mockResolvedValueOnce(unauthenticated());
+
+    const error = await captureError(apiRequest("/auth/login", { schema: healthSchema }));
+
+    expect(error.status).toBe(401);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

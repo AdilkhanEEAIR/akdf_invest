@@ -6,14 +6,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LoginForm } from "./login-form";
 
 const push = vi.fn();
+const replace = vi.fn();
+let searchString = "";
 const fetchMock = vi.fn<typeof fetch>();
 
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePathname: () => "/ru/login",
+  useSearchParams: () => new URLSearchParams(searchString),
   useRouter: () => ({
     push,
-    replace: vi.fn(),
+    replace,
     prefetch: vi.fn(),
     back: vi.fn(),
     forward: vi.fn(),
@@ -37,13 +40,57 @@ function fill(email: string, password: string) {
   fireEvent.click(screen.getByRole("button", { name: "Войти" }));
 }
 
+function jsonResponse(body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+const signedInUser = {
+  id: "u1",
+  email: "owner@example.test",
+  full_name: "Асель",
+  role: "applicant",
+  organization_id: "o1",
+  locale: "ru",
+  is_active: true,
+};
+
+function urlOf(input: RequestInfo | URL | undefined): string {
+  if (input === undefined) {
+    return "";
+  }
+  if (typeof input === "string") {
+    return input;
+  }
+  return input instanceof URL ? input.href : input.url;
+}
+
+function answerLogin(response: () => Response) {
+  fetchMock.mockImplementation((input) =>
+    Promise.resolve(
+      urlOf(input).endsWith("/auth/login")
+        ? response()
+        : jsonResponse({ error: { code: "auth.unauthenticated", message: "x" } }, 401),
+    ),
+  );
+}
+
+function loginCalls() {
+  return fetchMock.mock.calls.filter(([url]) => urlOf(url).endsWith("/auth/login"));
+}
+
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
+  answerLogin(() => jsonResponse({ user: signedInUser }, 200));
+  searchString = "";
 });
 
 afterEach(() => {
   fetchMock.mockReset();
   push.mockReset();
+  replace.mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -55,15 +102,12 @@ describe("LoginForm", () => {
 
     expect(await screen.findByText("Введите email в формате name@example.com")).toBeTruthy();
     expect(screen.getByText("Заполните поле")).toBeTruthy();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(loginCalls()).toHaveLength(0);
   });
 
   it("shows one general message for wrong credentials", async () => {
-    fetchMock.mockResolvedValue(
-      new Response(
-        JSON.stringify({ error: { code: "auth.invalid_credentials", message: "Invalid" } }),
-        { status: 401, headers: { "Content-Type": "application/json" } },
-      ),
+    answerLogin(() =>
+      jsonResponse({ error: { code: "auth.invalid_credentials", message: "Invalid" } }, 401),
     );
     renderForm();
 
@@ -73,29 +117,34 @@ describe("LoginForm", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("signs in and leaves the page", async () => {
-    fetchMock.mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          user: {
-            id: "u1",
-            email: "owner@example.test",
-            full_name: "Асель",
-            role: "applicant",
-            organization_id: "o1",
-            locale: "ru",
-            is_active: true,
-          },
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      ),
-    );
+  it("signs in and goes back to the requested page", async () => {
+    searchString = "next=%2Fapplicant";
+    renderForm();
+
+    fill("owner@example.test", "correct-horse-battery");
+
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith("/ru/applicant");
+    });
+  });
+
+  it("ignores an external return address", async () => {
+    searchString = "next=https%3A%2F%2Fevil.example";
     renderForm();
 
     fill("owner@example.test", "correct-horse-battery");
 
     await waitFor(() => {
       expect(push).toHaveBeenCalledWith("/ru");
+    });
+  });
+
+  it("leaves the page right away when the session is still alive", async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({ user: signedInUser }, 200)));
+    renderForm();
+
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith("/ru");
     });
   });
 });

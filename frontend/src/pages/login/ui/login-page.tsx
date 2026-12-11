@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 import { LoginForm } from "@/features/auth";
 import { Link } from "@/shared/i18n";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui";
@@ -16,7 +17,9 @@ export function LoginPage() {
           <CardDescription>{t("description")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <LoginForm />
+          <Suspense>
+            <LoginForm />
+          </Suspense>
         </CardContent>
       </Card>
       <p className="text-center text-sm text-muted-foreground">

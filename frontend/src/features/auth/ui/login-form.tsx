@@ -3,10 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { loginRequest, sessionKeys } from "@/entities/session";
+import { loginRequest, safeNextPath, sessionKeys, useCurrentSession } from "@/entities/session";
 import { useRouter } from "@/shared/i18n";
 import { Button, FormError, FormField, Input, fieldA11yProps, useErrorMessage } from "@/shared/ui";
 import { EMAIL_PATTERN } from "../model/validation";
@@ -17,6 +18,15 @@ export function LoginForm() {
   const errorMessage = useErrorMessage();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const nextPath = safeNextPath(searchParams?.get("next")) ?? "/";
+  const { data: currentSession } = useCurrentSession();
+
+  useEffect(() => {
+    if (currentSession) {
+      router.replace(nextPath);
+    }
+  }, [currentSession, nextPath, router]);
 
   const schema = useMemo(
     () =>
@@ -37,7 +47,7 @@ export function LoginForm() {
     mutationFn: loginRequest,
     onSuccess: (session) => {
       queryClient.setQueryData(sessionKeys.current(), session);
-      router.push("/");
+      router.push(nextPath);
     },
   });
 

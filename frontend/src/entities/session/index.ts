@@ -6,6 +6,7 @@ export {
   sessionKeys,
   useCurrentSession,
 } from "./api/session-api";
+export { safeNextPath } from "./model/next-path";
 export { roleHomePath } from "./model/role-home";
 export {
   authUserResponseSchema,
