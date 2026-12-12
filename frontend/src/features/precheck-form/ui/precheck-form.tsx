@@ -1,0 +1,163 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo } from "react";
+import { useForm, type FieldPath } from "react-hook-form";
+import type { EvaluationResult } from "@/entities/rule-evaluation";
+import { localizedName, useSectors } from "@/entities/reference";
+import { isApiError } from "@/shared/api";
+import { countryName } from "@/shared/lib";
+import {
+  Button,
+  FormError,
+  FormField,
+  Input,
+  NativeSelect,
+  fieldA11yProps,
+  useErrorMessage,
+} from "@/shared/ui";
+import { precheckRequest } from "../api/precheck-api";
+import {
+  countryCodes,
+  createPrecheckSchema,
+  financingTypes,
+  type PrecheckValues,
+} from "../model/precheck-schema";
+
+type FieldName = FieldPath<PrecheckValues>;
+
+const numberFields = [
+  { name: "total_project_cost", label: "totalProjectCost", min: 1000 },
+  { name: "requested_amount", label: "requestedAmount", min: 1 },
+  { name: "investment_term_months", label: "investmentTermMonths", min: 1 },
+] as const;
+
+const fieldNames: readonly string[] = [
+  "country_code",
+  "sector_id",
+  "financing_type",
+  ...numberFields.map((field) => field.name),
+  "has_prohibited_activity",
+];
+
+function isFieldName(name: string): name is FieldName {
+  return fieldNames.includes(name);
+}
+
+interface PrecheckFormProps {
+  onResult: (result: EvaluationResult) => void;
+}
+
+export function PrecheckForm({ onResult }: PrecheckFormProps) {
+  const t = useTranslations("features.precheck-form");
+  const locale = useLocale();
+  const errorMessage = useErrorMessage();
+  const sectors = useSectors();
+
+  const schema = useMemo(() => createPrecheckSchema((key) => t(`validation.${key}`)), [t]);
+  const form = useForm<PrecheckValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      country_code: "KG",
+      sector_id: "",
+      financing_type: "equity",
+      has_prohibited_activity: false,
+    },
+  });
+
+  const precheck = useMutation({
+    mutationFn: (values: PrecheckValues) => precheckRequest(values, locale),
+    onSuccess: onResult,
+    onError: (error) => {
+      const details = isApiError(error) ? error.details : [];
+      for (const detail of details) {
+        if (isFieldName(detail.field)) {
+          form.setError(detail.field, { message: t("validation.unknown") });
+        }
+      }
+    },
+  });
+
+  const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
+  const activeSectors = (sectors.data ?? []).filter((sector) => sector.is_active);
+
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        void form.handleSubmit((values) => {
+          precheck.mutate(values);
+        })(event);
+      }}
+    >
+      <FormError message={precheck.error ? errorMessage(precheck.error) : undefined} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField id="country_code" label={t("country")}>
+          <NativeSelect id="country_code" {...form.register("country_code")}>
+            {countryCodes.map((code) => (
+              <option key={code} value={code}>
+                {countryName(code, locale)}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField id="sector_id" label={t("sector")} error={errorOf("sector_id")}>
+          <NativeSelect
+            {...fieldA11yProps("sector_id", errorOf("sector_id"))}
+            disabled={sectors.isPending}
+            {...form.register("sector_id")}
+          >
+            <option value="">{t("chooseSector")}</option>
+            {activeSectors.map((sector) => (
+              <option key={sector.id} value={sector.id}>
+                {localizedName(sector, locale)}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField id="financing_type" label={t("financingType")}>
+          <NativeSelect id="financing_type" {...form.register("financing_type")}>
+            {financingTypes.map((type) => (
+              <option key={type} value={type}>
+                {t(`financingTypes.${type}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        {numberFields.map((field) => (
+          <FormField
+            key={field.name}
+            id={field.name}
+            label={t(field.label)}
+            error={errorOf(field.name)}
+          >
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={field.min}
+              {...fieldA11yProps(field.name, errorOf(field.name))}
+              {...form.register(field.name, { valueAsNumber: true })}
+            />
+          </FormField>
+        ))}
+      </div>
+      <div className="flex items-start gap-3 rounded-lg border p-4">
+        <input
+          id="has_prohibited_activity"
+          type="checkbox"
+          className="mt-1 size-4"
+          {...form.register("has_prohibited_activity")}
+        />
+        <label htmlFor="has_prohibited_activity" className="text-sm">
+          {t("prohibitedActivity")}
+        </label>
+      </div>
+      <Button type="submit" className="self-start" disabled={precheck.isPending}>
+        {precheck.isPending ? t("submitting") : t("submit")}
+      </Button>
+    </form>
+  );
+}

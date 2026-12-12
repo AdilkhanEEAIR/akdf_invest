@@ -1,0 +1,88 @@
+import messages from "@messages/ru.json";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, within } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { describe, expect, it } from "vitest";
+import { referenceKeys } from "@/entities/reference";
+import type { EvaluationResult } from "@/entities/rule-evaluation";
+import { RuleResults } from "./rule-results";
+
+const evaluation: EvaluationResult = {
+  overall: "not_eligible",
+  results: [
+    {
+      code: "R-002",
+      status: "pass",
+      severity: "blocking",
+      actual: "equity",
+      threshold: ["equity"],
+      unit: "code",
+      explanation: "Запрошено участие фонда в капитале",
+    },
+    {
+      code: "R-003",
+      status: "fail",
+      severity: "blocking",
+      actual: 60,
+      threshold: 49,
+      unit: "percent",
+      explanation: "Доля фонда 60% превышает предел 49% от стоимости проекта",
+    },
+    {
+      code: "R-006",
+      status: "fail",
+      severity: "warning",
+      actual: "trade",
+      threshold: ["energy"],
+      unit: "code",
+      explanation: "Отрасль проекта не входит в приоритетные",
+    },
+  ],
+};
+
+function renderResults() {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(referenceKeys.sectors, [
+    {
+      id: "s1",
+      code: "energy",
+      name_ru: "Энергетика",
+      name_ky: "Энергетика",
+      name_en: "Energy",
+      is_active: true,
+      is_priority: true,
+    },
+  ]);
+  render(
+    <NextIntlClientProvider locale="ru" messages={messages}>
+      <QueryClientProvider client={queryClient}>
+        <RuleResults evaluation={evaluation} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
+
+describe("RuleResults", () => {
+  it("shows the overall result and every rule with its explanation", () => {
+    renderResults();
+
+    expect(screen.getByRole("status").textContent).toBe("Проект не подходит под условия фонда");
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+    const share = within(items[1] ?? document.body);
+    expect(share.getByText("Доля фонда")).toBeTruthy();
+    expect(share.getByText("Не выполнено").className).toContain("bg-red-100");
+    expect(share.getByText("60%")).toBeTruthy();
+    expect(share.getByText("49%")).toBeTruthy();
+  });
+
+  it("names codes and marks a warning separately from a failure", () => {
+    renderResults();
+
+    const [financing, , sector] = screen.getAllByRole("listitem");
+    expect(within(financing ?? document.body).getAllByText("участие в капитале")).toHaveLength(2);
+    const sectorItem = within(sector ?? document.body);
+    expect(sectorItem.getByText("Замечание").className).toContain("bg-amber-100");
+    expect(sectorItem.getByText("Энергетика")).toBeTruthy();
+  });
+});

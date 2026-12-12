@@ -72,6 +72,35 @@
     },
     "fund-conditions": {
       "title": "Fund conditions"
+    },
+    "rule-results": {
+      "title": "Check result",
+      "overall": {
+        "eligible": "The project meets the fund's conditions",
+        "eligible_with_warnings": "The project qualifies, with remarks",
+        "not_eligible": "The project does not meet the fund's conditions"
+      },
+      "status": {
+        "pass": "Met",
+        "fail": "Not met",
+        "warning": "Remark",
+        "not_applicable": "No data"
+      },
+      "actual": "Actual",
+      "threshold": "Condition",
+      "rules": {
+        "R-001": "Country of registration",
+        "R-002": "Financing type",
+        "R-003": "Fund share",
+        "R-004": "Investment term",
+        "R-005": "Prohibited activities",
+        "R-006": "Priority sector"
+      },
+      "codes": {
+        "equity": "equity participation",
+        "loan": "loan",
+        "grant": "grant"
+      }
     }
   },
   "features": {
@@ -130,13 +159,37 @@
     },
     "logout": {
       "submit": "Sign out"
+    },
+    "precheck-form": {
+      "country": "Company country of registration",
+      "sector": "Project sector",
+      "chooseSector": "Choose a sector",
+      "financingType": "Financing type",
+      "financingTypes": {
+        "equity": "Equity participation",
+        "loan": "Loan",
+        "grant": "Grant"
+      },
+      "totalProjectCost": "Total project cost, USD",
+      "requestedAmount": "Requested amount, USD",
+      "investmentTermMonths": "Investment term, months",
+      "prohibitedActivity": "The project involves defense or dual-use products, gambling, forced or child labor, or political parties",
+      "submit": "Check",
+      "submitting": "Checking…",
+      "validation": {
+        "required": "Fill in the field",
+        "number": "Enter a whole number",
+        "minCost": "At least 1,000",
+        "range": "The value is out of range",
+        "greaterThanTotal": "Must not exceed the total project cost",
+        "unknown": "Value not found, choose another one"
+      }
     }
   },
   "pages": {
     "home": {
       "title": "AKDF Invest",
       "lead": "A platform for a development fund: a company submits an application, the system checks it against the fund's rules and prepares a full picture of the project for the analyst. A person always makes the decision.",
-      "howItWorksLink": "How it works",
       "howItWorksTitle": "How it works",
       "steps": {
         "application": {
@@ -157,7 +210,8 @@
         }
       },
       "disclaimer": "A prototype, not an official service of the fund.",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "checkProject": "Check a project"
     },
     "login": {
       "title": "Sign in",
@@ -190,6 +244,12 @@
       "title": "Users",
       "emptyTitle": "User management comes later",
       "emptyDescription": "For now fund staff are created with the create-user command on the server."
+    },
+    "precheck": {
+      "title": "Preliminary check",
+      "lead": "Answer a few questions to see whether the project meets the fund's conditions. No registration needed.",
+      "notSaved": "The check data is not stored anywhere. A person makes the final decision on an application.",
+      "apply": "Apply"
     }
   }
 }

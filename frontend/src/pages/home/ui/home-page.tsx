@@ -1,5 +1,4 @@
 import { useTranslations } from "next-intl";
-import NextLink from "next/link";
 import { Link } from "@/shared/i18n";
 import { Button, Card, CardDescription, CardHeader, CardTitle } from "@/shared/ui";
 import { FundConditionsBlock } from "@/widgets/fund-conditions";
@@ -16,7 +15,7 @@ export function HomePage() {
         <p className="max-w-2xl text-lg text-muted-foreground">{t("lead")}</p>
         <div className="flex flex-wrap gap-3">
           <Button asChild>
-            <NextLink href="#how-it-works">{t("howItWorksLink")}</NextLink>
+            <Link href="/precheck">{t("checkProject")}</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/login">{t("signIn")}</Link>
