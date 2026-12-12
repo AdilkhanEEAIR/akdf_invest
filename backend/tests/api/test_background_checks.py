@@ -78,7 +78,8 @@ def test_submission_answers_at_once_and_the_job_finishes_the_check(
 
 
 @pytest.fixture
-def daily_worker(app: FastAPI) -> Worker:
+def daily_worker(app: FastAPI, client: TestClient) -> Worker:
+    assert client.app is app
     worker: Worker = app.state.worker
     return Worker(
         worker.session_factory,
