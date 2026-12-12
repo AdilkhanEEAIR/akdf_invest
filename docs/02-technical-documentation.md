@@ -566,6 +566,8 @@ export default AnalystPipelinePage;
 | `document.limit_reached` | 409 | Файл этого вида уже загружен или достигнут предел количества |
 | `rate_limit.exceeded` | 429 | Превышена частота запросов |
 | `ai.unavailable` | 503 | Все провайдеры цепочки отказали |
+| `risk.model_missing` | 409 или 404 | Активной модели риска нет |
+| `risk.input_missing` | 409 | В заявке не хватает данных для признаков модели риска |
 | `ai.input_missing` | 409 | Ни один выбранный вид анализа нельзя запустить: нет извлечённого текста бизнес-плана, для сверки нет результата извлечения |
 | `report.not_ready` | 409 | Файл отчёта ещё формируется |
 | `internal.error` | 500 | Необработанная ошибка |
@@ -1149,8 +1151,9 @@ erDiagram
 | GET | `/applications/{id}/ai-analysis` | analyst, board, admin | | `{items: [{kind, status, result?, provider?, model?, error_code?, updated_at}]}`, текущие строки по видам в порядке `extraction`, `classification`, `comparison`, `summary` | `resource.not_found` |
 | POST | `/applications/{id}/ai-analysis/run` | analyst | `{kinds?: [...]}`, пустой список означает все виды | 202 `{job_ids}` | `application.invalid_transition` для черновика и отозванной заявки, `ai.input_missing` |
 | GET | `/applications/{id}/comparison` | analyst, board, admin | | `{status, rows: [ComparisonRow], tolerance_percent, explanations_available, error_code}`. `status`: `not_started`, если сверки ещё не было, иначе статус текущей строки анализа. Строки прежнего результата отдаются и во время перезапуска | `resource.not_found` |
-| GET | `/applications/{id}/risk-score` | analyst, board, admin | | `RiskScore` или 404 | `resource.not_found` |
-| POST | `/applications/{id}/risk-score` | analyst | | 202 `{job_id}` | |
+| GET | `/applications/{id}/risk-score` | analyst, board, admin | | `RiskScore`: `{id, application_id, score, band, base_value, contributions: [{feature, value, contribution}], features, model_version, created_at}` или 404 | `resource.not_found` |
+| POST | `/applications/{id}/risk-score` | analyst | | 202 `{job_id}` | `application.invalid_transition` для черновика и отозванной заявки, `risk.model_missing`, `risk.input_missing` |
+| GET | `/risk-model` | analyst, board, admin | | Карточка активной модели: `{version, algorithm, metrics, feature_names, dataset_meta, limitations, created_at}` | `risk.model_missing` (404) |
 | GET | `/scoring/model` | analyst, admin | | карточка активной модели | `resource.not_found` |
 | GET | `/applications/{id}/reports` | analyst, board, admin | | `{items: [GeneratedReport]}` | |
 | POST | `/applications/{id}/reports` | analyst | `{kind, locale?}` | 202 `{report_id, job_id}` | |
@@ -1348,7 +1351,7 @@ stateDiagram-v2
 | `ai.classify` | `ai` | Функция AI-4 | 5 | `ai.classification:{application_id}:{input_hash}` |
 | `ai.compare` | `ai` | Функция AI-2 | 5 | `ai.comparison:{application_id}:{input_hash}` |
 | `ai.summarize` | `ai` | Функция AI-3 | 5 | `ai.summary:{application_id}:{input_hash}` |
-| `scoring.score_application` | `scoring` | Считает оценку риска | 3 | `score:{application_id}:{features_hash}:{model_version}` |
+| `scoring.score_application` | `scoring` | Считает оценку риска | 3 | `score:{application_id}:{features_hash}:{model_version}`, ручной пересчёт добавляет `:run<N>` |
 | `report.generate` | `reports` | Формирует файл отчёта | 3 | `report:{report_id}` |
 | `deadline.check` | `applications` | Создаёт уведомления о близком сроке | 1 | `deadline:{дата}` |
 
@@ -1743,6 +1746,8 @@ sequenceDiagram
 | `band` | `low` при `score < 0.33`, `medium` при `score < 0.66`, иначе `high` |
 
 Расчёт ведёт `scoring/service.py:score_application`. Данные берутся из заявки через `applications.public.application_facts`, дата регистрации и число сотрудников из снимка компании на момент подачи, приоритетные отрасли из активного профиля фонда. Если активной модели нет, расчёт останавливается с кодом `risk.model_missing`, если в заявке не хватает данных для признаков, с кодом `risk.input_missing`. Загруженная модель кэшируется в процессе по пути и контрольной сумме.
+
+Задачу оценки ставит подписчик события `PrescreeningCompleted` (`scoring/jobs.py`). Если модели нет или данных не хватает, задача не ставится. Отсутствие модели, нехватка данных и неверная контрольная сумма файла завершают задачу без повторов с кодами `risk.model_missing`, `risk.input_missing`, `risk.model_integrity`.
 
 Положительный вклад повышает риск, отрицательный снижает. Тест проверяет, что `sigmoid(base_value + сумма вкладов)` совпадает со `score` с точностью до 1e-9. В интерфейсе рядом с оценкой всегда показан текст: оценка получена моделью, обученной на синтетических данных, это подсказка, а не вердикт.
 

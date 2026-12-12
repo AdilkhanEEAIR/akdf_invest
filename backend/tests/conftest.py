@@ -28,6 +28,7 @@ def settings(tmp_path: Path) -> Settings:
         cookie_secure=False,
         allowed_origins="http://localhost:3000",
         storage_dir=tmp_path / "storage",
+        models_dir=tmp_path / "models",
         worker_mode="off",
         llm_mode="stub",
         llm_config_path=BACKEND_DIR / "config" / "llm.toml",

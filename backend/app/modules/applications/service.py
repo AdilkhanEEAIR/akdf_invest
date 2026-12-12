@@ -308,6 +308,7 @@ def submit(
     notify_event(session, application, NotificationType.SUBMITTED)
     notify_event(session, application, NotificationType.READY_FOR_REVIEW)
     events.publish(session, events.ApplicationSubmitted(application.id))
+    events.publish(session, events.PrescreeningCompleted(application.id))
     session.commit()
     return application
 

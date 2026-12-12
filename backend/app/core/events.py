@@ -11,6 +11,11 @@ class ApplicationSubmitted:
 
 
 @dataclass(frozen=True)
+class PrescreeningCompleted:
+    application_id: UUID
+
+
+@dataclass(frozen=True)
 class DocumentTextExtracted:
     application_id: UUID
     document_id: UUID

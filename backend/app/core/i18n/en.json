@@ -39,5 +39,8 @@
   "errors.document.type_not_allowed": "This file type is not accepted: check the document kind and format",
   "errors.document.too_large": "The file is larger than allowed",
   "errors.document.limit_reached": "A file of this kind is already uploaded: delete it to upload a new one",
-  "errors.ai.input_missing": "Nothing to analyse yet: the business plan text must be extracted, and comparison needs finished indicator extraction"
+  "errors.ai.input_missing": "Nothing to analyse yet: the business plan text must be extracted, and comparison needs finished indicator extraction",
+  "errors.risk.model_missing": "The risk model is not trained yet. Run the train-risk-model command",
+  "errors.risk.input_missing": "The application lacks data for the risk score",
+  "errors.risk.model_integrity": "The risk model file failed the checksum check"
 }

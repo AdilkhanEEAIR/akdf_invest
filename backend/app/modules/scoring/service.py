@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.modules.applications.public import ApplicationFacts, application_facts
 from app.modules.rules.public import active_profile
 from app.modules.scoring.explain import explain, load_pipeline
-from app.modules.scoring.features import FeatureInput, build_features
+from app.modules.scoring.features import FeatureInput, Features, build_features
 from app.modules.scoring.models import RiskModel, RiskScore
 
 
@@ -63,10 +63,7 @@ def feature_input(facts: ApplicationFacts, priority: set[str]) -> FeatureInput |
     )
 
 
-def score_application(session: Session, application_id: UUID, models_dir: Path) -> RiskScore:
-    model = active_model(session)
-    if model is None:
-        raise ScoringUnavailableError("risk.model_missing")
+def application_features(session: Session, application_id: UUID) -> Features:
     facts = application_facts(session, application_id)
     if facts is None:
         raise ScoringUnavailableError("resource.not_found")
@@ -74,8 +71,15 @@ def score_application(session: Session, application_id: UUID, models_dir: Path) 
     data = feature_input(facts, set(priority) if isinstance(priority, list) else set())
     if data is None:
         raise ScoringUnavailableError("risk.input_missing")
+    return build_features(data)
+
+
+def score_application(session: Session, application_id: UUID, models_dir: Path) -> RiskScore:
+    model = active_model(session)
+    if model is None:
+        raise ScoringUnavailableError("risk.model_missing")
+    features = application_features(session, application_id)
     pipeline = load_pipeline(models_dir / model.artifact_path, model.artifact_sha256)
-    features = build_features(data)
     explanation = explain(pipeline, features)
     score = RiskScore(
         application_id=application_id,
