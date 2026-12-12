@@ -400,6 +400,41 @@
         "projected_annual_revenue": "Projected annual revenue",
         "payback_months": "Payback, months"
       }
+    },
+    "risk-score-panel": {
+      "title": "Risk score",
+      "disclaimer": "The score comes from a model trained on synthetic data. It is a hint for the analyst, not a verdict.",
+      "probability": "Probability of a problem outcome",
+      "bands": {
+        "low": "Low risk",
+        "medium": "Medium risk",
+        "high": "High risk"
+      },
+      "contributionsTitle": "Feature contributions",
+      "contributionsHint": "Red bars raise the risk, green bars lower it. The contributions plus the base value give the score.",
+      "raises": "raises by",
+      "lowers": "lowers by",
+      "yes": "yes",
+      "no": "no",
+      "modelLine": "Model {version}, base value {base} in logits, ROC-AUC {auc}",
+      "noModel": "The risk model is not trained yet",
+      "trainHint": "Train the model with the command:",
+      "noScore": "There is no risk score yet. It appears after the automatic check of the application",
+      "features": {
+        "fund_share": "Fund share",
+        "log_requested_amount": "Requested amount (log)",
+        "investment_term_months": "Investment term, months",
+        "payback_to_term_ratio": "Payback to term",
+        "company_age_years": "Company age, years",
+        "log_employees_count": "Employees (log)",
+        "revenue_to_cost_ratio": "Revenue to project cost",
+        "projected_margin": "Projected margin",
+        "revenue_growth_ratio": "Revenue growth",
+        "own_contribution_share": "Own contribution share",
+        "log_cost_per_job": "Cost per job (log)",
+        "is_priority_sector": "Priority sector",
+        "sector": "Sector"
+      }
     }
   },
   "features": {
@@ -776,6 +811,11 @@
       "runAll": "Run analysis again",
       "retry": "Retry",
       "starting": "Starting…"
+    },
+    "risk-score-recalculate": {
+      "recalculate": "Recalculate score",
+      "running": "Recalculating…",
+      "failed": "Recalculation failed. Try again"
     }
   },
   "pages": {
@@ -880,7 +920,8 @@
         "rules": "Rule check",
         "comments": "Comments",
         "history": "History",
-        "ai": "AI analysis"
+        "ai": "AI analysis",
+        "risk": "Risk score"
       },
       "noEvaluation": "The rule check has not run yet",
       "noComments": "No comments yet",

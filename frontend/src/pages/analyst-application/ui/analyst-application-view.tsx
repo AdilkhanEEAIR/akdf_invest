@@ -22,10 +22,20 @@ import {
   ApplicationSummary,
 } from "@/widgets/application-card";
 import { AiAnalysisPanel } from "@/widgets/ai-analysis-panel";
+import { RiskScorePanel } from "@/widgets/risk-score-panel";
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
 
-const analystTabs = ["summary", "form", "documents", "ai", "rules", "comments", "history"] as const;
+const analystTabs = [
+  "summary",
+  "form",
+  "documents",
+  "ai",
+  "rules",
+  "risk",
+  "comments",
+  "history",
+] as const;
 type AnalystTab = (typeof analystTabs)[number];
 
 function isAnalystTab(value: string | null | undefined): value is AnalystTab {
@@ -95,6 +105,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
     ) : (
       <EmptyState title={t("noEvaluation")} />
     ),
+    risk: <RiskScorePanel applicationId={data.id} canRecalculate />,
     comments: (
       <div className="flex flex-col gap-4">
         {comments.data && comments.data.length > 0 ? (
