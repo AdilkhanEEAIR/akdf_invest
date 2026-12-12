@@ -508,7 +508,7 @@ export default AnalystPipelinePage;
 |---|---|---|---|
 | `ApplicationSubmitted` | `applications` | `ai` | Ставит задачи анализа, если текст бизнес-плана уже извлечён |
 | `PrescreeningCompleted` | `applications` | `scoring` | Ставит задачу оценки риска |
-| `ApplicationApproved` | `applications` | `portfolio` | Создаёт проект портфеля |
+| `ApplicationApproved` | `applications` | `portfolio` | Создаёт проект портфеля: сумма и доля из решения, название, отрасль, регион и рабочие места из заявки, дата инвестиции равна дате решения, плановый выход через срок инвестиций. Повторное событие проект не дублирует. Миграция 0021 создаёт проекты для заявок, одобренных раньше |
 | `ApplicationWithdrawn` | `applications` | `core/jobs` | Отменяет незавершённые задачи заявки |
 | `DocumentTextExtracted` | `documents` | `ai` | Ставит задачи анализа, если заявка уже подана |
 

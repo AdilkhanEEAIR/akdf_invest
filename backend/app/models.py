@@ -6,6 +6,7 @@ from app.modules.audit.models import AuditLog
 from app.modules.auth.models import RefreshToken
 from app.modules.documents.models import Document, DocumentText
 from app.modules.organizations.models import Organization
+from app.modules.portfolio.models import PortfolioMetric, PortfolioProject
 from app.modules.reports.models import GeneratedReport
 from app.modules.rules.models import FundProfile, Region, RuleEvaluation, Sector
 from app.modules.scoring.models import RiskModel
@@ -24,6 +25,8 @@ __all__ = [
     "Job",
     "LLMCall",
     "Organization",
+    "PortfolioMetric",
+    "PortfolioProject",
     "RefreshToken",
     "Region",
     "RiskModel",

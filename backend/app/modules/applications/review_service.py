@@ -2,7 +2,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from app.core import clock
+from app.core import clock, events
 from app.core.errors import AppError
 from app.modules.applications.info_service import assign_if_free
 from app.modules.applications.models import (
@@ -187,6 +187,9 @@ def make_decision(
         application,
         NotificationType.APPROVED if approved else NotificationType.REJECTED,
     )
+    if approved:
+        session.flush()
+        events.publish(session, events.ApplicationApproved(application.id))
     record(
         session,
         audit_actor(user),
