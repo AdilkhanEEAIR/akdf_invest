@@ -3,9 +3,11 @@
 import { useLocale, useTranslations } from "next-intl";
 import { openStatuses, StatusBadge, useApplication } from "@/entities/application";
 import { DecisionView, useDecision } from "@/entities/decision";
+import { DocumentList, useDocuments } from "@/entities/document";
 import { localizedName, useSectors } from "@/entities/reference";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { WithdrawApplication } from "@/features/application-withdraw";
+import { DocumentUploader } from "@/features/document-upload";
 import { ApplicantInfoResponse } from "@/features/info-request";
 import { Link } from "@/shared/i18n";
 import { Button, ErrorState, LoadingState } from "@/shared/ui";
@@ -18,6 +20,7 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
   const application = useApplication(applicationId);
   const evaluation = useLatestEvaluation(applicationId, locale);
   const sectors = useSectors();
+  const documents = useDocuments(applicationId);
   const decided =
     application.data?.status === "approved" || application.data?.status === "rejected";
   const decision = useDecision(applicationId, decided);
@@ -94,6 +97,19 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
           </div>
         ))}
       </dl>
+
+      {data.status === "draft" ? null : (
+        <section aria-labelledby="documents-title" className="flex flex-col gap-3">
+          <h2 id="documents-title" className="text-lg font-semibold">
+            {t("documents")}
+          </h2>
+          {data.status === "info_requested" ? (
+            <DocumentUploader applicationId={data.id} />
+          ) : (
+            <DocumentList documents={documents.data ?? []} />
+          )}
+        </section>
+      )}
 
       <StatusTimeline applicationId={data.id} />
 

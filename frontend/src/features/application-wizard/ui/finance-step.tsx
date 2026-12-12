@@ -97,13 +97,15 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
   });
 
   const submit = (values: FinanceValues) => {
-    saver.save({ ...toFinanceChanges(values), current_step: "review" }).catch((error: unknown) => {
-      for (const detail of isApiError(error) ? error.details : []) {
-        if (isFieldName(detail.field)) {
-          form.setError(detail.field, { message: t("validation.server") });
+    saver
+      .save({ ...toFinanceChanges(values), current_step: "documents" })
+      .catch((error: unknown) => {
+        for (const detail of isApiError(error) ? error.details : []) {
+          if (isFieldName(detail.field)) {
+            form.setError(detail.field, { message: t("validation.server") });
+          }
         }
-      }
-    });
+      });
   };
 
   const numberInput = (name: (typeof moneyFields)[number] | (typeof indicatorFields)[number]) => (

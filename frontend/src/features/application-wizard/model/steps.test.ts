@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { activeSteps, nextStep, previousStep, stepIndex, toActiveStep } from "./steps";
+import { activeSteps, nextStep, previousStep, stepIndex } from "./steps";
 
 describe("wizard steps", () => {
-  it("skips the documents step until uploads exist", () => {
-    expect(activeSteps).toEqual(["company", "project", "finance", "review"]);
-    expect(toActiveStep("documents")).toBe("review");
-    expect(nextStep("finance")).toBe("review");
+  it("goes through the documents step before the review", () => {
+    expect(activeSteps).toEqual(["company", "project", "finance", "documents", "review"]);
+    expect(nextStep("finance")).toBe("documents");
+    expect(nextStep("documents")).toBe("review");
   });
 
   it("knows the neighbours of every step", () => {
     expect(stepIndex("company")).toBe(0);
     expect(previousStep("company")).toBeNull();
-    expect(previousStep("review")).toBe("finance");
+    expect(previousStep("review")).toBe("documents");
     expect(nextStep("review")).toBeNull();
   });
 });

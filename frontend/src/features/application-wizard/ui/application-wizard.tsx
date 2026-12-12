@@ -6,7 +6,7 @@ import { useApplication, type Application } from "@/entities/application";
 import type { EvaluationResult } from "@/entities/rule-evaluation";
 import { isApiError } from "@/shared/api";
 import { Button, ErrorState, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
-import { nextStep, previousStep, toActiveStep } from "../model/steps";
+import { nextStep, previousStep } from "../model/steps";
 import { useApplicationSave } from "../model/use-application-save";
 import { FinanceStep } from "./finance-step";
 import { ProjectStep } from "./project-step";
@@ -18,12 +18,14 @@ import { StepIndicator } from "./step-indicator";
 interface ApplicationWizardProps {
   applicationId: string;
   companyStep: (onDone: () => void) => ReactNode;
+  documentsStep: ReactNode;
   renderRuleResults: (evaluation: EvaluationResult) => ReactNode;
 }
 
 export function ApplicationWizard({
   applicationId,
   companyStep,
+  documentsStep,
   renderRuleResults,
 }: ApplicationWizardProps) {
   const application = useApplication(applicationId);
@@ -48,6 +50,7 @@ export function ApplicationWizard({
     <WizardBody
       application={application.data}
       companyStep={companyStep}
+      documentsStep={documentsStep}
       renderRuleResults={renderRuleResults}
     />
   );
@@ -56,14 +59,20 @@ export function ApplicationWizard({
 interface WizardBodyProps {
   application: Application;
   companyStep: (onDone: () => void) => ReactNode;
+  documentsStep: ReactNode;
   renderRuleResults: (evaluation: EvaluationResult) => ReactNode;
 }
 
-function WizardBody({ application, companyStep, renderRuleResults }: WizardBodyProps) {
+function WizardBody({
+  application,
+  companyStep,
+  documentsStep,
+  renderRuleResults,
+}: WizardBodyProps) {
   const t = useTranslations("features.application-wizard");
   const errorMessage = useErrorMessage();
   const { saver, goTo, status, error } = useApplicationSave(application);
-  const step = toActiveStep(application.current_step);
+  const step = application.current_step;
   const next = nextStep(step);
   const previous = previousStep(step);
   const conflict = isApiError(error) && error.code === "application.version_conflict";
@@ -111,6 +120,22 @@ function WizardBody({ application, companyStep, renderRuleResults }: WizardBodyP
           : null}
         {step === "project" ? <ProjectStep application={application} saver={saver} /> : null}
         {step === "finance" ? <FinanceStep application={application} saver={saver} /> : null}
+        {step === "documents" ? (
+          <div className="flex flex-col gap-4">
+            <p className="text-sm text-muted-foreground">{t("documentsLead")}</p>
+            {documentsStep}
+            <Button
+              type="button"
+              className="self-start"
+              disabled={saver.isPending}
+              onClick={() => {
+                goTo("review");
+              }}
+            >
+              {t("documentsNext")}
+            </Button>
+          </div>
+        ) : null}
         {step === "review" ? (
           <ReviewStep
             application={application}

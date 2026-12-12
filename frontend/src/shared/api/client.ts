@@ -40,8 +40,7 @@ function buildHeaders(locale: string | undefined, hasBody: boolean): Headers {
   return headers;
 }
 
-async function readJson(response: Response): Promise<unknown> {
-  const text = await response.text();
+function parseJson(text: string): unknown {
   if (!text) {
     return undefined;
   }
@@ -52,27 +51,42 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-async function toApiError(response: Response): Promise<ApiError> {
-  const parsed = apiErrorBodySchema.safeParse(await readJson(response));
-  const headerRequestId = response.headers.get(REQUEST_ID_HEADER);
+async function readJson(response: Response): Promise<unknown> {
+  return parseJson(await response.text());
+}
 
+function errorFromBody(
+  status: number,
+  statusText: string,
+  body: unknown,
+  headerRequestId: string | null,
+): ApiError {
+  const parsed = apiErrorBodySchema.safeParse(body);
   if (!parsed.success) {
     return new ApiError({
-      status: response.status,
+      status,
       code: "http.error",
-      message: response.statusText || `HTTP ${String(response.status)}`,
+      message: statusText || `HTTP ${String(status)}`,
       requestId: headerRequestId,
     });
   }
-
   const { code, message, details, request_id: requestId } = parsed.data.error;
   return new ApiError({
-    status: response.status,
+    status,
     code,
     message,
     details: details ?? [],
     requestId: requestId ?? headerRequestId,
   });
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  return errorFromBody(
+    response.status,
+    response.statusText,
+    await readJson(response),
+    response.headers.get(REQUEST_ID_HEADER),
+  );
 }
 
 const PATHS_WITHOUT_REFRESH = new Set([
@@ -136,6 +150,71 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>)
       code: "response.invalid",
       message: parsed.error.message,
       requestId: response.headers.get(REQUEST_ID_HEADER),
+    });
+  }
+  return parsed.data;
+}
+
+export interface ApiUploadOptions<T> {
+  schema: z.ZodType<T>;
+  form: FormData;
+  onProgress?: (fraction: number) => void;
+}
+
+interface UploadResponse {
+  status: number;
+  statusText: string;
+  text: string;
+  requestId: string | null;
+}
+
+function sendUpload(path: string, form: FormData, onProgress?: (fraction: number) => void) {
+  return new Promise<UploadResponse>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", `${API_PREFIX}${path}`);
+    request.withCredentials = true;
+    buildHeaders(undefined, false).forEach((value, key) => {
+      request.setRequestHeader(key, value);
+    });
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress?.(event.loaded / event.total);
+      }
+    };
+    request.onload = () => {
+      resolve({
+        status: request.status,
+        statusText: request.statusText,
+        text: request.responseText,
+        requestId: request.getResponseHeader(REQUEST_ID_HEADER),
+      });
+    };
+    request.onerror = () => {
+      reject(
+        new ApiError({ status: 0, code: "network.unavailable", message: "Network unavailable" }),
+      );
+    };
+    request.send(form);
+  });
+}
+
+export async function apiUpload<T>(path: string, options: ApiUploadOptions<T>): Promise<T> {
+  const { schema, form, onProgress } = options;
+  let response = await sendUpload(path, form, onProgress);
+  if (response.status === 401 && (await refreshSession())) {
+    response = await sendUpload(path, form, onProgress);
+  }
+  const body = parseJson(response.text);
+  if (response.status < 200 || response.status >= 300) {
+    throw errorFromBody(response.status, response.statusText, body, response.requestId);
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    throw new ApiError({
+      status: response.status,
+      code: "response.invalid",
+      message: parsed.error.message,
+      requestId: response.requestId,
     });
   }
   return parsed.data;

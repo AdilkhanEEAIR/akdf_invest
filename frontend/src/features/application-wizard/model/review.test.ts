@@ -54,7 +54,7 @@ describe("review helpers", () => {
   it("names the steps that still have problems", () => {
     expect(
       stepsWithProblems(["requested_amount", "consent_accepted", "title", "documents.charter"]),
-    ).toEqual(["project", "finance"]);
+    ).toEqual(["project", "finance", "documents"]);
     expect(stepsWithProblems(["consent_accepted"])).toEqual([]);
   });
 });

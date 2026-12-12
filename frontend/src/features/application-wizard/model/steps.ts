@@ -1,20 +1,11 @@
-import type { WizardStep } from "@/entities/application";
+import { wizardSteps, type WizardStep } from "@/entities/application";
 
-export const activeSteps = [
-  "company",
-  "project",
-  "finance",
-  "review",
-] as const satisfies readonly WizardStep[];
+export const activeSteps = wizardSteps;
 
-export type ActiveStep = (typeof activeSteps)[number];
-
-export function toActiveStep(step: WizardStep): ActiveStep {
-  return step === "documents" ? "review" : step;
-}
+export type ActiveStep = WizardStep;
 
 export function stepIndex(step: WizardStep): number {
-  return activeSteps.indexOf(toActiveStep(step));
+  return activeSteps.indexOf(step);
 }
 
 export function nextStep(step: WizardStep): ActiveStep | null {

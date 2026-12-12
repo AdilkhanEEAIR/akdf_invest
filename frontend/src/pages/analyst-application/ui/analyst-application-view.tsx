@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useApplication } from "@/entities/application";
 import { CommentList, useComments } from "@/entities/comment";
+import { DocumentList, useDocuments } from "@/entities/document";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useCurrentSession } from "@/entities/session";
 import { AssignButton } from "@/features/application-assign";
@@ -23,7 +24,7 @@ import {
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
 
-const analystTabs = ["summary", "form", "rules", "comments", "history"] as const;
+const analystTabs = ["summary", "form", "documents", "rules", "comments", "history"] as const;
 type AnalystTab = (typeof analystTabs)[number];
 
 function isAnalystTab(value: string | null | undefined): value is AnalystTab {
@@ -40,6 +41,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
   const application = useApplication(applicationId);
   const evaluation = useLatestEvaluation(applicationId, locale);
   const comments = useComments(applicationId);
+  const documents = useDocuments(applicationId);
   const [now] = useState(() => new Date());
   const requested = searchParams?.get("tab");
   const tab: AnalystTab = isAnalystTab(requested) ? requested : "summary";
@@ -67,6 +69,12 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
       </div>
     ),
     form: <ApplicationFormData application={data} />,
+    documents:
+      documents.data && documents.data.length > 0 ? (
+        <DocumentList documents={documents.data} />
+      ) : (
+        <EmptyState title={t("noDocuments")} />
+      ),
     rules: evaluation.data ? (
       <RuleResults evaluation={evaluation.data} />
     ) : (

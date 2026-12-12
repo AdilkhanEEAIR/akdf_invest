@@ -130,7 +130,7 @@ describe("FinanceStep", () => {
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
-          current_step: "review",
+          current_step: "documents",
           financing_type: "equity",
           other_financing: 0,
           exit_strategy: "strategic_sale",

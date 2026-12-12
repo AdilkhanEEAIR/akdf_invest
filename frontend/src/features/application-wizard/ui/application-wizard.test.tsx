@@ -122,6 +122,7 @@ function renderWizard() {
               Компания сохранена
             </button>
           )}
+          documentsStep={<p>Загрузчик документов</p>}
           renderRuleResults={(evaluation) => <p>Итог проверки: {evaluation.overall}</p>}
         />
       </QueryClientProvider>
@@ -147,15 +148,15 @@ describe("ApplicationWizard", () => {
     );
     renderWizard();
 
-    expect(await screen.findByText("Шаг 1 из 4")).toBeTruthy();
+    expect(await screen.findByText("Шаг 1 из 5")).toBeTruthy();
     expect(screen.getByText("1. Компания").getAttribute("aria-current")).toBe("step");
     fireEvent.click(screen.getByRole("button", { name: "Компания сохранена" }));
 
-    expect(await screen.findByText("Шаг 2 из 4")).toBeTruthy();
+    expect(await screen.findByText("Шаг 2 из 5")).toBeTruthy();
     expect(lastPatch()).toEqual({ version: 1, current_step: "project" });
     fireEvent.click(screen.getByRole("button", { name: "Назад" }));
 
-    expect(await screen.findByText("Шаг 1 из 4")).toBeTruthy();
+    expect(await screen.findByText("Шаг 1 из 5")).toBeTruthy();
     expect(lastPatch()).toEqual({ version: 2, current_step: "company" });
   });
 
@@ -168,8 +169,8 @@ describe("ApplicationWizard", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "1. Компания" }));
 
-    expect(await screen.findByText("Шаг 1 из 4")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "4. Проверка и отправка" })).toBeNull();
+    expect(await screen.findByText("Шаг 1 из 5")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "5. Проверка и отправка" })).toBeNull();
   });
 
   it("offers to reload the page on a version conflict", async () => {
@@ -210,6 +211,6 @@ describe("ApplicationWizard", () => {
 
     expect(await screen.findByText("Заявка APP-000007 подана")).toBeTruthy();
     expect(screen.getByText("Решение будет принято до 12 февраля 2027 г.")).toBeTruthy();
-    expect(screen.queryByText("Шаг 1 из 4")).toBeNull();
+    expect(screen.queryByText("Шаг 1 из 5")).toBeNull();
   });
 });

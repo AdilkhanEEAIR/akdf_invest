@@ -107,6 +107,21 @@
       "terms": "Amount {amount}, fund share {share}%",
       "rationale": "Rationale",
       "conditions": "Conditions"
+    },
+    "document": {
+      "kinds": {
+        "business_plan": "Business plan",
+        "financial_model": "Financial model",
+        "registration_certificate": "Registration certificate",
+        "charter": "Charter",
+        "other": "Other"
+      },
+      "text": {
+        "pending": "Extracting text",
+        "extracted": "Text extracted",
+        "failed": "Extraction failed",
+        "no_text_layer": "No text layer"
+      }
     }
   },
   "widgets": {
@@ -410,6 +425,7 @@
         "company": "Company",
         "project": "Project",
         "finance": "Finance",
+        "documents": "Documents",
         "review": "Review and submit"
       },
       "back": "Back",
@@ -541,7 +557,9 @@
         "dueDate": "The decision will be made by {date}",
         "toList": "My applications",
         "toCard": "Open the card"
-      }
+      },
+      "documentsLead": "Upload the files. Required ones are marked with an asterisk. Files are saved right after upload.",
+      "documentsNext": "Continue"
     },
     "application-create": {
       "create": "New application",
@@ -639,6 +657,12 @@
         "amountRange": "Greater than zero and not above the project cost",
         "shareLimit": "The fund share exceeds the profile limit"
       }
+    },
+    "document-upload": {
+      "rules": "{formats}, up to {size} MB",
+      "delete": "Delete",
+      "progress": "Upload progress",
+      "choose": "Choose a file: {kind}"
     }
   },
   "pages": {
@@ -724,7 +748,8 @@
         "term": "Investment term, months",
         "submitted": "Submitted",
         "due": "Decision due"
-      }
+      },
+      "documents": "Documents"
     },
     "analyst-applications": {
       "title": "Application list",
@@ -738,12 +763,14 @@
       "tabs": {
         "summary": "Summary",
         "form": "Form data",
+        "documents": "Documents",
         "rules": "Rule check",
         "comments": "Comments",
         "history": "History"
       },
       "noEvaluation": "The rule check has not run yet",
-      "noComments": "No comments yet"
+      "noComments": "No comments yet",
+      "noDocuments": "No documents uploaded"
     },
     "board-application": {
       "conclusion": "Analyst conclusion",

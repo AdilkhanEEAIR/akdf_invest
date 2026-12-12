@@ -43,10 +43,14 @@ export function precheckPayload(
 export function stepsWithProblems(fields: readonly string[]): ActiveStep[] {
   const steps = new Set<ActiveStep>();
   for (const field of fields) {
-    if (field === "consent_accepted" || field.startsWith("documents.")) {
+    if (field === "consent_accepted") {
+      continue;
+    }
+    if (field.startsWith("documents.")) {
+      steps.add("documents");
       continue;
     }
     steps.add(PROJECT_FIELDS.has(field) ? "project" : "finance");
   }
-  return (["project", "finance"] as const).filter((step) => steps.has(step));
+  return (["project", "finance", "documents"] as const).filter((step) => steps.has(step));
 }
