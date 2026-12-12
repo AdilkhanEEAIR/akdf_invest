@@ -158,7 +158,8 @@
 | D04-C5c | Сервис заявок, часть 2: подача со снимком компании, номером и сроком решения, синхронная автоматическая проверка, отзыв, перезапуск оценки | `BE` `applications` | `feat(applications): add submission with prescreening` | FR-011, FR-024, FR-033, FR-036, FR-039 | Тесты: неполная заявка отклоняется со списком полей, полная получает номер и доходит до `in_review` с оценкой, отзыв окончательный |
 | D04-C5d | Маршруты заявок: создание, чтение, список по роли с постраничным выводом, изменение черновика, подача, отзыв, история, чтение и перезапуск оценки | `BE` `applications` | `feat(applications): add application api with prescreening` | FR-011, FR-024, FR-030, FR-033, FR-036, FR-039 | Через `/docs`: создать черновик, заполнить, подать. Статус стал `in_review`, есть номер, срок и результат правил |
 | D04-C6 | Публичные маршруты: справочники, условия фонда, предварительная проверка с ограничением частоты | `BE` `rules` | `feat(rules): add public precheck and fund conditions api` | FR-023, FR-025 | `POST /precheck` без входа возвращает итог и правила. В базе ничего не сохраняется |
-| D04-C7 | Страница предварительной проверки, блок условий фонда на главной, виджет результатов правил | `FE` `precheck`, `precheck-form`, `rule-results`, `fund-conditions`, `home` | `feat(precheck): add precheck page and fund conditions` | FR-023, FR-025, FR-150 | Ввести долю 60%: правило R-003 красное с объяснением. Ввести 40%: итог «проходит» |
+| D04-C7a | Сущности справочников и профиля фонда (схемы и запросы), блок условий фонда на главной, кнопка «Войти» | `FE` `reference`, `fund-profile`, `fund-conditions`, `home` | `feat(home): add fund conditions block` | FR-025, FR-150 | Главная показывает условия фонда на языке интерфейса. Без бэкенда блок условий показывает ошибку с повтором, остальная страница работает |
+| D04-C7b | Сущность оценки по правилам, страница предварительной проверки: форма, виджет результатов правил с итогом, фактом, порогом и объяснением, кнопка «Подать заявку», кнопка «Проверить проект» на главной | `FE` `rule-evaluation`, `precheck`, `precheck-form`, `rule-results`, `home` | `feat(precheck): add precheck page` | FR-023 | Ввести долю 60%: правило R-003 красное с объяснением. Ввести 40%: итог «проходит» |
 | D04-C8 | Выбор региона в форме регистрации и в профиле компании, регион становится обязательным в API, миграция делает `organizations.region_id` NOT NULL (организациям без региона проставляется Бишкек) | `BE` `organizations`, `FE` `auth` | `feat(organizations): require company region` | FR-001, FR-010 | Регистрация без региона невозможна, список регионов на языке интерфейса |
 
 **Чек-лист владельца**
@@ -474,7 +475,8 @@
 | D04-C5c | `feat(applications): add submission with prescreening` | [ ] |
 | D04-C5d | `feat(applications): add application api with prescreening` | [ ] |
 | D04-C6 | `feat(rules): add public precheck and fund conditions api` | [ ] |
-| D04-C7 | `feat(precheck): add precheck page and fund conditions` | [ ] |
+| D04-C7a | `feat(home): add fund conditions block` | [ ] |
+| D04-C7b | `feat(precheck): add precheck page` | [ ] |
 | D04-C8 | `feat(organizations): require company region` | [ ] |
 | D05-C1 | `feat(applications): add draft autosave with versioning` | [ ] |
 | D05-C2 | `feat(application-wizard): add wizard shell and company step` | [ ] |
@@ -549,9 +551,9 @@
 | FR-020 | D04-C1 |
 | FR-021 | D04-C2 |
 | FR-022 | D04-C2 |
-| FR-023 | D04-C6, D04-C7 |
+| FR-023 | D04-C6, D04-C7b |
 | FR-024 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D06-C4 |
-| FR-025 | D04-C6, D04-C7 |
+| FR-025 | D04-C6, D04-C7a |
 | FR-030 | D04-C3, D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C6 |
 | FR-031 | D05-C2, D05-C3, D05-C4, D05-C5, D07-C2 |
 | FR-032 | D05-C1, D05-C5 |
@@ -617,7 +619,7 @@
 | FR-136 | D11-C2, D11-C3 |
 | FR-140 | D11-C5, D11-C6 |
 | FR-141 | D11-C5 |
-| FR-150 | D02-C5a, D02-C5b, D04-C7 |
+| FR-150 | D02-C5a, D02-C5b, D04-C7a |
 | FR-151 | D02-C1, D02-C5a, D02-C5b, D12-C6 |
 | FR-152 | D02-C6, D12-C5 |
 | FR-153 | D04-C1, D06-C7, D07-C5 |

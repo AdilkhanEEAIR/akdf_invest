@@ -69,6 +69,9 @@
         "boardQueue": "Decision queue",
         "adminUsers": "Users"
       }
+    },
+    "fund-conditions": {
+      "title": "Fund conditions"
     }
   },
   "features": {
@@ -153,7 +156,8 @@
           "description": "The analyst prepares a conclusion, a board member makes a reasoned decision."
         }
       },
-      "disclaimer": "A prototype, not an official service of the fund."
+      "disclaimer": "A prototype, not an official service of the fund.",
+      "signIn": "Sign in"
     },
     "login": {
       "title": "Sign in",

@@ -1,6 +1,8 @@
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import NextLink from "next/link";
+import { Link } from "@/shared/i18n";
 import { Button, Card, CardDescription, CardHeader, CardTitle } from "@/shared/ui";
+import { FundConditionsBlock } from "@/widgets/fund-conditions";
 
 const stepKeys = ["application", "rules", "documents", "decision"] as const;
 
@@ -12,9 +14,14 @@ export function HomePage() {
       <section className="flex flex-col items-start gap-4">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">{t("lead")}</p>
-        <Button asChild>
-          <Link href="#how-it-works">{t("howItWorksLink")}</Link>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild>
+            <NextLink href="#how-it-works">{t("howItWorksLink")}</NextLink>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/login">{t("signIn")}</Link>
+          </Button>
+        </div>
       </section>
 
       <section id="how-it-works" className="mt-12 flex flex-col gap-4">
@@ -32,6 +39,10 @@ export function HomePage() {
           ))}
         </ol>
       </section>
+
+      <div className="mt-12">
+        <FundConditionsBlock />
+      </div>
 
       <section className="mt-12 rounded-lg border bg-secondary p-4 text-secondary-foreground">
         <p>{t("disclaimer")}</p>
