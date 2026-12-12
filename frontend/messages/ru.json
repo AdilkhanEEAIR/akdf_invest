@@ -98,6 +98,15 @@
       "strengths": "Сильные стороны",
       "risks": "Риски",
       "conditions": "Условия"
+    },
+    "decision": {
+      "outcomes": {
+        "approved": "Заявка одобрена",
+        "rejected": "Заявка отклонена"
+      },
+      "terms": "Сумма {amount}, доля фонда {share}%",
+      "rationale": "Обоснование",
+      "conditions": "Условия"
     }
   },
   "widgets": {
@@ -254,6 +263,14 @@
         "withdrawn": "Заявка {number} отозвана",
         "deadline_approaching": "Срок решения по заявке {number} подходит"
       }
+    },
+    "decision-queue": {
+      "amount": "Сумма",
+      "sector": "Отрасль",
+      "recommendation": "Рекомендация",
+      "rules": "Проверка",
+      "emptyTitle": "Заявок на решение нет",
+      "emptyDescription": "Здесь появятся заявки, переданные на комитет."
     }
   },
   "features": {
@@ -596,6 +613,26 @@
         "rule_evaluation": "Нет результата проверки по правилам.",
         "open_info_request": "Есть открытый запрос уточнения."
       }
+    },
+    "decision-make": {
+      "title": "Решение правления",
+      "outcome": "Исход",
+      "outcomes": {
+        "approved": "Одобрить",
+        "rejected": "Отклонить"
+      },
+      "amount": "Одобренная сумма, USD",
+      "share": "Доля фонда",
+      "limit": "(предел {limit}%)",
+      "rationale": "Обоснование",
+      "conditions": "Условия, если есть",
+      "final": "Решение окончательное, изменить его после сохранения нельзя.",
+      "submit": "Принять решение",
+      "validation": {
+        "rationaleLength": "Обоснование не короче 20 символов",
+        "amountRange": "Сумма больше нуля и не больше стоимости проекта",
+        "shareLimit": "Доля фонда превышает предел профиля"
+      }
     }
   },
   "pages": {
@@ -649,9 +686,7 @@
       "mine": "Только мои"
     },
     "board-queue": {
-      "title": "Очередь на решение",
-      "emptyTitle": "Заявок на решение нет",
-      "emptyDescription": "Здесь появятся заявки, переданные на комитет."
+      "title": "Очередь на решение"
     },
     "admin-users": {
       "title": "Пользователи",
@@ -703,6 +738,10 @@
       },
       "noEvaluation": "Проверка по правилам ещё не выполнялась",
       "noComments": "Комментариев пока нет"
+    },
+    "board-application": {
+      "conclusion": "Заключение аналитика",
+      "noConclusion": "Заключения нет"
     }
   }
 }

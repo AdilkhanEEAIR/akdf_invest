@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { EmptyState } from "@/shared/ui";
+import { DecisionQueue } from "@/widgets/decision-queue";
 
 export function BoardQueuePage() {
   const t = useTranslations("pages.board-queue");
@@ -7,7 +7,7 @@ export function BoardQueuePage() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-      <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
+      <DecisionQueue />
     </section>
   );
 }

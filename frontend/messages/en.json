@@ -98,6 +98,15 @@
       "strengths": "Strengths",
       "risks": "Risks",
       "conditions": "Conditions"
+    },
+    "decision": {
+      "outcomes": {
+        "approved": "Application approved",
+        "rejected": "Application rejected"
+      },
+      "terms": "Amount {amount}, fund share {share}%",
+      "rationale": "Rationale",
+      "conditions": "Conditions"
     }
   },
   "widgets": {
@@ -254,6 +263,14 @@
         "withdrawn": "Application {number} was withdrawn",
         "deadline_approaching": "The decision deadline for application {number} is near"
       }
+    },
+    "decision-queue": {
+      "amount": "Amount",
+      "sector": "Sector",
+      "recommendation": "Recommendation",
+      "rules": "Check",
+      "emptyTitle": "No applications awaiting a decision",
+      "emptyDescription": "Applications sent to committee appear here."
     }
   },
   "features": {
@@ -596,6 +613,26 @@
         "rule_evaluation": "There is no rule check result.",
         "open_info_request": "A clarification request is still open."
       }
+    },
+    "decision-make": {
+      "title": "Board decision",
+      "outcome": "Outcome",
+      "outcomes": {
+        "approved": "Approve",
+        "rejected": "Reject"
+      },
+      "amount": "Approved amount, USD",
+      "share": "Fund share",
+      "limit": "(limit {limit}%)",
+      "rationale": "Rationale",
+      "conditions": "Conditions, if any",
+      "final": "The decision is final and cannot be changed after saving.",
+      "submit": "Make the decision",
+      "validation": {
+        "rationaleLength": "At least 20 characters",
+        "amountRange": "Greater than zero and not above the project cost",
+        "shareLimit": "The fund share exceeds the profile limit"
+      }
     }
   },
   "pages": {
@@ -649,9 +686,7 @@
       "mine": "Mine only"
     },
     "board-queue": {
-      "title": "Decision queue",
-      "emptyTitle": "No applications awaiting a decision",
-      "emptyDescription": "Applications sent to the committee will appear here."
+      "title": "Decision queue"
     },
     "admin-users": {
       "title": "Users",
@@ -703,6 +738,10 @@
       },
       "noEvaluation": "The rule check has not run yet",
       "noComments": "No comments yet"
+    },
+    "board-application": {
+      "conclusion": "Analyst conclusion",
+      "noConclusion": "No conclusion"
     }
   }
 }

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { openStatuses, StatusBadge, useApplication } from "@/entities/application";
+import { DecisionView, useDecision } from "@/entities/decision";
 import { localizedName, useSectors } from "@/entities/reference";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { WithdrawApplication } from "@/features/application-withdraw";
@@ -17,6 +18,9 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
   const application = useApplication(applicationId);
   const evaluation = useLatestEvaluation(applicationId, locale);
   const sectors = useSectors();
+  const decided =
+    application.data?.status === "approved" || application.data?.status === "rejected";
+  const decision = useDecision(applicationId, decided);
 
   if (application.isPending) {
     return <LoadingState rows={6} />;
@@ -79,6 +83,7 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
         ) : null}
       </header>
 
+      {decision.data ? <DecisionView decision={decision.data} /> : null}
       {data.status === "draft" ? null : <ApplicantInfoResponse application={data} />}
 
       <dl className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-3">
