@@ -18,6 +18,7 @@ from app.modules.ai import public as ai
 from app.modules.applications import public as applications
 from app.modules.auth import public as auth
 from app.modules.documents import public as documents
+from app.modules.portfolio import public as portfolio
 from app.modules.reports import public as reports
 from app.modules.rules import public as rules
 from app.modules.scoring import public as scoring
@@ -85,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(ai.router)
     api.include_router(scoring.router)
     api.include_router(reports.router)
+    api.include_router(portfolio.router)
     api.include_router(build_jobs_router(auth.get_current_user))
     app.include_router(api)
     return app

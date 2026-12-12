@@ -13,6 +13,7 @@ from app.modules.applications import public as applications
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.documents.public import DocumentKind, NewUpload, upload_document
 from app.modules.organizations.public import OrganizationCreate, create_organization
+from app.modules.portfolio import public as portfolio
 from app.modules.rules.public import ReferenceIds, reference_ids
 from app.modules.users.public import (
     NewUser,
@@ -32,6 +33,21 @@ PROHIBITED_NONE = {
 }
 
 
+DemoMetric = tuple[str, str, int, int]
+LAGGING_METRICS: tuple[DemoMetric, ...] = (
+    ("2026-Q2", "revenue", 200_000, 190_000),
+    ("2026-Q2", "jobs", 20, 18),
+    ("2026-Q3", "revenue", 220_000, 140_000),
+    ("2026-Q3", "net_profit", 35_000, 30_000),
+    ("2026-Q3", "jobs", 22, 19),
+)
+STEADY_METRICS: tuple[DemoMetric, ...] = (
+    ("2026-Q3", "revenue", 180_000, 186_000),
+    ("2026-Q3", "net_profit", 28_000, 29_500),
+    ("2026-Q3", "jobs", 25, 25),
+)
+
+
 @dataclass(frozen=True)
 class DemoApplication:
     title: str
@@ -42,6 +58,7 @@ class DemoApplication:
     days_ago: int = 20
     source: str | None = None
     extra: dict[str, Any] = field(default_factory=dict)
+    metrics: tuple[DemoMetric, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -153,7 +170,13 @@ COMPANIES = (
         "chui",
         "Токмок, ул. Демонстрационная, 5",
         (
-            DemoApplication("Интенсивный сад", "horticulture", "approved", days_ago=50),
+            DemoApplication(
+                "Интенсивный сад",
+                "horticulture",
+                "approved",
+                days_ago=50,
+                metrics=LAGGING_METRICS,
+            ),
             DemoApplication("Хранилище", "horticulture", "review", days_ago=55),
         ),
     ),
@@ -165,7 +188,13 @@ COMPANIES = (
         "talas",
         "Талас, ул. Демонстрационная, 6",
         (
-            DemoApplication("Цех упаковки", "manufacturing", "approved", days_ago=48),
+            DemoApplication(
+                "Цех упаковки",
+                "manufacturing",
+                "approved",
+                days_ago=48,
+                metrics=STEADY_METRICS,
+            ),
             DemoApplication("Линия розлива", "manufacturing", "withdrawn", days_ago=12),
         ),
     ),
@@ -348,6 +377,29 @@ def _move(
                         }
                     ),
                 )
+                if approved:
+                    _portfolio_metrics(session, analyst, draft.id, demo.metrics)
+
+
+def _portfolio_metrics(
+    session: Session, analyst: UserRead, application_id: UUID, values: tuple[DemoMetric, ...]
+) -> None:
+    project = portfolio.create_project(session, application_id)
+    if project is None or not values:
+        return
+    portfolio.save_metrics(
+        session,
+        analyst,
+        project.id,
+        portfolio.MetricsWrite(
+            items=[
+                portfolio.MetricWrite.model_validate(
+                    {"period": period, "metric": metric, "plan_value": plan, "fact_value": fact}
+                )
+                for period, metric, plan, fact in values
+            ]
+        ),
+    )
 
 
 def _company(context: SeedContext, company: DemoCompany) -> None:
