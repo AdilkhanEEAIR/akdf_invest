@@ -100,7 +100,8 @@
         "analystPipeline": "Өтүнмөлөр тактасы",
         "boardQueue": "Чечим кезеги",
         "adminUsers": "Колдонуучулар",
-        "applicantCompany": "Компаниянын профили"
+        "applicantCompany": "Компаниянын профили",
+        "analystApplications": "Арыздар тизмеси"
       }
     },
     "fund-conditions": {
@@ -152,6 +153,22 @@
       "sector": "Тармак",
       "analyst": "Аналитик",
       "unassigned": "Дайындалган эмес"
+    },
+    "application-table": {
+      "headers": {
+        "application": "Арыз",
+        "company": "Компания",
+        "status": "Статус",
+        "sector": "Тармак",
+        "amount": "Сумма",
+        "analyst": "Аналитик",
+        "rules": "Текшерүү",
+        "deadline": "Мөөнөт"
+      },
+      "pagination": "Тизменин барактары",
+      "pageOf": "{pages} барактын {page}-барагы, баары {total}",
+      "previous": "Артка",
+      "next": "Алга"
     }
   },
   "features": {
@@ -429,6 +446,29 @@
       "confirm": "Кайтарып алуу",
       "withdrawing": "Кайтарылып алынууда…",
       "cancel": "Жокко чыгаруу"
+    },
+    "application-filters": {
+      "fields": {
+        "q": "Номер, долбоор же компания",
+        "status": "Статус",
+        "sector_id": "Тармак",
+        "region_id": "Аймак",
+        "rule_overall": "Текшерүүнүн жыйынтыгы",
+        "sort": "Иреттөө",
+        "overdue": "Мөөнөтү өткөндөр гана",
+        "mine": "Менин гана"
+      },
+      "any": "Баары",
+      "defaultSort": "Адегенде жаңылар",
+      "search": "Издөө",
+      "sorts": {
+        "-created_at": "Адегенде жаңылар",
+        "decision_due_at": "Мөөнөт: жакын",
+        "-decision_due_at": "Мөөнөт: алыс",
+        "-submitted_at": "Берилген күнү",
+        "-requested_amount": "Сумма: кемүү боюнча",
+        "requested_amount": "Сумма: өсүү боюнча"
+      }
     }
   },
   "pages": {
@@ -517,6 +557,13 @@
         "submitted": "Берилген күнү",
         "due": "Чечим мөөнөтү"
       }
+    },
+    "analyst-applications": {
+      "title": "Арыздар тизмеси",
+      "reset": "Чыпкаларды тазалоо",
+      "emptyTitle": "Арыздар табылган жок",
+      "emptyFiltered": "Чыпкаларды өзгөртүңүз же тазалаңыз.",
+      "emptyDescription": "Берилген арыздар бул жерде пайда болот."
     }
   }
 }

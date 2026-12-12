@@ -100,7 +100,8 @@
         "analystPipeline": "Доска заявок",
         "boardQueue": "Очередь на решение",
         "adminUsers": "Пользователи",
-        "applicantCompany": "Профиль компании"
+        "applicantCompany": "Профиль компании",
+        "analystApplications": "Список заявок"
       }
     },
     "fund-conditions": {
@@ -152,6 +153,22 @@
       "sector": "Отрасль",
       "analyst": "Аналитик",
       "unassigned": "Не назначен"
+    },
+    "application-table": {
+      "headers": {
+        "application": "Заявка",
+        "company": "Компания",
+        "status": "Статус",
+        "sector": "Отрасль",
+        "amount": "Сумма",
+        "analyst": "Аналитик",
+        "rules": "Проверка",
+        "deadline": "Срок"
+      },
+      "pagination": "Страницы списка",
+      "pageOf": "Страница {page} из {pages}, всего {total}",
+      "previous": "Назад",
+      "next": "Вперёд"
     }
   },
   "features": {
@@ -429,6 +446,29 @@
       "confirm": "Отозвать",
       "withdrawing": "Отзываем…",
       "cancel": "Отмена"
+    },
+    "application-filters": {
+      "fields": {
+        "q": "Номер, проект или компания",
+        "status": "Статус",
+        "sector_id": "Отрасль",
+        "region_id": "Регион",
+        "rule_overall": "Итог проверки",
+        "sort": "Сортировка",
+        "overdue": "Только просроченные",
+        "mine": "Только мои"
+      },
+      "any": "Все",
+      "defaultSort": "Сначала новые",
+      "search": "Найти",
+      "sorts": {
+        "-created_at": "Сначала новые",
+        "decision_due_at": "Срок: ближайший",
+        "-decision_due_at": "Срок: дальний",
+        "-submitted_at": "Дата подачи",
+        "-requested_amount": "Сумма: по убыванию",
+        "requested_amount": "Сумма: по возрастанию"
+      }
     }
   },
   "pages": {
@@ -517,6 +557,13 @@
         "submitted": "Дата подачи",
         "due": "Срок решения"
       }
+    },
+    "analyst-applications": {
+      "title": "Список заявок",
+      "reset": "Сбросить фильтры",
+      "emptyTitle": "Заявок не найдено",
+      "emptyFiltered": "Измените или сбросьте фильтры.",
+      "emptyDescription": "Поданные заявки появятся здесь."
     }
   }
 }

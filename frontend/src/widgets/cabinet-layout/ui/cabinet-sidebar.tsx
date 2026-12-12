@@ -7,7 +7,10 @@ const navigation = {
     { href: "/applicant", label: "applicantOverview" },
     { href: "/applicant/company", label: "applicantCompany" },
   ],
-  analyst: [{ href: "/analyst/pipeline", label: "analystPipeline" }],
+  analyst: [
+    { href: "/analyst/pipeline", label: "analystPipeline" },
+    { href: "/analyst/applications", label: "analystApplications" },
+  ],
   board: [{ href: "/board/queue", label: "boardQueue" }],
   admin: [{ href: "/admin/users", label: "adminUsers" }],
 } as const satisfies Record<UserRole, readonly { href: string; label: string }[]>;

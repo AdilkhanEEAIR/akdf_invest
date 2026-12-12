@@ -100,7 +100,8 @@
         "analystPipeline": "Application board",
         "boardQueue": "Decision queue",
         "adminUsers": "Users",
-        "applicantCompany": "Company profile"
+        "applicantCompany": "Company profile",
+        "analystApplications": "Application list"
       }
     },
     "fund-conditions": {
@@ -152,6 +153,22 @@
       "sector": "Sector",
       "analyst": "Analyst",
       "unassigned": "Unassigned"
+    },
+    "application-table": {
+      "headers": {
+        "application": "Application",
+        "company": "Company",
+        "status": "Status",
+        "sector": "Sector",
+        "amount": "Amount",
+        "analyst": "Analyst",
+        "rules": "Check",
+        "deadline": "Deadline"
+      },
+      "pagination": "List pages",
+      "pageOf": "Page {page} of {pages}, {total} in total",
+      "previous": "Previous",
+      "next": "Next"
     }
   },
   "features": {
@@ -429,6 +446,29 @@
       "confirm": "Withdraw",
       "withdrawing": "Withdrawing…",
       "cancel": "Cancel"
+    },
+    "application-filters": {
+      "fields": {
+        "q": "Number, project or company",
+        "status": "Status",
+        "sector_id": "Sector",
+        "region_id": "Region",
+        "rule_overall": "Check result",
+        "sort": "Sort",
+        "overdue": "Overdue only",
+        "mine": "Mine only"
+      },
+      "any": "All",
+      "defaultSort": "Newest first",
+      "search": "Search",
+      "sorts": {
+        "-created_at": "Newest first",
+        "decision_due_at": "Deadline: nearest",
+        "-decision_due_at": "Deadline: farthest",
+        "-submitted_at": "Submission date",
+        "-requested_amount": "Amount: high to low",
+        "requested_amount": "Amount: low to high"
+      }
     }
   },
   "pages": {
@@ -517,6 +557,13 @@
         "submitted": "Submitted",
         "due": "Decision due"
       }
+    },
+    "analyst-applications": {
+      "title": "Application list",
+      "reset": "Reset filters",
+      "emptyTitle": "No applications found",
+      "emptyFiltered": "Change or reset the filters.",
+      "emptyDescription": "Submitted applications appear here."
     }
   }
 }
