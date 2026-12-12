@@ -1,0 +1,67 @@
+import pytest
+from fastapi import FastAPI
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings
+from app.core.storage import FileStorage
+from app.modules.ai.models import AIAnalysis
+from app.modules.applications.models import Application
+from app.modules.auth.public import AuthService
+from app.seed import seed
+from tests.api.test_text_extraction import run_jobs
+
+
+def current(session: Session, title: str, kind: str) -> dict[str, object]:
+    application = session.scalars(select(Application).where(Application.title == title)).one()
+    analysis = session.scalars(
+        select(AIAnalysis).where(
+            AIAnalysis.application_id == application.id,
+            AIAnalysis.kind == kind,
+            AIAnalysis.is_current.is_(True),
+        )
+    ).one()
+    assert analysis.status == "succeeded"
+    assert analysis.result is not None
+    return analysis.result
+
+
+@pytest.mark.usefixtures("client")
+def test_seeded_plans_get_the_prepared_stub_answers(
+    app: FastAPI, db_session: Session, settings: Settings
+) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+    run_jobs(app)
+
+    hydro = current(db_session, "Малая ГЭС", "extraction")["indicators"]
+    centre = current(db_session, "Развлекательный центр", "extraction")["indicators"]
+    signals = current(db_session, "Развлекательный центр", "classification")["signals"]
+    fruit = current(db_session, "Переработка плодов и ягод", "classification")
+
+    assert isinstance(hydro, dict)
+    assert isinstance(centre, dict)
+    assert isinstance(signals, list)
+    assert hydro["requested_amount"] == {
+        "value": 520000.0,
+        "unit": "USD",
+        "quote": "Requested from the fund: 520,000 USD.",
+        "page": 1,
+        "confidence": 0.95,
+        "verified": True,
+    }
+    assert hydro["new_jobs_count"]["value"] == 40
+    assert centre["implementation_months"]["value"] is None
+    assert [(item["category"], item["verified"]) for item in signals] == [("gambling", True)]
+    assert (fruit["sector_code"], fruit["matches_form"], fruit["signals"]) == (
+        "agro_industry",
+        True,
+        [],
+    )
+    generic = current(db_session, "Оптовый склад", "extraction")["indicators"]
+    assert isinstance(generic, dict)
+    assert generic["requested_amount"]["value"] is None

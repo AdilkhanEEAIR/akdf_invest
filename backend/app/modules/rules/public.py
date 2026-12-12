@@ -33,6 +33,24 @@ def reference_ids(session: Session) -> ReferenceIds:
     )
 
 
+@dataclass(frozen=True)
+class SectorEntry:
+    code: str
+    name: str
+
+
+def sector_catalog(session: Session) -> list[SectorEntry]:
+    return [
+        SectorEntry(code=sector.code, name=sector.name_en)
+        for sector in ReferenceRepository(session).sectors()
+    ]
+
+
+def prohibited_activity_codes(session: Session) -> list[str]:
+    value = active_profile(session).config.parameters.get("prohibited_activity_codes", [])
+    return [str(code) for code in value] if isinstance(value, list) else []
+
+
 def is_active_region(session: Session, region_id: UUID) -> bool:
     return ReferenceRepository(session).active_region(region_id) is not None
 
@@ -50,6 +68,7 @@ __all__ = [
     "RuleInput",
     "RuleResult",
     "RulesText",
+    "SectorEntry",
     "StoredEvaluation",
     "active_profile",
     "applications_with_overall",
@@ -58,8 +77,10 @@ __all__ = [
     "is_active_sector",
     "latest_evaluation",
     "latest_overall",
+    "prohibited_activity_codes",
     "reference_ids",
     "router",
+    "sector_catalog",
     "sector_code",
     "store_evaluation",
 ]

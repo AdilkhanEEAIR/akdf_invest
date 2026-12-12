@@ -1,0 +1,58 @@
+{
+  "requested_amount": {
+    "value": 400000,
+    "unit": "USD",
+    "quote": "Requested from the fund: 400,000 USD.",
+    "page": 1,
+    "confidence": 0.95
+  },
+  "total_project_cost": {
+    "value": 1000000,
+    "unit": "USD",
+    "quote": "Total project cost: 1,000,000 USD.",
+    "page": 1,
+    "confidence": 0.95
+  },
+  "sector": {
+    "value": "Family entertainment centre",
+    "unit": null,
+    "quote": "plans to open a family entertainment centre in Karakol",
+    "page": 1,
+    "confidence": 0.8
+  },
+  "new_jobs_count": {
+    "value": 25,
+    "unit": "jobs",
+    "quote": "The centre creates 25 new permanent jobs",
+    "page": 1,
+    "confidence": 0.9
+  },
+  "implementation_months": {
+    "value": null,
+    "unit": null,
+    "quote": null,
+    "page": null,
+    "confidence": 0
+  },
+  "investment_term_months": {
+    "value": 60,
+    "unit": "months",
+    "quote": "The investment term is 60 months.",
+    "page": 1,
+    "confidence": 0.9
+  },
+  "projected_annual_revenue": {
+    "value": 900000,
+    "unit": "USD",
+    "quote": "Projected annual revenue is 900,000 USD",
+    "page": 1,
+    "confidence": 0.9
+  },
+  "payback_months": {
+    "value": 48,
+    "unit": "months",
+    "quote": "The payback period is 48 months.",
+    "page": 1,
+    "confidence": 0.9
+  }
+}

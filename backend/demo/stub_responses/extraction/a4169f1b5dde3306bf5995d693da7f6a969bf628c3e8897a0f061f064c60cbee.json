@@ -1,0 +1,58 @@
+{
+  "requested_amount": {
+    "value": 520000,
+    "unit": "USD",
+    "quote": "Requested from the fund: 520,000 USD.",
+    "page": 1,
+    "confidence": 0.95
+  },
+  "total_project_cost": {
+    "value": 1100000,
+    "unit": "USD",
+    "quote": "Total project cost: 1,100,000 USD.",
+    "page": 1,
+    "confidence": 0.95
+  },
+  "sector": {
+    "value": "Small hydropower",
+    "unit": null,
+    "quote": "plans to build a small run-of-river hydropower plant",
+    "page": 1,
+    "confidence": 0.85
+  },
+  "new_jobs_count": {
+    "value": 40,
+    "unit": "jobs",
+    "quote": "The project creates 40 new permanent jobs.",
+    "page": 1,
+    "confidence": 0.9
+  },
+  "implementation_months": {
+    "value": 30,
+    "unit": "months",
+    "quote": "Construction takes 30 months.",
+    "page": 1,
+    "confidence": 0.9
+  },
+  "investment_term_months": {
+    "value": 60,
+    "unit": "months",
+    "quote": "The investment term is 60 months",
+    "page": 1,
+    "confidence": 0.9
+  },
+  "projected_annual_revenue": {
+    "value": 500000,
+    "unit": "USD",
+    "quote": "Projected annual revenue at full capacity is 500,000 USD.",
+    "page": 1,
+    "confidence": 0.9
+  },
+  "payback_months": {
+    "value": 72,
+    "unit": "months",
+    "quote": "The payback period is 72 months.",
+    "page": 1,
+    "confidence": 0.9
+  }
+}

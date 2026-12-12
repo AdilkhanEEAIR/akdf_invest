@@ -1,0 +1,11 @@
+{
+  "sector_code": "tourism",
+  "sector_confidence": 0.7,
+  "signals": [
+    {
+      "category": "gambling",
+      "quote": "a separate gaming hall with slot machines and electronic roulette",
+      "confidence": 0.9
+    }
+  ]
+}

@@ -40,9 +40,9 @@ def submit(client: TestClient, application_id: str) -> None:
     assert response.status_code == 200
 
 
-def analyses(session: Session) -> list[AIAnalysis]:
+def analyses(session: Session, kind: str = "extraction") -> list[AIAnalysis]:
     session.expire_all()
-    return list(session.scalars(select(AIAnalysis)))
+    return list(session.scalars(select(AIAnalysis).where(AIAnalysis.kind == kind)))
 
 
 def test_extraction_waits_for_submission_and_then_runs(
@@ -85,6 +85,15 @@ def test_text_extracted_after_submission_starts_the_analysis(
     run_jobs(app.state.worker)
 
     assert [item.status for item in analyses(db_session)] == ["succeeded"]
+    [classification] = analyses(db_session, "classification")
+    assert classification.status == "succeeded"
+    assert classification.result == {
+        "sector_code": None,
+        "sector_confidence": 0.0,
+        "form_sector_code": "agro_industry",
+        "matches_form": None,
+        "signals": [],
+    }
 
 
 @pytest.fixture

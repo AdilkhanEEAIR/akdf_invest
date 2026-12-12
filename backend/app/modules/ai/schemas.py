@@ -68,3 +68,30 @@ class ExtractionResult(BaseModel):
     indicators: dict[str, IndicatorRead]
     conflicts: list[str]
     chunk_count: int
+
+
+class ProhibitedSignal(BaseModel):
+    category: str = Field(max_length=50)
+    quote: str = Field(min_length=1, max_length=400)
+    confidence: float = Field(ge=0, le=1)
+
+
+class Classification(BaseModel):
+    sector_code: str | None = Field(default=None, max_length=50)
+    sector_confidence: float = Field(default=0, ge=0, le=1)
+    signals: list[ProhibitedSignal] = Field(default_factory=list, max_length=10)
+
+
+class SignalRead(BaseModel):
+    category: str
+    quote: str
+    confidence: float
+    verified: bool
+
+
+class ClassificationResult(BaseModel):
+    sector_code: str | None
+    sector_confidence: float
+    form_sector_code: str | None
+    matches_form: bool | None
+    signals: list[SignalRead]

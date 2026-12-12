@@ -10,12 +10,15 @@ from sqlalchemy.orm import Session
 
 from app.core import events
 from app.core.jobs.public import Job, JobRegistry, NewJob, PermanentJobError, enqueue
+from app.modules.ai.classification import ClassificationInput, classify
 from app.modules.ai.extraction import extract_indicators
 from app.modules.ai.models import AIAnalysis, AnalysisKind, AnalysisStatus
+from app.modules.ai.prompts import classification as classification_prompt
 from app.modules.ai.prompts import extraction as extraction_prompt
 from app.modules.ai.types import AllProvidersFailedError, LLMGateway
 from app.modules.applications.public import ApplicationStatus, application_facts
 from app.modules.documents.public import DocumentKind, business_plan_text
+from app.modules.rules.public import prohibited_activity_codes, sector_catalog
 
 AI_ATTEMPTS = 5
 JOB_KINDS = {
@@ -25,7 +28,7 @@ JOB_KINDS = {
     AnalysisKind.SUMMARY: "ai.summarize",
 }
 INACTIVE_STATUSES = frozenset({ApplicationStatus.DRAFT, ApplicationStatus.WITHDRAWN})
-START_KINDS = (AnalysisKind.EXTRACTION,)
+START_KINDS = (AnalysisKind.EXTRACTION, AnalysisKind.CLASSIFICATION)
 FOLLOW_UPS: dict[AnalysisKind, tuple[AnalysisKind, ...]] = {}
 
 
@@ -76,7 +79,41 @@ def prepare_extraction(session: Session, application_id: UUID) -> Prepared | Non
     )
 
 
-PREPARERS: dict[AnalysisKind, Preparer] = {AnalysisKind.EXTRACTION: prepare_extraction}
+def classification_input(session: Session, application_id: UUID) -> ClassificationInput | None:
+    facts = application_facts(session, application_id)
+    plan = business_plan_text(session, application_id)
+    if facts is None or plan is None:
+        return None
+    return ClassificationInput(
+        facts=facts,
+        sectors=sector_catalog(session),
+        categories=prohibited_activity_codes(session),
+        plan_text="\n\n".join(page.strip() for page in plan.pages),
+    )
+
+
+def prepare_classification(session: Session, application_id: UUID) -> Prepared | None:
+    data = classification_input(session, application_id)
+    if data is None:
+        return None
+
+    def execute(run: Execution) -> Outcome:
+        classified = classify(run.gateway, data, use_cache=run.use_cache)
+        return Outcome(
+            classified.result.model_dump(mode="json"), classified.provider, classified.model
+        )
+
+    return Prepared(
+        digest=digest_of(data.fingerprint()),
+        prompt_version=classification_prompt.PROMPT_VERSION,
+        execute=execute,
+    )
+
+
+PREPARERS: dict[AnalysisKind, Preparer] = {
+    AnalysisKind.EXTRACTION: prepare_extraction,
+    AnalysisKind.CLASSIFICATION: prepare_classification,
+}
 
 
 def _find(
