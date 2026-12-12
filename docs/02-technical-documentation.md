@@ -480,7 +480,7 @@ export default AnalystPipelinePage;
 |---|---|
 | `auth` | `users`, `organizations`, `audit` |
 | `users` | `audit` |
-| `organizations` | `audit` |
+| `organizations` | `rules`, `audit` |
 | `rules` | `audit` |
 | `applications` | `rules`, `organizations`, `users`, `audit` |
 | `documents` | `applications`, `audit` |
@@ -568,6 +568,7 @@ export default AnalystPipelinePage;
 9. SQLite открывается с `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`.
 10. Новая миграция создаётся командой `uv run alembic revision --autogenerate --rev-id NNNN -m "<что меняется>"`, где `NNNN` следующий номер по порядку. Хук в `alembic.ini` форматирует файл ruff, тип `UtcDateTime` записывается как `sa.DateTime(timezone=True)`, поэтому миграции не импортируют код приложения. Служебные строки `# ### ... ###` автогенерации удаляются вручную. После `alembic upgrade head` команда `alembic check` не должна находить расхождений, это проверяет тест.
 11. Модели всех модулей импортируются в `app/models.py`, оттуда Alembic берёт `metadata`.
+12. Стартовые справочные данные (профиль фонда, отрасли, регионы) загружает миграция `0004` из файла `alembic/data/0004_reference_data.json`, по одной записи на строку. Идентификаторы записей постоянные (`uuid5` от кода), поэтому одинаковы во всех базах.
 
 Все таблицы, кроме указанных отдельно, имеют колонки `id Uuid PK`, `created_at UtcDateTime NOT NULL`. Колонка `updated_at` есть у таблиц, строки которых изменяются.
 
@@ -631,7 +632,7 @@ erDiagram
 | `inn` | String(14) | NOT NULL, уникален |
 | `registration_date` | Date | NOT NULL |
 | `country_code` | String(2) | NOT NULL |
-| `region_id` | Uuid | FK `regions.id`, NOT NULL. До дня 4 колонка без внешнего ключа и допускает NULL: справочник `regions` появляется в D04-C1, его миграция добавляет внешний ключ и NOT NULL |
+| `region_id` | Uuid | FK `regions.id`, NOT NULL. Внешний ключ добавляет D04-C1, NOT NULL и обязательность в API добавляет D04-C8 вместе с выбором региона в форме регистрации. До этого колонка допускает NULL |
 | `address` | String(300) | NOT NULL |
 | `director_full_name` | String(150) | NOT NULL |
 | `contact_phone` | String(20) | NOT NULL |

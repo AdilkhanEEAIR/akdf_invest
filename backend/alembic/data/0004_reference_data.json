@@ -1,0 +1,79 @@
+{
+  "regions": [
+    {"code": "bishkek", "name_ru": "Бишкек", "name_ky": "Бишкек", "name_en": "Bishkek", "latitude": 42.8746, "longitude": 74.5698},
+    {"code": "osh_city", "name_ru": "Ош", "name_ky": "Ош", "name_en": "Osh", "latitude": 40.5283, "longitude": 72.7985},
+    {"code": "chui", "name_ru": "Чуйская область", "name_ky": "Чүй облусу", "name_en": "Chui Region", "latitude": 42.842, "longitude": 75.3},
+    {"code": "issyk_kul", "name_ru": "Иссык-Кульская область", "name_ky": "Ысык-Көл облусу", "name_en": "Issyk-Kul Region", "latitude": 42.49, "longitude": 78.395},
+    {"code": "naryn", "name_ru": "Нарынская область", "name_ky": "Нарын облусу", "name_en": "Naryn Region", "latitude": 41.428, "longitude": 75.991},
+    {"code": "talas", "name_ru": "Таласская область", "name_ky": "Талас облусу", "name_en": "Talas Region", "latitude": 42.522, "longitude": 72.243},
+    {"code": "jalal_abad", "name_ru": "Джалал-Абадская область", "name_ky": "Жалал-Абад облусу", "name_en": "Jalal-Abad Region", "latitude": 40.933, "longitude": 73.0},
+    {"code": "osh_region", "name_ru": "Ошская область", "name_ky": "Ош облусу", "name_en": "Osh Region", "latitude": 40.77, "longitude": 73.3},
+    {"code": "batken", "name_ru": "Баткенская область", "name_ky": "Баткен облусу", "name_en": "Batken Region", "latitude": 40.062, "longitude": 70.819}
+  ],
+  "sectors": [
+    {"code": "agro_industry", "name_ru": "Агропромышленный комплекс", "name_ky": "Агроөнөр жай комплекси", "name_en": "Agro-industry"},
+    {"code": "energy", "name_ru": "Энергетика", "name_ky": "Энергетика", "name_en": "Energy"},
+    {"code": "horticulture", "name_ru": "Садоводство", "name_ky": "Багбанчылык", "name_en": "Horticulture"},
+    {"code": "textile", "name_ru": "Текстильная промышленность", "name_ky": "Текстиль өнөр жайы", "name_en": "Textile industry"},
+    {"code": "tourism", "name_ru": "Туризм", "name_ky": "Туризм", "name_en": "Tourism"},
+    {"code": "manufacturing", "name_ru": "Обрабатывающее производство", "name_ky": "Иштетүү өндүрүшү", "name_en": "Manufacturing"},
+    {"code": "trade", "name_ru": "Торговля", "name_ky": "Соода", "name_en": "Trade"},
+    {"code": "construction", "name_ru": "Строительство", "name_ky": "Курулуш", "name_en": "Construction"},
+    {"code": "it_services", "name_ru": "ИТ-услуги", "name_ky": "IT кызматтары", "name_en": "IT services"},
+    {"code": "other", "name_ru": "Другое", "name_ky": "Башка", "name_en": "Other"}
+  ],
+  "fund_profile": {
+    "code": "default",
+    "name": "Default profile: AKDF published conditions",
+    "config": {
+      "currency": "USD",
+      "decision_deadline_months": 2,
+      "deadline_warning_days": 10,
+      "required_document_kinds": [],
+      "comparison_tolerance_percent": 5,
+      "portfolio_signal_threshold_percent": 20,
+      "parameters": {
+        "allowed_country_codes": ["KG"],
+        "allowed_financing_types": ["equity"],
+        "max_fund_share_percent": 49,
+        "max_investment_term_months": 84,
+        "prohibited_activity_codes": ["defense_dual_use", "gambling", "forced_or_child_labor", "political_parties"],
+        "priority_sector_codes": ["agro_industry", "energy", "horticulture", "textile", "tourism", "manufacturing"]
+      },
+      "rules": [
+        {"code": "R-001", "kind": "value_in_list", "severity": "blocking", "inputs": ["country_code"], "parameter": "allowed_country_codes", "enabled": true},
+        {"code": "R-002", "kind": "value_in_list", "severity": "blocking", "inputs": ["financing_type"], "parameter": "allowed_financing_types", "enabled": true},
+        {"code": "R-003", "kind": "ratio_max_percent", "severity": "blocking", "inputs": ["requested_amount", "total_project_cost"], "parameter": "max_fund_share_percent", "enabled": true},
+        {"code": "R-004", "kind": "number_max", "severity": "blocking", "inputs": ["investment_term_months"], "parameter": "max_investment_term_months", "enabled": true},
+        {"code": "R-005", "kind": "no_flags_set", "severity": "blocking", "inputs": ["prohibited_flags"], "parameter": "prohibited_activity_codes", "enabled": true},
+        {"code": "R-006", "kind": "value_in_list", "severity": "warning", "inputs": ["sector_code"], "parameter": "priority_sector_codes", "enabled": true}
+      ]
+    },
+    "rules_text": {
+      "ru": [
+        {"id": "financing", "title": "Форма финансирования", "body": "Фонд инвестирует через участие в капитале юридического лица, зарегистрированного в Кыргызской Республике. Кредиты фонд не выдаёт."},
+        {"id": "share", "title": "Доля фонда", "body": "Доля фонда не превышает 49% общей стоимости проекта."},
+        {"id": "term", "title": "Срок инвестиции", "body": "Срок инвестиции не превышает 7 лет."},
+        {"id": "decision", "title": "Срок решения", "body": "Решение по заявке принимается не позднее 2 месяцев с момента подачи."},
+        {"id": "sectors", "title": "Приоритетные отрасли", "body": "Агропромышленный комплекс, энергетика, садоводство, текстильная промышленность, туризм, обрабатывающее производство."},
+        {"id": "prohibited", "title": "Запрещённые направления", "body": "Оборонная продукция и товары двойного назначения, азартные игры и казино, проекты с принудительным или детским трудом, инициативы, связанные с политическими партиями."}
+      ],
+      "ky": [
+        {"id": "financing", "title": "Каржылоо формасы", "body": "Фонд Кыргыз Республикасында катталган юридикалык жактын капиталына катышуу аркылуу инвестиция салат. Фонд кредит бербейт."},
+        {"id": "share", "title": "Фонддун үлүшү", "body": "Фонддун үлүшү долбоордун жалпы наркынын 49% ашпайт."},
+        {"id": "term", "title": "Инвестициянын мөөнөтү", "body": "Инвестициянын мөөнөтү 7 жылдан ашпайт."},
+        {"id": "decision", "title": "Чечим мөөнөтү", "body": "Өтүнмө боюнча чечим ал берилгенден кийин 2 айдан кечиктирилбей кабыл алынат."},
+        {"id": "sectors", "title": "Артыкчылыктуу тармактар", "body": "Агроөнөр жай комплекси, энергетика, багбанчылык, текстиль өнөр жайы, туризм, иштетүү өндүрүшү."},
+        {"id": "prohibited", "title": "Тыюу салынган багыттар", "body": "Коргонуу продукциясы жана кош максаттагы товарлар, кумар оюндары жана казинолор, мажбурлап же балдардын эмгегин колдонгон долбоорлор, саясий партияларга байланышкан демилгелер."}
+      ],
+      "en": [
+        {"id": "financing", "title": "Form of financing", "body": "The fund invests through equity participation in a legal entity registered in the Kyrgyz Republic. The fund does not issue loans."},
+        {"id": "share", "title": "Fund share", "body": "The fund's share does not exceed 49% of the total project cost."},
+        {"id": "term", "title": "Investment term", "body": "The investment term does not exceed 7 years."},
+        {"id": "decision", "title": "Decision deadline", "body": "A decision on an application is made no later than 2 months after submission."},
+        {"id": "sectors", "title": "Priority sectors", "body": "Agro-industry, energy, horticulture, textile industry, tourism, manufacturing."},
+        {"id": "prohibited", "title": "Prohibited activities", "body": "Defence products and dual-use goods, gambling and casinos, projects using forced or child labour, initiatives linked to political parties."}
+      ]
+    }
+  }
+}

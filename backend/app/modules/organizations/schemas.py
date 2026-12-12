@@ -44,6 +44,7 @@ class OrganizationUpdate(BaseModel):
 
     legal_name: str | None = Field(default=None, min_length=2, max_length=200)
     legal_form: LegalForm | None = None
+    region_id: UUID | None = None
     inn: str | None = Field(default=None, pattern=r"^\d{14}$")
     registration_date: date | None = None
     address: str | None = Field(default=None, min_length=5, max_length=300)
