@@ -37,6 +37,10 @@ def negotiate_locale(accept_language: str | None) -> Locale:
     return DEFAULT_LOCALE
 
 
+def has_message(key: str) -> bool:
+    return key in load_messages(DEFAULT_LOCALE)
+
+
 def translate(key: str, locale: Locale, params: dict[str, str | int | float] | None = None) -> str:
     template = load_messages(locale).get(key) or load_messages(DEFAULT_LOCALE).get(key, key)
     return template.format(**params) if params else template
