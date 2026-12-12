@@ -108,3 +108,7 @@ export function useApplicationHistory(id: string) {
     queryFn: () => fetchApplicationHistory(id),
   });
 }
+
+export function assignApplication(id: string): Promise<Application> {
+  return apiRequest(`/applications/${id}/assign`, { method: "POST", schema: applicationSchema });
+}

@@ -1,5 +1,6 @@
 export {
   fetchLatestEvaluation,
+  rerunEvaluation,
   ruleEvaluationKeys,
   useLatestEvaluation,
 } from "./api/evaluation-api";

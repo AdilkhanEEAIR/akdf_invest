@@ -9,6 +9,7 @@ export { ApplicationList, applicationHref } from "./ui/application-list";
 export { DeadlineBadge } from "./ui/deadline-badge";
 export { StatusBadge } from "./ui/status-badge";
 export {
+  assignApplication,
   createApplication,
   APPLICANT_PAGE_SIZE,
   fetchApplication,

@@ -30,3 +30,11 @@ export function useLatestEvaluation(applicationId: string, locale: string) {
     queryFn: () => fetchLatestEvaluation(applicationId, locale),
   });
 }
+
+export function rerunEvaluation(applicationId: string, locale: string): Promise<StoredEvaluation> {
+  return apiRequest(`/applications/${applicationId}/rule-evaluation`, {
+    method: "POST",
+    schema: storedEvaluationSchema,
+    locale,
+  });
+}

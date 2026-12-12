@@ -36,6 +36,8 @@ export const applicationSchema = z.object({
   current_step: wizardStepSchema,
   version: z.number(),
   organization_id: z.string(),
+  assigned_analyst_id: z.string().nullable().optional(),
+  company_snapshot: z.record(z.string(), z.unknown()).nullable().optional(),
   title: z.string().nullable(),
   sector_id: z.string().nullable(),
   project_region_id: z.string().nullable(),

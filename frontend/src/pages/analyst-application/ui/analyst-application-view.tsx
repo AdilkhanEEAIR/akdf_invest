@@ -1,0 +1,91 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { useApplication } from "@/entities/application";
+import { useLatestEvaluation } from "@/entities/rule-evaluation";
+import { useCurrentSession } from "@/entities/session";
+import { AssignButton } from "@/features/application-assign";
+import { RerunRulesButton } from "@/features/rule-evaluation-rerun";
+import { usePathname, useRouter } from "@/shared/i18n";
+import { EmptyState, ErrorState, LoadingState, TabPanel, Tabs } from "@/shared/ui";
+import {
+  ApplicationCardHeader,
+  ApplicationFormData,
+  ApplicationSummary,
+} from "@/widgets/application-card";
+import { RuleResults } from "@/widgets/rule-results";
+import { StatusTimeline } from "@/widgets/status-timeline";
+
+const analystTabs = ["summary", "form", "rules", "history"] as const;
+type AnalystTab = (typeof analystTabs)[number];
+
+function isAnalystTab(value: string | null | undefined): value is AnalystTab {
+  return analystTabs.some((tab) => tab === value);
+}
+
+export function AnalystApplicationView({ applicationId }: { applicationId: string }) {
+  const t = useTranslations("pages.analyst-application");
+  const locale = useLocale();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const session = useCurrentSession();
+  const application = useApplication(applicationId);
+  const evaluation = useLatestEvaluation(applicationId, locale);
+  const [now] = useState(() => new Date());
+  const requested = searchParams?.get("tab");
+  const tab: AnalystTab = isAnalystTab(requested) ? requested : "summary";
+
+  if (application.isPending) {
+    return <LoadingState rows={8} />;
+  }
+  if (application.isError) {
+    return (
+      <ErrorState
+        error={application.error}
+        onRetry={() => {
+          void application.refetch();
+        }}
+      />
+    );
+  }
+  const data = application.data;
+  const userId = session.data?.user.id ?? null;
+  const panels: Record<AnalystTab, ReactNode> = {
+    summary: <ApplicationSummary application={data} />,
+    form: <ApplicationFormData application={data} />,
+    rules: evaluation.data ? (
+      <RuleResults evaluation={evaluation.data} />
+    ) : (
+      <EmptyState title={t("noEvaluation")} />
+    ),
+    history: <StatusTimeline applicationId={data.id} />,
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <ApplicationCardHeader
+        application={data}
+        currentUserId={userId}
+        now={now}
+        actions={
+          <>
+            <AssignButton application={data} currentUserId={userId} />
+            <RerunRulesButton applicationId={data.id} />
+          </>
+        }
+      />
+      <Tabs
+        label={t("tabsLabel")}
+        tabs={analystTabs.map((id) => ({ id, label: t(`tabs.${id}`) }))}
+        value={tab}
+        onChange={(next) => {
+          router.replace(next === "summary" ? pathname : `${pathname}?tab=${next}`);
+        }}
+      />
+      <TabPanel id={tab}>{panels[tab]}</TabPanel>
+    </div>
+  );
+}

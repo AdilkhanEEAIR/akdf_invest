@@ -17,5 +17,6 @@ export { Label } from "./label";
 export { LoadingState } from "./loading-state";
 export { NativeSelect } from "./native-select";
 export { Skeleton } from "./skeleton";
+export { TabPanel, Tabs, type TabItem } from "./tabs";
 export { Textarea } from "./textarea";
 export { useErrorMessage } from "./use-error-message";

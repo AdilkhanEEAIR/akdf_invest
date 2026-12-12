@@ -169,6 +169,52 @@
       "pageOf": "Страница {page} из {pages}, всего {total}",
       "previous": "Назад",
       "next": "Вперёд"
+    },
+    "application-card": {
+      "unassigned": "Аналитик не назначен",
+      "assignedToYou": "Назначена вам",
+      "assignedToOther": "Назначена другому аналитику",
+      "summary": {
+        "sector": "Отрасль",
+        "region": "Регион реализации",
+        "requested": "Запрашиваемая сумма",
+        "cost": "Стоимость проекта",
+        "share": "Доля фонда",
+        "term": "Срок инвестиции, месяцев",
+        "jobs": "Новые рабочие места",
+        "submitted": "Дата подачи",
+        "due": "Срок решения",
+        "description": "Описание проекта",
+        "goals": "Цели и ожидаемый результат"
+      },
+      "form": {
+        "company": "Компания на дату подачи",
+        "project": "Проект",
+        "finance": "Финансы",
+        "yes": "Да",
+        "no": "Нет",
+        "fields": {
+          "legal_name": "Наименование",
+          "inn": "ИНН",
+          "registration_date": "Дата регистрации",
+          "address": "Адрес",
+          "director_full_name": "Руководитель",
+          "contact_phone": "Телефон",
+          "contact_email": "Email",
+          "employees_count": "Сотрудников",
+          "planned_start_date": "Плановая дата начала",
+          "implementation_months": "Срок реализации, месяцев",
+          "prohibited": "Связан с запрещёнными направлениями",
+          "financing_type": "Форма финансирования",
+          "own_contribution": "Собственный вклад",
+          "other_financing": "Другие источники",
+          "current_annual_revenue": "Выручка за последний год",
+          "projected_annual_revenue": "Плановая выручка",
+          "projected_annual_net_profit": "Плановая чистая прибыль",
+          "payback_months": "Срок окупаемости, месяцев",
+          "exit_strategy": "Способ выхода"
+        }
+      }
     }
   },
   "features": {
@@ -469,6 +515,13 @@
         "-requested_amount": "Сумма: по убыванию",
         "requested_amount": "Сумма: по возрастанию"
       }
+    },
+    "application-assign": {
+      "take": "Взять в работу"
+    },
+    "rule-evaluation-rerun": {
+      "rerun": "Перезапустить проверку",
+      "running": "Проверяем…"
     }
   },
   "pages": {
@@ -564,6 +617,16 @@
       "emptyTitle": "Заявок не найдено",
       "emptyFiltered": "Измените или сбросьте фильтры.",
       "emptyDescription": "Поданные заявки появятся здесь."
+    },
+    "analyst-application": {
+      "tabsLabel": "Разделы карточки",
+      "tabs": {
+        "summary": "Резюме",
+        "form": "Данные формы",
+        "rules": "Проверка по правилам",
+        "history": "История"
+      },
+      "noEvaluation": "Проверка по правилам ещё не выполнялась"
     }
   }
 }

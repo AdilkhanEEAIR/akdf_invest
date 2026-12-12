@@ -169,6 +169,52 @@
       "pageOf": "{pages} барактын {page}-барагы, баары {total}",
       "previous": "Артка",
       "next": "Алга"
+    },
+    "application-card": {
+      "unassigned": "Аналитик дайындалган эмес",
+      "assignedToYou": "Сизге дайындалган",
+      "assignedToOther": "Башка аналитикке дайындалган",
+      "summary": {
+        "sector": "Тармак",
+        "region": "Ишке ашыруу аймагы",
+        "requested": "Суралган сумма",
+        "cost": "Долбоордун наркы",
+        "share": "Фонддун үлүшү",
+        "term": "Инвестиция мөөнөтү, ай",
+        "jobs": "Жаңы жумуш орундары",
+        "submitted": "Берилген күнү",
+        "due": "Чечим мөөнөтү",
+        "description": "Долбоордун сыпаттамасы",
+        "goals": "Максаттар жана күтүлгөн натыйжа"
+      },
+      "form": {
+        "company": "Берилген күнгө карата компания",
+        "project": "Долбоор",
+        "finance": "Каржы",
+        "yes": "Ооба",
+        "no": "Жок",
+        "fields": {
+          "legal_name": "Аталышы",
+          "inn": "ИСН",
+          "registration_date": "Каттоо күнү",
+          "address": "Дареги",
+          "director_full_name": "Жетекчи",
+          "contact_phone": "Телефон",
+          "contact_email": "Email",
+          "employees_count": "Кызматкерлер",
+          "planned_start_date": "Пландалган баштоо күнү",
+          "implementation_months": "Ишке ашыруу мөөнөтү, ай",
+          "prohibited": "Тыюу салынган багыттарга байланыштуу",
+          "financing_type": "Каржылоо түрү",
+          "own_contribution": "Өз салымы",
+          "other_financing": "Башка булактар",
+          "current_annual_revenue": "Акыркы жылдагы киреше",
+          "projected_annual_revenue": "Пландалган киреше",
+          "projected_annual_net_profit": "Пландалган таза пайда",
+          "payback_months": "Өзүн актоо мөөнөтү, ай",
+          "exit_strategy": "Чыгуу жолу"
+        }
+      }
     }
   },
   "features": {
@@ -469,6 +515,13 @@
         "-requested_amount": "Сумма: кемүү боюнча",
         "requested_amount": "Сумма: өсүү боюнча"
       }
+    },
+    "application-assign": {
+      "take": "Ишке алуу"
+    },
+    "rule-evaluation-rerun": {
+      "rerun": "Текшерүүнү кайра жүргүзүү",
+      "running": "Текшерилүүдө…"
     }
   },
   "pages": {
@@ -564,6 +617,16 @@
       "emptyTitle": "Арыздар табылган жок",
       "emptyFiltered": "Чыпкаларды өзгөртүңүз же тазалаңыз.",
       "emptyDescription": "Берилген арыздар бул жерде пайда болот."
+    },
+    "analyst-application": {
+      "tabsLabel": "Карточканын бөлүмдөрү",
+      "tabs": {
+        "summary": "Кыскача",
+        "form": "Форманын маалыматтары",
+        "rules": "Эрежелер боюнча текшерүү",
+        "history": "Тарых"
+      },
+      "noEvaluation": "Эрежелер боюнча текшерүү азырынча жүргүзүлгөн жок"
     }
   }
 }

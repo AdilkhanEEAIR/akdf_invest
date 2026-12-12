@@ -169,6 +169,52 @@
       "pageOf": "Page {page} of {pages}, {total} in total",
       "previous": "Previous",
       "next": "Next"
+    },
+    "application-card": {
+      "unassigned": "No analyst assigned",
+      "assignedToYou": "Assigned to you",
+      "assignedToOther": "Assigned to another analyst",
+      "summary": {
+        "sector": "Sector",
+        "region": "Region of implementation",
+        "requested": "Requested amount",
+        "cost": "Project cost",
+        "share": "Fund share",
+        "term": "Investment term, months",
+        "jobs": "New jobs",
+        "submitted": "Submitted",
+        "due": "Decision due",
+        "description": "Project description",
+        "goals": "Goals and expected results"
+      },
+      "form": {
+        "company": "Company at submission",
+        "project": "Project",
+        "finance": "Finance",
+        "yes": "Yes",
+        "no": "No",
+        "fields": {
+          "legal_name": "Name",
+          "inn": "INN",
+          "registration_date": "Registration date",
+          "address": "Address",
+          "director_full_name": "Director",
+          "contact_phone": "Phone",
+          "contact_email": "Email",
+          "employees_count": "Employees",
+          "planned_start_date": "Planned start date",
+          "implementation_months": "Implementation period, months",
+          "prohibited": "Related to prohibited areas",
+          "financing_type": "Financing type",
+          "own_contribution": "Own contribution",
+          "other_financing": "Other sources",
+          "current_annual_revenue": "Revenue for the last year",
+          "projected_annual_revenue": "Projected revenue",
+          "projected_annual_net_profit": "Projected net profit",
+          "payback_months": "Payback period, months",
+          "exit_strategy": "Exit strategy"
+        }
+      }
     }
   },
   "features": {
@@ -469,6 +515,13 @@
         "-requested_amount": "Amount: high to low",
         "requested_amount": "Amount: low to high"
       }
+    },
+    "application-assign": {
+      "take": "Take into work"
+    },
+    "rule-evaluation-rerun": {
+      "rerun": "Rerun the rule check",
+      "running": "Checking…"
     }
   },
   "pages": {
@@ -564,6 +617,16 @@
       "emptyTitle": "No applications found",
       "emptyFiltered": "Change or reset the filters.",
       "emptyDescription": "Submitted applications appear here."
+    },
+    "analyst-application": {
+      "tabsLabel": "Card sections",
+      "tabs": {
+        "summary": "Summary",
+        "form": "Form data",
+        "rules": "Rule check",
+        "history": "History"
+      },
+      "noEvaluation": "The rule check has not run yet"
     }
   }
 }
