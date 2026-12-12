@@ -12,6 +12,7 @@ from app.modules.rules.evaluation_service import (
     store_evaluation,
 )
 from app.modules.rules.repository import ReferenceRepository
+from app.modules.rules.router import router
 from app.modules.rules.schemas import FundProfileConfig, RulesText
 
 
@@ -36,6 +37,7 @@ __all__ = [
     "is_active_region",
     "is_active_sector",
     "latest_evaluation",
+    "router",
     "sector_code",
     "store_evaluation",
 ]

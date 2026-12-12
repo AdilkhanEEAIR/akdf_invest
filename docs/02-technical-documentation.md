@@ -1077,10 +1077,10 @@ erDiagram
 
 | Метод | Путь | Роль | Запрос | Ответ | Ошибки |
 |---|---|---|---|---|---|
-| GET | `/references/sectors` | public | `include_inactive` только для admin | `{items: [{id, code, name_ru, name_ky, name_en, is_active, is_priority}]}` | |
+| GET | `/references/sectors` | public | `include_inactive` только для admin, появляется вместе со страницами администратора (D10) | `{items: [{id, code, name_ru, name_ky, name_en, is_active, is_priority}]}`, `is_priority` по активному профилю фонда | |
 | GET | `/references/regions` | public | | `{items: [{id, code, name_*, latitude, longitude, is_active}]}` | |
-| GET | `/fund/conditions` | public | | `{name, currency, parameters, rules_text}` на языке запроса | |
-| POST | `/precheck` | public | `{country_code, sector_id, financing_type, total_project_cost, requested_amount, investment_term_months, has_prohibited_activity}` | `{overall, results: [RuleResult]}` | |
+| GET | `/fund/conditions` | public | | `{name, currency, decision_deadline_months, parameters, conditions: [{id, title, body}]}`, условия на языке запроса | |
+| POST | `/precheck` | public | `{country_code, sector_id, financing_type, total_project_cost, requested_amount, investment_term_months, has_prohibited_activity}` | `{overall, results: [RuleResult]}`, объяснения на языке запроса. Ничего не сохраняется | `validation.failed` для неизвестной отрасли, `rate_limit.exceeded` |
 | GET | `/applications/{id}/rule-evaluation` | applicant свои, analyst, board, admin | | `{overall, results, fund_profile_version, created_at}` | `resource.not_found` |
 | POST | `/applications/{id}/rule-evaluation` | analyst | | 201, новая оценка | `resource.not_found` |
 

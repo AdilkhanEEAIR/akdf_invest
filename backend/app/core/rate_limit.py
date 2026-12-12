@@ -18,6 +18,7 @@ class RateLimitRule:
 
 
 AUTH_RULE = RateLimitRule(group="auth", limit=10, window_seconds=60)
+PRECHECK_RULE = RateLimitRule(group="precheck", limit=30, window_seconds=60)
 
 
 class RateLimiter:
