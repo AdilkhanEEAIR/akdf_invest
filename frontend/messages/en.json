@@ -227,6 +227,20 @@
         "alreadyExists": "This value is already in use",
         "notFound": "Value not found, choose another one"
       }
+    },
+    "application-wizard": {
+      "stepsLabel": "Application steps",
+      "progress": "Step {current} of {total}",
+      "steps": {
+        "company": "Company",
+        "project": "Project",
+        "finance": "Finance",
+        "review": "Review and submit"
+      },
+      "back": "Back",
+      "stepLater": "This step arrives in the next update.",
+      "notDraftTitle": "The application has been submitted",
+      "notDraftDescription": "A submitted application cannot be changed. Its status is shown in the application list."
     }
   },
   "pages": {
@@ -293,6 +307,9 @@
       "lead": "Answer a few questions to see whether the project meets the fund's conditions. No registration needed.",
       "notSaved": "The check data is not stored anywhere. A person makes the final decision on an application.",
       "apply": "Apply"
+    },
+    "application-edit": {
+      "title": "Financing application"
     },
     "company-profile": {
       "title": "Company profile",
