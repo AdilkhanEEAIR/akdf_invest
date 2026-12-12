@@ -31,5 +31,7 @@
   "rules.kind.number_max.pass": "Value {actual} does not exceed {threshold}",
   "rules.kind.number_max.fail": "Value {actual} exceeds {threshold}",
   "rules.kind.no_flags_set.pass": "No restrictions found",
-  "rules.kind.no_flags_set.fail": "Restrictions found: {actual}"
+  "rules.kind.no_flags_set.fail": "Restrictions found: {actual}",
+  "errors.application.invalid_transition": "The transition from status {from_status} to status {to_status} is not allowed",
+  "errors.application.incomplete": "The application is not ready for this action: fill in the missing data"
 }

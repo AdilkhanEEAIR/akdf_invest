@@ -31,5 +31,7 @@
   "rules.kind.number_max.pass": "Значение {actual} не превышает {threshold}",
   "rules.kind.number_max.fail": "Значение {actual} превышает {threshold}",
   "rules.kind.no_flags_set.pass": "Ограничений не найдено",
-  "rules.kind.no_flags_set.fail": "Найдены ограничения: {actual}"
+  "rules.kind.no_flags_set.fail": "Найдены ограничения: {actual}",
+  "errors.application.invalid_transition": "Переход из статуса {from_status} в статус {to_status} недопустим",
+  "errors.application.incomplete": "Заявка не готова к этому действию: заполните недостающие данные"
 }

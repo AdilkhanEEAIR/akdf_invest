@@ -31,5 +31,7 @@
   "rules.kind.number_max.pass": "{actual} мааниси {threshold} ашпайт",
   "rules.kind.number_max.fail": "{actual} мааниси {threshold} ашат",
   "rules.kind.no_flags_set.pass": "Чектөөлөр табылган жок",
-  "rules.kind.no_flags_set.fail": "Чектөөлөр табылды: {actual}"
+  "rules.kind.no_flags_set.fail": "Чектөөлөр табылды: {actual}",
+  "errors.application.invalid_transition": "{from_status} статусунан {to_status} статусуна өтүүгө болбойт",
+  "errors.application.incomplete": "Өтүнмө бул аракетке даяр эмес: жетишпеген маалыматтарды толтуруңуз"
 }
