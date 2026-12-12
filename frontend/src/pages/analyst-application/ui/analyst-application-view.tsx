@@ -21,10 +21,11 @@ import {
   ApplicationFormData,
   ApplicationSummary,
 } from "@/widgets/application-card";
+import { AiAnalysisPanel } from "@/widgets/ai-analysis-panel";
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
 
-const analystTabs = ["summary", "form", "documents", "rules", "comments", "history"] as const;
+const analystTabs = ["summary", "ai", "form", "documents", "rules", "comments", "history"] as const;
 type AnalystTab = (typeof analystTabs)[number];
 
 function isAnalystTab(value: string | null | undefined): value is AnalystTab {
@@ -68,6 +69,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
         <ConclusionEditor application={data} />
       </div>
     ),
+    ai: <AiAnalysisPanel applicationId={data.id} canRun />,
     form: <ApplicationFormData application={data} />,
     documents:
       documents.data && documents.data.length > 0 ? (
