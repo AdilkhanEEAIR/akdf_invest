@@ -3,7 +3,9 @@ import { apiRequest } from "@/shared/api";
 import {
   applicationPageSchema,
   applicationSchema,
+  statusHistorySchema,
   type Application,
+  type StatusHistoryEntry,
   type ApplicationPage,
   type ApplicationUpdatePayload,
 } from "../model/schema";
@@ -50,4 +52,23 @@ export function fetchApplications(page: number): Promise<ApplicationPage> {
 
 export function useApplications(page = 1) {
   return useQuery({ queryKey: applicationKeys.list(page), queryFn: () => fetchApplications(page) });
+}
+
+export function withdrawApplication(id: string, reason: string | null): Promise<Application> {
+  return apiRequest(`/applications/${id}/withdraw`, {
+    method: "POST",
+    body: reason ? { reason } : {},
+    schema: applicationSchema,
+  });
+}
+
+export async function fetchApplicationHistory(id: string): Promise<StatusHistoryEntry[]> {
+  return (await apiRequest(`/applications/${id}/history`, { schema: statusHistorySchema })).items;
+}
+
+export function useApplicationHistory(id: string) {
+  return useQuery({
+    queryKey: applicationKeys.history(id),
+    queryFn: () => fetchApplicationHistory(id),
+  });
 }

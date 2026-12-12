@@ -18,7 +18,13 @@ export const evaluationResultSchema = z.object({
   results: z.array(ruleResultSchema),
 });
 
+export const storedEvaluationSchema = evaluationResultSchema.extend({
+  fund_profile_version: z.number(),
+  created_at: z.string(),
+});
+
 export type RuleResult = z.infer<typeof ruleResultSchema>;
+export type StoredEvaluation = z.infer<typeof storedEvaluationSchema>;
 export type RuleValue = RuleResult["actual"] | RuleResult["threshold"];
 export type EvaluationResult = z.infer<typeof evaluationResultSchema>;
 export type OverallResult = EvaluationResult["overall"];

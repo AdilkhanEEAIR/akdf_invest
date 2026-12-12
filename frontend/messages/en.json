@@ -123,6 +123,11 @@
         "loan": "loan",
         "grant": "grant"
       }
+    },
+    "status-timeline": {
+      "title": "Status timeline",
+      "bySystem": "System",
+      "byPerson": "User"
     }
   },
   "features": {
@@ -385,12 +390,21 @@
       "submitted": {
         "title": "Application {number} has been submitted",
         "dueDate": "The decision will be made by {date}",
-        "toList": "My applications"
+        "toList": "My applications",
+        "toCard": "Open the card"
       }
     },
     "application-create": {
       "create": "New application",
       "creating": "Creating…"
+    },
+    "application-withdraw": {
+      "open": "Withdraw the application",
+      "warning": "A withdrawn application cannot be changed or returned to review.",
+      "reason": "Reason for withdrawal, if you wish",
+      "confirm": "Withdraw",
+      "withdrawing": "Withdrawing…",
+      "cancel": "Cancel"
     }
   },
   "pages": {
@@ -466,6 +480,20 @@
     "company-profile": {
       "title": "Company profile",
       "lead": "This data is filled into every new application. Changes on the Company step of the wizard are saved here as well."
+    },
+    "applicant-application": {
+      "draft": "Draft",
+      "untitled": "Untitled",
+      "continue": "Continue filling in",
+      "withdrawalReason": "Reason for withdrawal: {reason}",
+      "facts": {
+        "sector": "Sector",
+        "requested": "Requested amount",
+        "cost": "Project cost",
+        "term": "Investment term, months",
+        "submitted": "Submitted",
+        "due": "Decision due"
+      }
     }
   }
 }

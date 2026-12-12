@@ -5,11 +5,14 @@ export {
   createApplication,
   APPLICANT_PAGE_SIZE,
   fetchApplication,
+  fetchApplicationHistory,
   fetchApplications,
   submitApplication,
   updateApplication,
   useApplication,
+  useApplicationHistory,
   useApplications,
+  withdrawApplication,
 } from "./api/application-api";
 export {
   applicationListItemSchema,
@@ -18,7 +21,9 @@ export {
   applicationStatuses,
   exitStrategies,
   financingTypes,
+  openStatuses,
   prohibitedFlagNames,
+  statusHistoryEntrySchema,
   wizardSteps,
   type Application,
   type ApplicationListItem,
@@ -29,5 +34,6 @@ export {
   type ExitStrategy,
   type FinancingType,
   type ProhibitedFlagName,
+  type StatusHistoryEntry,
   type WizardStep,
 } from "./model/schema";

@@ -82,7 +82,30 @@ export const applicationPageSchema = z.object({
   total: z.number(),
 });
 
+export const statusHistoryEntrySchema = z.object({
+  transition_code: z.string(),
+  from_status: applicationStatusSchema.nullable(),
+  to_status: applicationStatusSchema,
+  actor_role: z.string(),
+  comment: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const statusHistorySchema = z.object({ items: z.array(statusHistoryEntrySchema) });
+
+export const openStatuses: readonly ApplicationStatusValue[] = [
+  "draft",
+  "submitted",
+  "prescreening",
+  "in_review",
+  "info_requested",
+  "committee",
+];
+
+type ApplicationStatusValue = (typeof applicationStatuses)[number];
+
 export type Application = z.infer<typeof applicationSchema>;
+export type StatusHistoryEntry = z.infer<typeof statusHistoryEntrySchema>;
 export type ApplicationListItem = z.infer<typeof applicationListItemSchema>;
 export type ApplicationPage = z.infer<typeof applicationPageSchema>;
 export type ApplicationStatus = z.infer<typeof applicationStatusSchema>;

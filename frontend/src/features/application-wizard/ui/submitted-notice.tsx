@@ -19,9 +19,14 @@ export function SubmittedNotice({ application }: { application: Application }) {
       {application.decision_due_at ? (
         <p>{t("dueDate", { date: date.format(new Date(application.decision_due_at)) })}</p>
       ) : null}
-      <Button asChild variant="outline">
-        <Link href="/applicant">{t("toList")}</Link>
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild>
+          <Link href={`/applicant/applications/${application.id}`}>{t("toCard")}</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/applicant">{t("toList")}</Link>
+        </Button>
+      </div>
     </section>
   );
 }
