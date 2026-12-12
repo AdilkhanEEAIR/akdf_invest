@@ -158,7 +158,8 @@
         "adminReferences": "Маалымдамалар",
         "adminFundProfile": "Фонддун профили",
         "adminAi": "ЖИ провайдерлери",
-        "adminAudit": "Аракеттер журналы"
+        "adminAudit": "Аракеттер журналы",
+        "portfolio": "Портфель"
       }
     },
     "fund-conditions": {
@@ -455,6 +456,36 @@
         "excel_export": "Excel'ге чыгаруу",
         "memorandum": "Инвестициялык меморандум",
         "presentation": "Презентация"
+      }
+    },
+    "portfolio-dashboard": {
+      "empty": "Жактырылган долбоорлор азырынча жок",
+      "invested": "Инвестицияланды",
+      "projects": "Долбоорлор",
+      "projectsValue": "{total}: активдүү {active}, аяктаган {exited}",
+      "jobs": "Жумуш орундары",
+      "jobsValue": "пландагы {planned}, иш жүзүндө {fact}",
+      "signals": "Сигналы бар долбоорлор",
+      "bySector": "Тармактар боюнча",
+      "byRegion": "Аймактар боюнча",
+      "projectsShort": "{count} долбоор",
+      "list": "Портфелдин долбоорлору",
+      "columns": {
+        "project": "Долбоор",
+        "sector": "Тармак",
+        "invested": "Инвестиция жана үлүш",
+        "status": "Абалы",
+        "signals": "Сигналдар"
+      },
+      "statuses": {
+        "active": "Активдүү",
+        "exited": "Чыгуу"
+      },
+      "signal": "{metric} {period}: планга карата {deviation}%",
+      "metrics": {
+        "revenue": "Түшкөн акча",
+        "net_profit": "Таза пайда",
+        "jobs": "Жумуш орундары"
       }
     }
   },
@@ -910,6 +941,31 @@
       "conditionBody": "{id} пунктунун тексти ({language})",
       "save": "Сактоо (учурдагы версия {version})",
       "saved": "Профиль сакталды, версия {version}"
+    },
+    "portfolio-metrics-edit": {
+      "title": "Чейректер боюнча план жана факт",
+      "period": "Чейрек",
+      "plan": "План",
+      "fact": "Факт",
+      "cell": {
+        "plan": "{metric}, план, {period}",
+        "fact": "{metric}, факт, {period}"
+      },
+      "newPeriod": "Жаңы чейрек 2027-Q1 форматында",
+      "addPeriod": "Чейрек кошуу",
+      "save": "Планды жана фактыны сактоо",
+      "readOnly": "Долбоор аяктады, маанилер окуу үчүн гана",
+      "metrics": {
+        "revenue": "Түшкөн акча",
+        "net_profit": "Таза пайда",
+        "jobs": "Жумуш орундары"
+      }
+    },
+    "portfolio-exit": {
+      "title": "Чыгууну белгилөө",
+      "date": "Чыгуу күнү",
+      "note": "Комментарий",
+      "submit": "Чыгууну белгилөө"
     }
   },
   "pages": {
@@ -1143,6 +1199,29 @@
       "previous": "Артка",
       "next": "Алдыга",
       "page": "{page}/{pages} барак"
+    },
+    "portfolio": {
+      "title": "Фонддун портфели"
+    },
+    "portfolio-project": {
+      "back": "← Портфелге",
+      "active": "Долбоор активдүү",
+      "exited": "Чыгуу {date}: {note}",
+      "organization": "Компания",
+      "application": "Өтүнмө",
+      "sector": "Тармак",
+      "region": "Аймак",
+      "invested": "Инвестиция",
+      "share": "Фонддун үлүшү",
+      "jobs": "Пландагы жумуш орундары",
+      "dates": "Инвестиция жана пландуу чыгуу",
+      "signalsTitle": "Факт пландан {threshold}% ашык төмөн",
+      "signal": "{metric}, {period}: план {plan}, факт {fact} ({deviation}%)",
+      "metrics": {
+        "revenue": "Түшкөн акча",
+        "net_profit": "Таза пайда",
+        "jobs": "Жумуш орундары"
+      }
     }
   }
 }

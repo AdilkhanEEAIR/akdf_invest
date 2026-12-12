@@ -158,7 +158,8 @@
         "adminReferences": "Справочники",
         "adminFundProfile": "Профиль фонда",
         "adminAi": "ИИ-провайдеры",
-        "adminAudit": "Журнал действий"
+        "adminAudit": "Журнал действий",
+        "portfolio": "Портфель"
       }
     },
     "fund-conditions": {
@@ -455,6 +456,36 @@
         "excel_export": "Выгрузка в Excel",
         "memorandum": "Инвестиционный меморандум",
         "presentation": "Презентация"
+      }
+    },
+    "portfolio-dashboard": {
+      "empty": "Одобренных проектов пока нет",
+      "invested": "Инвестировано",
+      "projects": "Проекты",
+      "projectsValue": "{total}: активных {active}, завершённых {exited}",
+      "jobs": "Рабочие места",
+      "jobsValue": "{planned} по плану, {fact} по факту",
+      "signals": "Проекты с сигналами",
+      "bySector": "По отраслям",
+      "byRegion": "По регионам",
+      "projectsShort": "{count, plural, one {# проект} few {# проекта} other {# проектов}}",
+      "list": "Проекты портфеля",
+      "columns": {
+        "project": "Проект",
+        "sector": "Отрасль",
+        "invested": "Инвестиции и доля",
+        "status": "Статус",
+        "signals": "Сигналы"
+      },
+      "statuses": {
+        "active": "Активный",
+        "exited": "Выход"
+      },
+      "signal": "{metric} {period}: {deviation}% к плану",
+      "metrics": {
+        "revenue": "Выручка",
+        "net_profit": "Чистая прибыль",
+        "jobs": "Рабочие места"
       }
     }
   },
@@ -910,6 +941,31 @@
       "conditionBody": "Текст пункта {id} ({language})",
       "save": "Сохранить (текущая версия {version})",
       "saved": "Профиль сохранён, версия {version}"
+    },
+    "portfolio-metrics-edit": {
+      "title": "План и факт по кварталам",
+      "period": "Квартал",
+      "plan": "План",
+      "fact": "Факт",
+      "cell": {
+        "plan": "{metric}, план, {period}",
+        "fact": "{metric}, факт, {period}"
+      },
+      "newPeriod": "Новый квартал в формате 2027-Q1",
+      "addPeriod": "Добавить квартал",
+      "save": "Сохранить план и факт",
+      "readOnly": "Проект завершён, значения только для чтения",
+      "metrics": {
+        "revenue": "Выручка",
+        "net_profit": "Чистая прибыль",
+        "jobs": "Рабочие места"
+      }
+    },
+    "portfolio-exit": {
+      "title": "Зафиксировать выход",
+      "date": "Дата выхода",
+      "note": "Комментарий",
+      "submit": "Зафиксировать выход"
     }
   },
   "pages": {
@@ -1143,6 +1199,29 @@
       "previous": "Назад",
       "next": "Вперёд",
       "page": "Страница {page} из {pages}"
+    },
+    "portfolio": {
+      "title": "Портфель фонда"
+    },
+    "portfolio-project": {
+      "back": "← К портфелю",
+      "active": "Проект активен",
+      "exited": "Выход {date}: {note}",
+      "organization": "Компания",
+      "application": "Заявка",
+      "sector": "Отрасль",
+      "region": "Регион",
+      "invested": "Инвестиции",
+      "share": "Доля фонда",
+      "jobs": "Рабочие места по плану",
+      "dates": "Инвестиция и плановый выход",
+      "signalsTitle": "Факт ниже плана больше чем на {threshold}%",
+      "signal": "{metric}, {period}: план {plan}, факт {fact} ({deviation}%)",
+      "metrics": {
+        "revenue": "Выручка",
+        "net_profit": "Чистая прибыль",
+        "jobs": "Рабочие места"
+      }
     }
   }
 }

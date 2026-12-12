@@ -10,8 +10,12 @@ const navigation = {
   analyst: [
     { href: "/analyst/pipeline", label: "analystPipeline" },
     { href: "/analyst/applications", label: "analystApplications" },
+    { href: "/analyst/portfolio", label: "portfolio" },
   ],
-  board: [{ href: "/board/queue", label: "boardQueue" }],
+  board: [
+    { href: "/board/queue", label: "boardQueue" },
+    { href: "/board/portfolio", label: "portfolio" },
+  ],
   admin: [
     { href: "/admin/users", label: "adminUsers" },
     { href: "/admin/references", label: "adminReferences" },

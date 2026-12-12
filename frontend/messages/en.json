@@ -158,7 +158,8 @@
         "adminReferences": "References",
         "adminFundProfile": "Fund profile",
         "adminAi": "AI providers",
-        "adminAudit": "Audit log"
+        "adminAudit": "Audit log",
+        "portfolio": "Portfolio"
       }
     },
     "fund-conditions": {
@@ -455,6 +456,36 @@
         "excel_export": "Excel export",
         "memorandum": "Investment memorandum",
         "presentation": "Presentation"
+      }
+    },
+    "portfolio-dashboard": {
+      "empty": "No approved projects yet",
+      "invested": "Invested",
+      "projects": "Projects",
+      "projectsValue": "{total}: {active} active, {exited} exited",
+      "jobs": "Jobs",
+      "jobsValue": "{planned} planned, {fact} actual",
+      "signals": "Projects with signals",
+      "bySector": "By sector",
+      "byRegion": "By region",
+      "projectsShort": "{count, plural, one {# project} other {# projects}}",
+      "list": "Portfolio projects",
+      "columns": {
+        "project": "Project",
+        "sector": "Sector",
+        "invested": "Investment and share",
+        "status": "Status",
+        "signals": "Signals"
+      },
+      "statuses": {
+        "active": "Active",
+        "exited": "Exited"
+      },
+      "signal": "{metric} {period}: {deviation}% against plan",
+      "metrics": {
+        "revenue": "Revenue",
+        "net_profit": "Net profit",
+        "jobs": "Jobs"
       }
     }
   },
@@ -910,6 +941,31 @@
       "conditionBody": "Text of item {id} ({language})",
       "save": "Save (current version {version})",
       "saved": "Profile saved, version {version}"
+    },
+    "portfolio-metrics-edit": {
+      "title": "Plan and actual by quarter",
+      "period": "Quarter",
+      "plan": "Plan",
+      "fact": "Actual",
+      "cell": {
+        "plan": "{metric}, plan, {period}",
+        "fact": "{metric}, actual, {period}"
+      },
+      "newPeriod": "New quarter like 2027-Q1",
+      "addPeriod": "Add quarter",
+      "save": "Save plan and actual",
+      "readOnly": "The project has ended, values are read only",
+      "metrics": {
+        "revenue": "Revenue",
+        "net_profit": "Net profit",
+        "jobs": "Jobs"
+      }
+    },
+    "portfolio-exit": {
+      "title": "Record the exit",
+      "date": "Exit date",
+      "note": "Comment",
+      "submit": "Record the exit"
     }
   },
   "pages": {
@@ -1143,6 +1199,29 @@
       "previous": "Previous",
       "next": "Next",
       "page": "Page {page} of {pages}"
+    },
+    "portfolio": {
+      "title": "Fund portfolio"
+    },
+    "portfolio-project": {
+      "back": "← Back to the portfolio",
+      "active": "The project is active",
+      "exited": "Exited on {date}: {note}",
+      "organization": "Company",
+      "application": "Application",
+      "sector": "Sector",
+      "region": "Region",
+      "invested": "Investment",
+      "share": "Fund share",
+      "jobs": "Planned jobs",
+      "dates": "Investment and planned exit",
+      "signalsTitle": "Actual values are more than {threshold}% below plan",
+      "signal": "{metric}, {period}: plan {plan}, actual {fact} ({deviation}%)",
+      "metrics": {
+        "revenue": "Revenue",
+        "net_profit": "Net profit",
+        "jobs": "Jobs"
+      }
     }
   }
 }
