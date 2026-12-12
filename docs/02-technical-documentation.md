@@ -1148,7 +1148,7 @@ erDiagram
 |---|---|---|---|---|---|
 | GET | `/applications/{id}/ai-analysis` | analyst, board, admin | | `{items: [{kind, status, result?, provider?, model?, error_code?, updated_at}]}`, текущие строки по видам в порядке `extraction`, `classification`, `comparison`, `summary` | `resource.not_found` |
 | POST | `/applications/{id}/ai-analysis/run` | analyst | `{kinds?: [...]}`, пустой список означает все виды | 202 `{job_ids}` | `application.invalid_transition` для черновика и отозванной заявки, `ai.input_missing` |
-| GET | `/applications/{id}/comparison` | analyst, board, admin | | `{status, rows: [ComparisonRow]}` | |
+| GET | `/applications/{id}/comparison` | analyst, board, admin | | `{status, rows: [ComparisonRow], tolerance_percent, explanations_available, error_code}`. `status`: `not_started`, если сверки ещё не было, иначе статус текущей строки анализа. Строки прежнего результата отдаются и во время перезапуска | `resource.not_found` |
 | GET | `/applications/{id}/risk-score` | analyst, board, admin | | `RiskScore` или 404 | `resource.not_found` |
 | POST | `/applications/{id}/risk-score` | analyst | | 202 `{job_id}` | |
 | GET | `/scoring/model` | analyst, admin | | карточка активной модели | `resource.not_found` |

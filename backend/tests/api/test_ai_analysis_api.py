@@ -97,3 +97,33 @@ def test_runs_need_a_submitted_application_with_text(
     assert (missing.status_code, missing.json()["error"]["code"]) == (409, "ai.input_missing")
     board = staff_login("board", "board@example.test")
     assert board.post(url, json={}, headers=CLIENT).status_code == 403
+
+
+def test_the_comparison_screen_reads_rows_or_explains_their_absence(
+    app: FastAPI,
+    applicant: TestClient,
+    analyst: TestClient,
+    staff_login: StaffLogin,
+    db_session: Session,
+) -> None:
+    application_id = analysed(app, applicant, db_session)
+    without_text = prepared(applicant, db_session)
+    submit(applicant, without_text)
+    board = staff_login("board", "board@example.test")
+
+    ready = board.get(f"/api/v1/applications/{application_id}/comparison").json()
+    empty = analyst.get(f"/api/v1/applications/{without_text}/comparison").json()
+
+    assert ready["status"] == "succeeded"
+    assert ready["tolerance_percent"] == 5
+    assert ready["explanations_available"] is True
+    assert [row["field"] for row in ready["rows"]][-1] == "sector"
+    assert empty == {
+        "status": "not_started",
+        "rows": [],
+        "tolerance_percent": None,
+        "explanations_available": None,
+        "error_code": None,
+    }
+    denied = applicant.get(f"/api/v1/applications/{application_id}/comparison")
+    assert denied.status_code == 403

@@ -277,7 +277,8 @@
 | D08-C4b | Промпт и схема классификации, ответы заглушки для демо-документов | `BE` `ai` | `feat(ai): add sector and prohibited activity classification` | FR-088, FR-091 | На заглушке: после `seed` у демо-заявок появляются показатели с цитатами и страницами и сигнал по заявке № 10 |
 | D08-C5 | Числовая сверка кодом с допуском, объяснения расхождений, резюме и слабые места, маршруты анализа и перезапуска | `BE` `ai` | `feat(ai): add comparison, summary and analysis api` | FR-089, FR-090, FR-093 | Для заявки № 2 сверка показывает расхождение суммы и рабочих мест. Без ИИ числовая сверка всё равно есть |
 | D08-C6 | Вкладка ИИ-анализа: состояния видов анализа, показатели с цитатами, резюме, слабые места, сигналы, перезапуск | `FE` `ai-analysis-panel`, `ai-analysis`, `ai-analysis-run`, `job` | `feat(ai-analysis-panel): add ai analysis tab` | FR-092, FR-093 | Во время анализа виден ход. После завершения видны резюме и сигналы с пометкой «требует проверки» |
-| D08-C7 | Экран сравнения «в форме / в документах» с подсветкой расхождений и цитатами | `FE` `analyst-comparison`, `comparison-table` | `feat(comparison-table): add form versus documents screen` | FR-092 | Расходящиеся строки подсвечены, у каждой есть объяснение и цитата |
+| D08-C7a | Маршрут `GET /applications/{id}/comparison` по контракту API | `BE` `ai` | `feat(ai): add comparison route` | FR-092 | Тест API: строки сверки, состояние `not_started` без анализа, запрет для заявителя |
+| D08-C7b | Экран сравнения «в форме / в документах» с подсветкой расхождений и цитатами | `FE` `analyst-comparison`, `comparison-table` | `feat(comparison-table): add form versus documents screen` | FR-092 | Расходящиеся строки подсвечены, у каждой есть объяснение и цитата |
 
 **Чек-лист владельца**
 
@@ -527,7 +528,8 @@
 | D08-C4b | `feat(ai): add sector and prohibited activity classification` | [ ] |
 | D08-C5 | `feat(ai): add comparison, summary and analysis api` | [ ] |
 | D08-C6 | `feat(ai-analysis-panel): add ai analysis tab` | [ ] |
-| D08-C7 | `feat(comparison-table): add form versus documents screen` | [ ] |
+| D08-C7a | `feat(ai): add comparison route` | [ ] |
+| D08-C7b | `feat(comparison-table): add form versus documents screen` | [ ] |
 | D09-C1 | `feat(scoring): add synthetic dataset generator` | [ ] |
 | D09-C2 | `feat(scoring): add model training and registry` | [ ] |
 | D09-C3 | `feat(scoring): add risk scoring with contributions` | [ ] |
@@ -615,7 +617,7 @@
 | FR-089 | D08-C5 |
 | FR-090 | D08-C5 |
 | FR-091 | D08-C4b |
-| FR-092 | D08-C6, D08-C7 |
+| FR-092 | D08-C6, D08-C7a, D08-C7b |
 | FR-093 | D08-C5, D08-C6 |
 | FR-100 | D09-C1 |
 | FR-101 | D09-C2 |

@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
@@ -7,13 +7,19 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_session
 from app.core.errors import AppError
-from app.modules.ai.analysis_service import AnalysisRead, current_analyses, run_manually
+from app.modules.ai.analysis_service import (
+    AnalysisRead,
+    current_analyses,
+    current_analysis,
+    run_manually,
+)
 from app.modules.ai.models import AnalysisKind
+from app.modules.ai.schemas import ComparisonResult, ComparisonRow
 from app.modules.applications.public import application_facts
 from app.modules.auth.public import require_roles
 from app.modules.users.public import UserRead, UserRole
 
-router = APIRouter(prefix="/applications/{application_id}/ai-analysis", tags=["ai"])
+router = APIRouter(prefix="/applications/{application_id}", tags=["ai"])
 
 DbSession = Annotated[Session, Depends(get_session)]
 Reviewer = Annotated[
@@ -34,16 +40,50 @@ class RunStarted(BaseModel):
     job_ids: list[UUID]
 
 
-@router.get("")
+@router.get("/ai-analysis")
 def list_analyses(application_id: UUID, _: Reviewer, session: DbSession) -> AnalysisList:
     if application_facts(session, application_id) is None:
         raise AppError("resource.not_found", 404)
     return AnalysisList(items=current_analyses(session, application_id))
 
 
-@router.post("/run", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/ai-analysis/run", status_code=status.HTTP_202_ACCEPTED)
 def run_analysis(
     application_id: UUID, body: RunAnalysis, user: Analyst, session: DbSession
 ) -> RunStarted:
     kinds = list(dict.fromkeys(body.kinds))
     return RunStarted(job_ids=run_manually(session, application_id, kinds, user.id))
+
+
+ComparisonState = Literal["not_started", "pending", "running", "succeeded", "failed"]
+
+
+class ComparisonView(BaseModel):
+    status: ComparisonState
+    rows: list[ComparisonRow]
+    tolerance_percent: float | None
+    explanations_available: bool | None
+    error_code: str | None
+
+
+@router.get("/comparison")
+def comparison(application_id: UUID, _: Reviewer, session: DbSession) -> ComparisonView:
+    if application_facts(session, application_id) is None:
+        raise AppError("resource.not_found", 404)
+    analysis = current_analysis(session, application_id, AnalysisKind.COMPARISON)
+    if analysis is None:
+        return ComparisonView(
+            status="not_started",
+            rows=[],
+            tolerance_percent=None,
+            explanations_available=None,
+            error_code=None,
+        )
+    result = ComparisonResult.model_validate(analysis.result) if analysis.result else None
+    return ComparisonView(
+        status=AnalysisRead.model_validate(analysis).status.value,
+        rows=result.rows if result else [],
+        tolerance_percent=result.tolerance_percent if result else None,
+        explanations_available=result.explanations_available if result else None,
+        error_code=analysis.error_code,
+    )
