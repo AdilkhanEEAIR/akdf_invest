@@ -2,6 +2,7 @@ from app.modules.applications.documents_provider import (
     AttachedDocumentsProvider,
     set_documents_provider,
 )
+from app.modules.applications.facts import ApplicationFacts, application_facts
 from app.modules.applications.info_service import create_info_request
 from app.modules.applications.models import ApplicationStatus
 from app.modules.applications.review_service import (
@@ -27,6 +28,7 @@ from app.modules.applications.service import (
 )
 
 __all__ = [
+    "ApplicationFacts",
     "ApplicationStatus",
     "ApplicationUpdate",
     "AttachedDocumentsProvider",
@@ -34,6 +36,7 @@ __all__ = [
     "DecisionCreate",
     "InfoRequestCreate",
     "add_calendar_months",
+    "application_facts",
     "assign",
     "create_draft",
     "create_info_request",

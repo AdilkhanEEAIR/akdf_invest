@@ -7,6 +7,7 @@ from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 from sqlalchemy.orm import Session
 
+from app.core import events
 from app.core.jobs.public import Job, JobRegistry, NewJob, PermanentJobError, enqueue
 from app.core.storage import FileStorage
 from app.modules.documents.models import Document, DocumentText, TextStatus
@@ -69,6 +70,9 @@ def extract_text(session: Session, storage: FileStorage, document_id: UUID) -> d
     )
     document.text_status = TextStatus.EXTRACTED
     document.text_error = None
+    events.publish(
+        session, events.DocumentTextExtracted(document.application_id, document.id, document.kind)
+    )
     session.commit()
     return {"pages": len(pages), "chars": char_count}
 

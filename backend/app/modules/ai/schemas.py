@@ -1,0 +1,70 @@
+from typing import Self
+
+from pydantic import BaseModel, Field, model_validator
+
+INDICATOR_NAMES = (
+    "requested_amount",
+    "total_project_cost",
+    "sector",
+    "new_jobs_count",
+    "implementation_months",
+    "investment_term_months",
+    "projected_annual_revenue",
+    "payback_months",
+)
+
+
+class Evidence(BaseModel):
+    unit: str | None = Field(default=None, max_length=30)
+    quote: str | None = Field(default=None, max_length=400)
+    page: int | None = Field(default=None, ge=1)
+    confidence: float = Field(default=0, ge=0, le=1)
+
+    def _require_evidence(self, value: object) -> None:
+        if value is not None and (not self.quote or self.page is None):
+            msg = "a found value needs a quote and a page"
+            raise ValueError(msg)
+
+
+class NumberIndicator(Evidence):
+    value: float | None = None
+
+    @model_validator(mode="after")
+    def _evidence(self) -> Self:
+        self._require_evidence(self.value)
+        return self
+
+
+class TextIndicator(Evidence):
+    value: str | None = Field(default=None, max_length=100)
+
+    @model_validator(mode="after")
+    def _evidence(self) -> Self:
+        self._require_evidence(self.value)
+        return self
+
+
+class ExtractedIndicators(BaseModel):
+    requested_amount: NumberIndicator
+    total_project_cost: NumberIndicator
+    sector: TextIndicator
+    new_jobs_count: NumberIndicator
+    implementation_months: NumberIndicator
+    investment_term_months: NumberIndicator
+    projected_annual_revenue: NumberIndicator
+    payback_months: NumberIndicator
+
+
+class IndicatorRead(BaseModel):
+    value: float | str | None
+    unit: str | None
+    quote: str | None
+    page: int | None
+    confidence: float
+    verified: bool
+
+
+class ExtractionResult(BaseModel):
+    indicators: dict[str, IndicatorRead]
+    conflicts: list[str]
+    chunk_count: int

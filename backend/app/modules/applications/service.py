@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
-from app.core import clock
+from app.core import clock, events
 from app.core.errors import AppError, ErrorDetail
 from app.core.i18n.translator import Locale
 from app.modules.applications.documents_provider import missing_documents
@@ -307,6 +307,7 @@ def submit(
     )
     notify_event(session, application, NotificationType.SUBMITTED)
     notify_event(session, application, NotificationType.READY_FOR_REVIEW)
+    events.publish(session, events.ApplicationSubmitted(application.id))
     session.commit()
     return application
 

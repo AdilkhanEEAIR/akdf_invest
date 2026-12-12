@@ -85,3 +85,39 @@ class LLMCacheEntry(IdMixin, CreatedMixin, Base):
     model: Mapped[str] = mapped_column(String(100))
     expires_at: Mapped[datetime | None]
     hit_count: Mapped[int] = mapped_column(default=0)
+
+
+class AnalysisKind(StrEnum):
+    EXTRACTION = "extraction"
+    CLASSIFICATION = "classification"
+    COMPARISON = "comparison"
+    SUMMARY = "summary"
+
+
+class AnalysisStatus(StrEnum):
+    PENDING = "pending"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+
+
+class AIAnalysis(IdMixin, CreatedMixin, Base):
+    __tablename__ = "ai_analyses"
+    __table_args__ = (
+        CheckConstraint(enum_check("kind", AnalysisKind), name="kind"),
+        CheckConstraint(enum_check("status", AnalysisStatus), name="status"),
+        UniqueConstraint("application_id", "kind", "input_hash", "prompt_version"),
+        Index("ix_ai_analyses_current", "application_id", "kind", "is_current"),
+    )
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"))
+    kind: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default=AnalysisStatus.PENDING)
+    input_hash: Mapped[str] = mapped_column(String(64))
+    prompt_version: Mapped[str] = mapped_column(String(20))
+    result: Mapped[dict[str, object] | None] = mapped_column(JSON)
+    provider: Mapped[str | None] = mapped_column(String(30))
+    model: Mapped[str | None] = mapped_column(String(100))
+    error_code: Mapped[str | None] = mapped_column(String(50))
+    is_current: Mapped[bool] = mapped_column(default=True)
+    updated_at: Mapped[datetime] = mapped_column(default=current_time, onupdate=current_time)

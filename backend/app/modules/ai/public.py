@@ -5,8 +5,16 @@ from app.modules.ai.admin_service import (
     list_calls,
     provider_overview,
 )
+from app.modules.ai.analysis_service import (
+    RunRequest,
+    enqueue_analysis,
+    on_application_submitted,
+    on_document_text_extracted,
+    register_jobs,
+)
 from app.modules.ai.factory import build_gateway, stub_gateway
 from app.modules.ai.gateway import ChainLink, Gateway
+from app.modules.ai.models import AnalysisKind, AnalysisStatus
 from app.modules.ai.types import (
     AllProvidersFailedError,
     LLMGateway,
@@ -18,6 +26,8 @@ from app.modules.ai.types import (
 
 __all__ = [
     "AllProvidersFailedError",
+    "AnalysisKind",
+    "AnalysisStatus",
     "CallFilters",
     "ChainLink",
     "Gateway",
@@ -28,8 +38,13 @@ __all__ = [
     "LLMTask",
     "ModelConfig",
     "ProvidersOverview",
+    "RunRequest",
     "build_gateway",
+    "enqueue_analysis",
     "list_calls",
+    "on_application_submitted",
+    "on_document_text_extracted",
     "provider_overview",
+    "register_jobs",
     "stub_gateway",
 ]

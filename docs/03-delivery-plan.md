@@ -273,7 +273,8 @@
 | D08-C1 | Адаптеры Groq, OpenRouter, Cerebras, Mistral на общем классе. Cerebras и Mistral выключены в конфигурации | `BE` `ai` | `feat(ai): add groq, openrouter, cerebras and mistral adapters` | FR-080 | Тесты адаптеров на записанных ответах. С ключами Groq и OpenRouter проверочная команда отвечает |
 | D08-C2 | Цепочки по типу задачи, пропуск звеньев, паузы с нарастающей задержкой, учёт запросов и токенов за минуту и сутки | `BE` `ai` | `feat(ai): add fallback chains and rate limit tracking` | FR-081, FR-082, FR-083 | Тесты на сценарном адаптере: 429 у первого звена уводит ко второму, исчерпанный лимит пропускает звено, отказ всех даёт `AllProvidersFailed` |
 | D08-C3 | Кэш по хэшу входа, маршруты состояния провайдеров и журнала вызовов | `BE` `ai`, `admin` | `feat(ai): add response cache and call log api` | FR-084, FR-087 | Повторный одинаковый запрос не вызывает провайдера, в журнале исход `cache_hit` |
-| D08-C4 | Таблица `ai_analyses`, промпты и схемы извлечения показателей и классификации, задачи, запуск по событиям, деление длинного документа, ответы заглушки для демо-документов | `BE` `ai` | `feat(ai): add indicator extraction and classification` | FR-088, FR-091 | На заглушке: после подачи демо-заявки появляются показатели с цитатами и страницами и сигнал по заявке № 10 |
+| D08-C4a | События ядра, таблица `ai_analyses`, промпт и схема извлечения показателей, задачи анализа, запуск по событиям, деление длинного документа | `BE` `ai`, `core` | `feat(ai): add indicator extraction` | FR-088 | На заглушке: после подачи заявки с текстовым бизнес-планом появляется анализ `extraction` со статусом `succeeded`. Отказ всех провайдеров после пяти попыток даёт `failed` с `ai.unavailable` |
+| D08-C4b | Промпт и схема классификации, ответы заглушки для демо-документов | `BE` `ai` | `feat(ai): add sector and prohibited activity classification` | FR-088, FR-091 | На заглушке: после `seed` у демо-заявок появляются показатели с цитатами и страницами и сигнал по заявке № 10 |
 | D08-C5 | Числовая сверка кодом с допуском, объяснения расхождений, резюме и слабые места, маршруты анализа и перезапуска | `BE` `ai` | `feat(ai): add comparison, summary and analysis api` | FR-089, FR-090, FR-093 | Для заявки № 2 сверка показывает расхождение суммы и рабочих мест. Без ИИ числовая сверка всё равно есть |
 | D08-C6 | Вкладка ИИ-анализа: состояния видов анализа, показатели с цитатами, резюме, слабые места, сигналы, перезапуск | `FE` `ai-analysis-panel`, `ai-analysis`, `ai-analysis-run`, `job` | `feat(ai-analysis-panel): add ai analysis tab` | FR-092, FR-093 | Во время анализа виден ход. После завершения видны резюме и сигналы с пометкой «требует проверки» |
 | D08-C7 | Экран сравнения «в форме / в документах» с подсветкой расхождений и цитатами | `FE` `analyst-comparison`, `comparison-table` | `feat(comparison-table): add form versus documents screen` | FR-092 | Расходящиеся строки подсвечены, у каждой есть объяснение и цитата |
@@ -522,7 +523,8 @@
 | D08-C1 | `feat(ai): add groq, openrouter, cerebras and mistral adapters` | [ ] |
 | D08-C2 | `feat(ai): add fallback chains and rate limit tracking` | [ ] |
 | D08-C3 | `feat(ai): add response cache and call log api` | [ ] |
-| D08-C4 | `feat(ai): add indicator extraction and classification` | [ ] |
+| D08-C4a | `feat(ai): add indicator extraction` | [ ] |
+| D08-C4b | `feat(ai): add sector and prohibited activity classification` | [ ] |
 | D08-C5 | `feat(ai): add comparison, summary and analysis api` | [ ] |
 | D08-C6 | `feat(ai-analysis-panel): add ai analysis tab` | [ ] |
 | D08-C7 | `feat(comparison-table): add form versus documents screen` | [ ] |
@@ -609,10 +611,10 @@
 | FR-085 | D07-C6 |
 | FR-086 | D07-C6 |
 | FR-087 | D07-C6, D08-C3 |
-| FR-088 | D08-C4 |
+| FR-088 | D08-C4a, D08-C4b |
 | FR-089 | D08-C5 |
 | FR-090 | D08-C5 |
-| FR-091 | D08-C4 |
+| FR-091 | D08-C4b |
 | FR-092 | D08-C6, D08-C7 |
 | FR-093 | D08-C5, D08-C6 |
 | FR-100 | D09-C1 |

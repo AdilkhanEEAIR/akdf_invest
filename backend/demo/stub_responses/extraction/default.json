@@ -1,0 +1,58 @@
+{
+  "requested_amount": {
+    "value": null,
+    "unit": null,
+    "quote": null,
+    "page": null,
+    "confidence": 0
+  },
+  "total_project_cost": {
+    "value": null,
+    "unit": null,
+    "quote": null,
+    "page": null,
+    "confidence": 0
+  },
+  "sector": {
+    "value": null,
+    "unit": null,
+    "quote": null,
+    "page": null,
+    "confidence": 0
+  },
+  "new_jobs_count": {
+    "value": null,
+    "unit": null,
+    "quote": null,
+    "page": null,
+    "confidence": 0
+  },
+  "implementation_months": {
+    "value": null,
+    "unit": null,
+    "quote": null,
+    "page": null,
+    "confidence": 0
+  },
+  "investment_term_months": {
+    "value": null,
+    "unit": null,
+    "quote": null,
+    "page": null,
+    "confidence": 0
+  },
+  "projected_annual_revenue": {
+    "value": null,
+    "unit": null,
+    "quote": null,
+    "page": null,
+    "confidence": 0
+  },
+  "payback_months": {
+    "value": null,
+    "unit": null,
+    "quote": null,
+    "page": null,
+    "confidence": 0
+  }
+}

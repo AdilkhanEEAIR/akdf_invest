@@ -13,7 +13,7 @@ def main() -> None:
     connect_modules()
     configure_logging(settings)
     database = Database.from_url(settings.database_url)
-    worker = build_worker(settings, database, build_registry(settings))
+    worker = build_worker(settings, database, build_registry(settings, database))
 
     def stop(_signal: int, _frame: FrameType | None) -> None:
         worker.stop()

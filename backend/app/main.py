@@ -14,6 +14,7 @@ from app.core.rate_limit import RateLimiter
 from app.core.request_context import RequestContextMiddleware
 from app.core.storage import FileStorage
 from app.modules.admin import public as admin
+from app.modules.ai import public as ai
 from app.modules.applications import public as applications
 from app.modules.auth import public as auth
 from app.modules.documents import public as documents
@@ -24,9 +25,10 @@ from app.wiring import connect_modules
 API_PREFIX = "/api/v1"
 
 
-def build_registry(settings: Settings) -> JobRegistry:
+def build_registry(settings: Settings, database: Database) -> JobRegistry:
     registry = JobRegistry()
     documents.register_jobs(registry, FileStorage(settings.storage_dir))
+    ai.register_jobs(registry, ai.build_gateway(settings, database.session_factory))
     return registry
 
 
@@ -45,7 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging(resolved_settings)
     database = Database.from_url(resolved_settings.database_url)
 
-    registry = build_registry(resolved_settings)
+    registry = build_registry(resolved_settings, database)
     worker = build_worker(resolved_settings, database, registry)
 
     @asynccontextmanager
