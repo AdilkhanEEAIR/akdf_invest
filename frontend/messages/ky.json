@@ -65,6 +65,17 @@
         "untitled": "Аталышы жок",
         "submittedAt": "Берилген күнү",
         "decisionDueAt": "Чечим мөөнөтү"
+      },
+      "deadline": {
+        "left": "{days} күн калды",
+        "overdue": "{days} күнгө кечикти"
+      }
+    },
+    "rule-evaluation": {
+      "overall": {
+        "eligible": "Туура келет",
+        "eligible_with_warnings": "Эскертүүлөр менен",
+        "not_eligible": "Туура келбейт"
       }
     }
   },
@@ -128,6 +139,19 @@
       "title": "Статустар тасмасы",
       "bySystem": "Система",
       "byPerson": "Колдонуучу"
+    },
+    "application-pipeline": {
+      "columns": {
+        "submitted": "Берилген жана текшерүүдө",
+        "in_review": "Каралууда",
+        "info_requested": "Тактоо суралды",
+        "committee": "Комитетте"
+      },
+      "empty": "Арыздар жок",
+      "amount": "Сумма",
+      "sector": "Тармак",
+      "analyst": "Аналитик",
+      "unassigned": "Дайындалган эмес"
     }
   },
   "features": {
@@ -455,8 +479,7 @@
     },
     "analyst-pipeline": {
       "title": "Өтүнмөлөр тактасы",
-      "emptyTitle": "Кароодо өтүнмөлөр жок",
-      "emptyDescription": "Бул жерде берилген өтүнмөлөр баскычтар боюнча жана чечим мөөнөттөрү көрүнөт."
+      "mine": "Менин гана"
     },
     "board-queue": {
       "title": "Чечим кезеги",

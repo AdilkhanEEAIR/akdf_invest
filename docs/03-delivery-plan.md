@@ -210,7 +210,8 @@
 | D06-C1 | Таблицы `info_requests`, `notifications`, запрос, ответ и отмена с переходами T04 и T05, маршруты уведомлений | `BE` `applications`, `users` | `feat(applications): add info requests and notifications` | FR-040, FR-041 | Через `/docs`: запрос переводит заявку в `info_requested`, ответ возвращает в `in_review`. У адресатов есть уведомления |
 | D06-C2a | Таблицы `comments`, `conclusions`, `decisions`, назначение аналитика, заключение, передача на комитет, решение, права по ролям | `BE` `applications` | `feat(applications): add review, committee and decision api` | FR-053, FR-054, FR-055, FR-056, FR-062 | Тесты прав: заявитель не видит комментарии, аналитик не может принять решение, член правления видит заявку только с `committee` |
 | D06-C2b | Доска по этапам, фильтры, поиск и сортировка списка, поля списка для аналитика (компания, аналитик, итог проверки) | `BE` `applications`, `organizations`, `rules`, `users` | `feat(applications): add pipeline and list filters` | FR-039, FR-050, FR-051 | Тесты: фильтр по статусу, отрасли, итогу проверки и просрочке, поиск по номеру и компании, колонки доски |
-| D06-C3 | Доска заявок с таймером срока, список с фильтрами, поиском и постраничным выводом | `FE` `analyst-pipeline`, `analyst-applications`, `application-pipeline`, `application-table`, `application-filters` | `feat(analyst-pipeline): add pipeline board and filtered list` | FR-039, FR-050, FR-051 | Заявки стоят в колонках этапов, таймер показывает остаток дней. Фильтр и поиск меняют адрес страницы |
+| D06-C3a | Поля списка для аналитика в сущности заявки, таймер срока, значок итога проверки, доска заявок по этапам с фильтром «мои» | `FE` `analyst-pipeline`, `application-pipeline`, `application`, `rule-evaluation` | `feat(analyst-pipeline): add pipeline board` | FR-039, FR-050 | Заявки стоят в колонках этапов, таймер показывает остаток дней. «Только мои» меняет адрес страницы |
+| D06-C3b | Список заявок с фильтрами, поиском, сортировкой и постраничным выводом, сброс фильтров | `FE` `analyst-applications`, `application-table`, `application-filters` | `feat(analyst-applications): add filtered application list` | FR-051 | Фильтр и поиск меняют адрес страницы. Пусто при фильтрах: кнопка сброса |
 | D06-C4 | Карточка аналитика: шапка с действиями, вкладки резюме, данные формы, правила, история. Кнопки «Взять в работу» и «Перезапустить проверку» | `FE` `analyst-application`, `application-card`, `application-assign` | `feat(application-card): add analyst card with tabs` | FR-024, FR-052, FR-053 | Вкладка сохраняется в адресе. После «Взять в работу» имя аналитика видно на доске |
 | D06-C5 | Вкладка комментариев, запросы уточнений у аналитика и ответ у заявителя, заключение, передача на комитет, колокольчик уведомлений | `FE` `comment-add`, `info-request`, `conclusion-edit`, `send-to-committee`, `notifications-bell` | `feat(application-card): add comments, requests and conclusion` | FR-040, FR-041, FR-054, FR-055, FR-056 | Аналитик задаёт вопрос, заявитель отвечает из своей карточки. Без заключения передать на комитет нельзя |
 | D06-C6 | Очередь на решение, сводка заявки, форма решения с обоснованием | `FE` `board-queue`, `board-application`, `decision-queue`, `decision-make` | `feat(board-queue): add decision queue and decision form` | FR-060, FR-061, FR-062 | Член правления одобряет заявку с обоснованием. Заявитель видит итог и обоснование |
@@ -499,7 +500,8 @@
 | D06-C1 | `feat(applications): add info requests and notifications` | [ ] |
 | D06-C2a | `feat(applications): add review, committee and decision api` | [ ] |
 | D06-C2b | `feat(applications): add pipeline and list filters` | [ ] |
-| D06-C3 | `feat(analyst-pipeline): add pipeline board and filtered list` | [ ] |
+| D06-C3a | `feat(analyst-pipeline): add pipeline board` | [ ] |
+| D06-C3b | `feat(analyst-applications): add filtered application list` | [ ] |
 | D06-C4 | `feat(application-card): add analyst card with tabs` | [ ] |
 | D06-C5 | `feat(application-card): add comments, requests and conclusion` | [ ] |
 | D06-C6 | `feat(board-queue): add decision queue and decision form` | [ ] |
@@ -575,11 +577,11 @@
 | FR-036 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C7 |
 | FR-037 | D05-C6 |
 | FR-038 | D05-C7 |
-| FR-039 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D06-C2b, D06-C3, D09-C7 |
+| FR-039 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D06-C2b, D06-C3a, D09-C7 |
 | FR-040 | D06-C1, D06-C5 |
 | FR-041 | D06-C1, D06-C5, D09-C7 |
-| FR-050 | D06-C2b, D06-C3 |
-| FR-051 | D06-C2b, D06-C3 |
+| FR-050 | D06-C2b, D06-C3a |
+| FR-051 | D06-C2b, D06-C3b |
 | FR-052 | D06-C4 |
 | FR-053 | D06-C2a, D06-C4 |
 | FR-054 | D06-C2a, D06-C5 |

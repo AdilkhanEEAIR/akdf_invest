@@ -1,5 +1,12 @@
 export { applicationKeys } from "./api/keys";
+export {
+  deadlineOf,
+  DEADLINE_WARNING_DAYS,
+  type Deadline,
+  type DeadlineState,
+} from "./lib/deadline";
 export { ApplicationList, applicationHref } from "./ui/application-list";
+export { DeadlineBadge } from "./ui/deadline-badge";
 export { StatusBadge } from "./ui/status-badge";
 export {
   createApplication,
@@ -7,11 +14,15 @@ export {
   fetchApplication,
   fetchApplicationHistory,
   fetchApplications,
+  fetchPipeline,
   submitApplication,
   updateApplication,
   useApplication,
   useApplicationHistory,
   useApplications,
+  usePipeline,
+  toSearch,
+  type ApplicationQuery,
   withdrawApplication,
 } from "./api/application-api";
 export {
@@ -22,6 +33,7 @@ export {
   exitStrategies,
   financingTypes,
   openStatuses,
+  pipelineSchema,
   prohibitedFlagNames,
   statusHistoryEntrySchema,
   wizardSteps,
@@ -29,6 +41,7 @@ export {
   type ApplicationListItem,
   type ApplicationPage,
   type ApplicationStatus,
+  type Pipeline,
   type ApplicationUpdatePayload,
   type EditableField,
   type ExitStrategy,

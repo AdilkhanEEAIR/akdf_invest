@@ -3,10 +3,12 @@ import { apiRequest } from "@/shared/api";
 import {
   applicationPageSchema,
   applicationSchema,
+  pipelineSchema,
   statusHistorySchema,
   type Application,
   type StatusHistoryEntry,
   type ApplicationPage,
+  type Pipeline,
   type ApplicationUpdatePayload,
 } from "../model/schema";
 import { applicationKeys } from "./keys";
@@ -44,14 +46,48 @@ export function submitApplication(id: string, consentAccepted: boolean): Promise
 
 export const APPLICANT_PAGE_SIZE = 50;
 
-export function fetchApplications(page: number): Promise<ApplicationPage> {
-  return apiRequest(`/applications?page=${String(page)}&page_size=${String(APPLICANT_PAGE_SIZE)}`, {
-    schema: applicationPageSchema,
+export interface ApplicationQuery {
+  page?: number;
+  page_size?: number;
+  status?: string;
+  sector_id?: string;
+  region_id?: string;
+  assigned_analyst_id?: string;
+  rule_overall?: string;
+  overdue?: boolean;
+  q?: string;
+  sort?: string;
+}
+
+export function toSearch(query: ApplicationQuery): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "" && value !== false) {
+      params.set(key, String(value));
+    }
+  }
+  return params.toString();
+}
+
+export function fetchApplications(query: ApplicationQuery): Promise<ApplicationPage> {
+  return apiRequest(`/applications?${toSearch(query)}`, { schema: applicationPageSchema });
+}
+
+export function useApplications(query: ApplicationQuery = { page_size: APPLICANT_PAGE_SIZE }) {
+  return useQuery({
+    queryKey: applicationKeys.list(query),
+    queryFn: () => fetchApplications(query),
   });
 }
 
-export function useApplications(page = 1) {
-  return useQuery({ queryKey: applicationKeys.list(page), queryFn: () => fetchApplications(page) });
+export function fetchPipeline(mine: boolean): Promise<Pipeline> {
+  return apiRequest(`/applications/pipeline${mine ? "?mine=true" : ""}`, {
+    schema: pipelineSchema,
+  });
+}
+
+export function usePipeline(mine: boolean) {
+  return useQuery({ queryKey: applicationKeys.pipeline(mine), queryFn: () => fetchPipeline(mine) });
 }
 
 export function withdrawApplication(id: string, reason: string | null): Promise<Application> {

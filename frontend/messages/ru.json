@@ -65,6 +65,17 @@
         "untitled": "Без названия",
         "submittedAt": "Подана",
         "decisionDueAt": "Срок решения"
+      },
+      "deadline": {
+        "left": "Осталось {days} дн.",
+        "overdue": "Просрочено на {days} дн."
+      }
+    },
+    "rule-evaluation": {
+      "overall": {
+        "eligible": "Проходит",
+        "eligible_with_warnings": "С замечаниями",
+        "not_eligible": "Не проходит"
       }
     }
   },
@@ -128,6 +139,19 @@
       "title": "Лента статусов",
       "bySystem": "Система",
       "byPerson": "Пользователь"
+    },
+    "application-pipeline": {
+      "columns": {
+        "submitted": "Поданы и проверка",
+        "in_review": "На рассмотрении",
+        "info_requested": "Запрошены уточнения",
+        "committee": "На комитете"
+      },
+      "empty": "Заявок нет",
+      "amount": "Сумма",
+      "sector": "Отрасль",
+      "analyst": "Аналитик",
+      "unassigned": "Не назначен"
     }
   },
   "features": {
@@ -455,8 +479,7 @@
     },
     "analyst-pipeline": {
       "title": "Доска заявок",
-      "emptyTitle": "Заявок на рассмотрении нет",
-      "emptyDescription": "Здесь появятся поданные заявки по этапам и сроки решения."
+      "mine": "Только мои"
     },
     "board-queue": {
       "title": "Очередь на решение",

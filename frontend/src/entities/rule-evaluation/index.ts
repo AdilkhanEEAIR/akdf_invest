@@ -4,6 +4,7 @@ export {
   useLatestEvaluation,
 } from "./api/evaluation-api";
 export { precheckRequest, type PrecheckPayload } from "./api/precheck-api";
+export { OverallBadge } from "./ui/overall-badge";
 export {
   evaluationResultSchema,
   overallResults,

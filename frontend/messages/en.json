@@ -65,6 +65,17 @@
         "untitled": "Untitled",
         "submittedAt": "Submitted",
         "decisionDueAt": "Decision due"
+      },
+      "deadline": {
+        "left": "{days} days left",
+        "overdue": "Overdue by {days} days"
+      }
+    },
+    "rule-evaluation": {
+      "overall": {
+        "eligible": "Eligible",
+        "eligible_with_warnings": "With remarks",
+        "not_eligible": "Not eligible"
       }
     }
   },
@@ -128,6 +139,19 @@
       "title": "Status timeline",
       "bySystem": "System",
       "byPerson": "User"
+    },
+    "application-pipeline": {
+      "columns": {
+        "submitted": "Submitted and checking",
+        "in_review": "In review",
+        "info_requested": "Clarification requested",
+        "committee": "At committee"
+      },
+      "empty": "No applications",
+      "amount": "Amount",
+      "sector": "Sector",
+      "analyst": "Analyst",
+      "unassigned": "Unassigned"
     }
   },
   "features": {
@@ -455,8 +479,7 @@
     },
     "analyst-pipeline": {
       "title": "Application board",
-      "emptyTitle": "No applications under review",
-      "emptyDescription": "Submitted applications by stage and decision deadlines will appear here."
+      "mine": "Mine only"
     },
     "board-queue": {
       "title": "Decision queue",

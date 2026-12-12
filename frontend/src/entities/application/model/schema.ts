@@ -69,10 +69,25 @@ export const applicationListItemSchema = z.object({
   number: z.string().nullable(),
   title: z.string().nullable(),
   status: applicationStatusSchema,
+  organization_name: z.string().nullable(),
+  sector_id: z.string().nullable(),
   requested_amount: z.number().nullable(),
+  assigned_analyst_id: z.string().nullable(),
+  assigned_analyst_name: z.string().nullable(),
+  rule_overall: z.enum(["eligible", "eligible_with_warnings", "not_eligible"]).nullable(),
   submitted_at: z.string().nullable(),
   decision_due_at: z.string().nullable(),
   created_at: z.string(),
+});
+
+export const pipelineSchema = z.object({
+  columns: z.array(
+    z.object({
+      status: applicationStatusSchema,
+      total: z.number(),
+      items: z.array(applicationListItemSchema),
+    }),
+  ),
 });
 
 export const applicationPageSchema = z.object({
@@ -108,6 +123,7 @@ export type Application = z.infer<typeof applicationSchema>;
 export type StatusHistoryEntry = z.infer<typeof statusHistoryEntrySchema>;
 export type ApplicationListItem = z.infer<typeof applicationListItemSchema>;
 export type ApplicationPage = z.infer<typeof applicationPageSchema>;
+export type Pipeline = z.infer<typeof pipelineSchema>;
 export type ApplicationStatus = z.infer<typeof applicationStatusSchema>;
 export type WizardStep = z.infer<typeof wizardStepSchema>;
 export type FinancingType = (typeof financingTypes)[number];
