@@ -1,0 +1,139 @@
+import json
+import time
+from dataclasses import dataclass
+
+from pydantic import BaseModel, ValidationError
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.core.request_context import current_request_id
+from app.modules.ai.models import CallOutcome, LLMCall
+from app.modules.ai.types import (
+    AllProvidersFailedError,
+    LLMRequest,
+    LLMResult,
+    ModelConfig,
+    ProviderAdapter,
+    ProviderError,
+    ProviderResponse,
+)
+
+VALIDATION_ATTEMPTS = 3
+
+
+@dataclass(frozen=True)
+class ChainLink:
+    adapter: ProviderAdapter
+    model: ModelConfig
+
+
+@dataclass(frozen=True)
+class CallRecord:
+    outcome: CallOutcome
+    attempt: int
+    position: int
+    duration_ms: int
+    response: ProviderResponse | None = None
+    error: str | None = None
+
+
+def _retry_request(request: LLMRequest, answer: str, error: str) -> LLMRequest:
+    note = (
+        "\n\nYour previous answer did not match the JSON schema.\n"
+        f"Validation error: {error}\nPrevious answer: {answer}\n"
+        "Return only a JSON object that matches the schema."
+    )
+    return request.model_copy(update={"user": request.user + note})
+
+
+def _parse[T: BaseModel](schema: type[T], text: str) -> T:
+    return schema.model_validate(json.loads(text))
+
+
+class Gateway:
+    def __init__(self, chain: list[ChainLink], journal: sessionmaker[Session]) -> None:
+        self.chain = chain
+        self.journal = journal
+
+    def _record(self, request: LLMRequest, link: ChainLink, record: CallRecord) -> None:
+        response = record.response
+        with self.journal() as session:
+            session.add(
+                LLMCall(
+                    request_id=current_request_id(),
+                    application_id=request.application_id,
+                    task=request.task,
+                    provider=link.model.provider,
+                    model=link.model.model,
+                    outcome=record.outcome,
+                    attempt=record.attempt,
+                    chain_position=record.position,
+                    prompt_tokens=response.prompt_tokens if response else None,
+                    completion_tokens=response.completion_tokens if response else None,
+                    duration_ms=record.duration_ms,
+                    error_message=record.error[:500] if record.error else None,
+                )
+            )
+            session.commit()
+
+    def _try_link[T: BaseModel](
+        self, request: LLMRequest, schema: type[T], link: ChainLink, position: int
+    ) -> LLMResult[T] | None:
+        json_schema = schema.model_json_schema()
+        current = request
+        for attempt in range(1, VALIDATION_ATTEMPTS + 1):
+            started = time.monotonic()
+            try:
+                response = link.adapter.complete(link.model, current, json_schema)
+            except ProviderError as error:
+                self._record(
+                    request,
+                    link,
+                    CallRecord(
+                        CallOutcome(error.outcome),
+                        attempt,
+                        position,
+                        int((time.monotonic() - started) * 1000),
+                        error=str(error),
+                    ),
+                )
+                return None
+            duration = int((time.monotonic() - started) * 1000)
+            try:
+                data = _parse(schema, response.text)
+            except (ValidationError, ValueError) as error:
+                self._record(
+                    request,
+                    link,
+                    CallRecord(
+                        CallOutcome.INVALID_OUTPUT,
+                        attempt,
+                        position,
+                        duration,
+                        response,
+                        str(error),
+                    ),
+                )
+                current = _retry_request(request, response.text, str(error))
+                continue
+            self._record(
+                request,
+                link,
+                CallRecord(CallOutcome.SUCCESS, attempt, position, duration, response),
+            )
+            return LLMResult[T](
+                data=data,
+                provider=link.model.provider,
+                model=link.model.model,
+                cached=False,
+                prompt_tokens=response.prompt_tokens,
+                completion_tokens=response.completion_tokens,
+            )
+        return None
+
+    def complete[T: BaseModel](self, request: LLMRequest, schema: type[T]) -> LLMResult[T]:
+        for position, link in enumerate(self.chain, start=1):
+            result = self._try_link(request, schema, link, position)
+            if result is not None:
+                return result
+        message = f"all providers failed for {request.task.value}"
+        raise AllProvidersFailedError(message)

@@ -1,0 +1,89 @@
+from enum import StrEnum
+from typing import Protocol
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict
+
+
+class LLMTask(StrEnum):
+    EXTRACTION = "extraction"
+    CLASSIFICATION = "classification"
+    COMPARISON = "comparison"
+    SUMMARY = "summary"
+    ASSISTANT = "assistant"
+
+
+class LLMRequest(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    task: LLMTask
+    prompt_version: str
+    system: str
+    user: str
+    max_output_tokens: int
+    temperature: float = 0.0
+    application_id: UUID | None = None
+    use_cache: bool = True
+
+
+class LLMResult[T: BaseModel](BaseModel):
+    data: T
+    provider: str
+    model: str
+    cached: bool
+    prompt_tokens: int | None
+    completion_tokens: int | None
+
+
+class ModelConfig(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    provider: str
+    model: str
+    context_window: int = 128_000
+
+
+class ProviderResponse(BaseModel):
+    text: str
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+
+
+class ProviderAdapter(Protocol):
+    name: str
+
+    def complete(
+        self, model: ModelConfig, request: LLMRequest, json_schema: dict[str, object], /
+    ) -> ProviderResponse: ...
+
+
+class LLMGateway(Protocol):
+    def complete[T: BaseModel](self, request: LLMRequest, schema: type[T]) -> LLMResult[T]: ...
+
+
+class ProviderError(Exception):
+    outcome = "provider_error"
+
+
+class RateLimitedError(ProviderError):
+    outcome = "rate_limited"
+
+    def __init__(self, retry_after: float | None = None) -> None:
+        super().__init__(f"rate limited, retry after {retry_after}")
+        self.retry_after = retry_after
+
+
+class ProviderTimeoutError(ProviderError):
+    outcome = "timeout"
+
+
+class ProviderUnavailableError(ProviderError):
+    outcome = "provider_error"
+
+
+class ProviderRejectedError(ProviderError):
+    outcome = "provider_error"
+
+
+class AllProvidersFailedError(Exception):
+    pass

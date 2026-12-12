@@ -1,5 +1,6 @@
 from app.core.db import Base
 from app.core.jobs.models import Job
+from app.modules.ai.models import LLMCall
 from app.modules.applications.models import Application, ApplicationStatusHistory
 from app.modules.auth.models import RefreshToken
 from app.modules.documents.models import Document, DocumentText
@@ -16,6 +17,7 @@ __all__ = [
     "DocumentText",
     "FundProfile",
     "Job",
+    "LLMCall",
     "Organization",
     "RefreshToken",
     "Region",

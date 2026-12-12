@@ -1419,10 +1419,10 @@ class LLMGateway(Protocol):
 class ProviderAdapter(Protocol):
     name: str
 
-    def complete(self, model: ModelConfig, request: LLMRequest, json_schema: dict[str, object]) -> ProviderResponse: ...
+    def complete(self, model: ModelConfig, request: LLMRequest, json_schema: dict[str, object], /) -> ProviderResponse: ...
 ```
 
-Адаптер возвращает текст ответа и расход токенов либо выбрасывает одно из исключений: `RateLimited(retry_after)`, `ProviderTimeout`, `ProviderUnavailable`, `ProviderRejected`. Больше ничего о провайдере наружу не выходит.
+Адаптер возвращает текст ответа и расход токенов либо выбрасывает одно из исключений: `RateLimitedError(retry_after)`, `ProviderTimeoutError`, `ProviderUnavailableError`, `ProviderRejectedError`. Больше ничего о провайдере наружу не выходит. Суффикс `Error` требует правило N818 линтера.
 
 ### 11.2. Адаптеры и провайдеры
 
@@ -1486,7 +1486,7 @@ class ProviderAdapter(Protocol):
 4. Вызвать адаптер с таймаутом `LLM_REQUEST_TIMEOUT_SECONDS`. Записать расход в окна минуты и суток.
 5. Проверить ответ схемой (раздел 11.5). Успех: сохранить в кэш, записать вызов, сбросить счётчик сбоев, вернуть результат.
 6. Сбой: записать вызов, поставить паузу по таблице ниже, перейти к следующему звену.
-7. Если цепочка исчерпана, выбросить `AllProvidersFailed`. Фоновая задача уйдёт на повтор по разделу 10.4, а после исчерпания попыток анализ получит статус `failed` с кодом `ai.unavailable`.
+7. Если цепочка исчерпана, выбросить `AllProvidersFailedError`. Фоновая задача уйдёт на повтор по разделу 10.4, а после исчерпания попыток анализ получит статус `failed` с кодом `ai.unavailable`.
 
 | Сбой | Исход в журнале | Пауза звена |
 |---|---|---|
