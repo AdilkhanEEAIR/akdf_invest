@@ -69,8 +69,11 @@ class IdMixin:
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
 
 
-class TimestampMixin:
+class CreatedMixin:
     created_at: Mapped[datetime] = mapped_column(default=current_time)
+
+
+class TimestampMixin(CreatedMixin):
     updated_at: Mapped[datetime] = mapped_column(default=current_time, onupdate=current_time)
 
 

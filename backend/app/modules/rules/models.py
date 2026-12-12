@@ -1,10 +1,10 @@
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import JSON, ForeignKey, String
+from sqlalchemy import JSON, CheckConstraint, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.db import Base, IdMixin, TimestampMixin
+from app.core.db import Base, CreatedMixin, IdMixin, TimestampMixin
 
 
 class FundProfile(IdMixin, TimestampMixin, Base):
@@ -39,3 +39,21 @@ class Region(IdMixin, TimestampMixin, Base):
     latitude: Mapped[float]
     longitude: Mapped[float]
     is_active: Mapped[bool] = mapped_column(default=True)
+
+
+class RuleEvaluation(IdMixin, CreatedMixin, Base):
+    __tablename__ = "rule_evaluations"
+    __table_args__ = (
+        CheckConstraint(
+            "overall IN ('eligible', 'eligible_with_warnings', 'not_eligible')", name="overall"
+        ),
+        Index("ix_rule_evaluations_application_created", "application_id", "created_at"),
+    )
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"))
+    fund_profile_id: Mapped[UUID] = mapped_column(ForeignKey("fund_profiles.id"))
+    fund_profile_version: Mapped[int]
+    overall: Mapped[str] = mapped_column(String(30))
+    results: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    input_snapshot: Mapped[dict[str, Any]] = mapped_column(JSON)
+    triggered_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))

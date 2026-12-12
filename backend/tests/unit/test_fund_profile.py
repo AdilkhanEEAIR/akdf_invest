@@ -89,7 +89,7 @@ def test_organization_rejects_an_unknown_region(db_session: Session) -> None:
 
 
 def test_database_enforces_the_region_reference(db_session: Session) -> None:
-    db_session.add(Organization(**organization_fields(region_id=uuid4())))
+    db_session.add(Organization(**organization_fields(country_code="KG", region_id=uuid4())))
 
-    with pytest.raises(IntegrityError):
+    with pytest.raises(IntegrityError, match="FOREIGN KEY"):
         db_session.flush()

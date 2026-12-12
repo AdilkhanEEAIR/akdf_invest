@@ -1,0 +1,107 @@
+from datetime import date, datetime
+from enum import StrEnum
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import JSON, BigInteger, CheckConstraint, ForeignKey, Index, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.db import Base, CreatedMixin, IdMixin, TimestampMixin, enum_check
+
+
+class ApplicationStatus(StrEnum):
+    DRAFT = "draft"
+    SUBMITTED = "submitted"
+    PRESCREENING = "prescreening"
+    IN_REVIEW = "in_review"
+    INFO_REQUESTED = "info_requested"
+    COMMITTEE = "committee"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"
+
+
+class WizardStep(StrEnum):
+    COMPANY = "company"
+    PROJECT = "project"
+    FINANCE = "finance"
+    DOCUMENTS = "documents"
+    REVIEW = "review"
+
+
+class FinancingType(StrEnum):
+    EQUITY = "equity"
+    LOAN = "loan"
+    GRANT = "grant"
+
+
+class ExitStrategy(StrEnum):
+    FOUNDERS_BUYBACK = "founders_buyback"
+    STRATEGIC_SALE = "strategic_sale"
+    THIRD_PARTY_SALE = "third_party_sale"
+    OTHER = "other"
+
+
+class Application(IdMixin, TimestampMixin, Base):
+    __tablename__ = "applications"
+    __table_args__ = (
+        CheckConstraint(enum_check("status", ApplicationStatus), name="status"),
+        CheckConstraint(enum_check("current_step", WizardStep), name="current_step"),
+        CheckConstraint(enum_check("financing_type", FinancingType), name="financing_type"),
+        CheckConstraint(enum_check("exit_strategy", ExitStrategy), name="exit_strategy"),
+    )
+
+    seq: Mapped[int | None] = mapped_column(unique=True)
+    number: Mapped[str | None] = mapped_column(String(20), unique=True)
+    fund_profile_id: Mapped[UUID] = mapped_column(ForeignKey("fund_profiles.id"))
+    organization_id: Mapped[UUID] = mapped_column(ForeignKey("organizations.id"), index=True)
+    created_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    assigned_analyst_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"), index=True)
+    status: Mapped[str] = mapped_column(String(20), index=True, default=ApplicationStatus.DRAFT)
+    current_step: Mapped[str] = mapped_column(String(20), default=WizardStep.COMPANY)
+    version: Mapped[int] = mapped_column(default=1)
+
+    title: Mapped[str | None] = mapped_column(String(150))
+    sector_id: Mapped[UUID | None] = mapped_column(ForeignKey("sectors.id"), index=True)
+    project_region_id: Mapped[UUID | None] = mapped_column(ForeignKey("regions.id"))
+    description: Mapped[str | None] = mapped_column(Text)
+    goals: Mapped[str | None] = mapped_column(Text)
+    new_jobs_count: Mapped[int | None]
+    planned_start_date: Mapped[date | None]
+    implementation_months: Mapped[int | None]
+    prohibited_flags: Mapped[dict[str, bool] | None] = mapped_column(JSON)
+
+    financing_type: Mapped[str | None] = mapped_column(String(10))
+    total_project_cost: Mapped[int | None] = mapped_column(BigInteger)
+    requested_amount: Mapped[int | None] = mapped_column(BigInteger)
+    own_contribution: Mapped[int | None] = mapped_column(BigInteger)
+    other_financing: Mapped[int] = mapped_column(BigInteger, default=0)
+    investment_term_months: Mapped[int | None]
+    current_annual_revenue: Mapped[int | None] = mapped_column(BigInteger)
+    projected_annual_revenue: Mapped[int | None] = mapped_column(BigInteger)
+    projected_annual_net_profit: Mapped[int | None] = mapped_column(BigInteger)
+    payback_months: Mapped[int | None]
+    exit_strategy: Mapped[str | None] = mapped_column(String(30))
+    exit_strategy_note: Mapped[str | None] = mapped_column(Text)
+
+    company_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    consent_accepted_at: Mapped[datetime | None]
+    submitted_at: Mapped[datetime | None]
+    decision_due_at: Mapped[datetime | None] = mapped_column(index=True)
+    decided_at: Mapped[datetime | None]
+    withdrawal_reason: Mapped[str | None] = mapped_column(Text)
+
+
+class ApplicationStatusHistory(IdMixin, CreatedMixin, Base):
+    __tablename__ = "application_status_history"
+    __table_args__ = (
+        Index("ix_application_status_history_application_created", "application_id", "created_at"),
+    )
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"))
+    transition_code: Mapped[str] = mapped_column(String(5))
+    from_status: Mapped[str | None] = mapped_column(String(20))
+    to_status: Mapped[str] = mapped_column(String(20))
+    actor_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    actor_role: Mapped[str] = mapped_column(String(20))
+    comment: Mapped[str | None] = mapped_column(Text)
