@@ -296,6 +296,7 @@ def _move(
         return
     _attach_documents(context, demo, applicant, draft.id, company.legal_name)
     submitted = applications.submit(session, applicant, draft.id, consent_accepted=True)
+    applications.run_prescreening(session, submitted.id)
     submitted.submitted_at = clock.utc_now() - timedelta(days=demo.days_ago)
     submitted.decision_due_at = applications.add_calendar_months(submitted.submitted_at, 2)
     session.commit()

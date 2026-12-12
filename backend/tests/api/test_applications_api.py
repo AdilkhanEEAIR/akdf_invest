@@ -1,13 +1,15 @@
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from tests.api.application_helpers import attach_documents, create, fields
 from tests.api.auth_helpers import CLIENT
 from tests.api.document_helpers import upload, xlsx_bytes
+from tests.api.test_text_extraction import run_jobs
 
 
 def test_applicant_fills_and_submits_an_application(
-    applicant: TestClient, db_session: Session
+    app: FastAPI, applicant: TestClient, db_session: Session
 ) -> None:
     application_id = create(applicant)
     patched = applicant.patch(
@@ -25,9 +27,11 @@ def test_applicant_fills_and_submits_an_application(
 
     body = submitted.json()
     assert submitted.status_code == 200
-    assert body["status"] == "in_review"
+    assert body["status"] == "submitted"
     assert body["number"].startswith("APP-")
     assert body["decision_due_at"] is not None
+    run_jobs(app)
+    assert applicant.get(f"/api/v1/applications/{application_id}").json()["status"] == ("in_review")
     evaluation = applicant.get(
         f"/api/v1/applications/{application_id}/rule-evaluation",
         headers={"Accept-Language": "en"},
@@ -92,7 +96,7 @@ def test_list_is_paginated(applicant: TestClient) -> None:
 
 
 def test_analyst_sees_submitted_applications_and_reruns_the_rules(
-    applicant: TestClient, analyst: TestClient, db_session: Session
+    app: FastAPI, applicant: TestClient, analyst: TestClient, db_session: Session
 ) -> None:
     draft_id = create(applicant)
     submitted_id = create(applicant)
@@ -103,6 +107,7 @@ def test_analyst_sees_submitted_applications_and_reruns_the_rules(
         json={"consent_accepted": True},
         headers=CLIENT,
     )
+    run_jobs(app)
 
     listed = analyst.get("/api/v1/applications", params={"status": "in_review"}).json()
     assert [item["id"] for item in listed["items"]] == [submitted_id]

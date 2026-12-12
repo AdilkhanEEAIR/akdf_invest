@@ -62,9 +62,9 @@ def test_the_review_trail_is_recorded(
     assert trail == [
         "application.created",
         "application.status_changed",
-        "application.status_changed",
-        "application.status_changed",
         "application.submitted",
+        "application.status_changed",
+        "application.status_changed",
         "application.assigned",
         "conclusion.saved",
         "application.status_changed",

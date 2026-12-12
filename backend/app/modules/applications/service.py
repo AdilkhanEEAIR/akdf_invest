@@ -17,10 +17,10 @@ from app.modules.applications.models import (
     WizardStep,
 )
 from app.modules.applications.notifications import notify_event
+from app.modules.applications.prescreening_queue import enqueue_prescreening
 from app.modules.applications.repository import ApplicationRepository, InfoRequestRepository
 from app.modules.applications.schemas import ApplicationUpdate
 from app.modules.applications.state_machine import (
-    SYSTEM,
     Actor,
     TransitionContext,
     apply_transition,
@@ -270,6 +270,10 @@ def _rule_input(session: Session, application: Application) -> RuleInput:
     )
 
 
+def evaluate_application(session: Session, application: Application) -> EvaluationResult:
+    return _evaluate(session, application, None)
+
+
 def _evaluate(
     session: Session, application: Application, triggered_by_id: UUID | None
 ) -> EvaluationResult:
@@ -308,15 +312,9 @@ def submit(
     application.company_snapshot = organization.model_dump(mode="json") if organization else None
     application.version += 1
 
-    apply_transition(session, application, "T02", SYSTEM)
-    _evaluate(session, application, None)
-    apply_transition(
-        session, application, "T03", SYSTEM, TransitionContext(has_rule_evaluation=True)
-    )
     notify_event(session, application, NotificationType.SUBMITTED)
-    notify_event(session, application, NotificationType.READY_FOR_REVIEW)
     events.publish(session, events.ApplicationSubmitted(application.id))
-    events.publish(session, events.PrescreeningCompleted(application.id))
+    enqueue_prescreening(session, application)
     record(
         session,
         audit_actor(user),

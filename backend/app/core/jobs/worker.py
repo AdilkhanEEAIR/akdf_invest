@@ -1,12 +1,20 @@
 import socket
 import threading
-from datetime import timedelta
+from datetime import date, timedelta
 from uuid import uuid4
 
 import structlog
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.jobs.queue import claim_next, mark_failed, mark_succeeded, release_stale
+from app.core import clock
+from app.core.jobs.queue import (
+    NewJob,
+    claim_next,
+    enqueue,
+    mark_failed,
+    mark_succeeded,
+    release_stale,
+)
 from app.core.jobs.registry import JobRegistry, PermanentJobError
 
 logger = structlog.get_logger()
@@ -20,6 +28,7 @@ class Worker:
         *,
         poll_interval: float,
         lock_timeout: timedelta,
+        daily_kinds: tuple[str, ...] = (),
     ) -> None:
         self.session_factory = session_factory
         self.registry = registry
@@ -28,6 +37,27 @@ class Worker:
         self.worker_id = f"{socket.gethostname()}:{uuid4().hex[:8]}"
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self.daily_kinds = daily_kinds
+        self._scheduled_on: date | None = None
+
+    def schedule_daily(self) -> None:
+        today = clock.utc_now().date()
+        if self._scheduled_on == today or not self.daily_kinds:
+            return
+        with self.session_factory() as session:
+            for kind in self.daily_kinds:
+                prefix = kind.split(".", 1)[0]
+                enqueue(
+                    session,
+                    NewJob(
+                        kind=kind,
+                        payload={"date": today.isoformat()},
+                        max_attempts=1,
+                        dedupe_key=f"{prefix}:{today.isoformat()}",
+                    ),
+                )
+            session.commit()
+        self._scheduled_on = today
 
     def run_once(self) -> bool:
         with self.session_factory() as session:
@@ -55,6 +85,7 @@ class Worker:
     def _loop(self) -> None:
         while not self._stop.is_set():
             try:
+                self.schedule_daily()
                 processed = self.run_once()
             except Exception as error:
                 logger.error("worker.error", error=str(error))

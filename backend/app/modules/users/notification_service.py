@@ -4,6 +4,7 @@ from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -47,6 +48,13 @@ def notify(
             for user_id in recipients
         ]
     )
+
+
+def was_notified(session: Session, application_id: UUID, kind: NotificationType) -> bool:
+    query = select(Notification.id).where(
+        Notification.application_id == application_id, Notification.type == kind
+    )
+    return session.scalars(query).first() is not None
 
 
 def staff_ids(session: Session, role: UserRole) -> list[UUID]:

@@ -1,8 +1,10 @@
 from typing import Any
+from uuid import UUID
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.modules.applications.public import run_prescreening
 from tests.api.auth_helpers import CLIENT
 from tests.api.document_helpers import upload, xlsx_bytes
 from tests.unit.test_application_service import complete_fields
@@ -42,4 +44,5 @@ def submitted(client: TestClient, db_session: Session, **overrides: object) -> s
         headers=CLIENT,
     )
     assert response.status_code == 200
+    run_prescreening(db_session, UUID(application_id))
     return application_id

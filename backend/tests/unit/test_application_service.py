@@ -2,12 +2,15 @@ from datetime import UTC, date, datetime
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.errors import AppError
+from app.core.jobs.public import Job
 from app.modules.applications import service
 from app.modules.applications.models import ApplicationStatus, WizardStep
+from app.modules.applications.prescreening import run_prescreening
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import ApplicationUpdate
 from app.modules.rules.repository import ReferenceRepository
@@ -161,6 +164,10 @@ def test_submission_numbers_snapshots_and_prescreens(
 
     application = service.submit(db_session, owner, draft.application.id, consent_accepted=True)
 
+    assert application.status == ApplicationStatus.SUBMITTED
+    job = db_session.scalars(select(Job)).one()
+    assert (job.kind, job.dedupe_key) == ("prescreening.run", f"prescreening:{application.id}")
+    assert run_prescreening(db_session, application.id) == {"overall": "eligible"}
     assert application.status == ApplicationStatus.IN_REVIEW
     assert application.number == "APP-000001"
     assert application.submitted_at == NOW
@@ -180,6 +187,7 @@ def test_a_project_that_breaks_a_rule_still_reaches_the_analyst(
     filled(db_session, owner, draft, requested_amount=600_000, own_contribution=400_000)
 
     application = service.submit(db_session, owner, draft.application.id, consent_accepted=True)
+    run_prescreening(db_session, application.id)
 
     assert application.status == ApplicationStatus.IN_REVIEW
     evaluation = service.evaluation_of(db_session, owner, application.id, "ky")

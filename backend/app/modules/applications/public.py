@@ -5,6 +5,8 @@ from app.modules.applications.documents_provider import (
 from app.modules.applications.facts import ApplicationFacts, application_facts
 from app.modules.applications.info_service import create_info_request
 from app.modules.applications.models import ApplicationStatus
+from app.modules.applications.prescreening import check_deadlines, register_jobs, run_prescreening
+from app.modules.applications.prescreening_queue import DEADLINE_CHECK
 from app.modules.applications.review_service import (
     assign,
     make_decision,
@@ -28,6 +30,7 @@ from app.modules.applications.service import (
 )
 
 __all__ = [
+    "DEADLINE_CHECK",
     "ApplicationFacts",
     "ApplicationStatus",
     "ApplicationUpdate",
@@ -38,11 +41,14 @@ __all__ = [
     "add_calendar_months",
     "application_facts",
     "assign",
+    "check_deadlines",
     "create_draft",
     "create_info_request",
     "get_accessible_application",
     "make_decision",
+    "register_jobs",
     "router",
+    "run_prescreening",
     "send_to_committee",
     "set_documents_provider",
     "submit",

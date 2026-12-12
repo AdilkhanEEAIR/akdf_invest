@@ -29,6 +29,7 @@ API_PREFIX = "/api/v1"
 def build_registry(settings: Settings, database: Database) -> JobRegistry:
     registry = JobRegistry()
     documents.register_jobs(registry, FileStorage(settings.storage_dir))
+    applications.register_jobs(registry)
     ai.register_jobs(registry, ai.build_gateway(settings, database.session_factory))
     scoring.register_jobs(registry, settings.models_dir)
     return registry
@@ -40,6 +41,7 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
         registry,
         poll_interval=settings.job_poll_interval_seconds,
         lock_timeout=timedelta(seconds=settings.job_lock_timeout_seconds),
+        daily_kinds=(applications.DEADLINE_CHECK,),
     )
 
 
