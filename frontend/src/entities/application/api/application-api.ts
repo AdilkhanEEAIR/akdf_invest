@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/shared/api";
 import {
+  applicationPageSchema,
   applicationSchema,
   type Application,
+  type ApplicationPage,
   type ApplicationUpdatePayload,
 } from "../model/schema";
 import { applicationKeys } from "./keys";
@@ -36,4 +38,16 @@ export function submitApplication(id: string, consentAccepted: boolean): Promise
     body: { consent_accepted: consentAccepted },
     schema: applicationSchema,
   });
+}
+
+export const APPLICANT_PAGE_SIZE = 50;
+
+export function fetchApplications(page: number): Promise<ApplicationPage> {
+  return apiRequest(`/applications?page=${String(page)}&page_size=${String(APPLICANT_PAGE_SIZE)}`, {
+    schema: applicationPageSchema,
+  });
+}
+
+export function useApplications(page = 1) {
+  return useQuery({ queryKey: applicationKeys.list(page), queryFn: () => fetchApplications(page) });
 }

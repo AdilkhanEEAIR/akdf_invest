@@ -47,6 +47,27 @@
       "backToCabinet": "Перейти в свой кабинет"
     }
   },
+  "entities": {
+    "application": {
+      "status": {
+        "draft": "Черновик",
+        "submitted": "Подана",
+        "prescreening": "Автоматическая проверка",
+        "in_review": "На рассмотрении",
+        "info_requested": "Запрошены уточнения",
+        "committee": "На комитете",
+        "approved": "Одобрена",
+        "rejected": "Отклонена",
+        "withdrawn": "Отозвана"
+      },
+      "list": {
+        "draft": "Черновик",
+        "untitled": "Без названия",
+        "submittedAt": "Подана",
+        "decisionDueAt": "Срок решения"
+      }
+    }
+  },
   "widgets": {
     "app-footer": {
       "disclaimer": "Прототип, не официальный сервис фонда. Все компании, заявки и показатели синтетические."
@@ -366,6 +387,10 @@
         "dueDate": "Решение будет принято до {date}",
         "toList": "Мои заявки"
       }
+    },
+    "application-create": {
+      "create": "Новая заявка",
+      "creating": "Создаём…"
     }
   },
   "pages": {
@@ -410,7 +435,9 @@
     "applicant-overview": {
       "title": "Мои заявки",
       "emptyTitle": "Заявок пока нет",
-      "emptyDescription": "Здесь появятся ваши заявки и их статусы. Подача заявки откроется в следующих версиях."
+      "emptyDescription": "Создайте первую заявку: мастер проведёт по шагам, черновик сохраняется сам.",
+      "needAnswer": "Требуется ответ",
+      "all": "Все заявки: {total}"
     },
     "analyst-pipeline": {
       "title": "Доска заявок",

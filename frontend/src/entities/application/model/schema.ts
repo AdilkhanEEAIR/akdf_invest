@@ -64,7 +64,27 @@ export const applicationSchema = z.object({
   updated_at: z.string(),
 });
 
+export const applicationListItemSchema = z.object({
+  id: z.string(),
+  number: z.string().nullable(),
+  title: z.string().nullable(),
+  status: applicationStatusSchema,
+  requested_amount: z.number().nullable(),
+  submitted_at: z.string().nullable(),
+  decision_due_at: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const applicationPageSchema = z.object({
+  items: z.array(applicationListItemSchema),
+  page: z.number(),
+  page_size: z.number(),
+  total: z.number(),
+});
+
 export type Application = z.infer<typeof applicationSchema>;
+export type ApplicationListItem = z.infer<typeof applicationListItemSchema>;
+export type ApplicationPage = z.infer<typeof applicationPageSchema>;
 export type ApplicationStatus = z.infer<typeof applicationStatusSchema>;
 export type WizardStep = z.infer<typeof wizardStepSchema>;
 export type FinancingType = (typeof financingTypes)[number];

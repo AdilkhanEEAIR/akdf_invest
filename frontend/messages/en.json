@@ -47,6 +47,27 @@
       "backToCabinet": "Go to your cabinet"
     }
   },
+  "entities": {
+    "application": {
+      "status": {
+        "draft": "Draft",
+        "submitted": "Submitted",
+        "prescreening": "Automatic check",
+        "in_review": "In review",
+        "info_requested": "Clarification requested",
+        "committee": "At committee",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "withdrawn": "Withdrawn"
+      },
+      "list": {
+        "draft": "Draft",
+        "untitled": "Untitled",
+        "submittedAt": "Submitted",
+        "decisionDueAt": "Decision due"
+      }
+    }
+  },
   "widgets": {
     "app-footer": {
       "disclaimer": "A prototype, not an official service of the fund. All companies, applications and figures are synthetic."
@@ -366,6 +387,10 @@
         "dueDate": "The decision will be made by {date}",
         "toList": "My applications"
       }
+    },
+    "application-create": {
+      "create": "New application",
+      "creating": "Creating…"
     }
   },
   "pages": {
@@ -410,7 +435,9 @@
     "applicant-overview": {
       "title": "My applications",
       "emptyTitle": "No applications yet",
-      "emptyDescription": "Your applications and their statuses will appear here. Submitting an application opens in later versions."
+      "emptyDescription": "Create your first application: the wizard guides you step by step and the draft saves itself.",
+      "needAnswer": "Answer required",
+      "all": "All applications: {total}"
     },
     "analyst-pipeline": {
       "title": "Application board",
