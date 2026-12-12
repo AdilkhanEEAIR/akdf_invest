@@ -26,6 +26,7 @@ def settings(tmp_path: Path) -> Settings:
         cookie_secure=False,
         allowed_origins="http://localhost:3000",
         storage_dir=tmp_path / "storage",
+        worker_mode="off",
     )
 
 

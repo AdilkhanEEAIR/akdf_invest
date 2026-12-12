@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     demo_user_password: SecretStr | None = None
     storage_dir: Path = Path("./var/storage")
+    worker_mode: Literal["embedded", "external", "off"] = "embedded"
+    job_poll_interval_seconds: float = 2
+    job_lock_timeout_seconds: int = 600
 
     @field_validator("secret_key", "demo_user_password", mode="before")
     @classmethod
