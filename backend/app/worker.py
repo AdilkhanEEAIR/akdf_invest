@@ -11,7 +11,7 @@ def main() -> None:
     settings = get_settings()
     configure_logging(settings)
     database = Database.from_url(settings.database_url)
-    worker = build_worker(settings, database, build_registry())
+    worker = build_worker(settings, database, build_registry(settings))
 
     def stop(_signal: int, _frame: FrameType | None) -> None:
         worker.stop()

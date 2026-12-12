@@ -9,6 +9,7 @@ from app.core import clock
 from app.core.errors import AppError
 from app.core.storage import FileStorage
 from app.modules.applications.public import ApplicationStatus, get_accessible_application
+from app.modules.documents.extraction import enqueue_extraction
 from app.modules.documents.models import Document, DocumentKind, TextStatus
 from app.modules.documents.repository import DocumentRepository
 from app.modules.documents.validation import PDF, RULES, check_file, clean_filename
@@ -68,6 +69,8 @@ def upload_document(
             text_status=TextStatus.PENDING if mime_type == PDF else TextStatus.NOT_APPLICABLE,
         )
     )
+    if mime_type == PDF:
+        enqueue_extraction(session, document)
     session.commit()
     return document
 
