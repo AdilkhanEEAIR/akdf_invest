@@ -4,9 +4,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Application } from "@/entities/application";
+import type { StepChanges } from "../model/use-application-save";
 import { ProjectStep } from "./project-step";
 
 const fetchMock = vi.fn<typeof fetch>();
+const autosave = vi.fn();
 
 const sectors = {
   items: [
@@ -85,11 +87,12 @@ function urlOf(input: string | URL | Request): string {
   return input instanceof Request ? input.url : input.toString();
 }
 
-function renderStep(onSubmit = vi.fn(() => Promise.resolve())) {
+function renderStep(onSubmit = vi.fn(() => Promise.resolve(application))) {
+  const saver = { save: onSubmit, autosave, registerPending: vi.fn(), isPending: false };
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <QueryClientProvider client={new QueryClient()}>
-        <ProjectStep application={application} pending={false} onSubmit={onSubmit} />
+        <ProjectStep application={application} saver={saver} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
@@ -122,6 +125,7 @@ beforeEach(() => {
 
 afterEach(() => {
   fetchMock.mockReset();
+  autosave.mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -175,5 +179,37 @@ describe("ProjectStep", () => {
         },
       }),
     );
+  });
+
+  it("autosaves a short title after a pause and hands pending changes to navigation", async () => {
+    const registerPending = vi.fn<(collect: (() => StepChanges) | null) => void>();
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ProjectStep
+            application={application}
+            saver={{
+              save: vi.fn(() => Promise.resolve(application)),
+              autosave,
+              registerPending,
+              isPending: false,
+            }}
+          />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    await screen.findByLabelText("Sector");
+
+    fill("Project title", "Cafe");
+    fill("New jobs", "-5");
+
+    expect(autosave).not.toHaveBeenCalled();
+    await waitFor(
+      () => {
+        expect(autosave).toHaveBeenCalledWith({ title: "Cafe" });
+      },
+      { timeout: 3000 },
+    );
+    expect(registerPending.mock.calls.at(-1)?.[0]?.()).toEqual({ title: "Cafe" });
   });
 });

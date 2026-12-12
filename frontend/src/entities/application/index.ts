@@ -15,6 +15,7 @@ export {
   type Application,
   type ApplicationStatus,
   type ApplicationUpdatePayload,
+  type EditableField,
   type ExitStrategy,
   type FinancingType,
   type ProhibitedFlagName,

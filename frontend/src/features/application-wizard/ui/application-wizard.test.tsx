@@ -171,7 +171,7 @@ describe("ApplicationWizard", () => {
     expect(screen.queryByRole("button", { name: "4. Проверка и отправка" })).toBeNull();
   });
 
-  it("shows the server message when the step cannot be saved", async () => {
+  it("offers to reload the page on a version conflict", async () => {
     serve(
       Response.json(application()),
       Response.json(
@@ -189,9 +189,10 @@ describe("ApplicationWizard", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Компания сохранена" }));
 
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Заявку уже изменили в другом окне",
-    );
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Заявку уже изменили в другом окне");
+    expect(screen.getByRole("button", { name: "Обновить страницу" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("Ошибка сохранения");
   });
 
   it("does not open a submitted application for editing", async () => {

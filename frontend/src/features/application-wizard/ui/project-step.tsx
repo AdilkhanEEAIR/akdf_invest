@@ -20,11 +20,13 @@ import {
 import {
   DESCRIPTION_MIN,
   createProjectSchema,
+  projectAutosaveChanges,
   toProjectChanges,
   toProjectDefaults,
   type ProjectValues,
 } from "../model/project-schema";
-import type { StepChanges } from "../model/use-application-save";
+import type { WizardSaver } from "../model/use-application-save";
+import { useAutosave } from "../model/use-autosave";
 
 type FieldName = FieldPath<ProjectValues>;
 
@@ -45,8 +47,7 @@ function isFieldName(name: string): name is FieldName {
 
 interface ProjectStepProps {
   application: Application;
-  pending: boolean;
-  onSubmit: (changes: StepChanges) => Promise<unknown>;
+  saver: WizardSaver;
 }
 
 export function ProjectStep(props: ProjectStepProps) {
@@ -82,7 +83,7 @@ interface ProjectFormProps extends ProjectStepProps {
   regions: ReferenceOption[];
 }
 
-function ProjectForm({ application, pending, onSubmit, sectors, regions }: ProjectFormProps) {
+function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps) {
   const t = useTranslations("features.application-wizard.project");
   const today = new Date().toISOString().slice(0, 10);
   const schema = useMemo(
@@ -93,11 +94,16 @@ function ProjectForm({ application, pending, onSubmit, sectors, regions }: Proje
     resolver: zodResolver(schema),
     defaultValues: toProjectDefaults(application),
   });
+  useAutosave({
+    form,
+    saver,
+    collect: (values) => projectAutosaveChanges(values, application, schema),
+  });
   const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
   const description = useWatch({ control: form.control, name: "description" });
 
   const submit = (values: ProjectValues) => {
-    onSubmit({ ...toProjectChanges(values), current_step: "finance" }).catch((error: unknown) => {
+    saver.save({ ...toProjectChanges(values), current_step: "finance" }).catch((error: unknown) => {
       for (const detail of isApiError(error) ? error.details : []) {
         if (isFieldName(detail.field)) {
           form.setError(detail.field, { message: t("validation.server") });
@@ -217,8 +223,8 @@ function ProjectForm({ application, pending, onSubmit, sectors, regions }: Proje
           );
         })}
       </fieldset>
-      <Button type="submit" className="self-start" disabled={pending}>
-        {pending ? t("saving") : t("next")}
+      <Button type="submit" className="self-start" disabled={saver.isPending}>
+        {saver.isPending ? t("saving") : t("next")}
       </Button>
     </form>
   );

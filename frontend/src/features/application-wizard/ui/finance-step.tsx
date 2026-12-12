@@ -11,13 +11,15 @@ import { cn } from "@/shared/lib";
 import { Button, FormField, Input, NativeSelect, Textarea, fieldA11yProps } from "@/shared/ui";
 import {
   createFinanceSchema,
+  financeAutosaveChanges,
   fundSharePercent,
   toFinanceChanges,
   toFinanceDefaults,
   type FinanceValues,
 } from "../model/finance-schema";
 import { ruleHints, type RuleHint } from "../model/rule-hints";
-import type { StepChanges } from "../model/use-application-save";
+import type { WizardSaver } from "../model/use-application-save";
+import { useAutosave } from "../model/use-autosave";
 
 type FieldName = FieldPath<FinanceValues>;
 
@@ -49,11 +51,10 @@ function isFieldName(name: string): name is FieldName {
 
 interface FinanceStepProps {
   application: Application;
-  pending: boolean;
-  onSubmit: (changes: StepChanges) => Promise<unknown>;
+  saver: WizardSaver;
 }
 
-export function FinanceStep({ application, pending, onSubmit }: FinanceStepProps) {
+export function FinanceStep({ application, saver }: FinanceStepProps) {
   const t = useTranslations("features.application-wizard.finance");
   const locale = useLocale();
   const conditions = useFundConditions(locale);
@@ -61,6 +62,11 @@ export function FinanceStep({ application, pending, onSubmit }: FinanceStepProps
   const form = useForm<FinanceValues>({
     resolver: zodResolver(schema),
     defaultValues: toFinanceDefaults(application),
+  });
+  useAutosave({
+    form,
+    saver,
+    collect: (values) => financeAutosaveChanges(values, application, schema),
   });
   const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
   const [financingType, requested, total, term, exitStrategy] = useWatch({
@@ -91,7 +97,7 @@ export function FinanceStep({ application, pending, onSubmit }: FinanceStepProps
   });
 
   const submit = (values: FinanceValues) => {
-    onSubmit({ ...toFinanceChanges(values), current_step: "review" }).catch((error: unknown) => {
+    saver.save({ ...toFinanceChanges(values), current_step: "review" }).catch((error: unknown) => {
       for (const detail of isApiError(error) ? error.details : []) {
         if (isFieldName(detail.field)) {
           form.setError(detail.field, { message: t("validation.server") });
@@ -192,8 +198,8 @@ export function FinanceStep({ application, pending, onSubmit }: FinanceStepProps
           />
         </FormField>
       ) : null}
-      <Button type="submit" className="self-start" disabled={pending}>
-        {pending ? t("saving") : t("next")}
+      <Button type="submit" className="self-start" disabled={saver.isPending}>
+        {saver.isPending ? t("saving") : t("next")}
       </Button>
     </form>
   );

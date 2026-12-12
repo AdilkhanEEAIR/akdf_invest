@@ -1,6 +1,7 @@
 import type { DefaultValues } from "react-hook-form";
 import { z } from "zod";
 import { exitStrategies, financingTypes, type Application } from "@/entities/application";
+import { draftText, put, settle } from "./autosave-changes";
 import type { StepChanges } from "./use-application-save";
 
 export type FinanceMessage =
@@ -87,7 +88,8 @@ function hasValue(value: unknown, key: string): boolean {
   return typeof value === "object" && value !== null && Boolean(Reflect.get(value, key));
 }
 
-export type FinanceValues = z.infer<ReturnType<typeof createFinanceSchema>>;
+export type FinanceSchema = ReturnType<typeof createFinanceSchema>;
+export type FinanceValues = z.infer<FinanceSchema>;
 
 const numberFields = [
   "total_project_cost",
@@ -128,4 +130,31 @@ export function fundSharePercent(requested: number, total: number): number | nul
     return null;
   }
   return Math.round((requested / total) * 10_000) / 100;
+}
+
+export function financeAutosaveChanges(
+  values: FinanceValues,
+  application: Application,
+  schema: FinanceSchema,
+): StepChanges {
+  const changes: StepChanges = {};
+  const shape = schema.shape;
+  put(changes, application, "financing_type", settle(shape.financing_type, values.financing_type));
+  for (const name of numberFields) {
+    put(changes, application, name, settle(shape[name], values[name]));
+  }
+  put(
+    changes,
+    application,
+    "other_financing",
+    settle(shape.other_financing, values.other_financing) ?? undefined,
+  );
+  put(changes, application, "exit_strategy", settle(shape.exit_strategy, values.exit_strategy));
+  put(
+    changes,
+    application,
+    "exit_strategy_note",
+    settle(draftText(1000), values.exit_strategy_note),
+  );
+  return changes;
 }

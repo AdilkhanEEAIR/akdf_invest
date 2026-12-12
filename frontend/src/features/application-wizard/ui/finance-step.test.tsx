@@ -7,6 +7,7 @@ import type { Application } from "@/entities/application";
 import { FinanceStep } from "./finance-step";
 
 const fetchMock = vi.fn<typeof fetch>();
+const autosave = vi.fn();
 
 const application: Application = {
   id: "a1",
@@ -43,11 +44,12 @@ const application: Application = {
   updated_at: "2026-12-12T10:00:00Z",
 };
 
-function renderStep(onSubmit = vi.fn(() => Promise.resolve())) {
+function renderStep(onSubmit = vi.fn(() => Promise.resolve(application))) {
+  const saver = { save: onSubmit, autosave, registerPending: vi.fn(), isPending: false };
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider client={new QueryClient()}>
-        <FinanceStep application={application} pending={false} onSubmit={onSubmit} />
+        <FinanceStep application={application} saver={saver} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
@@ -77,6 +79,7 @@ beforeEach(() => {
 
 afterEach(() => {
   fetchMock.mockReset();
+  autosave.mockReset();
   vi.unstubAllGlobals();
 });
 

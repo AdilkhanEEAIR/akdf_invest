@@ -339,7 +339,13 @@
           "noteRequired": "Explain the exit strategy",
           "server": "Check this field"
         }
-      }
+      },
+      "saveStatus": {
+        "saving": "Saving…",
+        "saved": "Saved",
+        "error": "Saving failed"
+      },
+      "reload": "Reload the page"
     }
   },
   "pages": {

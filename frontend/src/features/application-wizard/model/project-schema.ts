@@ -5,6 +5,7 @@ import {
   type Application,
   type ProhibitedFlagName,
 } from "@/entities/application";
+import { draftText, put, putFlags, settle } from "./autosave-changes";
 import type { StepChanges } from "./use-application-save";
 
 export type ProjectMessage =
@@ -55,7 +56,8 @@ export function createProjectSchema(message: (key: ProjectMessage) => string, to
   });
 }
 
-export type ProjectValues = z.infer<ReturnType<typeof createProjectSchema>>;
+export type ProjectSchema = ReturnType<typeof createProjectSchema>;
+export type ProjectValues = z.infer<ProjectSchema>;
 type Answer = ProjectValues["prohibited"][ProhibitedFlagName];
 
 export function toProjectDefaults(application: Application): DefaultValues<ProjectValues> {
@@ -96,4 +98,33 @@ export function toProjectChanges(values: ProjectValues): StepChanges {
       political_parties: prohibited.political_parties === "yes",
     },
   };
+}
+
+export function projectAutosaveChanges(
+  values: ProjectValues,
+  application: Application,
+  schema: ProjectSchema,
+): StepChanges {
+  const changes: StepChanges = {};
+  const shape = schema.shape;
+  put(changes, application, "title", settle(draftText(150), values.title));
+  put(changes, application, "sector_id", settle(shape.sector_id, values.sector_id));
+  put(
+    changes,
+    application,
+    "project_region_id",
+    settle(shape.project_region_id, values.project_region_id),
+  );
+  put(changes, application, "description", settle(draftText(5000), values.description));
+  put(changes, application, "goals", settle(draftText(2000), values.goals));
+  put(changes, application, "new_jobs_count", settle(shape.new_jobs_count, values.new_jobs_count));
+  put(changes, application, "planned_start_date", settle(z.string(), values.planned_start_date));
+  put(
+    changes,
+    application,
+    "implementation_months",
+    settle(shape.implementation_months, values.implementation_months),
+  );
+  putFlags(changes, application, values.prohibited);
+  return changes;
 }

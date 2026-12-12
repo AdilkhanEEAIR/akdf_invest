@@ -71,7 +71,7 @@ export type FinancingType = (typeof financingTypes)[number];
 export type ExitStrategy = (typeof exitStrategies)[number];
 export type ProhibitedFlagName = (typeof prohibitedFlagNames)[number];
 
-type EditableField =
+export type EditableField =
   | "title"
   | "sector_id"
   | "project_region_id"
