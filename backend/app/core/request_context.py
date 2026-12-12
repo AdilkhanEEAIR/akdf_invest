@@ -13,12 +13,17 @@ REQUEST_ID_HEADER = "X-Request-ID"
 ErrorResponseFactory = Callable[[Headers], Response]
 
 _request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
+_client_ip: ContextVar[str | None] = ContextVar("client_ip", default=None)
 
 logger = structlog.get_logger()
 
 
 def current_request_id() -> str | None:
     return _request_id.get()
+
+
+def current_client_ip() -> str | None:
+    return _client_ip.get()
 
 
 def resolve_request_id(incoming: str | None) -> str:
@@ -42,6 +47,8 @@ class RequestContextMiddleware:
 
         request_id = resolve_request_id(Headers(scope=scope).get(REQUEST_ID_HEADER))
         token = _request_id.set(request_id)
+        client = scope.get("client")
+        ip_token = _client_ip.set(str(client[0])[:45] if client else None)
         structlog.contextvars.bind_contextvars(request_id=request_id)
         started_at = time.perf_counter()
         response_started = False
@@ -73,3 +80,4 @@ class RequestContextMiddleware:
             )
             structlog.contextvars.clear_contextvars()
             _request_id.reset(token)
+            _client_ip.reset(ip_token)

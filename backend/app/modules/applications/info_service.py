@@ -8,8 +8,9 @@ from app.modules.applications.models import Application, InfoRequest, InfoReques
 from app.modules.applications.notifications import notify_event
 from app.modules.applications.repository import InfoRequestRepository
 from app.modules.applications.schemas import InfoRequestCreate, InfoRequestRespond
-from app.modules.applications.service import actor_of, get_accessible_application
+from app.modules.applications.service import actor_of, audit_actor, get_accessible_application
 from app.modules.applications.state_machine import TransitionContext, apply_transition
+from app.modules.audit.public import AuditEvent, record
 from app.modules.users.public import NotificationType, UserRead, UserRole
 
 
@@ -60,6 +61,10 @@ def create_info_request(
         )
     )
     notify_event(session, application, NotificationType.INFO_REQUESTED)
+    session.flush()
+    record(
+        session, audit_actor(user), AuditEvent("info_request.created", "info_request", request.id)
+    )
     session.commit()
     return request
 
@@ -87,6 +92,9 @@ def respond_to_info_request(
     request.responded_at = clock.utc_now()
     application.version += 1
     notify_event(session, application, NotificationType.INFO_ANSWERED)
+    record(
+        session, audit_actor(user), AuditEvent("info_request.answered", "info_request", request.id)
+    )
     session.commit()
     return request
 
@@ -103,5 +111,8 @@ def cancel_info_request(
     request.status = InfoRequestStatus.CANCELLED
     application.version += 1
     notify_event(session, application, NotificationType.INFO_REQUEST_CANCELLED)
+    record(
+        session, audit_actor(user), AuditEvent("info_request.cancelled", "info_request", request.id)
+    )
     session.commit()
     return request

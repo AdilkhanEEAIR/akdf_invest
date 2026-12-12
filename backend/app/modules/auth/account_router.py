@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
 from app.core.errors import AppError
+from app.modules.audit.public import AuditActor, AuditEvent, record
 from app.modules.auth.deps import CurrentUser, require_roles
 from app.modules.auth.router import set_session_cookies
 from app.modules.auth.schemas import PasswordChange
@@ -62,5 +63,15 @@ def update_my_organization(
     if user.organization_id is None:
         raise AppError("resource.not_found", 404)
     updated = update_organization(session, user.organization_id, changes)
+    record(
+        session,
+        AuditActor(role=user.role, user_id=user.id),
+        AuditEvent(
+            "organization.updated",
+            "organization",
+            updated.id,
+            {"fields": sorted(changes.model_dump(exclude_unset=True))},
+        ),
+    )
     session.commit()
     return updated

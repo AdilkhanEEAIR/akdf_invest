@@ -14,6 +14,7 @@ from app.core.security import (
     timing_equalizer_hash,
     verify_password,
 )
+from app.modules.audit.public import GUEST, AuditActor, AuditEvent, record
 from app.modules.auth.models import RefreshToken
 from app.modules.auth.repository import RefreshTokenRepository
 from app.modules.auth.schemas import AuthSession, RegistrationRequest, StaffUserCreate
@@ -92,17 +93,31 @@ class AuthService:
         credentials = get_credentials(self.session, email)
         if credentials is None:
             verify_password(timing_equalizer_hash(), password)
-            raise AppError("auth.invalid_credentials", 401)
+            raise self._failed_login(None)
         if not verify_password(credentials.password_hash, password):
-            raise AppError("auth.invalid_credentials", 401)
+            raise self._failed_login(AuditActor(role=credentials.role, user_id=credentials.id))
         if not credentials.is_active:
             raise AppError("auth.account_disabled", 403)
 
         record_login(self.session, credentials.id, clock.utc_now())
         user = UserRead.model_validate(credentials.model_dump())
         session = self._issue_session(user, user_agent)
+        record(
+            self.session,
+            AuditActor(role=user.role, user_id=user.id),
+            AuditEvent("auth.login", "user", user.id),
+        )
         self.session.commit()
         return session
+
+    def _failed_login(self, actor: AuditActor | None) -> AppError:
+        record(
+            self.session,
+            actor or GUEST,
+            AuditEvent("auth.login_failed", "user", actor.user_id if actor else None),
+        )
+        self.session.commit()
+        return AppError("auth.invalid_credentials", 401)
 
     def refresh(self, raw_token: str, user_agent: str | None) -> AuthSession:
         now = clock.utc_now()
@@ -130,6 +145,12 @@ class AuthService:
         token = self.tokens.get_by_hash(hash_opaque_token(raw_token))
         if token is not None and token.revoked_at is None:
             self.tokens.revoke(token, clock.utc_now())
+            user = get_user(self.session, token.user_id)
+            record(
+                self.session,
+                AuditActor(role=user.role if user else "guest", user_id=token.user_id),
+                AuditEvent("auth.logout", "user", token.user_id),
+            )
             self.session.commit()
 
     def change_password(

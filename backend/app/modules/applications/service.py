@@ -25,6 +25,7 @@ from app.modules.applications.state_machine import (
     TransitionContext,
     apply_transition,
 )
+from app.modules.audit.public import AuditActor, AuditEvent, record
 from app.modules.organizations.public import get_organization
 from app.modules.rules.public import (
     EvaluationResult,
@@ -76,6 +77,10 @@ BOARD_STATUSES = frozenset(
 
 def _not_found() -> AppError:
     return AppError("resource.not_found", 404)
+
+
+def audit_actor(user: UserRead) -> AuditActor:
+    return AuditActor(role=user.role, user_id=user.id)
 
 
 def actor_of(user: UserRead) -> Actor:
@@ -149,6 +154,9 @@ def create_draft(session: Session, user: UserRead) -> Application:
             organization_id=user.organization_id,
             created_by_id=user.id,
         )
+    )
+    record(
+        session, audit_actor(user), AuditEvent("application.created", "application", application.id)
     )
     session.commit()
     return application
@@ -309,6 +317,13 @@ def submit(
     notify_event(session, application, NotificationType.READY_FOR_REVIEW)
     events.publish(session, events.ApplicationSubmitted(application.id))
     events.publish(session, events.PrescreeningCompleted(application.id))
+    record(
+        session,
+        audit_actor(user),
+        AuditEvent(
+            "application.submitted", "application", application.id, {"number": application.number}
+        ),
+    )
     session.commit()
     return application
 
@@ -325,6 +340,11 @@ def withdraw(
     application.withdrawal_reason = reason
     application.version += 1
     notify_event(session, application, NotificationType.WITHDRAWN, board_too=from_committee)
+    record(
+        session,
+        audit_actor(user),
+        AuditEvent("application.withdrawn", "application", application.id),
+    )
     session.commit()
     return application
 
@@ -334,6 +354,11 @@ def reevaluate(session: Session, user: UserRead, application_id: UUID) -> Evalua
     if user.role != UserRole.ANALYST:
         raise AppError("auth.forbidden", 403)
     result = _evaluate(session, application, user.id)
+    record(
+        session,
+        audit_actor(user),
+        AuditEvent("rules.reevaluated", "application", application.id, {"overall": result.overall}),
+    )
     session.commit()
     return result
 

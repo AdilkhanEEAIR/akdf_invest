@@ -9,6 +9,7 @@ from app.core import clock
 from app.core.errors import AppError
 from app.core.storage import FileStorage
 from app.modules.applications.public import ApplicationStatus, get_accessible_application
+from app.modules.audit.public import AuditActor, AuditEvent, record
 from app.modules.documents.extraction import enqueue_extraction
 from app.modules.documents.models import Document, DocumentKind, TextStatus
 from app.modules.documents.repository import DocumentRepository
@@ -71,8 +72,22 @@ def upload_document(
     )
     if mime_type == PDF:
         enqueue_extraction(session, document)
+    record(
+        session,
+        _actor(user),
+        AuditEvent(
+            "document.uploaded",
+            "document",
+            document.id,
+            {"kind": kind, "application_id": str(owned_id), "size_bytes": len(content)},
+        ),
+    )
     session.commit()
     return document
+
+
+def _actor(user: UserRead) -> AuditActor:
+    return AuditActor(role=user.role, user_id=user.id)
 
 
 def _accessible_document(session: Session, user: UserRead, document_id: UUID) -> Document:
@@ -87,6 +102,8 @@ def download_document(
     session: Session, storage: FileStorage, user: UserRead, document_id: UUID
 ) -> DownloadFile:
     document = _accessible_document(session, user, document_id)
+    record(session, _actor(user), AuditEvent("document.downloaded", "document", document.id))
+    session.commit()
     return DownloadFile(
         path=storage.path_for(document.storage_key),
         filename=document.original_filename,
@@ -100,6 +117,7 @@ def delete_document(
     document = _accessible_document(session, user, document_id)
     _editable_application(session, user, document.application_id)
     document.deleted_at = clock.utc_now()
+    record(session, _actor(user), AuditEvent("document.deleted", "document", document.id))
     session.commit()
     storage.delete(document.storage_key)
 

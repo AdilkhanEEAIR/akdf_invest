@@ -21,8 +21,9 @@ from app.modules.applications.schemas import (
     ConclusionWrite,
     DecisionCreate,
 )
-from app.modules.applications.service import actor_of, get_accessible_application
+from app.modules.applications.service import actor_of, audit_actor, get_accessible_application
 from app.modules.applications.state_machine import TransitionContext, apply_transition
+from app.modules.audit.public import AuditEvent, record
 from app.modules.rules.public import active_profile, latest_evaluation
 from app.modules.users.public import NotificationType, UserRead, UserRole, get_user
 
@@ -103,6 +104,16 @@ def write_conclusion(
         for name, value in data.model_dump().items():
             setattr(conclusion, name, value)
         conclusion.author_id = user.id
+    record(
+        session,
+        audit_actor(user),
+        AuditEvent(
+            "conclusion.saved",
+            "application",
+            application.id,
+            {"recommendation": data.recommendation},
+        ),
+    )
     session.commit()
     return conclusion
 
@@ -114,6 +125,11 @@ def assign(session: Session, user: UserRead, application_id: UUID) -> Applicatio
         raise _not_in_review(application, ApplicationStatus.IN_REVIEW)
     application.assigned_analyst_id = user.id
     application.version += 1
+    record(
+        session,
+        audit_actor(user),
+        AuditEvent("application.assigned", "application", application.id),
+    )
     session.commit()
     return application
 
@@ -170,6 +186,11 @@ def make_decision(
         session,
         application,
         NotificationType.APPROVED if approved else NotificationType.REJECTED,
+    )
+    record(
+        session,
+        audit_actor(user),
+        AuditEvent("decision.made", "application", application.id, {"outcome": data.outcome}),
     )
     session.commit()
     return decision

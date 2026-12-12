@@ -12,6 +12,7 @@ from app.modules.applications.models import (
     ApplicationStatusHistory,
 )
 from app.modules.applications.repository import ApplicationRepository
+from app.modules.audit.public import AuditActor, AuditEvent, record
 
 Status = ApplicationStatus
 MIN_RATIONALE_LENGTH = 20
@@ -227,6 +228,20 @@ def apply_transition(
         raise AppError("application.incomplete", 422, details=problems)
 
     application.status = transition.to_status
+    record(
+        session,
+        AuditActor(role=actor.role, user_id=actor.user_id),
+        AuditEvent(
+            "application.status_changed",
+            "application",
+            application.id,
+            {
+                "transition": transition.code,
+                "from": current.value,
+                "to": transition.to_status.value,
+            },
+        ),
+    )
     return ApplicationRepository(session).add_history(
         ApplicationStatusHistory(
             application_id=application.id,
