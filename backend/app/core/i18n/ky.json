@@ -33,5 +33,7 @@
   "rules.kind.no_flags_set.pass": "Чектөөлөр табылган жок",
   "rules.kind.no_flags_set.fail": "Чектөөлөр табылды: {actual}",
   "errors.application.invalid_transition": "{from_status} статусунан {to_status} статусуна өтүүгө болбойт",
-  "errors.application.incomplete": "Өтүнмө бул аракетке даяр эмес: жетишпеген маалыматтарды толтуруңуз"
+  "errors.application.incomplete": "Өтүнмө бул аракетке даяр эмес: жетишпеген маалыматтарды толтуруңуз",
+  "errors.application.not_editable": "Арызды долбоор статусунда гана өзгөртүүгө болот",
+  "errors.application.version_conflict": "Арыз башка терезеде өзгөртүлгөн: акыркы маалыматтарды көрүү үчүн баракты жаңыртыңыз"
 }

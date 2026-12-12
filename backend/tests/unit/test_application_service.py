@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.errors import AppError
 from app.modules.applications import service
-from app.modules.applications.models import ApplicationStatus
+from app.modules.applications.models import ApplicationStatus, WizardStep
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import ApplicationUpdate
 from app.modules.rules.repository import ReferenceRepository
@@ -46,6 +46,7 @@ def complete_fields(db_session: Session, **overrides: object) -> ApplicationUpda
     sector = next(item for item in references.sectors() if item.code == "agro_industry")
     region = references.regions()[0]
     values: dict[str, object] = {
+        "version": 1,
         "title": "Переработка плодов и ягод",
         "sector_id": sector.id,
         "project_region_id": region.id,
@@ -75,9 +76,8 @@ def complete_fields(db_session: Session, **overrides: object) -> ApplicationUpda
 
 
 def filled(db_session: Session, owner: UserRead, draft: Draft, **overrides: object) -> None:
-    service.update_draft(
-        db_session, owner, draft.application.id, complete_fields(db_session, **overrides)
-    )
+    changes = complete_fields(db_session, version=draft.application.version, **overrides)
+    service.update_draft(db_session, owner, draft.application.id, changes)
 
 
 def test_only_applicants_create_drafts(db_session: Session, owner: UserRead) -> None:
@@ -104,7 +104,7 @@ def test_draft_update_rejects_unknown_references(
 ) -> None:
     with pytest.raises(AppError) as error:
         service.update_draft(
-            db_session, owner, draft.application.id, ApplicationUpdate(sector_id=uuid4())
+            db_session, owner, draft.application.id, ApplicationUpdate(version=1, sector_id=uuid4())
         )
 
     assert error.value.code == "validation.failed"
@@ -116,7 +116,7 @@ def test_incomplete_submission_lists_what_is_missing(
     db_session: Session, owner: UserRead, draft: Draft
 ) -> None:
     service.update_draft(
-        db_session, owner, draft.application.id, ApplicationUpdate(title="Новый проект")
+        db_session, owner, draft.application.id, ApplicationUpdate(version=1, title="Новый проект")
     )
 
     with pytest.raises(AppError) as error:
@@ -193,7 +193,12 @@ def test_submitted_application_is_no_longer_editable(
     service.submit(db_session, owner, draft.application.id, consent_accepted=True)
 
     with pytest.raises(AppError) as error:
-        service.update_draft(db_session, owner, draft.application.id, ApplicationUpdate())
+        service.update_draft(
+            db_session,
+            owner,
+            draft.application.id,
+            ApplicationUpdate(version=draft.application.version),
+        )
 
     assert error.value.code == "application.not_editable"
 
@@ -296,6 +301,92 @@ def test_non_draft_is_not_editable(db_session: Session, owner: UserRead, draft: 
     draft.application.status = ApplicationStatus.IN_REVIEW
 
     with pytest.raises(AppError) as error:
-        service.update_draft(db_session, owner, draft.application.id, ApplicationUpdate())
+        service.update_draft(
+            db_session,
+            owner,
+            draft.application.id,
+            ApplicationUpdate(version=draft.application.version),
+        )
 
     assert error.value.code == "application.not_editable"
+
+
+def save(db_session: Session, owner: UserRead, draft: Draft, **values: object) -> None:
+    changes = ApplicationUpdate.model_validate({"version": draft.application.version, **values})
+    service.update_draft(db_session, owner, draft.application.id, changes)
+
+
+def test_a_single_field_is_saved_without_the_rest(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    save(db_session, owner, draft, title="Только название")
+
+    assert draft.application.title == "Только название"
+    assert draft.application.description is None
+    assert draft.application.version == 2
+
+
+def test_stale_version_is_a_conflict(db_session: Session, owner: UserRead, draft: Draft) -> None:
+    save(db_session, owner, draft, title="Первая вкладка")
+
+    with pytest.raises(AppError) as error:
+        service.update_draft(
+            db_session,
+            owner,
+            draft.application.id,
+            ApplicationUpdate(version=1, title="Вторая вкладка"),
+        )
+
+    assert error.value.code == "application.version_conflict"
+    assert error.value.status_code == 409
+    assert draft.application.title == "Первая вкладка"
+    assert draft.application.version == 2
+
+
+def test_moving_past_the_company_step_needs_nothing(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    save(db_session, owner, draft, current_step="project")
+
+    assert draft.application.current_step == WizardStep.PROJECT
+
+
+def test_moving_forward_checks_every_passed_step(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    save(db_session, owner, draft, current_step="project")
+
+    with pytest.raises(AppError) as error:
+        save(db_session, owner, draft, title="Переработка плодов", current_step="review")
+
+    assert error.value.code == "application.incomplete"
+    fields = {detail.field for detail in error.value.details or []}
+    assert {"sector_id", "description", "total_project_cost", "exit_strategy"} <= fields
+    assert "title" not in fields
+    db_session.refresh(draft.application)
+    assert draft.application.current_step == WizardStep.PROJECT
+    assert draft.application.title is None
+    assert draft.application.version == 2
+
+
+def test_finance_step_reports_wrong_sources(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    filled(db_session, owner, draft, own_contribution=500_000)
+
+    with pytest.raises(AppError) as error:
+        save(db_session, owner, draft, current_step="review")
+
+    details = [(detail.field, detail.code) for detail in error.value.details or []]
+    assert details == [("total_project_cost", "sources_mismatch")]
+
+
+def test_complete_steps_lead_to_review_and_back(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    filled(db_session, owner, draft)
+
+    save(db_session, owner, draft, current_step="review")
+    save(db_session, owner, draft, current_step="company")
+
+    assert draft.application.current_step == WizardStep.COMPANY

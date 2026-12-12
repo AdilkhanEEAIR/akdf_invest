@@ -26,6 +26,7 @@ class ProhibitedFlags(BaseModel):
 class ApplicationUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
+    version: int = Field(ge=1)
     current_step: WizardStep | None = None
     title: str | None = Field(default=None, min_length=5, max_length=150)
     sector_id: UUID | None = None

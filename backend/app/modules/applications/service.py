@@ -9,7 +9,12 @@ from app.core import clock
 from app.core.errors import AppError, ErrorDetail
 from app.core.i18n.translator import Locale
 from app.core.pagination import PageParams
-from app.modules.applications.models import Application, ApplicationStatus, ExitStrategy
+from app.modules.applications.models import (
+    Application,
+    ApplicationStatus,
+    ExitStrategy,
+    WizardStep,
+)
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import ApplicationUpdate
 from app.modules.applications.state_machine import (
@@ -32,7 +37,7 @@ from app.modules.rules.public import (
 )
 from app.modules.users.public import UserRead, UserRole
 
-REQUIRED_FIELDS = (
+PROJECT_FIELDS = (
     "title",
     "sector_id",
     "project_region_id",
@@ -42,6 +47,8 @@ REQUIRED_FIELDS = (
     "planned_start_date",
     "implementation_months",
     "prohibited_flags",
+)
+FINANCE_FIELDS = (
     "financing_type",
     "total_project_cost",
     "requested_amount",
@@ -53,6 +60,12 @@ REQUIRED_FIELDS = (
     "payback_months",
     "exit_strategy",
 )
+REQUIRED_FIELDS = PROJECT_FIELDS + FINANCE_FIELDS
+STEP_ORDER = tuple(WizardStep)
+STEP_FIELDS: dict[WizardStep, tuple[str, ...]] = {
+    WizardStep.PROJECT: PROJECT_FIELDS,
+    WizardStep.FINANCE: (*FINANCE_FIELDS, "other_financing", "exit_strategy_note"),
+}
 BOARD_STATUSES = frozenset(
     {ApplicationStatus.COMMITTEE, ApplicationStatus.APPROVED, ApplicationStatus.REJECTED}
 )
@@ -175,13 +188,43 @@ def update_draft(
     session: Session, user: UserRead, application_id: UUID, changes: ApplicationUpdate
 ) -> Application:
     application = _own_draft(session, user, application_id)
-    values = changes.model_dump(exclude_unset=True)
+    if changes.version != application.version:
+        raise AppError("application.version_conflict", 409)
+    values = changes.model_dump(exclude_unset=True, exclude={"version"})
     _check_references(session, values)
+    passed = _passed_steps(application.current_step, values.get("current_step"))
     for name, value in values.items():
         setattr(application, name, value)
+    problems = _step_problems(application, passed)
+    if problems:
+        session.rollback()
+        raise AppError("application.incomplete", 422, details=problems)
     application.version += 1
     session.commit()
     return application
+
+
+def _passed_steps(current: str, target: object) -> tuple[WizardStep, ...]:
+    if not isinstance(target, WizardStep):
+        return ()
+    start = STEP_ORDER.index(WizardStep(current))
+    return STEP_ORDER[start : STEP_ORDER.index(target)]
+
+
+def _step_problems(application: Application, steps: tuple[WizardStep, ...]) -> list[ErrorDetail]:
+    fields = {name for step in steps for name in STEP_FIELDS.get(step, ())}
+    facts = submission_problems(application)
+    missing = [
+        ErrorDetail(field=name, code="required", message="required")
+        for name in facts.missing_fields
+        if name in fields
+    ]
+    invalid = [
+        ErrorDetail(field=name, code=code, message=code)
+        for name, code in facts.invalid_fields
+        if name in fields
+    ]
+    return missing + invalid
 
 
 def submission_problems(application: Application) -> TransitionContext:

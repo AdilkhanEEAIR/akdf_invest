@@ -160,3 +160,35 @@ def test_analyst_cannot_create_applications(analyst: TestClient) -> None:
 
 def test_applications_need_a_session(client: TestClient) -> None:
     assert client.get("/api/v1/applications").status_code == 401
+
+
+def test_stale_version_returns_a_localized_conflict(applicant: TestClient) -> None:
+    application_id = create(applicant)
+    url = f"/api/v1/applications/{application_id}"
+    applicant.patch(url, json={"version": 1, "title": "Первая вкладка"}, headers=CLIENT)
+
+    response = applicant.patch(
+        url,
+        json={"version": 1, "title": "Вторая вкладка"},
+        headers={**CLIENT, "Accept-Language": "en"},
+    )
+
+    assert response.status_code == 409
+    error = response.json()["error"]
+    assert error["code"] == "application.version_conflict"
+    assert error["message"].startswith("The application was changed in another window")
+    assert applicant.get(url).json()["title"] == "Первая вкладка"
+
+
+def test_moving_forward_with_an_empty_step_is_refused(applicant: TestClient) -> None:
+    application_id = create(applicant)
+
+    response = applicant.patch(
+        f"/api/v1/applications/{application_id}",
+        json={"version": 1, "current_step": "finance"},
+        headers=CLIENT,
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "application.incomplete"
+    assert "title" in {detail["field"] for detail in response.json()["error"]["details"]}

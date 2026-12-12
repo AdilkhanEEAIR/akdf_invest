@@ -1092,7 +1092,7 @@ erDiagram
 | GET | `/applications/pipeline` | analyst | `mine` | `{columns: [{status, total, items: [ApplicationListItem]}]}` | |
 | POST | `/applications` | applicant | | 201 `Application` в `draft` | |
 | GET | `/applications/{id}` | по матрице прав | | `Application` | `resource.not_found` |
-| PATCH | `/applications/{id}` | applicant свои | `{version, current_step?, поля разделов 8.1–8.3}`, все поля необязательны | `Application` с новой `version` | `application.not_editable`, `application.version_conflict` |
+| PATCH | `/applications/{id}` | applicant свои | `{version, current_step?, поля разделов 8.2–8.3}`, обязателен только `version` | `Application` с новой `version` | `application.not_editable`, `application.version_conflict`, `application.incomplete` |
 | POST | `/applications/{id}/submit` | applicant свои | `{consent_accepted: true}` | `Application` | `application.incomplete`, `application.invalid_transition` |
 | POST | `/applications/{id}/withdraw` | applicant свои | `{reason?}` | `Application` | `application.invalid_transition` |
 | POST | `/applications/{id}/assign` | analyst | | `Application` | `application.invalid_transition` |
@@ -1108,6 +1108,14 @@ erDiagram
 | POST | `/applications/{id}/send-to-committee` | analyst | | `Application` | `application.incomplete`, `application.invalid_transition` |
 | GET | `/applications/{id}/decision` | applicant свои, analyst, board, admin | | `Decision` или 404 | `resource.not_found` |
 | POST | `/applications/{id}/decision` | board | `{outcome, rationale, approved_amount?, approved_share_percent?, conditions?}` | 201 `Decision` | `application.invalid_transition` |
+
+Правила `PATCH /applications/{id}`:
+
+- `version` равен текущей версии заявки, иначе ответ 409 `application.version_conflict` и ничего не сохраняется. После сохранения версия растёт на 1.
+- Поля сохраняются частично: черновик может быть неполным, пока шаг не меняется.
+- Если `current_step` переводит заявку вперёд, сервер проверяет поля каждого пройденного шага после применения изменений: шаг «Проект» проверяет поля раздела 8.2 документа 01, шаг «Финансы» поля раздела 8.3. Недостающие и неверные поля возвращаются ответом 422 `application.incomplete` с `details`, ничего не сохраняется. Шаг «Компания» не проверяется: данные компании хранятся в профиле организации и всегда полны. Шаг «Документы» и его проверка появляются вместе с загрузкой файлов в дне 7, до этого мастер переходит с «Финансов» сразу на «Проверку и отправку».
+- Переход назад на любой шаг не проверяется.
+- Данные компании на шаге «Компания» сохраняются через `PATCH /organizations/me`.
 
 **`documents` и задачи**
 

@@ -33,5 +33,7 @@
   "rules.kind.no_flags_set.pass": "No restrictions found",
   "rules.kind.no_flags_set.fail": "Restrictions found: {actual}",
   "errors.application.invalid_transition": "The transition from status {from_status} to status {to_status} is not allowed",
-  "errors.application.incomplete": "The application is not ready for this action: fill in the missing data"
+  "errors.application.incomplete": "The application is not ready for this action: fill in the missing data",
+  "errors.application.not_editable": "The application can only be changed as a draft",
+  "errors.application.version_conflict": "The application was changed in another window: reload the page to see the latest data"
 }
