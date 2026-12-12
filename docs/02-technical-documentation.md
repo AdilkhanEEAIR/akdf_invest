@@ -140,6 +140,13 @@ flowchart LR
 - **Альтернативы.** MapLibre GL: тяжелее и требует источник векторных плиток. Собственная SVG-карта: нужен набор границ и время на отрисовку.
 - **Последствия.** Карта требует интернет, запасной вид работает без него. Обязательно указание авторства OpenStreetMap.
 
+### ADR-013. Демо-документы без внешних библиотек
+
+- **Контекст.** Команда `seed` должна собирать демо-документы и на сервере размещения, где зависимостей разработки нет. Русский текст в PDF требует внедрения шрифта с кириллицей, а файл шрифта в репозитории не хранится.
+- **Решение.** Тексты синтетических бизнес-планов пишутся на английском и лежат в `backend/demo/sources/`. PDF собирает модуль `app/demo/pdf.py` стандартным шрифтом Helvetica без внедрения, XLSX финансовой модели собирает `app/demo/xlsx.py` как ZIP-архив с минимальным набором XML. `reportlab` и `openpyxl` для этого не нужны.
+- **Альтернативы.** `reportlab` в основных зависимостях и шрифт DejaVu в репозитории: лишняя зависимость и сторонний файл. Готовые PDF в репозитории: двоичные файлы без исходника.
+- **Последствия.** Демо-документы на английском, интерфейс и данные формы остаются трёхъязычными. Извлечение текста и ИИ-анализ работают с любым языком.
+
 ## 3. Структура репозитория
 
 ```text
@@ -169,8 +176,7 @@ akdf-invest/
 │   │   └── default/               шаблоны профиля фонда: export.xlsx, memorandum.docx,
 │   │                              presentation.pptx, mapping.toml
 │   ├── demo/
-│   │   ├── sources/               тексты синтетических бизнес-планов
-│   │   ├── fonts/                 шрифт для сборки PDF
+│   │   ├── sources/               тексты синтетических бизнес-планов на английском
 │   │   └── stub_responses/        ответы провайдера-заглушки
 │   ├── app/
 │   │   ├── main.py                фабрика приложения, подключение модулей
@@ -301,7 +307,6 @@ akdf-invest/
 | scikit-learn | 1.10.0 | С дня 9 |
 | numpy | 2.5.5 | С дня 9 |
 | joblib | 1.6.0 | С дня 9 |
-| reportlab | 5.1.3 | Только разработка: сборка демо-PDF |
 | ruff | 0.17.7 | |
 | mypy | 2.4.1 | Строгий режим |
 | pytest, pytest-cov | 9.2.0, 7.1.0 | |
@@ -1084,7 +1089,7 @@ erDiagram
 |---|---|---|---|---|---|
 | GET | `/references/sectors` | public | `include_inactive` только для admin, появляется вместе со страницами администратора (D10) | `{items: [{id, code, name_ru, name_ky, name_en, is_active, is_priority}]}`, `is_priority` по активному профилю фонда | |
 | GET | `/references/regions` | public | | `{items: [{id, code, name_*, latitude, longitude, is_active}]}` | |
-| GET | `/fund/conditions` | public | | `{name, currency, decision_deadline_months, parameters, conditions: [{id, title, body}]}`, условия на языке запроса | |
+| GET | `/fund/conditions` | public | | `{name, currency, decision_deadline_months, parameters, required_document_kinds, conditions: [{id, title, body}]}`, условия на языке запроса | |
 | POST | `/precheck` | public | `{country_code, sector_id, financing_type, total_project_cost, requested_amount, investment_term_months, has_prohibited_activity}` | `{overall, results: [RuleResult]}`, объяснения на языке запроса. Ничего не сохраняется | `validation.failed` для неизвестной отрасли, `rate_limit.exceeded` |
 | GET | `/applications/{id}/rule-evaluation` | applicant свои, analyst, board, admin | | `{overall, results, fund_profile_version, created_at}` | `resource.not_found` |
 | POST | `/applications/{id}/rule-evaluation` | analyst | | 201, новая оценка | `resource.not_found` |

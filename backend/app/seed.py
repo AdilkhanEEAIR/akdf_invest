@@ -1,13 +1,17 @@
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.security import hash_password
+from app.core.storage import FileStorage
+from app.demo.documents import PlanFigures, files_for
 from app.modules.applications import public as applications
 from app.modules.auth.public import AuthService, StaffUserCreate
+from app.modules.documents.public import DocumentKind, NewUpload, upload_document
 from app.modules.organizations.public import OrganizationCreate, create_organization
 from app.modules.rules.public import ReferenceIds, reference_ids
 from app.modules.users.public import (
@@ -36,6 +40,7 @@ class DemoApplication:
     requested: int = 400_000
     own: int = 600_000
     days_ago: int = 20
+    source: str | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -66,7 +71,13 @@ COMPANIES = (
         "chui",
         "Кант, ул. Демонстрационная, 1",
         (
-            DemoApplication("Переработка плодов и ягод", "agro_industry", "review:1", days_ago=30),
+            DemoApplication(
+                "Переработка плодов и ягод",
+                "agro_industry",
+                "review:1",
+                days_ago=30,
+                source="fruit-processing",
+            ),
             DemoApplication("Теплицы", "agro_industry", "draft"),
         ),
     ),
@@ -79,7 +90,13 @@ COMPANIES = (
         "Нарын, ул. Демонстрационная, 2",
         (
             DemoApplication(
-                "Малая ГЭС", "energy", "review:2", requested=450_000, own=550_000, days_ago=25
+                "Малая ГЭС",
+                "energy",
+                "review:2",
+                requested=450_000,
+                own=550_000,
+                days_ago=25,
+                source="small-hydro",
             ),
             DemoApplication(
                 "Солнечная станция",
@@ -119,7 +136,13 @@ COMPANIES = (
                 own=550_000,
                 days_ago=40,
             ),
-            DemoApplication("Развлекательный центр", "tourism", "review", days_ago=8),
+            DemoApplication(
+                "Развлекательный центр",
+                "tourism",
+                "review",
+                days_ago=8,
+                source="entertainment-centre",
+            ),
         ),
     ),
     DemoCompany(
@@ -178,6 +201,7 @@ class SeedReport:
 @dataclass(frozen=True)
 class SeedContext:
     session: Session
+    storage: FileStorage
     password: str
     staff: dict[str, UserRead]
     ids: ReferenceIds
@@ -225,8 +249,40 @@ def _staff(
     return users
 
 
-def _move(context: SeedContext, demo: DemoApplication, applicant: UserRead, region: str) -> None:
+def _attach_documents(
+    context: SeedContext,
+    demo: DemoApplication,
+    applicant: UserRead,
+    application_id: UUID,
+    company: str,
+) -> None:
+    figures = PlanFigures(
+        title=demo.title,
+        company=company,
+        total_cost=demo.requested + demo.own,
+        requested=demo.requested,
+        own=demo.own,
+        jobs=25,
+        revenue=900_000,
+        profit=150_000,
+        payback_months=48,
+        term_months=60,
+    )
+    for file in files_for(figures, demo.source):
+        upload_document(
+            context.session,
+            context.storage,
+            applicant,
+            application_id,
+            NewUpload(kind=DocumentKind(file.kind), filename=file.filename, content=file.content),
+        )
+
+
+def _move(
+    context: SeedContext, demo: DemoApplication, applicant: UserRead, company: DemoCompany
+) -> None:
     session, staff, ids = context.session, context.staff, context.ids
+    region = company.region
     draft = applications.create_draft(session, applicant)
     applications.update_draft(
         session,
@@ -238,6 +294,7 @@ def _move(context: SeedContext, demo: DemoApplication, applicant: UserRead, regi
     )
     if demo.outcome == "draft":
         return
+    _attach_documents(context, demo, applicant, draft.id, company.legal_name)
     submitted = applications.submit(session, applicant, draft.id, consent_accepted=True)
     submitted.submitted_at = clock.utc_now() - timedelta(days=demo.days_ago)
     submitted.decision_due_at = applications.add_calendar_months(submitted.submitted_at, 2)
@@ -328,14 +385,14 @@ def _company(context: SeedContext, company: DemoCompany) -> None:
     report.companies += 1
     applicant = _existing_user(session, created.email)
     for demo in company.applications:
-        _move(context, demo, applicant, company.region)
+        _move(context, demo, applicant, company)
         report.applications += 1
 
 
-def seed(session: Session, auth: AuthService, password: str) -> SeedReport:
+def seed(session: Session, auth: AuthService, password: str, storage: FileStorage) -> SeedReport:
     report = SeedReport()
     staff = _staff(session, auth, password, report)
-    context = SeedContext(session, password, staff, reference_ids(session), report)
+    context = SeedContext(session, storage, password, staff, reference_ids(session), report)
     for company in COMPANIES:
         _company(context, company)
     return report

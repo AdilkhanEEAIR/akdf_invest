@@ -1,5 +1,6 @@
 import io
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from sqlalchemy.orm import Session
@@ -17,6 +18,7 @@ def cli_database(
     monkeypatch.setenv("DATABASE_URL", settings.database_url)
     assert settings.secret_key is not None
     monkeypatch.setenv("SECRET_KEY", settings.secret_key.get_secret_value())
+    monkeypatch.setenv("STORAGE_DIR", str(settings.storage_dir))
     get_settings.cache_clear()
     yield db_session
     get_settings.cache_clear()
@@ -81,3 +83,19 @@ def test_seed_command_reports_what_it_added(monkeypatch: pytest.MonkeyPatch) -> 
 
     assert run("seed") == (0, "Added 10 users, 6 companies, 12 applications\n")
     assert run("seed") == (0, "Added 0 users, 0 companies, 0 applications\n")
+
+
+def test_build_demo_documents_writes_the_samples(tmp_path: Path) -> None:
+    output_dir = tmp_path / "samples"
+    code, output = run("build-demo-documents", "--output", str(output_dir))
+
+    names = sorted(path.name for path in output_dir.iterdir())
+    assert code == 0
+    assert names == [
+        "entertainment-centre.pdf",
+        "financial-model.xlsx",
+        "fruit-processing.pdf",
+        "scan-without-text.pdf",
+        "small-hydro.pdf",
+    ]
+    assert output.count("\n") == 5

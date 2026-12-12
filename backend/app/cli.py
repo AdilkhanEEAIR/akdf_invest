@@ -2,6 +2,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 from getpass import getpass
+from pathlib import Path
 from typing import TextIO, get_args
 
 from pydantic import ValidationError
@@ -9,6 +10,8 @@ from pydantic import ValidationError
 from app.core.config import get_settings
 from app.core.db import Database
 from app.core.errors import AppError
+from app.core.storage import FileStorage
+from app.demo.documents import write_samples
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.auth.schemas import StaffRole
 from app.seed import seed
@@ -67,6 +70,7 @@ def _seed(stdout: TextIO) -> int:
                 session,
                 AuthService(session, settings),
                 settings.demo_user_password.get_secret_value(),
+                FileStorage(settings.storage_dir),
             )
     finally:
         database.engine.dispose()
@@ -74,6 +78,12 @@ def _seed(stdout: TextIO) -> int:
         f"Added {report.users} users, {report.companies} companies, "
         f"{report.applications} applications\n"
     )
+    return 0
+
+
+def _build_demo_documents(args: argparse.Namespace, stdout: TextIO) -> int:
+    for path in write_samples(Path(args.output)):
+        stdout.write(f"{path}\n")
     return 0
 
 
@@ -88,6 +98,10 @@ def build_parser() -> argparse.ArgumentParser:
     create_user.add_argument("--locale", default="ru", choices=["ru", "ky", "en"])
     create_user.add_argument("--password-stdin", action="store_true")
     commands.add_parser("seed", help="fill the database with synthetic demo data")
+    build_documents = commands.add_parser(
+        "build-demo-documents", help="write the synthetic demo documents to a folder"
+    )
+    build_documents.add_argument("--output", default="demo/build")
     return parser
 
 
@@ -99,6 +113,8 @@ def main(
         return _create_user(args, stdin, stdout)
     if args.command == "seed":
         return _seed(stdout)
+    if args.command == "build-demo-documents":
+        return _build_demo_documents(args, stdout)
     return 1
 
 

@@ -1,0 +1,27 @@
+# Small Hydropower Plant on a Mountain River: Business Plan
+
+## 1. Summary
+Naryn Energy Plus LLC, a synthetic company from the Naryn region, plans to build a small run-of-river hydropower plant with an installed capacity of 1.2 MW. The total project cost is 1,100,000 USD. The company asks the fund for 520,000 USD and contributes 580,000 USD of its own funds. The project creates 40 new permanent jobs in construction, operation and maintenance.
+
+All names, figures and contracts in this document are synthetic and were prepared only to demonstrate the AKDF Invest prototype.
+
+## 2. Company
+The company was founded in 2018 and builds small power lines and substations for rural communities. It has completed eight projects for local municipalities and employs 20 engineers and technicians.
+
+## 3. Market
+Remote villages in the Naryn region face power outages in winter, when demand peaks and the regional grid is overloaded. Electricity from a small plant is sold to the national distribution company under a long-term purchase agreement at a regulated tariff for renewable energy.
+
+## 4. Project
+The plant uses a weir, a 1.8 km pipeline and two turbines. Construction takes 30 months. The plant produces about 6.5 GWh per year, which covers the needs of three villages and a district hospital.
+
+## 5. Investment and financing
+Total project cost: 1,100,000 USD. Requested from the fund: 520,000 USD. Own contribution: 580,000 USD. The fund share in the project is about 47 percent. The investment term is 60 months, after which the company plans a sale of the fund share to a strategic investor.
+
+## 6. Financial forecast
+Projected annual revenue at full capacity is 500,000 USD. Projected annual net profit is 120,000 USD. The payback period is 72 months. The forecast assumes the current renewable tariff and average water flow over the last ten years.
+
+## 7. Jobs and social effect
+The project creates 40 new permanent jobs. Local residents are trained as operators. The district hospital gets a stable power supply in winter.
+
+## 8. Risks
+The main risks are low water in dry years, changes in the tariff and construction delays in the short summer season. The company mitigates them with a conservative flow estimate and a fixed-price construction contract.

@@ -248,7 +248,9 @@
 | D07-C2 | Шаг «Документы» в мастере с ходом загрузки, вкладка документов у аналитика, список документов у заявителя | `FE` `document-upload`, `document`, `application-wizard`, `application-card` | `feat(document-upload): add documents step and tab` | FR-031, FR-070, FR-072 | Загрузить PDF на шаге мастера, он виден в карточке аналитика и скачивается |
 | D07-C3 | Таблица `jobs`, постановка с ключом идемпотентности, исполнитель, повторы с задержкой, возврат зависших задач, маршрут статуса задачи | `BE` `jobs` | `feat(jobs): add database job queue with retries` | FR-074 | Тесты: захват задачи, повтор после ошибки, возврат зависшей, повторная постановка не создаёт дубликат |
 | D07-C4 | Задача извлечения текста PDF по страницам, статусы текста, причина `no_text_layer` | `BE` `documents` | `feat(documents): extract pdf text in background` | FR-073 | Загрузить PDF с текстом: статус стал «извлечён». PDF без текстового слоя получает ошибку с причиной |
-| D07-C5 | Тексты синтетических бизнес-планов, команда сборки демо-PDF, привязка документов к демо-заявкам, обязательные документы в профиле фонда | `BE` `documents`, `core`, `rules` | `feat(documents): add synthetic demo documents` | FR-033, FR-153 | Команда собирает PDF, после `seed` у демо-заявок есть документы. Подача без бизнес-плана возвращает `application.incomplete` |
+| D07-C5a | Тексты синтетических бизнес-планов, сборка демо-PDF и XLSX без внешних библиотек, команда `build-demo-documents`, документы у демо-заявок в `seed` | `BE` `core`, `documents` | `feat(documents): add synthetic demo documents` | FR-153 | Команда собирает файлы, после `seed` у поданных демо-заявок есть бизнес-план и финансовая модель, у заявки № 2 цифры плана расходятся с формой |
+| D07-C5b | Обязательные документы в профиле фонда (`business_plan`, `financial_model`), проверка при подаче и при переходе с шага «Документы» через `AttachedDocumentsProvider`, виды в ответе `/fund/conditions` | `BE` `documents`, `applications`, `rules` | `feat(documents): require business plan and financial model` | FR-033 | Подача без бизнес-плана возвращает `application.incomplete` с полем `documents.business_plan` |
+| D07-C5c | Обязательные виды документов отмечены в мастере по профилю фонда | `FE` `application-wizard`, `fund-profile` | `feat(document-upload): mark required documents` | FR-031, FR-033 | Бизнес-план и финансовая модель отмечены звёздочкой |
 | D07-C6 | Интерфейс шлюза, типы запроса и результата, проверка вывода схемой с повторами, таблица `llm_calls`, провайдер-заглушка | `BE` `ai` | `feat(ai): add llm gateway core with stub provider` | FR-080, FR-085, FR-086, FR-087 | Тесты: валидный ответ, невалидный с успешным повтором, три неудачи подряд. Вызов записан в журнал |
 | D07-C7 | Общий адаптер формата OpenAI, адаптер Gemini, файл `llm.toml`, разбор ошибок провайдера | `BE` `ai` | `feat(ai): add gemini adapter` | FR-080 | С ключом в `.env` и `LLM_MODE=live` проверочная команда получает структурированный ответ. Без ключа провайдер пропускается |
 
@@ -512,7 +514,9 @@
 | D07-C2 | `feat(document-upload): add documents step and tab` | [ ] |
 | D07-C3 | `feat(jobs): add database job queue with retries` | [ ] |
 | D07-C4 | `feat(documents): extract pdf text in background` | [ ] |
-| D07-C5 | `feat(documents): add synthetic demo documents` | [ ] |
+| D07-C5a | `feat(documents): add synthetic demo documents` | [ ] |
+| D07-C5b | `feat(documents): require business plan and financial model` | [ ] |
+| D07-C5c | `feat(document-upload): mark required documents` | [ ] |
 | D07-C6 | `feat(ai): add llm gateway core with stub provider` | [ ] |
 | D07-C7 | `feat(ai): add gemini adapter` | [ ] |
 | D08-C1 | `feat(ai): add groq, openrouter, cerebras and mistral adapters` | [ ] |
@@ -573,7 +577,7 @@
 | FR-030 | D04-C3, D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C6 |
 | FR-031 | D05-C2a, D05-C2c, D05-C3, D05-C4, D05-C5c, D07-C2 |
 | FR-032 | D05-C1, D05-C5a, D05-C5b |
-| FR-033 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C5c, D07-C5 |
+| FR-033 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C5c, D07-C5b, D07-C5c |
 | FR-034 | D04-C4 |
 | FR-035 | D04-C4, D05-C7 |
 | FR-036 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C7 |
@@ -638,7 +642,7 @@
 | FR-150 | D02-C5a, D02-C5b, D04-C7a |
 | FR-151 | D02-C1, D02-C5a, D02-C5b, D12-C6 |
 | FR-152 | D02-C6, D12-C5 |
-| FR-153 | D04-C1, D06-C7, D07-C5 |
+| FR-153 | D04-C1, D06-C7, D07-C5a |
 | FR-154 | D03-C5a, D02-C7a, D02-C7b, D12-C3 |
 
 ## 7. Связанные документы и правило сомнения

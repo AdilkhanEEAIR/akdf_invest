@@ -4,8 +4,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.core.storage import FileStorage
 from app.modules.applications.models import Application, Decision, InfoRequest
 from app.modules.auth.public import AuthService
+from app.modules.documents.models import Document
 from app.modules.organizations.models import Organization
 from app.modules.users.models import Notification, User
 from app.seed import seed
@@ -18,8 +20,8 @@ def count(session: Session, model: type[User | Organization | Application]) -> i
 def test_seed_builds_the_demo_story_once(db_session: Session, settings: Settings) -> None:
     auth = AuthService(db_session, settings)
 
-    first = seed(db_session, auth, "demo-password-123")
-    second = seed(db_session, auth, "demo-password-123")
+    first = seed(db_session, auth, "demo-password-123", FileStorage(settings.storage_dir))
+    second = seed(db_session, auth, "demo-password-123", FileStorage(settings.storage_dir))
 
     assert (first.users, first.companies, first.applications) == (10, 6, 12)
     assert (second.users, second.companies, second.applications) == (0, 0, 0)
@@ -42,7 +44,12 @@ def test_seed_builds_the_demo_story_once(db_session: Session, settings: Settings
 def test_seed_spreads_deadlines_and_keeps_side_records(
     db_session: Session, settings: Settings
 ) -> None:
-    seed(db_session, AuthService(db_session, settings), "demo-password-123")
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
 
     storage = db_session.scalars(select(Application).where(Application.title == "Хранилище")).one()
     rejected = db_session.scalars(select(Decision).where(Decision.outcome == "rejected")).one()
@@ -52,3 +59,24 @@ def test_seed_spreads_deadlines_and_keeps_side_records(
     assert rejected.approved_amount is None
     assert db_session.scalar(select(func.count()).select_from(InfoRequest)) == 1
     assert (db_session.scalar(select(func.count()).select_from(Notification)) or 0) > 0
+
+
+def test_submitted_demo_applications_have_documents(
+    db_session: Session, settings: Settings
+) -> None:
+    storage = FileStorage(settings.storage_dir)
+    seed(db_session, AuthService(db_session, settings), "demo-password-123", storage)
+
+    kinds = Counter(db_session.scalars(select(Document.kind)))
+    draft = db_session.scalars(select(Application).where(Application.status == "draft")).one()
+    hydro = db_session.scalars(select(Application).where(Application.title == "Малая ГЭС")).one()
+    plan = db_session.scalars(
+        select(Document).where(
+            Document.application_id == hydro.id, Document.kind == "business_plan"
+        )
+    ).one()
+    assert kinds == {"business_plan": 11, "financial_model": 11}
+    assert (
+        db_session.scalars(select(Document).where(Document.application_id == draft.id)).all() == []
+    )
+    assert b"520,000 USD" in storage.read(plan.storage_key)
