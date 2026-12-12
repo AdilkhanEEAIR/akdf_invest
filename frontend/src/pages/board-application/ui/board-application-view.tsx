@@ -9,6 +9,7 @@ import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { DecisionForm } from "@/features/decision-make";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 import { ApplicationCardHeader, ApplicationSummary } from "@/widgets/application-card";
+import { ReportsPanel } from "@/widgets/reports-panel";
 import { RiskScorePanel } from "@/widgets/risk-score-panel";
 import { RuleResults } from "@/widgets/rule-results";
 
@@ -53,6 +54,7 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
       </section>
       {evaluation.data ? <RuleResults evaluation={evaluation.data} /> : null}
       <RiskScorePanel applicationId={data.id} canRecalculate={false} />
+      <ReportsPanel applicationId={data.id} canGenerate={false} />
       {data.status === "committee" ? <DecisionForm application={data} /> : null}
     </div>
   );

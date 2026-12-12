@@ -15,7 +15,7 @@ import { AnalystInfoRequest } from "@/features/info-request";
 import { RerunRulesButton } from "@/features/rule-evaluation-rerun";
 import { SendToCommitteeButton } from "@/features/send-to-committee";
 import { Link, usePathname, useRouter } from "@/shared/i18n";
-import { EmptyState, ErrorState, LoadingState, TabPanel, Tabs } from "@/shared/ui";
+import { buttonVariants, EmptyState, ErrorState, LoadingState, TabPanel, Tabs } from "@/shared/ui";
 import {
   ApplicationCardHeader,
   ApplicationFormData,
@@ -130,6 +130,12 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
             <AssignButton application={data} currentUserId={userId} />
             <RerunRulesButton applicationId={data.id} />
             <SendToCommitteeButton application={data} />
+            <Link
+              href={`/analyst/applications/${data.id}/reports`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {t("openReports")}
+            </Link>
           </>
         }
       />

@@ -435,6 +435,23 @@
         "is_priority_sector": "Priority sector",
         "sector": "Sector"
       }
+    },
+    "reports-panel": {
+      "title": "Generated documents",
+      "hint": "The file is built in the background from the application, the rule check, the risk score, the AI analysis and the conclusion. Missing sections say “no data”.",
+      "empty": "No documents yet",
+      "listLabel": "Generated files",
+      "statuses": {
+        "pending": "Generating…",
+        "ready": "Ready",
+        "failed": "Failed"
+      },
+      "download": "Download {name}",
+      "kinds": {
+        "excel_export": "Excel export",
+        "memorandum": "Investment memorandum",
+        "presentation": "Presentation"
+      }
     }
   },
   "features": {
@@ -816,6 +833,13 @@
       "recalculate": "Recalculate score",
       "running": "Recalculating…",
       "failed": "Recalculation failed. Try again"
+    },
+    "report-generate": {
+      "kinds": {
+        "excel_export": "Excel",
+        "memorandum": "Memorandum",
+        "presentation": "Presentation"
+      }
     }
   },
   "pages": {
@@ -926,7 +950,8 @@
       "noEvaluation": "The rule check has not run yet",
       "noComments": "No comments yet",
       "noDocuments": "No documents uploaded",
-      "openComparison": "Open comparison"
+      "openComparison": "Open comparison",
+      "openReports": "Committee documents"
     },
     "board-application": {
       "conclusion": "Analyst conclusion",
@@ -941,6 +966,10 @@
       "noData": "Nothing to compare yet: the business plan text and the indicator extraction are needed.",
       "summary": "Discrepancies: {count}. Tolerance {tolerance}%.",
       "noMismatches": "No discrepancies. Tolerance {tolerance}%."
+    },
+    "analyst-reports": {
+      "back": "← Back to the application",
+      "title": "Documents for {number} · {title}"
     }
   }
 }
