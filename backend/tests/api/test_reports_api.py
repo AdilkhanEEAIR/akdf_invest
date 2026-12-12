@@ -1,0 +1,107 @@
+import io
+from uuid import UUID
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from openpyxl import load_workbook
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.modules.audit.models import AuditLog
+from tests.api.application_helpers import create, submitted
+from tests.api.auth_helpers import CLIENT
+from tests.api.test_review_api import url
+from tests.api.test_text_extraction import run_jobs
+
+
+def generate(app: FastAPI, analyst: TestClient, application_id: str, kind: str) -> dict[str, str]:
+    response = analyst.post(
+        url(application_id, "/reports"), json={"kind": kind, "locale": "ru"}, headers=CLIENT
+    )
+    assert response.status_code == 202
+    body: dict[str, str] = response.json()
+    run_jobs(app)
+    return body
+
+
+def all_text(content: bytes) -> list[str]:
+    workbook = load_workbook(io.BytesIO(content))
+    return [
+        str(cell.value)
+        for sheet in workbook.worksheets
+        for row in sheet.iter_rows()
+        for cell in row
+        if cell.value is not None
+    ]
+
+
+def test_an_excel_export_is_generated_and_downloaded(
+    app: FastAPI,
+    applicant: TestClient,
+    analyst: TestClient,
+    db_session: Session,
+) -> None:
+    application_id = submitted(applicant, db_session)
+
+    started = generate(app, analyst, application_id, "excel_export")
+    listed = analyst.get(url(application_id, "/reports")).json()["items"]
+    download = analyst.get(f"/api/v1/reports/{started['report_id']}/download")
+
+    assert listed[0]["status"] == "ready"
+    assert listed[0]["filename"].endswith("-excel_export.xlsx")
+    assert download.status_code == 200
+    workbook = load_workbook(io.BytesIO(download.content))
+    assert workbook.sheetnames == ["Application", "Rules", "Comparison", "Risk"]
+    application = workbook["Application"]
+    values = {row[0].value: row[1].value for row in application.iter_rows(min_row=3)}
+    assert values["Запрашиваемая сумма, USD"] == 400_000
+    assert values["Стоимость проекта, USD"] == 1_000_000
+    assert values["Доля фонда, %"] == 40.0
+    assert application["A1"].value.startswith("Прототип. Синтетические данные.")
+    rules = workbook["Rules"]
+    assert rules["B1"].value == "подходит под условия"
+    assert [rules.cell(row=row, column=1).value for row in range(4, 10)] == [
+        "R-001",
+        "R-002",
+        "R-003",
+        "R-004",
+        "R-005",
+        "R-006",
+    ]
+    assert workbook["Comparison"]["A2"].value == "нет данных"
+    assert workbook["Risk"]["B1"].value == "нет данных"
+    assert not [text for text in all_text(download.content) if "{{" in text]
+
+
+def test_reports_need_rights_and_a_ready_file(
+    app: FastAPI,
+    applicant: TestClient,
+    analyst: TestClient,
+    db_session: Session,
+) -> None:
+    application_id = submitted(applicant, db_session)
+    draft = create(applicant)
+
+    by_applicant = applicant.post(
+        url(application_id, "/reports"), json={"kind": "excel_export"}, headers=CLIENT
+    )
+    on_draft = analyst.post(url(draft, "/reports"), json={"kind": "excel_export"}, headers=CLIENT)
+    pending = analyst.post(
+        url(application_id, "/reports"), json={"kind": "excel_export"}, headers=CLIENT
+    ).json()
+    early = analyst.get(f"/api/v1/reports/{pending['report_id']}/download")
+    run_jobs(app)
+    analyst.get(f"/api/v1/reports/{pending['report_id']}/download")
+
+    assert by_applicant.status_code == 403
+    assert on_draft.status_code == 404
+    assert (early.status_code, early.json()["error"]["code"]) == (409, "report.not_ready")
+    assert applicant.get(url(application_id, "/reports")).status_code == 403
+    actions = {
+        row.action
+        for row in db_session.scalars(
+            select(AuditLog).where(AuditLog.entity_id == pending["report_id"])
+        )
+    }
+    assert actions == {"report.generated", "report.downloaded"}
+    assert UUID(pending["job_id"])

@@ -7,6 +7,7 @@ from app.modules.applications.info_service import create_info_request
 from app.modules.applications.models import ApplicationStatus
 from app.modules.applications.prescreening import check_deadlines, register_jobs, run_prescreening
 from app.modules.applications.prescreening_queue import DEADLINE_CHECK
+from app.modules.applications.report_source import application_record, conclusion_record
 from app.modules.applications.review_service import (
     assign,
     make_decision,
@@ -40,8 +41,10 @@ __all__ = [
     "InfoRequestCreate",
     "add_calendar_months",
     "application_facts",
+    "application_record",
     "assign",
     "check_deadlines",
+    "conclusion_record",
     "create_draft",
     "create_info_request",
     "get_accessible_application",

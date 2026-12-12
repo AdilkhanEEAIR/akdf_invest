@@ -15,6 +15,7 @@ from app.modules.ai.analysis_service import (
 from app.modules.ai.factory import build_gateway, stub_gateway
 from app.modules.ai.gateway import ChainLink, Gateway
 from app.modules.ai.models import AnalysisKind, AnalysisStatus
+from app.modules.ai.reading import current_result
 from app.modules.ai.router import router
 from app.modules.ai.types import (
     AllProvidersFailedError,
@@ -41,6 +42,7 @@ __all__ = [
     "ProvidersOverview",
     "RunRequest",
     "build_gateway",
+    "current_result",
     "enqueue_analysis",
     "list_calls",
     "on_application_submitted",

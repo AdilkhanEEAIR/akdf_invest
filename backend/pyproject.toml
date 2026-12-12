@@ -9,6 +9,7 @@ dependencies = [
     "httpx2==2.18.1",
     "joblib==1.6.0",
     "numpy==2.5.5",
+    "openpyxl==3.1.5",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "pyjwt==2.15.1",
@@ -78,7 +79,7 @@ warn_unreachable = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["sklearn", "sklearn.*", "joblib"]
+module = ["sklearn", "sklearn.*", "joblib", "openpyxl", "openpyxl.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]

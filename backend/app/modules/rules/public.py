@@ -14,6 +14,7 @@ from app.modules.rules.evaluation_service import (
     sector_code,
     store_evaluation,
 )
+from app.modules.rules.models import FundProfile, Region, Sector
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.rules.router import router
 from app.modules.rules.schemas import FundProfileConfig, RulesText
@@ -46,6 +47,35 @@ def sector_catalog(session: Session) -> list[SectorEntry]:
     ]
 
 
+@dataclass(frozen=True)
+class ProfileInfo:
+    code: str
+    name: str
+    version: int
+
+
+def profile_info(session: Session, profile_id: UUID) -> ProfileInfo | None:
+    profile = session.get(FundProfile, profile_id)
+    if profile is None:
+        return None
+    return ProfileInfo(code=profile.code, name=profile.name, version=profile.version)
+
+
+def _localized(item: Sector | Region | None, locale: str) -> str | None:
+    if item is None:
+        return None
+    names = {"ru": item.name_ru, "ky": item.name_ky, "en": item.name_en}
+    return names.get(locale, item.name_ru)
+
+
+def sector_name(session: Session, sector_id: UUID | None, locale: str) -> str | None:
+    return _localized(session.get(Sector, sector_id) if sector_id else None, locale)
+
+
+def region_name(session: Session, region_id: UUID | None, locale: str) -> str | None:
+    return _localized(session.get(Region, region_id) if region_id else None, locale)
+
+
 def prohibited_activity_codes(session: Session) -> list[str]:
     value = active_profile(session).config.parameters.get("prohibited_activity_codes", [])
     return [str(code) for code in value] if isinstance(value, list) else []
@@ -64,6 +94,7 @@ __all__ = [
     "EvaluationResult",
     "FundProfileConfig",
     "Overall",
+    "ProfileInfo",
     "ReferenceIds",
     "RuleInput",
     "RuleResult",
@@ -77,10 +108,13 @@ __all__ = [
     "is_active_sector",
     "latest_evaluation",
     "latest_overall",
+    "profile_info",
     "prohibited_activity_codes",
     "reference_ids",
+    "region_name",
     "router",
     "sector_catalog",
     "sector_code",
+    "sector_name",
     "store_evaluation",
 ]

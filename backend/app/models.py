@@ -6,6 +6,7 @@ from app.modules.audit.models import AuditLog
 from app.modules.auth.models import RefreshToken
 from app.modules.documents.models import Document, DocumentText
 from app.modules.organizations.models import Organization
+from app.modules.reports.models import GeneratedReport
 from app.modules.rules.models import FundProfile, Region, RuleEvaluation, Sector
 from app.modules.scoring.models import RiskModel
 from app.modules.users.models import User
@@ -19,6 +20,7 @@ __all__ = [
     "Document",
     "DocumentText",
     "FundProfile",
+    "GeneratedReport",
     "Job",
     "LLMCall",
     "Organization",

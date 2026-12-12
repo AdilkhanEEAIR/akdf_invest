@@ -42,5 +42,6 @@
   "errors.ai.input_missing": "Nothing to analyse yet: the business plan text must be extracted, and comparison needs finished indicator extraction",
   "errors.risk.model_missing": "The risk model is not trained yet. Run the train-risk-model command",
   "errors.risk.input_missing": "The application lacks data for the risk score",
-  "errors.risk.model_integrity": "The risk model file failed the checksum check"
+  "errors.risk.model_integrity": "The risk model file failed the checksum check",
+  "errors.report.not_ready": "The file is not ready yet"
 }

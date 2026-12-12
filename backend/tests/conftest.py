@@ -29,6 +29,7 @@ def settings(tmp_path: Path) -> Settings:
         allowed_origins="http://localhost:3000",
         storage_dir=tmp_path / "storage",
         models_dir=tmp_path / "models",
+        templates_dir=BACKEND_DIR / "templates",
         worker_mode="off",
         llm_mode="stub",
         llm_config_path=BACKEND_DIR / "config" / "llm.toml",

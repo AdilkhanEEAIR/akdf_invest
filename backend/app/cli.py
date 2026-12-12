@@ -1,6 +1,6 @@
 import argparse
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from getpass import getpass
 from pathlib import Path
 from typing import TextIO, get_args
@@ -15,6 +15,7 @@ from app.demo.documents import write_samples
 from app.modules.ai.public import AllProvidersFailedError, LLMRequest, LLMTask, build_gateway
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.auth.schemas import StaffRole
+from app.modules.reports.public import build_excel_template
 from app.modules.scoring.public import MIN_ROC_AUC, train_and_register
 from app.seed import seed
 from app.wiring import connect_modules
@@ -141,6 +142,13 @@ def _train_risk_model(args: argparse.Namespace, stdout: TextIO) -> int:
     return 0
 
 
+def _build_report_templates(args: argparse.Namespace, stdout: TextIO) -> int:
+    output = Path(args.output)
+    build_excel_template(output / "export.xlsx")
+    stdout.write(f"Report templates written to {output}\n")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -157,6 +165,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     build_documents.add_argument("--output", default="demo/build")
     commands.add_parser("llm-check", help="send a test request through the llm gateway")
+    templates = commands.add_parser("build-report-templates", help="write default report templates")
+    templates.add_argument("--output", default="templates/default")
     training = commands.add_parser("train-risk-model", help="train and activate the risk model")
     training.add_argument("--rows", type=int, default=5000)
     training.add_argument("--seed", type=int, default=42)
@@ -167,17 +177,16 @@ def main(
     argv: Sequence[str] | None = None, stdin: TextIO = sys.stdin, stdout: TextIO = sys.stdout
 ) -> int:
     args = build_parser().parse_args(argv)
-    if args.command == "create-user":
-        return _create_user(args, stdin, stdout)
-    if args.command == "seed":
-        return _seed(stdout)
-    if args.command == "build-demo-documents":
-        return _build_demo_documents(args, stdout)
-    if args.command == "llm-check":
-        return _llm_check(stdout)
-    if args.command == "train-risk-model":
-        return _train_risk_model(args, stdout)
-    return 1
+    commands: dict[str, Callable[[], int]] = {
+        "create-user": lambda: _create_user(args, stdin, stdout),
+        "seed": lambda: _seed(stdout),
+        "build-demo-documents": lambda: _build_demo_documents(args, stdout),
+        "llm-check": lambda: _llm_check(stdout),
+        "build-report-templates": lambda: _build_report_templates(args, stdout),
+        "train-risk-model": lambda: _train_risk_model(args, stdout),
+    }
+    command = commands.get(str(args.command))
+    return command() if command else 1
 
 
 if __name__ == "__main__":
