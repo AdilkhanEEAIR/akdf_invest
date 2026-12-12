@@ -131,8 +131,8 @@ def test_providers_without_a_key_are_left_out(migrated_database: Database) -> No
     config = load_llm_config(CONFIG_PATH)
     journal = migrated_database.session_factory
 
-    empty = live_gateway(config, {}, journal, 10)
-    gemini = live_gateway(config, {"GEMINI_API_KEY": "key", "MISTRAL_API_KEY": "key"}, journal, 10)
+    empty = live_gateway(config, {}, journal)
+    gemini = live_gateway(config, {"GEMINI_API_KEY": "key", "MISTRAL_API_KEY": "key"}, journal)
 
     assert all(chain == [] for chain in empty.chains.values())
     assert [link.model.model for link in gemini.chains[LLMTask.EXTRACTION]] == [
@@ -157,7 +157,7 @@ def test_all_keys_fill_the_chains_in_routing_order(migrated_database: Database) 
         "key",
     )
 
-    gateway = live_gateway(config, keys, migrated_database.session_factory, 10)
+    gateway = live_gateway(config, keys, migrated_database.session_factory)
 
     chain = gateway.chains[LLMTask.CLASSIFICATION]
     assert [(link.adapter.name, link.model.model) for link in chain] == [

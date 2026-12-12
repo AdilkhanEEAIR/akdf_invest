@@ -13,6 +13,7 @@ from app.main import create_app
 from app.wiring import connect_modules
 from tests.db import migrate
 
+BACKEND_DIR = Path(__file__).resolve().parents[1]
 TEST_SECRET_KEY = "test-secret-key-for-signing-tokens-0123456789"
 
 
@@ -28,6 +29,13 @@ def settings(tmp_path: Path) -> Settings:
         allowed_origins="http://localhost:3000",
         storage_dir=tmp_path / "storage",
         worker_mode="off",
+        llm_mode="stub",
+        llm_config_path=BACKEND_DIR / "config" / "llm.toml",
+        gemini_api_key=None,
+        groq_api_key=None,
+        openrouter_api_key=None,
+        cerebras_api_key=None,
+        mistral_api_key=None,
     )
 
 

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.request_context import current_request_id
+from app.modules.ai.cache import ResponseCache, cache_allowed, cache_key
 from app.modules.ai.limits import UsageTracker, estimate_tokens
 from app.modules.ai.models import CallOutcome, LLMCall
 from app.modules.ai.types import (
@@ -21,6 +22,7 @@ from app.modules.ai.types import (
 )
 
 VALIDATION_ATTEMPTS = 3
+DEFAULT_CACHE_TTL_DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -54,13 +56,20 @@ def _parse[T: BaseModel](schema: type[T], text: str) -> T:
 
 class Gateway:
     def __init__(
-        self, chains: Mapping[LLMTask, list[ChainLink]], journal: sessionmaker[Session]
+        self,
+        chains: Mapping[LLMTask, list[ChainLink]],
+        journal: sessionmaker[Session],
+        cache_ttl_days: int = DEFAULT_CACHE_TTL_DAYS,
     ) -> None:
         self.chains = chains
         self.journal = journal
         self.usage = UsageTracker(journal)
+        self.cache = ResponseCache(journal, cache_ttl_days)
 
     def _record(self, request: LLMRequest, link: ChainLink, record: CallRecord) -> None:
+        self._write(request, link.model, record)
+
+    def _write(self, request: LLMRequest, model: ModelConfig, record: CallRecord) -> None:
         response = record.response
         with self.journal() as session:
             session.add(
@@ -68,8 +77,8 @@ class Gateway:
                     request_id=current_request_id(),
                     application_id=request.application_id,
                     task=request.task,
-                    provider=link.model.provider,
-                    model=link.model.model,
+                    provider=model.provider,
+                    model=model.model,
                     outcome=record.outcome,
                     attempt=record.attempt,
                     chain_position=record.position,
@@ -141,7 +150,39 @@ class Gateway:
             )
         return None
 
+    def _cached[T: BaseModel](
+        self, request: LLMRequest, schema: type[T], key: str
+    ) -> LLMResult[T] | None:
+        answer = self.cache.get(key)
+        if answer is None:
+            return None
+        try:
+            data = schema.model_validate(answer.response)
+        except ValidationError:
+            return None
+        source = ModelConfig(provider=answer.provider, model=answer.model)
+        self._write(request, source, CallRecord(CallOutcome.CACHE_HIT, 1, 0, 0))
+        return LLMResult[T](
+            data=data,
+            provider=answer.provider,
+            model=answer.model,
+            cached=True,
+            prompt_tokens=None,
+            completion_tokens=None,
+        )
+
     def complete[T: BaseModel](self, request: LLMRequest, schema: type[T]) -> LLMResult[T]:
+        key = cache_key(request, schema) if cache_allowed(request) else None
+        if key is not None:
+            cached = self._cached(request, schema, key)
+            if cached is not None:
+                return cached
+        result = self._run_chain(request, schema)
+        if key is not None:
+            self.cache.put(key, request.task, result.data, result.provider, result.model)
+        return result
+
+    def _run_chain[T: BaseModel](self, request: LLMRequest, schema: type[T]) -> LLMResult[T]:
         estimate = estimate_tokens(request)
         for position, link in enumerate(self.chains.get(request.task, []), start=1):
             reason = self.usage.blocked_reason(link.model, estimate)

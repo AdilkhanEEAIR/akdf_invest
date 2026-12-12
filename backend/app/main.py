@@ -13,6 +13,7 @@ from app.core.logging import configure_logging
 from app.core.rate_limit import RateLimiter
 from app.core.request_context import RequestContextMiddleware
 from app.core.storage import FileStorage
+from app.modules.admin import public as admin
 from app.modules.applications import public as applications
 from app.modules.auth import public as auth
 from app.modules.documents import public as documents
@@ -70,6 +71,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(documents.router)
     api.include_router(rules.router)
     api.include_router(notifications_router)
+    api.include_router(admin.router)
     api.include_router(build_jobs_router(auth.get_current_user))
     app.include_router(api)
     return app

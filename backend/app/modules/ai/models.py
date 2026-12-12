@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint
+from sqlalchemy import JSON, CheckConstraint, ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedMixin, IdMixin, current_time, enum_check
@@ -73,3 +73,15 @@ class LLMProviderState(IdMixin, Base):
     consecutive_failures: Mapped[int] = mapped_column(default=0)
     last_error: Mapped[str | None] = mapped_column(String(500))
     updated_at: Mapped[datetime] = mapped_column(default=current_time, onupdate=current_time)
+
+
+class LLMCacheEntry(IdMixin, CreatedMixin, Base):
+    __tablename__ = "llm_cache"
+
+    cache_key: Mapped[str] = mapped_column(String(64), unique=True)
+    task: Mapped[str] = mapped_column(String(20))
+    response: Mapped[dict[str, object]] = mapped_column(JSON)
+    provider: Mapped[str] = mapped_column(String(30))
+    model: Mapped[str] = mapped_column(String(100))
+    expires_at: Mapped[datetime | None]
+    hit_count: Mapped[int] = mapped_column(default=0)

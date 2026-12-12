@@ -27,6 +27,7 @@ REQUEST = LLMRequest(
     system="Classify.",
     user="x" * 250,
     max_output_tokens=100,
+    use_cache=False,
 )
 
 

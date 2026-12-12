@@ -1,4 +1,5 @@
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -23,9 +24,9 @@ ADAPTERS: dict[str, type[OpenAICompatibleAdapter]] = {
 }
 
 
-def stub_gateway(journal: sessionmaker[Session]) -> Gateway:
+def stub_gateway(journal: sessionmaker[Session], cache_ttl_days: int = 30) -> Gateway:
     stub = ChainLink(StubAdapter(), ModelConfig(provider="stub", model="stub"))
-    return Gateway({task: [stub] for task in LLMTask}, journal)
+    return Gateway({task: [stub] for task in LLMTask}, journal, cache_ttl_days)
 
 
 def provider_keys(settings: Settings) -> dict[str, str | None]:
@@ -39,12 +40,19 @@ def provider_keys(settings: Settings) -> dict[str, str | None]:
     return {name: value.get_secret_value() if value else None for name, value in secrets.items()}
 
 
+@dataclass(frozen=True)
+class LiveOptions:
+    timeout_seconds: float = 60
+    cache_ttl_days: int = 30
+
+
 def live_gateway(
     config: LLMConfig,
     keys: Mapping[str, str | None],
     journal: sessionmaker[Session],
-    timeout_seconds: float,
+    options: LiveOptions | None = None,
 ) -> Gateway:
+    resolved = options or LiveOptions()
     adapters: dict[str, OpenAICompatibleAdapter] = {}
     for name, provider in config.providers.items():
         key = keys.get(provider.key_env)
@@ -54,7 +62,7 @@ def live_gateway(
                 provider.base_url,
                 key,
                 structured_output=provider.structured_output,
-                timeout_seconds=timeout_seconds,
+                timeout_seconds=resolved.timeout_seconds,
             )
     chains = {
         task: [
@@ -64,15 +72,15 @@ def live_gateway(
         ]
         for task, references in config.routing.items()
     }
-    return Gateway(chains, journal)
+    return Gateway(chains, journal, resolved.cache_ttl_days)
 
 
 def build_gateway(settings: Settings, journal: sessionmaker[Session]) -> Gateway:
     if settings.llm_mode == "stub":
-        return stub_gateway(journal)
+        return stub_gateway(journal, settings.llm_cache_ttl_days)
     return live_gateway(
         load_llm_config(settings.llm_config_path),
         provider_keys(settings),
         journal,
-        settings.llm_request_timeout_seconds,
+        LiveOptions(settings.llm_request_timeout_seconds, settings.llm_cache_ttl_days),
     )
