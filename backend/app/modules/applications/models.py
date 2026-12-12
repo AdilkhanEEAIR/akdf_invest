@@ -118,3 +118,26 @@ class ApplicationStatusHistory(IdMixin, CreatedMixin, Base):
     actor_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     actor_role: Mapped[str] = mapped_column(String(20))
     comment: Mapped[str | None] = mapped_column(Text)
+
+
+class InfoRequestStatus(StrEnum):
+    OPEN = "open"
+    ANSWERED = "answered"
+    CANCELLED = "cancelled"
+
+
+class InfoRequest(IdMixin, TimestampMixin, Base):
+    __tablename__ = "info_requests"
+    __table_args__ = (
+        CheckConstraint(enum_check("status", InfoRequestStatus), name="status"),
+        Index("ix_info_requests_application_created", "application_id", "created_at"),
+    )
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"))
+    requested_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    message: Mapped[str] = mapped_column(Text)
+    due_at: Mapped[datetime | None]
+    status: Mapped[str] = mapped_column(String(20), default=InfoRequestStatus.OPEN)
+    response_message: Mapped[str | None] = mapped_column(Text)
+    responded_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    responded_at: Mapped[datetime | None]

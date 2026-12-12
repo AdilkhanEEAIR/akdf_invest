@@ -13,9 +13,11 @@ from app.modules.applications.models import (
     Application,
     ApplicationStatus,
     ExitStrategy,
+    InfoRequestStatus,
     WizardStep,
 )
-from app.modules.applications.repository import ApplicationRepository
+from app.modules.applications.notifications import notify_event
+from app.modules.applications.repository import ApplicationRepository, InfoRequestRepository
 from app.modules.applications.schemas import ApplicationUpdate
 from app.modules.applications.state_machine import (
     SYSTEM,
@@ -35,7 +37,7 @@ from app.modules.rules.public import (
     sector_code,
     store_evaluation,
 )
-from app.modules.users.public import UserRead, UserRole
+from app.modules.users.public import NotificationType, UserRead, UserRole
 
 PROJECT_FIELDS = (
     "title",
@@ -308,6 +310,8 @@ def submit(
     apply_transition(
         session, application, "T03", SYSTEM, TransitionContext(has_rule_evaluation=True)
     )
+    notify_event(session, application, NotificationType.SUBMITTED)
+    notify_event(session, application, NotificationType.READY_FOR_REVIEW)
     session.commit()
     return application
 
@@ -316,9 +320,14 @@ def withdraw(
     session: Session, user: UserRead, application_id: UUID, reason: str | None
 ) -> Application:
     application = get_accessible_application(session, user, application_id)
+    from_committee = application.status == ApplicationStatus.COMMITTEE
     apply_transition(session, application, "T09", actor_of(user), TransitionContext(comment=reason))
+    open_request = InfoRequestRepository(session).open_for(application.id)
+    if open_request is not None:
+        open_request.status = InfoRequestStatus.CANCELLED
     application.withdrawal_reason = reason
     application.version += 1
+    notify_event(session, application, NotificationType.WITHDRAWN, board_too=from_committee)
     session.commit()
     return application
 

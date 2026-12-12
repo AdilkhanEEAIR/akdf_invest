@@ -13,6 +13,7 @@ from app.core.request_context import RequestContextMiddleware
 from app.modules.applications import public as applications
 from app.modules.auth import public as auth
 from app.modules.rules import public as rules
+from app.modules.users.router import router as notifications_router
 
 API_PREFIX = "/api/v1"
 
@@ -39,5 +40,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(auth.account_router)
     api.include_router(applications.router)
     api.include_router(rules.router)
+    api.include_router(notifications_router)
     app.include_router(api)
     return app

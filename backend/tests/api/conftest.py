@@ -1,0 +1,53 @@
+from collections.abc import Callable, Iterator
+from contextlib import ExitStack
+from typing import Literal
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings
+from app.modules.auth.public import AuthService, StaffUserCreate
+from tests.api.auth_helpers import CLIENT, PASSWORD, register
+
+StaffRole = Literal["analyst", "board", "admin"]
+StaffLogin = Callable[[StaffRole, str], TestClient]
+
+
+@pytest.fixture
+def applicant(client: TestClient) -> TestClient:
+    register(client)
+    return client
+
+
+@pytest.fixture
+def staff_login(app: FastAPI, db_session: Session, settings: Settings) -> Iterator[StaffLogin]:
+    with ExitStack() as stack:
+
+        def login(role: StaffRole, email: str) -> TestClient:
+            AuthService(db_session, settings).create_staff_user(
+                StaffUserCreate(
+                    email=email, password=PASSWORD, full_name=f"Сотрудник {role}", role=role
+                )
+            )
+            staff_client = stack.enter_context(TestClient(app))
+            response = staff_client.post(
+                "/api/v1/auth/login",
+                json={"email": email, "password": PASSWORD},
+                headers=CLIENT,
+            )
+            assert response.status_code == 200
+            return staff_client
+
+        yield login
+
+
+@pytest.fixture
+def analyst(staff_login: StaffLogin) -> TestClient:
+    return staff_login("analyst", "analyst@example.test")
+
+
+@pytest.fixture
+def board(staff_login: StaffLogin) -> TestClient:
+    return staff_login("board", "board@example.test")

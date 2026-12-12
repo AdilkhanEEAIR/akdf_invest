@@ -3,7 +3,12 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.modules.applications.models import Application, ApplicationStatusHistory
+from app.modules.applications.models import (
+    Application,
+    ApplicationStatusHistory,
+    InfoRequest,
+    InfoRequestStatus,
+)
 
 
 class ApplicationRepository:
@@ -48,3 +53,32 @@ class ApplicationRepository:
             .order_by(ApplicationStatusHistory.position)
         )
         return list(self.session.scalars(query))
+
+
+class InfoRequestRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def add(self, request: InfoRequest) -> InfoRequest:
+        self.session.add(request)
+        self.session.flush()
+        return request
+
+    def for_application(self, application_id: UUID) -> list[InfoRequest]:
+        query = (
+            select(InfoRequest)
+            .where(InfoRequest.application_id == application_id)
+            .order_by(InfoRequest.created_at, InfoRequest.id)
+        )
+        return list(self.session.scalars(query))
+
+    def open_for(self, application_id: UUID) -> InfoRequest | None:
+        query = select(InfoRequest).where(
+            InfoRequest.application_id == application_id,
+            InfoRequest.status == InfoRequestStatus.OPEN,
+        )
+        return self.session.scalars(query).first()
+
+    def get(self, application_id: UUID, request_id: UUID) -> InfoRequest | None:
+        request = self.session.get(InfoRequest, request_id)
+        return request if request and request.application_id == application_id else None

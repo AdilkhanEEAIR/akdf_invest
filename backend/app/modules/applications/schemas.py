@@ -8,6 +8,7 @@ from app.modules.applications.models import (
     ApplicationStatus,
     ExitStrategy,
     FinancingType,
+    InfoRequestStatus,
     WizardStep,
 )
 
@@ -119,4 +120,30 @@ class StatusHistoryEntry(BaseModel):
     actor_id: UUID | None
     actor_role: str
     comment: str | None
+    created_at: datetime
+
+
+class InfoRequestCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    message: str = Field(min_length=1, max_length=4000)
+    due_at: datetime | None = None
+
+
+class InfoRequestRespond(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    response_message: str = Field(min_length=1, max_length=4000)
+
+
+class InfoRequestRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    application_id: UUID
+    message: str
+    due_at: datetime | None
+    status: InfoRequestStatus
+    response_message: str | None
+    responded_at: datetime | None
     created_at: datetime

@@ -8,13 +8,16 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.i18n.translator import Locale, negotiate_locale
 from app.core.pagination import Page, Pagination
-from app.modules.applications import service
+from app.modules.applications import info_service, service
 from app.modules.applications.models import ApplicationStatus
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import (
     ApplicationListItem,
     ApplicationRead,
     ApplicationUpdate,
+    InfoRequestCreate,
+    InfoRequestRead,
+    InfoRequestRespond,
     StatusHistoryEntry,
 )
 from app.modules.auth.public import CurrentUser
@@ -125,3 +128,45 @@ def rerun_rule_evaluation(
 ) -> StoredEvaluation:
     service.reevaluate(session, user, application_id)
     return service.evaluation_of(session, user, application_id, locale)
+
+
+class InfoRequestList(BaseModel):
+    items: list[InfoRequestRead]
+
+
+@router.get("/{application_id}/info-requests")
+def list_info_requests(
+    application_id: UUID, user: CurrentUser, session: DbSession
+) -> InfoRequestList:
+    items = info_service.list_info_requests(session, user, application_id)
+    return InfoRequestList(items=[InfoRequestRead.model_validate(item) for item in items])
+
+
+@router.post("/{application_id}/info-requests", status_code=status.HTTP_201_CREATED)
+def create_info_request(
+    application_id: UUID, payload: InfoRequestCreate, user: CurrentUser, session: DbSession
+) -> InfoRequestRead:
+    request = info_service.create_info_request(session, user, application_id, payload)
+    return InfoRequestRead.model_validate(request)
+
+
+@router.post("/{application_id}/info-requests/{request_id}/respond")
+def respond_to_info_request(
+    application_id: UUID,
+    request_id: UUID,
+    payload: InfoRequestRespond,
+    user: CurrentUser,
+    session: DbSession,
+) -> InfoRequestRead:
+    request = info_service.respond_to_info_request(
+        session, user, application_id, request_id, payload
+    )
+    return InfoRequestRead.model_validate(request)
+
+
+@router.post("/{application_id}/info-requests/{request_id}/cancel")
+def cancel_info_request(
+    application_id: UUID, request_id: UUID, user: CurrentUser, session: DbSession
+) -> InfoRequestRead:
+    request = info_service.cancel_info_request(session, user, application_id, request_id)
+    return InfoRequestRead.model_validate(request)

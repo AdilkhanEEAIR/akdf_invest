@@ -507,6 +507,8 @@ export default AnalystPipelinePage;
 
 Маршруты профиля текущего пользователя (`/auth/*`, `/users/me`, `/users/me/password`, `/organizations/me`) находятся в модуле `auth` (`auth/router.py`, `auth/account_router.py`). Им нужен текущий пользователь, а модули `users` и `organizations` не зависят от `auth`, поэтому `auth` вызывает их публичные интерфейсы, а не наоборот.
 
+Маршруты уведомлений (`/notifications`) лежат в `users/router.py` и подключаются в `app/main.py` напрямую, а не через `users/public.py`: `auth` вызывает `users`, и экспорт маршрутов через публичный интерфейс создал бы цикл импорта. Уведомления создаёт модуль `applications` через `users.public.notify` в той же транзакции, что и переход.
+
 Проверка обязательных документов при подаче: модуль `applications` объявляет в `public.py` протокол `AttachedDocumentsProvider`, модуль `documents` регистрирует его реализацию при запуске. Так `applications` не импортирует `documents`.
 
 Границы проверяет тест `tests/architecture`: он разбирает импорты и падает, если модуль импортирует из чужого модуля что-либо кроме `public`, или если связь не входит в таблицу.

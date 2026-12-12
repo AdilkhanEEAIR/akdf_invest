@@ -1,11 +1,12 @@
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, String
+from sqlalchemy import JSON, CheckConstraint, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
-from app.core.db import Base, IdMixin, TimestampMixin, enum_check
+from app.core.db import Base, CreatedMixin, IdMixin, TimestampMixin, enum_check
 
 
 class UserRole(StrEnum):
@@ -44,3 +45,30 @@ class User(IdMixin, TimestampMixin, Base):
     @validates("email")
     def _normalize_email(self, _: str, value: str) -> str:
         return normalize_email(value)
+
+
+class NotificationType(StrEnum):
+    SUBMITTED = "application.submitted"
+    READY_FOR_REVIEW = "application.ready_for_review"
+    INFO_REQUESTED = "application.info_requested"
+    INFO_ANSWERED = "application.info_answered"
+    INFO_REQUEST_CANCELLED = "application.info_request_cancelled"
+    SENT_TO_COMMITTEE = "application.sent_to_committee"
+    APPROVED = "application.approved"
+    REJECTED = "application.rejected"
+    WITHDRAWN = "application.withdrawn"
+    DEADLINE_APPROACHING = "application.deadline_approaching"
+
+
+class Notification(IdMixin, CreatedMixin, Base):
+    __tablename__ = "notifications"
+    __table_args__ = (
+        CheckConstraint(enum_check("type", NotificationType), name="type"),
+        Index("ix_notifications_user_read_created", "user_id", "is_read", "created_at"),
+    )
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    type: Mapped[str] = mapped_column(String(50))
+    application_id: Mapped[UUID | None] = mapped_column(ForeignKey("applications.id"))
+    params: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    is_read: Mapped[bool] = mapped_column(default=False)

@@ -1,49 +1,8 @@
-from collections.abc import Iterator
-from typing import Any
-
-import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.core.config import Settings
-from app.modules.auth.public import AuthService, StaffUserCreate
-from tests.api.auth_helpers import CLIENT, PASSWORD, register
-from tests.unit.test_application_service import complete_fields
-
-
-def fields(db_session: Session, **overrides: object) -> dict[str, Any]:
-    return complete_fields(db_session, **overrides).model_dump(mode="json", exclude_none=True)
-
-
-def create(client: TestClient) -> str:
-    response = client.post("/api/v1/applications", headers=CLIENT)
-    assert response.status_code == 201
-    application_id: str = response.json()["id"]
-    return application_id
-
-
-@pytest.fixture
-def applicant(client: TestClient) -> TestClient:
-    register(client)
-    return client
-
-
-@pytest.fixture
-def analyst(app: FastAPI, db_session: Session, settings: Settings) -> Iterator[TestClient]:
-    AuthService(db_session, settings).create_staff_user(
-        StaffUserCreate(
-            email="analyst@example.test", password=PASSWORD, full_name="Аналитик", role="analyst"
-        )
-    )
-    with TestClient(app) as staff_client:
-        response = staff_client.post(
-            "/api/v1/auth/login",
-            json={"email": "analyst@example.test", "password": PASSWORD},
-            headers=CLIENT,
-        )
-        assert response.status_code == 200
-        yield staff_client
+from tests.api.application_helpers import create, fields
+from tests.api.auth_helpers import CLIENT
 
 
 def test_applicant_fills_and_submits_an_application(
