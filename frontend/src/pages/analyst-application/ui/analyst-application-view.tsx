@@ -9,8 +9,10 @@ import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useCurrentSession } from "@/entities/session";
 import { AssignButton } from "@/features/application-assign";
 import { CommentForm } from "@/features/comment-add";
+import { ConclusionEditor } from "@/features/conclusion-edit";
 import { AnalystInfoRequest } from "@/features/info-request";
 import { RerunRulesButton } from "@/features/rule-evaluation-rerun";
+import { SendToCommitteeButton } from "@/features/send-to-committee";
 import { usePathname, useRouter } from "@/shared/i18n";
 import { EmptyState, ErrorState, LoadingState, TabPanel, Tabs } from "@/shared/ui";
 import {
@@ -58,7 +60,12 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
   const data = application.data;
   const userId = session.data?.user.id ?? null;
   const panels: Record<AnalystTab, ReactNode> = {
-    summary: <ApplicationSummary application={data} />,
+    summary: (
+      <div className="flex flex-col gap-6">
+        <ApplicationSummary application={data} />
+        <ConclusionEditor application={data} />
+      </div>
+    ),
     form: <ApplicationFormData application={data} />,
     rules: evaluation.data ? (
       <RuleResults evaluation={evaluation.data} />
@@ -88,6 +95,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
           <>
             <AssignButton application={data} currentUserId={userId} />
             <RerunRulesButton applicationId={data.id} />
+            <SendToCommitteeButton application={data} />
           </>
         }
       />

@@ -86,6 +86,18 @@
       },
       "question": "Question",
       "answer": "Answer"
+    },
+    "conclusion": {
+      "recommendation": "Recommendation",
+      "recommendations": {
+        "approve": "Approve",
+        "approve_with_conditions": "Approve with conditions",
+        "reject": "Reject"
+      },
+      "summary": "Conclusion",
+      "strengths": "Strengths",
+      "risks": "Risks",
+      "conditions": "Conditions"
     }
   },
   "widgets": {
@@ -223,6 +235,24 @@
           "payback_months": "Payback period, months",
           "exit_strategy": "Exit strategy"
         }
+      }
+    },
+    "notifications-bell": {
+      "label": "Notifications, {count} unread",
+      "title": "Notifications",
+      "readAll": "Mark all read",
+      "empty": "No notifications",
+      "types": {
+        "submitted": "Application {number} submitted",
+        "ready_for_review": "Application {number} is ready for review",
+        "info_requested": "A clarification was requested for application {number}",
+        "info_answered": "An answer arrived for application {number}",
+        "info_request_cancelled": "The request for application {number} was cancelled",
+        "sent_to_committee": "Application {number} was sent to committee",
+        "approved": "Application {number} was approved",
+        "rejected": "Application {number} was rejected",
+        "withdrawn": "Application {number} was withdrawn",
+        "deadline_approaching": "The decision deadline for application {number} is near"
       }
     }
   },
@@ -549,6 +579,23 @@
       "dueBy": "Answer by {date}",
       "answerLabel": "Your answer",
       "sendAnswer": "Send the answer"
+    },
+    "conclusion-edit": {
+      "title": "Analyst conclusion",
+      "save": "Save the conclusion",
+      "saved": "Conclusion saved",
+      "validation": {
+        "summaryLength": "At least 50 characters",
+        "conditionsRequired": "State the approval conditions"
+      }
+    },
+    "send-to-committee": {
+      "send": "Send to committee",
+      "missing": {
+        "conclusion": "Save the conclusion first.",
+        "rule_evaluation": "There is no rule check result.",
+        "open_info_request": "A clarification request is still open."
+      }
     }
   },
   "pages": {

@@ -112,3 +112,10 @@ export function useApplicationHistory(id: string) {
 export function assignApplication(id: string): Promise<Application> {
   return apiRequest(`/applications/${id}/assign`, { method: "POST", schema: applicationSchema });
 }
+
+export function sendToCommittee(id: string): Promise<Application> {
+  return apiRequest(`/applications/${id}/send-to-committee`, {
+    method: "POST",
+    schema: applicationSchema,
+  });
+}

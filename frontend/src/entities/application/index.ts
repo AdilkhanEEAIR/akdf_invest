@@ -16,6 +16,7 @@ export {
   fetchApplicationHistory,
   fetchApplications,
   fetchPipeline,
+  sendToCommittee,
   submitApplication,
   updateApplication,
   useApplication,

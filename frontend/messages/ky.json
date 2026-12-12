@@ -86,6 +86,18 @@
       },
       "question": "Суроо",
       "answer": "Жооп"
+    },
+    "conclusion": {
+      "recommendation": "Сунуш",
+      "recommendations": {
+        "approve": "Жактыруу",
+        "approve_with_conditions": "Шарттар менен жактыруу",
+        "reject": "Четке кагуу"
+      },
+      "summary": "Корутунду",
+      "strengths": "Күчтүү жактары",
+      "risks": "Тобокелдиктер",
+      "conditions": "Шарттар"
     }
   },
   "widgets": {
@@ -223,6 +235,24 @@
           "payback_months": "Өзүн актоо мөөнөтү, ай",
           "exit_strategy": "Чыгуу жолу"
         }
+      }
+    },
+    "notifications-bell": {
+      "label": "Билдирүүлөр, окулбагандар: {count}",
+      "title": "Билдирүүлөр",
+      "readAll": "Баарын окуу",
+      "empty": "Билдирүүлөр жок",
+      "types": {
+        "submitted": "{number} арызы берилди",
+        "ready_for_review": "{number} арызы кароого даяр",
+        "info_requested": "{number} арызы боюнча тактоо суралды",
+        "info_answered": "{number} арызы боюнча жооп келди",
+        "info_request_cancelled": "{number} арызы боюнча суроо жокко чыгарылды",
+        "sent_to_committee": "{number} арызы комитетке өткөрүлдү",
+        "approved": "{number} арызы жактырылды",
+        "rejected": "{number} арызы четке кагылды",
+        "withdrawn": "{number} арызы кайтарылып алынды",
+        "deadline_approaching": "{number} арызы боюнча чечим мөөнөтү жакындап калды"
       }
     }
   },
@@ -549,6 +579,23 @@
       "dueBy": "{date} чейин жооп бериңиз",
       "answerLabel": "Сиздин жообуңуз",
       "sendAnswer": "Жоопту жөнөтүү"
+    },
+    "conclusion-edit": {
+      "title": "Аналитиктин корутундусу",
+      "save": "Корутундуну сактоо",
+      "saved": "Корутунду сакталды",
+      "validation": {
+        "summaryLength": "Корутунду 50 белгиден кыска болбосун",
+        "conditionsRequired": "Жактыруунун шарттарын көрсөтүңүз"
+      }
+    },
+    "send-to-committee": {
+      "send": "Комитетке өткөрүү",
+      "missing": {
+        "conclusion": "Адегенде корутундуну сактаңыз.",
+        "rule_evaluation": "Эрежелер боюнча текшерүүнүн жыйынтыгы жок.",
+        "open_info_request": "Ачык тактоо суроосу бар."
+      }
     }
   },
   "pages": {

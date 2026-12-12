@@ -1,9 +1,10 @@
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { LocaleSwitch } from "@/features/locale-switch";
 import { Link } from "@/shared/i18n";
 import { UserMenu } from "./user-menu";
 
-export function AppHeader() {
+export function AppHeader({ notifications }: { notifications?: ReactNode }) {
   const t = useTranslations("app");
 
   return (
@@ -16,6 +17,7 @@ export function AppHeader() {
           {t("name")}
         </Link>
         <div className="flex items-center gap-3">
+          {notifications}
           <LocaleSwitch />
           <UserMenu />
         </div>

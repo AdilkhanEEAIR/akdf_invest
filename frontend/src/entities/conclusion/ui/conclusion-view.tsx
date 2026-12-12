@@ -1,0 +1,32 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import type { Conclusion } from "../model/schema";
+
+export function ConclusionView({ conclusion }: { conclusion: Conclusion }) {
+  const t = useTranslations("entities.conclusion");
+  const rows = [
+    ["summary", conclusion.summary],
+    ["strengths", conclusion.strengths],
+    ["risks", conclusion.risks],
+    ["conditions", conclusion.conditions],
+  ] as const;
+
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border p-4 text-sm">
+      <p className="font-semibold">
+        {t("recommendation")}: {t(`recommendations.${conclusion.recommendation}`)}
+      </p>
+      <dl className="flex flex-col gap-2">
+        {rows.map(([key, value]) =>
+          value ? (
+            <div key={key}>
+              <dt className="text-muted-foreground">{t(key)}</dt>
+              <dd className="whitespace-pre-line">{value}</dd>
+            </div>
+          ) : null,
+        )}
+      </dl>
+    </div>
+  );
+}

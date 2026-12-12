@@ -86,6 +86,18 @@
       },
       "question": "Вопрос",
       "answer": "Ответ"
+    },
+    "conclusion": {
+      "recommendation": "Рекомендация",
+      "recommendations": {
+        "approve": "Одобрить",
+        "approve_with_conditions": "Одобрить с условиями",
+        "reject": "Отклонить"
+      },
+      "summary": "Вывод",
+      "strengths": "Сильные стороны",
+      "risks": "Риски",
+      "conditions": "Условия"
     }
   },
   "widgets": {
@@ -223,6 +235,24 @@
           "payback_months": "Срок окупаемости, месяцев",
           "exit_strategy": "Способ выхода"
         }
+      }
+    },
+    "notifications-bell": {
+      "label": "Уведомления, непрочитанных: {count}",
+      "title": "Уведомления",
+      "readAll": "Прочитать все",
+      "empty": "Уведомлений нет",
+      "types": {
+        "submitted": "Заявка {number} подана",
+        "ready_for_review": "Заявка {number} готова к рассмотрению",
+        "info_requested": "По заявке {number} запрошено уточнение",
+        "info_answered": "По заявке {number} получен ответ",
+        "info_request_cancelled": "Запрос по заявке {number} отменён",
+        "sent_to_committee": "Заявка {number} передана на комитет",
+        "approved": "Заявка {number} одобрена",
+        "rejected": "Заявка {number} отклонена",
+        "withdrawn": "Заявка {number} отозвана",
+        "deadline_approaching": "Срок решения по заявке {number} подходит"
       }
     }
   },
@@ -549,6 +579,23 @@
       "dueBy": "Ответить до {date}",
       "answerLabel": "Ваш ответ",
       "sendAnswer": "Отправить ответ"
+    },
+    "conclusion-edit": {
+      "title": "Заключение аналитика",
+      "save": "Сохранить заключение",
+      "saved": "Заключение сохранено",
+      "validation": {
+        "summaryLength": "Вывод не короче 50 символов",
+        "conditionsRequired": "Укажите условия одобрения"
+      }
+    },
+    "send-to-committee": {
+      "send": "Передать на комитет",
+      "missing": {
+        "conclusion": "Сначала сохраните заключение.",
+        "rule_evaluation": "Нет результата проверки по правилам.",
+        "open_info_request": "Есть открытый запрос уточнения."
+      }
     }
   },
   "pages": {
