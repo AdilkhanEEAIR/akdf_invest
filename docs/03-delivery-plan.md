@@ -153,7 +153,10 @@
 | D04-C2 | Движок правил: четыре вида проверок, результат с фактом, порогом и объяснением на трёх языках, итог, тесты обоих исходов и границ | `BE` `rules` | `feat(rules): add rule engine with evaluators` | FR-021, FR-022 | Тесты: доля 49% проходит, 49,01% нет. Срок 84 проходит, 85 нет. Покрытие модуля 100% |
 | D04-C3 | Таблицы `applications`, `application_status_history`, `rule_evaluations`, миграция, хранилище | `BE` `applications`, `rules` | `feat(applications): add application model` | FR-030 | Миграция применяется и откатывается |
 | D04-C4 | Конечный автомат как данные, функция `apply_transition`, запись истории, тесты каждого разрешённого и запрещённого перехода | `BE` `applications` | `feat(applications): add status state machine` | FR-034, FR-035 | Тесты автомата проходят, покрытие файла автомата 100% |
-| D04-C5 | Маршруты заявок: создание, чтение, список по роли, изменение черновика, подача со снимком компании и сроком решения, отзыв, история, синхронная автоматическая проверка, чтение и перезапуск оценки | `BE` `applications`, `rules` | `feat(applications): add application api with prescreening` | FR-011, FR-024, FR-030, FR-033, FR-036, FR-039 | Через `/docs`: создать черновик, заполнить, подать. Статус стал `in_review`, есть номер, срок и результат правил |
+| D04-C5a | Хранение оценки по правилам: оценка считается на трёх языках и сохраняется с версией профиля и снимком входа, чтение последней оценки на языке запроса, активный профиль фонда | `BE` `rules` | `feat(rules): store rule evaluations in three languages` | FR-022, FR-024 | Тесты: сохранённая оценка читается на `ru`, `ky`, `en`, последняя оценка главная |
+| D04-C5b | Сервис заявок, часть 1: правила доступа по ролям, список по роли, создание черновика, изменение черновика с проверкой полей и справочников | `BE` `applications` | `feat(applications): add draft creation and editing` | FR-030, FR-031 | Тесты: черновик создаёт только заявитель, изменение повышает версию, неизвестная отрасль отклоняется, каждая роль видит только свои заявки |
+| D04-C5c | Сервис заявок, часть 2: подача со снимком компании, номером и сроком решения, синхронная автоматическая проверка, отзыв, перезапуск оценки | `BE` `applications` | `feat(applications): add submission with prescreening` | FR-011, FR-024, FR-033, FR-036, FR-039 | Тесты: неполная заявка отклоняется со списком полей, полная получает номер и доходит до `in_review` с оценкой, отзыв окончательный |
+| D04-C5d | Маршруты заявок: создание, чтение, список по роли с постраничным выводом, изменение черновика, подача, отзыв, история, чтение и перезапуск оценки | `BE` `applications` | `feat(applications): add application api with prescreening` | FR-011, FR-024, FR-030, FR-033, FR-036, FR-039 | Через `/docs`: создать черновик, заполнить, подать. Статус стал `in_review`, есть номер, срок и результат правил |
 | D04-C6 | Публичные маршруты: справочники, условия фонда, предварительная проверка с ограничением частоты | `BE` `rules` | `feat(rules): add public precheck and fund conditions api` | FR-023, FR-025 | `POST /precheck` без входа возвращает итог и правила. В базе ничего не сохраняется |
 | D04-C7 | Страница предварительной проверки, блок условий фонда на главной, виджет результатов правил | `FE` `precheck`, `precheck-form`, `rule-results`, `fund-conditions`, `home` | `feat(precheck): add precheck page and fund conditions` | FR-023, FR-025, FR-150 | Ввести долю 60%: правило R-003 красное с объяснением. Ввести 40%: итог «проходит» |
 | D04-C8 | Выбор региона в форме регистрации и в профиле компании, регион становится обязательным в API, миграция делает `organizations.region_id` NOT NULL (организациям без региона проставляется Бишкек) | `BE` `organizations`, `FE` `auth` | `feat(organizations): require company region` | FR-001, FR-010 | Регистрация без региона невозможна, список регионов на языке интерфейса |
@@ -466,7 +469,10 @@
 | D04-C2 | `feat(rules): add rule engine with evaluators` | [ ] |
 | D04-C3 | `feat(applications): add application model` | [ ] |
 | D04-C4 | `feat(applications): add status state machine` | [ ] |
-| D04-C5 | `feat(applications): add application api with prescreening` | [ ] |
+| D04-C5a | `feat(rules): store rule evaluations in three languages` | [ ] |
+| D04-C5b | `feat(applications): add draft creation and editing` | [ ] |
+| D04-C5c | `feat(applications): add submission with prescreening` | [ ] |
+| D04-C5d | `feat(applications): add application api with prescreening` | [ ] |
 | D04-C6 | `feat(rules): add public precheck and fund conditions api` | [ ] |
 | D04-C7 | `feat(precheck): add precheck page and fund conditions` | [ ] |
 | D04-C8 | `feat(organizations): require company region` | [ ] |
@@ -539,23 +545,23 @@
 | FR-005 | D03-C3, D03-C6a, D03-C6b |
 | FR-006 | D03-C4, D12-C2 |
 | FR-010 | D03-C2b, D03-C4, D05-C2, D04-C8 |
-| FR-011 | D04-C5 |
+| FR-011 | D04-C5a, D04-C5b, D04-C5c, D04-C5d |
 | FR-020 | D04-C1 |
 | FR-021 | D04-C2 |
 | FR-022 | D04-C2 |
 | FR-023 | D04-C6, D04-C7 |
-| FR-024 | D04-C5, D06-C4 |
+| FR-024 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D06-C4 |
 | FR-025 | D04-C6, D04-C7 |
-| FR-030 | D04-C3, D04-C5, D05-C6 |
+| FR-030 | D04-C3, D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C6 |
 | FR-031 | D05-C2, D05-C3, D05-C4, D05-C5, D07-C2 |
 | FR-032 | D05-C1, D05-C5 |
-| FR-033 | D04-C5, D05-C5, D07-C5 |
+| FR-033 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C5, D07-C5 |
 | FR-034 | D04-C4 |
 | FR-035 | D04-C4, D05-C7 |
-| FR-036 | D04-C5, D05-C7 |
+| FR-036 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C7 |
 | FR-037 | D05-C6 |
 | FR-038 | D05-C7 |
-| FR-039 | D04-C5, D06-C3, D09-C7 |
+| FR-039 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D06-C3, D09-C7 |
 | FR-040 | D06-C1, D06-C5 |
 | FR-041 | D06-C1, D06-C5, D09-C7 |
 | FR-050 | D06-C2, D06-C3 |

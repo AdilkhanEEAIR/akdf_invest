@@ -29,3 +29,7 @@ class ReferenceRepository:
     def active_region(self, region_id: UUID) -> Region | None:
         region = self.session.get(Region, region_id)
         return region if region is not None and region.is_active else None
+
+    def active_sector(self, sector_id: UUID) -> Sector | None:
+        sector = self.session.get(Sector, sector_id)
+        return sector if sector is not None and sector.is_active else None
