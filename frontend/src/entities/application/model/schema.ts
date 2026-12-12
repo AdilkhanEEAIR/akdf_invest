@@ -1,0 +1,98 @@
+import { z } from "zod";
+
+export const applicationStatuses = [
+  "draft",
+  "submitted",
+  "prescreening",
+  "in_review",
+  "info_requested",
+  "committee",
+  "approved",
+  "rejected",
+  "withdrawn",
+] as const;
+export const wizardSteps = ["company", "project", "finance", "documents", "review"] as const;
+export const financingTypes = ["equity", "loan", "grant"] as const;
+export const exitStrategies = [
+  "founders_buyback",
+  "strategic_sale",
+  "third_party_sale",
+  "other",
+] as const;
+export const prohibitedFlagNames = [
+  "defense_dual_use",
+  "gambling",
+  "forced_or_child_labor",
+  "political_parties",
+] as const;
+
+export const applicationStatusSchema = z.enum(applicationStatuses);
+export const wizardStepSchema = z.enum(wizardSteps);
+
+export const applicationSchema = z.object({
+  id: z.string(),
+  number: z.string().nullable(),
+  status: applicationStatusSchema,
+  current_step: wizardStepSchema,
+  version: z.number(),
+  organization_id: z.string(),
+  title: z.string().nullable(),
+  sector_id: z.string().nullable(),
+  project_region_id: z.string().nullable(),
+  description: z.string().nullable(),
+  goals: z.string().nullable(),
+  new_jobs_count: z.number().nullable(),
+  planned_start_date: z.string().nullable(),
+  implementation_months: z.number().nullable(),
+  prohibited_flags: z.record(z.string(), z.boolean()).nullable(),
+  financing_type: z.enum(financingTypes).nullable(),
+  total_project_cost: z.number().nullable(),
+  requested_amount: z.number().nullable(),
+  own_contribution: z.number().nullable(),
+  other_financing: z.number(),
+  investment_term_months: z.number().nullable(),
+  current_annual_revenue: z.number().nullable(),
+  projected_annual_revenue: z.number().nullable(),
+  projected_annual_net_profit: z.number().nullable(),
+  payback_months: z.number().nullable(),
+  exit_strategy: z.enum(exitStrategies).nullable(),
+  exit_strategy_note: z.string().nullable(),
+  submitted_at: z.string().nullable(),
+  decision_due_at: z.string().nullable(),
+  withdrawal_reason: z.string().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export type Application = z.infer<typeof applicationSchema>;
+export type ApplicationStatus = z.infer<typeof applicationStatusSchema>;
+export type WizardStep = z.infer<typeof wizardStepSchema>;
+export type FinancingType = (typeof financingTypes)[number];
+export type ExitStrategy = (typeof exitStrategies)[number];
+export type ProhibitedFlagName = (typeof prohibitedFlagNames)[number];
+
+type EditableField =
+  | "title"
+  | "sector_id"
+  | "project_region_id"
+  | "description"
+  | "goals"
+  | "new_jobs_count"
+  | "planned_start_date"
+  | "implementation_months"
+  | "financing_type"
+  | "total_project_cost"
+  | "requested_amount"
+  | "own_contribution"
+  | "other_financing"
+  | "investment_term_months"
+  | "current_annual_revenue"
+  | "projected_annual_revenue"
+  | "projected_annual_net_profit"
+  | "payback_months"
+  | "exit_strategy"
+  | "exit_strategy_note";
+
+export type ApplicationUpdatePayload = { version: number; current_step?: WizardStep } & Partial<
+  Pick<Application, EditableField>
+> & { prohibited_flags?: Record<ProhibitedFlagName, boolean> };

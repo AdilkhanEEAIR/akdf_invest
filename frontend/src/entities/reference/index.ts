@@ -5,4 +5,10 @@ export {
   useRegions,
   useSectors,
 } from "./api/reference-api";
-export { localizedName, type Region, type Sector } from "./model/schema";
+export {
+  activeOptions,
+  localizedName,
+  type ReferenceOption,
+  type Region,
+  type Sector,
+} from "./model/schema";

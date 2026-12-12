@@ -41,3 +41,18 @@ export function localizedName(item: LocalizedNames, locale: string): string {
   }
   return locale === "en" ? item.name_en : item.name_ru;
 }
+
+export interface ReferenceOption {
+  id: string;
+  name: string;
+}
+
+export function activeOptions(
+  items: readonly (LocalizedNames & { id: string; is_active: boolean })[],
+  locale: string,
+): ReferenceOption[] {
+  return items
+    .filter((item) => item.is_active)
+    .map((item) => ({ id: item.id, name: localizedName(item, locale) }))
+    .sort((first, second) => first.name.localeCompare(second.name, locale));
+}

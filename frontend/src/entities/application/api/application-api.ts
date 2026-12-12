@@ -1,0 +1,31 @@
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/shared/api";
+import {
+  applicationSchema,
+  type Application,
+  type ApplicationUpdatePayload,
+} from "../model/schema";
+import { applicationKeys } from "./keys";
+
+export function fetchApplication(id: string): Promise<Application> {
+  return apiRequest(`/applications/${id}`, { schema: applicationSchema });
+}
+
+export function createApplication(): Promise<Application> {
+  return apiRequest("/applications", { method: "POST", schema: applicationSchema });
+}
+
+export function updateApplication(
+  id: string,
+  payload: ApplicationUpdatePayload,
+): Promise<Application> {
+  return apiRequest(`/applications/${id}`, {
+    method: "PATCH",
+    body: payload,
+    schema: applicationSchema,
+  });
+}
+
+export function useApplication(id: string) {
+  return useQuery({ queryKey: applicationKeys.detail(id), queryFn: () => fetchApplication(id) });
+}

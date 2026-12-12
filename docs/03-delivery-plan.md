@@ -161,7 +161,7 @@
 | D04-C7a | Сущности справочников и профиля фонда (схемы и запросы), блок условий фонда на главной, кнопка «Войти» | `FE` `reference`, `fund-profile`, `fund-conditions`, `home` | `feat(home): add fund conditions block` | FR-025, FR-150 | Главная показывает условия фонда на языке интерфейса. Без бэкенда блок условий показывает ошибку с повтором, остальная страница работает |
 | D04-C7b | Сущность оценки по правилам, страница предварительной проверки: форма, виджет результатов правил с итогом, фактом, порогом и объяснением, кнопка «Подать заявку», кнопка «Проверить проект» на главной | `FE` `rule-evaluation`, `precheck`, `precheck-form`, `rule-results`, `home` | `feat(precheck): add precheck page` | FR-023 | Ввести долю 60%: правило R-003 красное с объяснением. Ввести 40%: итог «проходит» |
 | D04-C8a | Регион компании обязателен в API, миграция делает `organizations.region_id` NOT NULL (организациям без региона проставляется Бишкек), изменение профиля компании не принимает пустых значений в обязательных полях | `BE` `organizations` | `feat(organizations): require company region` | FR-001, FR-010 | Регистрация без региона отклоняется с ошибкой у поля `region_id`, существующие компании получили Бишкек |
-| D04-C8b | Выбор региона в форме регистрации из справочника на языке интерфейса. Выбор региона в профиле компании появляется вместе со страницей профиля в D05-C2 | `FE` `auth` | `feat(auth): add region to registration` | FR-001 | Регистрация без региона невозможна, список регионов на языке интерфейса |
+| D04-C8b | Выбор региона в форме регистрации из справочника на языке интерфейса. Выбор региона в профиле компании появляется вместе со страницей профиля в D05-C2b | `FE` `auth` | `feat(auth): add region to registration` | FR-001 | Регистрация без региона невозможна, список регионов на языке интерфейса |
 
 **Чек-лист владельца**
 
@@ -180,7 +180,9 @@
 | ID | Что делается | Области | Сообщение коммита | FR | Как проверить |
 |---|---|---|---|---|---|
 | D05-C1 | Частичное сохранение черновика с номером версии, текущий шаг, проверка шага на сервере, конфликт версий | `BE` `applications` | `feat(applications): add draft autosave with versioning` | FR-032 | Тесты: сохранение одного поля, устаревшая версия даёт 409, не черновик даёт `application.not_editable` |
-| D05-C2 | Каркас мастера: индикатор шагов, навигация, шаг «Компания», страница профиля компании на той же форме | `FE` `application-wizard`, `company-edit`, `application-edit`, `company-profile` | `feat(application-wizard): add wizard shell and company step` | FR-010, FR-031 | Создать заявку, изменить данные компании на шаге. Они изменились и в профиле компании |
+| D05-C2a | Сущности организации и заявки: схемы, ключи и запросы. Общая схема полей компании для регистрации и профиля | `FE` `organization`, `application`, `reference`, `auth` | `feat(entities): add organization and application entities` | FR-010, FR-031 | Регистрация работает как раньше, тесты проходят |
+| D05-C2b | Форма данных компании и страница профиля компании, пункт в меню кабинета | `FE` `company-edit`, `company-profile` | `feat(company-profile): add company profile page` | FR-010 | Изменить число сотрудников в профиле: после обновления страницы значение на месте |
+| D05-C2c | Каркас мастера: индикатор шагов, навигация, шаг «Компания» на форме профиля компании | `FE` `application-wizard`, `application-edit` | `feat(application-wizard): add wizard shell and company step` | FR-010, FR-031 | Создать заявку, изменить данные компании на шаге. Они изменились и в профиле компании |
 | D05-C3 | Шаг «Проект» со справочниками и вопросами о запрещённых направлениях | `FE` `application-wizard`, `reference` | `feat(application-wizard): add project step` | FR-031 | Короткое описание не пускает дальше. Список отраслей на выбранном языке |
 | D05-C4 | Шаг «Финансы»: проверка суммы источников, расчёт доли фонда, подсказка по правилам на лету | `FE` `application-wizard`, `rule-results` | `feat(application-wizard): add finance step with rule hints` | FR-031 | Сумма источников не равна стоимости: ошибка. Доля 55%: предупреждение по R-003 сразу при вводе |
 | D05-C5 | Шаг «Проверка и отправка», автосохранение с индикатором, восстановление шага, подача | `FE` `application-wizard` | `feat(application-wizard): add review step and submit` | FR-031, FR-032, FR-033 | Ввести данные, обновить страницу: данные и шаг на месте. Подать заявку: появились номер и срок |
@@ -481,7 +483,9 @@
 | D04-C8a | `feat(organizations): require company region` | [ ] |
 | D04-C8b | `feat(auth): add region to registration` | [ ] |
 | D05-C1 | `feat(applications): add draft autosave with versioning` | [ ] |
-| D05-C2 | `feat(application-wizard): add wizard shell and company step` | [ ] |
+| D05-C2a | `feat(entities): add organization and application entities` | [ ] |
+| D05-C2b | `feat(company-profile): add company profile page` | [ ] |
+| D05-C2c | `feat(application-wizard): add wizard shell and company step` | [ ] |
 | D05-C3 | `feat(application-wizard): add project step` | [ ] |
 | D05-C4 | `feat(application-wizard): add finance step with rule hints` | [ ] |
 | D05-C5 | `feat(application-wizard): add review step and submit` | [ ] |
@@ -548,7 +552,7 @@
 | FR-004 | D12-C1, D12-C2 |
 | FR-005 | D03-C3, D03-C6a, D03-C6b |
 | FR-006 | D03-C4, D12-C2 |
-| FR-010 | D03-C2b, D03-C4, D04-C8a, D05-C2 |
+| FR-010 | D03-C2b, D03-C4, D04-C8a, D05-C2a, D05-C2b, D05-C2c |
 | FR-011 | D04-C5a, D04-C5b, D04-C5c, D04-C5d |
 | FR-020 | D04-C1 |
 | FR-021 | D04-C2 |
@@ -557,7 +561,7 @@
 | FR-024 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D06-C4 |
 | FR-025 | D04-C6, D04-C7a |
 | FR-030 | D04-C3, D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C6 |
-| FR-031 | D05-C2, D05-C3, D05-C4, D05-C5, D07-C2 |
+| FR-031 | D05-C2a, D05-C2c, D05-C3, D05-C4, D05-C5, D07-C2 |
 | FR-032 | D05-C1, D05-C5 |
 | FR-033 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C5, D07-C5 |
 | FR-034 | D04-C4 |

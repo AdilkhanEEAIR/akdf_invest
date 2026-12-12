@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
-import { localizedName, useRegions } from "@/entities/reference";
+import { activeOptions, useRegions } from "@/entities/reference";
 import { registerRequest, roleHomePath, sessionKeys } from "@/entities/session";
 import { isApiError } from "@/shared/api";
 import { useRouter } from "@/shared/i18n";
@@ -23,7 +23,7 @@ import {
   toRegistrationPayload,
   type RegistrationValues,
 } from "../model/registration-schema";
-import { legalForms } from "../model/validation";
+import { legalForms } from "@/entities/organization";
 
 type FieldName = FieldPath<RegistrationValues>;
 
@@ -135,10 +135,7 @@ export function RegisterForm() {
     },
   });
 
-  const activeRegions = (regions.data ?? [])
-    .filter((region) => region.is_active)
-    .map((region) => ({ id: region.id, name: localizedName(region, locale) }))
-    .sort((first, second) => first.name.localeCompare(second.name, locale));
+  const activeRegions = activeOptions(regions.data ?? [], locale);
   const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
   const idOf = (name: FieldName) => name.replace(".", "-");
 
