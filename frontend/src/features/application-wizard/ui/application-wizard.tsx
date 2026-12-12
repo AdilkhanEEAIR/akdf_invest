@@ -13,6 +13,7 @@ import {
 } from "@/shared/ui";
 import { nextStep, previousStep, toActiveStep } from "../model/steps";
 import { useApplicationSave } from "../model/use-application-save";
+import { FinanceStep } from "./finance-step";
 import { ProjectStep } from "./project-step";
 import { StepIndicator } from "./step-indicator";
 
@@ -83,7 +84,14 @@ function WizardBody({ application, companyStep }: WizardBodyProps) {
             onSubmit={navigation.save}
           />
         ) : null}
-        {step === "finance" || step === "review" ? (
+        {step === "finance" ? (
+          <FinanceStep
+            application={application}
+            pending={navigation.isPending}
+            onSubmit={navigation.save}
+          />
+        ) : null}
+        {step === "review" ? (
           <p className="text-sm text-muted-foreground">{t("stepLater")}</p>
         ) : null}
       </section>

@@ -89,6 +89,17 @@ function serve(...applicationResponses: Response[]) {
     if (url.endsWith("/references/regions")) {
       return Promise.resolve(Response.json(references.regions));
     }
+    if (url.endsWith("/fund/conditions")) {
+      return Promise.resolve(
+        Response.json({
+          name: "Default",
+          currency: "USD",
+          decision_deadline_months: 2,
+          parameters: { max_fund_share_percent: 49 },
+          conditions: [],
+        }),
+      );
+    }
     const next = queue.shift();
     return next ? Promise.resolve(next) : Promise.reject(new Error(`unexpected ${url}`));
   });

@@ -279,6 +279,66 @@
           "choose": "Answer yes or no",
           "server": "Check this field"
         }
+      },
+      "finance": {
+        "fields": {
+          "financing_type": "Financing type",
+          "total_project_cost": "Total project cost, USD",
+          "requested_amount": "Requested amount, USD",
+          "own_contribution": "Own contribution, USD",
+          "other_financing": "Other sources, USD",
+          "investment_term_months": "Investment term, months",
+          "current_annual_revenue": "Revenue for the last year, USD",
+          "projected_annual_revenue": "Projected annual revenue, USD",
+          "projected_annual_net_profit": "Projected annual net profit, USD",
+          "payback_months": "Payback period, months",
+          "exit_strategy": "Fund exit strategy",
+          "exit_strategy_note": "Exit strategy note"
+        },
+        "financingTypes": {
+          "equity": "Equity participation",
+          "loan": "Loan",
+          "grant": "Grant"
+        },
+        "exitStrategies": {
+          "founders_buyback": "Buyback by the founders",
+          "strategic_sale": "Sale to a strategic investor",
+          "third_party_sale": "Sale to third parties",
+          "other": "Other"
+        },
+        "choose": "Choose from the list",
+        "share": "Fund share",
+        "hintsTitle": "Fund rule hints",
+        "hints": {
+          "R-002": {
+            "pass": "The fund finances through equity participation",
+            "fail": "The fund gives no loans or grants: the rule will not be met"
+          },
+          "R-003": {
+            "pass": "Fund share of {actual}% is within {limit}%",
+            "fail": "Fund share of {actual}% exceeds the {limit}% limit: the rule will not be met"
+          },
+          "R-004": {
+            "pass": "Term of {actual} months is within {limit} months",
+            "fail": "Term of {actual} months exceeds the {limit} month limit: the rule will not be met"
+          }
+        },
+        "next": "Save and continue",
+        "saving": "Saving…",
+        "validation": {
+          "required": "Choose a value",
+          "number": "Enter a whole number",
+          "costRange": "From 1,000 to 1,000,000,000,000",
+          "positive": "Greater than zero",
+          "notNegative": "Not less than zero",
+          "termRange": "1 to 240 months",
+          "paybackRange": "1 to 360 months",
+          "greaterThanTotal": "Must not exceed the total project cost",
+          "sourcesMismatch": "The requested amount, own contribution and other sources must add up to the project cost",
+          "profitNotLess": "Profit must be less than revenue",
+          "noteRequired": "Explain the exit strategy",
+          "server": "Check this field"
+        }
       }
     }
   },
