@@ -67,7 +67,8 @@
         "applicantOverview": "My applications",
         "analystPipeline": "Application board",
         "boardQueue": "Decision queue",
-        "adminUsers": "Users"
+        "adminUsers": "Users",
+        "applicantCompany": "Company profile"
       }
     },
     "fund-conditions": {
@@ -187,6 +188,45 @@
         "greaterThanTotal": "Must not exceed the total project cost",
         "unknown": "Value not found, choose another one"
       }
+    },
+    "company-edit": {
+      "fields": {
+        "legal_name": "Full legal name",
+        "legal_form": "Legal form",
+        "inn": "Taxpayer number (INN)",
+        "registration_date": "Registration date",
+        "region_id": "Region of registration",
+        "address": "Legal address",
+        "director_full_name": "Director",
+        "contact_phone": "Phone",
+        "contact_email": "Contact email",
+        "employees_count": "Number of employees",
+        "website": "Website, if any"
+      },
+      "legalForms": {
+        "llc": "LLC",
+        "jsc_open": "Open JSC",
+        "jsc_closed": "Closed JSC",
+        "cooperative": "Cooperative",
+        "other": "Other"
+      },
+      "chooseRegion": "Choose a region",
+      "save": "Save",
+      "saveAndContinue": "Save and continue",
+      "saving": "Saving…",
+      "saved": "Changes saved",
+      "validation": {
+        "required": "Fill in the field",
+        "email": "Enter an email like name@example.com",
+        "minLength": "Too short",
+        "inn": "The INN has 14 digits",
+        "phone": "Phone in the format +996XXXXXXXXX",
+        "number": "Enter a whole number from 0 to 100,000",
+        "url": "The website starts with http:// or https://",
+        "futureDate": "The date cannot be in the future",
+        "alreadyExists": "This value is already in use",
+        "notFound": "Value not found, choose another one"
+      }
     }
   },
   "pages": {
@@ -253,6 +293,10 @@
       "lead": "Answer a few questions to see whether the project meets the fund's conditions. No registration needed.",
       "notSaved": "The check data is not stored anywhere. A person makes the final decision on an application.",
       "apply": "Apply"
+    },
+    "company-profile": {
+      "title": "Company profile",
+      "lead": "This data is filled into every new application. Changes on the Company step of the wizard are saved here as well."
     }
   }
 }

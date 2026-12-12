@@ -3,7 +3,10 @@ import type { UserRole } from "@/entities/session";
 import { Link } from "@/shared/i18n";
 
 const navigation = {
-  applicant: [{ href: "/applicant", label: "applicantOverview" }],
+  applicant: [
+    { href: "/applicant", label: "applicantOverview" },
+    { href: "/applicant/company", label: "applicantCompany" },
+  ],
   analyst: [{ href: "/analyst/pipeline", label: "analystPipeline" }],
   board: [{ href: "/board/queue", label: "boardQueue" }],
   admin: [{ href: "/admin/users", label: "adminUsers" }],
