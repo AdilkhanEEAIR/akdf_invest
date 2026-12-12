@@ -1,19 +1,57 @@
+import calendar
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.core.errors import AppError, ErrorDetail
-from app.modules.applications.models import Application, ApplicationStatus
+from app.core.i18n.translator import Locale
+from app.modules.applications.models import Application, ApplicationStatus, ExitStrategy
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import ApplicationUpdate
+from app.modules.applications.state_machine import (
+    SYSTEM,
+    Actor,
+    TransitionContext,
+    apply_transition,
+)
+from app.modules.organizations.public import get_organization
 from app.modules.rules.public import (
+    EvaluationResult,
+    RuleInput,
+    StoredEvaluation,
     active_profile,
     is_active_region,
     is_active_sector,
+    latest_evaluation,
+    sector_code,
+    store_evaluation,
 )
 from app.modules.users.public import UserRead, UserRole
 
+REQUIRED_FIELDS = (
+    "title",
+    "sector_id",
+    "project_region_id",
+    "description",
+    "goals",
+    "new_jobs_count",
+    "planned_start_date",
+    "implementation_months",
+    "prohibited_flags",
+    "financing_type",
+    "total_project_cost",
+    "requested_amount",
+    "own_contribution",
+    "investment_term_months",
+    "current_annual_revenue",
+    "projected_annual_revenue",
+    "projected_annual_net_profit",
+    "payback_months",
+    "exit_strategy",
+)
 BOARD_STATUSES = frozenset(
     {ApplicationStatus.COMMITTEE, ApplicationStatus.APPROVED, ApplicationStatus.REJECTED}
 )
@@ -21,6 +59,18 @@ BOARD_STATUSES = frozenset(
 
 def _not_found() -> AppError:
     return AppError("resource.not_found", 404)
+
+
+def actor_of(user: UserRead) -> Actor:
+    return Actor(role=user.role, user_id=user.id, organization_id=user.organization_id)
+
+
+def add_calendar_months(moment: datetime, months: int) -> datetime:
+    month_index = moment.month - 1 + months
+    year = moment.year + month_index // 12
+    month = month_index % 12 + 1
+    day = min(moment.day, calendar.monthrange(year, month)[1])
+    return moment.replace(year=year, month=month, day=day)
 
 
 def _withdrawn_from_committee(session: Session, application: Application) -> bool:
@@ -113,3 +163,113 @@ def update_draft(
     application.version += 1
     session.commit()
     return application
+
+
+def submission_problems(application: Application) -> TransitionContext:
+    missing = [name for name in REQUIRED_FIELDS if getattr(application, name) is None]
+    if application.exit_strategy == ExitStrategy.OTHER and not application.exit_strategy_note:
+        missing.append("exit_strategy_note")
+    invalid: list[tuple[str, str]] = []
+    requested, total = application.requested_amount, application.total_project_cost
+    own = application.own_contribution
+    if requested is not None and total is not None:
+        if requested > total:
+            invalid.append(("requested_amount", "greater_than_total"))
+        if own is not None and requested + own + application.other_financing != total:
+            invalid.append(("total_project_cost", "sources_mismatch"))
+    revenue, profit = application.projected_annual_revenue, application.projected_annual_net_profit
+    if revenue is not None and profit is not None and profit >= revenue:
+        invalid.append(("projected_annual_net_profit", "not_less_than_revenue"))
+    start = application.planned_start_date
+    if start is not None and start < clock.utc_now().date():
+        invalid.append(("planned_start_date", "in_past"))
+    return TransitionContext(missing_fields=tuple(missing), invalid_fields=tuple(invalid))
+
+
+def _rule_input(session: Session, application: Application) -> RuleInput:
+    snapshot = application.company_snapshot or {}
+    country = snapshot.get("country_code")
+    return RuleInput(
+        country_code=country if isinstance(country, str) else None,
+        financing_type=application.financing_type,
+        requested_amount=application.requested_amount,
+        total_project_cost=application.total_project_cost,
+        investment_term_months=application.investment_term_months,
+        prohibited_flags=application.prohibited_flags,
+        sector_code=sector_code(session, application.sector_id),
+    )
+
+
+def _evaluate(
+    session: Session, application: Application, triggered_by_id: UUID | None
+) -> EvaluationResult:
+    return store_evaluation(
+        session,
+        application_id=application.id,
+        data=_rule_input(session, application),
+        triggered_by_id=triggered_by_id,
+    )
+
+
+def submit(
+    session: Session, user: UserRead, application_id: UUID, *, consent_accepted: bool
+) -> Application:
+    application = _own_draft(session, user, application_id)
+    profile = active_profile(session)
+    facts = submission_problems(application)
+    context = TransitionContext(
+        missing_fields=facts.missing_fields,
+        invalid_fields=facts.invalid_fields,
+        missing_documents=tuple(profile.config.required_document_kinds),
+        consent_accepted=consent_accepted,
+    )
+    apply_transition(session, application, "T01", actor_of(user), context)
+
+    now = clock.utc_now()
+    repository = ApplicationRepository(session)
+    application.seq = repository.next_seq()
+    application.number = f"APP-{application.seq:06d}"
+    application.consent_accepted_at = now
+    application.submitted_at = now
+    application.decision_due_at = add_calendar_months(now, profile.config.decision_deadline_months)
+    organization = get_organization(session, application.organization_id)
+    application.company_snapshot = organization.model_dump(mode="json") if organization else None
+    application.version += 1
+
+    apply_transition(session, application, "T02", SYSTEM)
+    _evaluate(session, application, None)
+    apply_transition(
+        session, application, "T03", SYSTEM, TransitionContext(has_rule_evaluation=True)
+    )
+    session.commit()
+    return application
+
+
+def withdraw(
+    session: Session, user: UserRead, application_id: UUID, reason: str | None
+) -> Application:
+    application = get_accessible_application(session, user, application_id)
+    apply_transition(session, application, "T09", actor_of(user), TransitionContext(comment=reason))
+    application.withdrawal_reason = reason
+    application.version += 1
+    session.commit()
+    return application
+
+
+def reevaluate(session: Session, user: UserRead, application_id: UUID) -> EvaluationResult:
+    application = get_accessible_application(session, user, application_id)
+    if user.role != UserRole.ANALYST:
+        raise AppError("auth.forbidden", 403)
+    result = _evaluate(session, application, user.id)
+    session.commit()
+    return result
+
+
+def evaluation_of(
+    session: Session, user: UserRead, application_id: UUID, locale: Locale
+) -> StoredEvaluation:
+    application = get_accessible_application(session, user, application_id)
+    evaluation = latest_evaluation(session, application.id, locale)
+    if evaluation is None:
+        raise _not_found()
+    return evaluation

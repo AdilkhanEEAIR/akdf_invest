@@ -31,6 +31,7 @@ SYSTEM = Actor(role=SYSTEM_ROLE)
 @dataclass(frozen=True)
 class TransitionContext:
     missing_fields: tuple[str, ...] = ()
+    invalid_fields: tuple[tuple[str, str], ...] = ()
     missing_documents: tuple[str, ...] = ()
     consent_accepted: bool = False
     has_rule_evaluation: bool = False
@@ -51,10 +52,14 @@ def _condition(name: str, *, passed: bool) -> list[ErrorDetail]:
 
 
 def required_fields_valid(context: TransitionContext) -> list[ErrorDetail]:
-    return [
+    missing = [
         ErrorDetail(field=name, code="required", message="required")
         for name in context.missing_fields
     ]
+    invalid = [
+        ErrorDetail(field=name, code=code, message=code) for name, code in context.invalid_fields
+    ]
+    return missing + invalid
 
 
 def required_documents_attached(context: TransitionContext) -> list[ErrorDetail]:

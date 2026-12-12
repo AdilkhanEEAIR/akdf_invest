@@ -8,6 +8,7 @@ from app.core import clock
 from app.core.errors import AppError
 from app.modules.applications import service
 from app.modules.applications.models import ApplicationStatus
+from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import ApplicationUpdate
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.users.models import UserRole
@@ -111,13 +112,107 @@ def test_draft_update_rejects_unknown_references(
     assert error.value.details[0].field == "sector_id"
 
 
-def test_non_draft_is_not_editable(db_session: Session, owner: UserRead, draft: Draft) -> None:
-    draft.application.status = ApplicationStatus.IN_REVIEW
+def test_incomplete_submission_lists_what_is_missing(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    service.update_draft(
+        db_session, owner, draft.application.id, ApplicationUpdate(title="Новый проект")
+    )
+
+    with pytest.raises(AppError) as error:
+        service.submit(db_session, owner, draft.application.id, consent_accepted=False)
+
+    assert error.value.code == "application.incomplete"
+    fields = [detail.field for detail in error.value.details or []]
+    assert "title" not in fields
+    assert {"sector_id", "requested_amount", "consent_accepted"} <= set(fields)
+    assert draft.application.status == ApplicationStatus.DRAFT
+
+
+def test_inconsistent_finances_are_reported(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    filled(
+        db_session,
+        owner,
+        draft,
+        requested_amount=1_200_000,
+        projected_annual_net_profit=900_000,
+        planned_start_date=date(2026, 1, 1),
+    )
+
+    with pytest.raises(AppError) as error:
+        service.submit(db_session, owner, draft.application.id, consent_accepted=True)
+
+    problems = {(detail.field, detail.code) for detail in error.value.details or []}
+    assert problems == {
+        ("requested_amount", "greater_than_total"),
+        ("total_project_cost", "sources_mismatch"),
+        ("projected_annual_net_profit", "not_less_than_revenue"),
+        ("planned_start_date", "in_past"),
+    }
+
+
+def test_submission_numbers_snapshots_and_prescreens(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    filled(db_session, owner, draft)
+
+    application = service.submit(db_session, owner, draft.application.id, consent_accepted=True)
+
+    assert application.status == ApplicationStatus.IN_REVIEW
+    assert application.number == "APP-000001"
+    assert application.submitted_at == NOW
+    assert application.decision_due_at == datetime(2027, 2, 28, 10, 0, tzinfo=UTC)
+    assert application.company_snapshot is not None
+    assert application.company_snapshot["inn"] == "01234567890123"
+    history = ApplicationRepository(db_session).history(application.id)
+    assert [entry.transition_code for entry in history] == ["T01", "T02", "T03"]
+    evaluation = service.evaluation_of(db_session, owner, application.id, "en")
+    assert evaluation.overall == "eligible"
+    assert evaluation.results[2].explanation == "Fund share of 40% does not exceed the 49% limit"
+
+
+def test_a_project_that_breaks_a_rule_still_reaches_the_analyst(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    filled(db_session, owner, draft, requested_amount=600_000, own_contribution=400_000)
+
+    application = service.submit(db_session, owner, draft.application.id, consent_accepted=True)
+
+    assert application.status == ApplicationStatus.IN_REVIEW
+    evaluation = service.evaluation_of(db_session, owner, application.id, "ky")
+    assert evaluation.overall == "not_eligible"
+    assert evaluation.results[2].explanation.startswith("Фонддун үлүшү 60%")
+
+
+def test_submitted_application_is_no_longer_editable(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    filled(db_session, owner, draft)
+    service.submit(db_session, owner, draft.application.id, consent_accepted=True)
 
     with pytest.raises(AppError) as error:
         service.update_draft(db_session, owner, draft.application.id, ApplicationUpdate())
 
     assert error.value.code == "application.not_editable"
+
+
+def test_withdrawal_keeps_the_reason_and_is_final(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    filled(db_session, owner, draft)
+    service.submit(db_session, owner, draft.application.id, consent_accepted=True)
+
+    application = service.withdraw(
+        db_session, owner, draft.application.id, "Нашли другого инвестора"
+    )
+
+    assert application.status == ApplicationStatus.WITHDRAWN
+    assert application.withdrawal_reason == "Нашли другого инвестора"
+    with pytest.raises(AppError) as error:
+        service.withdraw(db_session, owner, draft.application.id, None)
+    assert error.value.code == "application.invalid_transition"
 
 
 def test_each_role_sees_only_its_applications(
@@ -133,28 +228,74 @@ def test_each_role_sees_only_its_applications(
 
     assert visible(owner) == {str(draft.application.id)}
     assert visible(analyst) == set()
-    assert visible(board) == set()
     assert visible(admin) == {str(draft.application.id), str(other.application.id)}
+
+    filled(db_session, owner, draft)
+    service.submit(db_session, owner, draft.application.id, consent_accepted=True)
+
+    assert visible(analyst) == {str(draft.application.id)}
+    assert visible(board) == set()
     with pytest.raises(AppError) as error:
-        service.get_accessible_application(db_session, analyst, draft.application.id)
+        service.get_accessible_application(db_session, board, draft.application.id)
     assert error.value.code == "resource.not_found"
     with pytest.raises(AppError):
         service.get_accessible_application(db_session, owner, other.application.id)
 
-    draft.application.status = ApplicationStatus.IN_REVIEW
-    assert visible(analyst) == {str(draft.application.id)}
-    assert {
-        str(item.id)
-        for item in service.list_applications(db_session, analyst, ApplicationStatus.COMMITTEE)
-    } == set()
-
 
 def test_board_sees_applications_from_the_committee_onwards(
-    db_session: Session, draft: Draft
+    db_session: Session, owner: UserRead, draft: Draft
 ) -> None:
     board = staff(db_session, UserRole.BOARD)
-    draft.application.status = ApplicationStatus.IN_REVIEW
-    assert not service.can_view(db_session, board, draft.application)
-
+    filled(db_session, owner, draft)
+    service.submit(db_session, owner, draft.application.id, consent_accepted=True)
     draft.application.status = ApplicationStatus.COMMITTEE
+
     assert service.can_view(db_session, board, draft.application)
+    service.withdraw(db_session, owner, draft.application.id, None)
+    assert service.can_view(db_session, board, draft.application)
+
+
+def test_only_an_analyst_reruns_the_rules(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    analyst = staff(db_session, UserRole.ANALYST)
+    filled(db_session, owner, draft)
+    service.submit(db_session, owner, draft.application.id, consent_accepted=True)
+
+    result = service.reevaluate(db_session, analyst, draft.application.id)
+
+    assert result.overall == "eligible"
+    with pytest.raises(AppError) as error:
+        service.reevaluate(db_session, owner, draft.application.id)
+    assert error.value.code == "auth.forbidden"
+
+
+def test_draft_has_no_evaluation_yet(db_session: Session, owner: UserRead, draft: Draft) -> None:
+    with pytest.raises(AppError) as error:
+        service.evaluation_of(db_session, owner, draft.application.id, "ru")
+
+    assert error.value.code == "resource.not_found"
+
+
+@pytest.mark.parametrize(
+    ("start", "months", "expected"),
+    [
+        (datetime(2026, 12, 31, tzinfo=UTC), 2, datetime(2027, 2, 28, tzinfo=UTC)),
+        (datetime(2027, 12, 31, tzinfo=UTC), 2, datetime(2028, 2, 29, tzinfo=UTC)),
+        (datetime(2026, 1, 15, tzinfo=UTC), 2, datetime(2026, 3, 15, tzinfo=UTC)),
+        (datetime(2026, 11, 30, tzinfo=UTC), 14, datetime(2028, 1, 30, tzinfo=UTC)),
+    ],
+)
+def test_decision_deadline_adds_calendar_months(
+    start: datetime, months: int, expected: datetime
+) -> None:
+    assert service.add_calendar_months(start, months) == expected
+
+
+def test_non_draft_is_not_editable(db_session: Session, owner: UserRead, draft: Draft) -> None:
+    draft.application.status = ApplicationStatus.IN_REVIEW
+
+    with pytest.raises(AppError) as error:
+        service.update_draft(db_session, owner, draft.application.id, ApplicationUpdate())
+
+    assert error.value.code == "application.not_editable"
