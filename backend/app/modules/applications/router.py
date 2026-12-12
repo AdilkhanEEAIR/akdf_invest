@@ -1,0 +1,127 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query, Request, status
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
+
+from app.core.db import get_session
+from app.core.i18n.translator import Locale, negotiate_locale
+from app.core.pagination import Page, Pagination
+from app.modules.applications import service
+from app.modules.applications.models import ApplicationStatus
+from app.modules.applications.repository import ApplicationRepository
+from app.modules.applications.schemas import (
+    ApplicationListItem,
+    ApplicationRead,
+    ApplicationUpdate,
+    StatusHistoryEntry,
+)
+from app.modules.auth.public import CurrentUser
+from app.modules.rules.public import StoredEvaluation
+
+router = APIRouter(prefix="/applications", tags=["applications"])
+
+DbSession = Annotated[Session, Depends(get_session)]
+
+
+def request_locale(request: Request) -> Locale:
+    return negotiate_locale(request.headers.get("accept-language"))
+
+
+RequestLocale = Annotated[Locale, Depends(request_locale)]
+
+
+class SubmitRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    consent_accepted: bool
+
+
+class WithdrawRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    reason: str | None = Field(default=None, max_length=2000)
+
+
+class HistoryResponse(BaseModel):
+    items: list[StatusHistoryEntry]
+
+
+@router.get("")
+def list_applications(
+    user: CurrentUser,
+    session: DbSession,
+    pagination: Pagination,
+    status_filter: Annotated[ApplicationStatus | None, Query(alias="status")] = None,
+) -> Page[ApplicationListItem]:
+    items, total = service.page_applications(session, user, status_filter, pagination)
+    return Page(
+        items=[ApplicationListItem.model_validate(item) for item in items],
+        page=pagination.page,
+        page_size=pagination.page_size,
+        total=total,
+    )
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_application(user: CurrentUser, session: DbSession) -> ApplicationRead:
+    return ApplicationRead.model_validate(service.create_draft(session, user))
+
+
+@router.get("/{application_id}")
+def read_application(
+    application_id: UUID, user: CurrentUser, session: DbSession
+) -> ApplicationRead:
+    application = service.get_accessible_application(session, user, application_id)
+    return ApplicationRead.model_validate(application)
+
+
+@router.patch("/{application_id}")
+def update_application(
+    application_id: UUID, changes: ApplicationUpdate, user: CurrentUser, session: DbSession
+) -> ApplicationRead:
+    application = service.update_draft(session, user, application_id, changes)
+    return ApplicationRead.model_validate(application)
+
+
+@router.post("/{application_id}/submit")
+def submit_application(
+    application_id: UUID, payload: SubmitRequest, user: CurrentUser, session: DbSession
+) -> ApplicationRead:
+    application = service.submit(
+        session, user, application_id, consent_accepted=payload.consent_accepted
+    )
+    return ApplicationRead.model_validate(application)
+
+
+@router.post("/{application_id}/withdraw")
+def withdraw_application(
+    application_id: UUID, payload: WithdrawRequest, user: CurrentUser, session: DbSession
+) -> ApplicationRead:
+    application = service.withdraw(session, user, application_id, payload.reason)
+    return ApplicationRead.model_validate(application)
+
+
+@router.get("/{application_id}/history")
+def application_history(
+    application_id: UUID, user: CurrentUser, session: DbSession
+) -> HistoryResponse:
+    application = service.get_accessible_application(session, user, application_id)
+    entries = ApplicationRepository(session).history(application.id)
+    return HistoryResponse(items=[StatusHistoryEntry.model_validate(item) for item in entries])
+
+
+@router.get("/{application_id}/rule-evaluation")
+def read_rule_evaluation(
+    application_id: UUID, user: CurrentUser, session: DbSession, locale: RequestLocale
+) -> StoredEvaluation:
+    return service.evaluation_of(session, user, application_id, locale)
+
+
+@router.post("/{application_id}/rule-evaluation", status_code=status.HTTP_201_CREATED)
+def rerun_rule_evaluation(
+    application_id: UUID, user: CurrentUser, session: DbSession, locale: RequestLocale
+) -> StoredEvaluation:
+    service.reevaluate(session, user, application_id)
+    return service.evaluation_of(session, user, application_id, locale)

@@ -502,6 +502,8 @@ export default AnalystPipelinePage;
 | `ApplicationWithdrawn` | `applications` | `core/jobs` | Отменяет незавершённые задачи заявки |
 | `DocumentTextExtracted` | `documents` | `ai` | Ставит задачи анализа, если заявка уже подана |
 
+Маршруты всех модулей получают текущего пользователя и проверяют роль через зависимости `auth.public` (`CurrentUser`, `require_roles`). Это связь только уровня маршрутов: сервисы модулей от `auth` не зависят.
+
 Маршруты профиля текущего пользователя (`/auth/*`, `/users/me`, `/users/me/password`, `/organizations/me`) находятся в модуле `auth` (`auth/router.py`, `auth/account_router.py`). Им нужен текущий пользователь, а модули `users` и `organizations` не зависят от `auth`, поэтому `auth` вызывает их публичные интерфейсы, а не наоборот.
 
 Проверка обязательных документов при подаче: модуль `applications` объявляет в `public.py` протокол `AttachedDocumentsProvider`, модуль `documents` регистрирует его реализацию при запуске. Так `applications` не импортирует `documents`.

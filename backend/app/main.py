@@ -10,6 +10,7 @@ from app.core.errors import internal_error_response, register_error_handlers
 from app.core.logging import configure_logging
 from app.core.rate_limit import RateLimiter
 from app.core.request_context import RequestContextMiddleware
+from app.modules.applications import public as applications
 from app.modules.auth import public as auth
 
 API_PREFIX = "/api/v1"
@@ -35,5 +36,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(health.router)
     api.include_router(auth.router)
     api.include_router(auth.account_router)
+    api.include_router(applications.router)
     app.include_router(api)
     return app

@@ -2,12 +2,13 @@ import calendar
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.errors import AppError, ErrorDetail
 from app.core.i18n.translator import Locale
+from app.core.pagination import PageParams
 from app.modules.applications.models import Application, ApplicationStatus, ExitStrategy
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import ApplicationUpdate
@@ -103,10 +104,8 @@ def get_accessible_application(
     return application
 
 
-def list_applications(
-    session: Session, user: UserRead, status: ApplicationStatus | None = None
-) -> list[Application]:
-    query = select(Application).order_by(Application.created_at.desc())
+def _visible_query(user: UserRead, status: ApplicationStatus | None) -> Select[Application]:
+    query = select(Application)
     if user.role == UserRole.APPLICANT:
         query = query.where(Application.organization_id == user.organization_id)
     elif user.role == UserRole.ANALYST:
@@ -115,7 +114,27 @@ def list_applications(
         query = query.where(Application.status.in_(BOARD_STATUSES))
     if status is not None:
         query = query.where(Application.status == status)
+    return query
+
+
+def list_applications(
+    session: Session, user: UserRead, status: ApplicationStatus | None = None
+) -> list[Application]:
+    query = _visible_query(user, status).order_by(Application.created_at.desc())
     return list(session.scalars(query))
+
+
+def page_applications(
+    session: Session, user: UserRead, status: ApplicationStatus | None, params: PageParams
+) -> tuple[list[Application], int]:
+    query = _visible_query(user, status)
+    total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
+    items = session.scalars(
+        query.order_by(Application.created_at.desc(), Application.id)
+        .offset(params.offset)
+        .limit(params.page_size)
+    )
+    return list(items), total
 
 
 def create_draft(session: Session, user: UserRead) -> Application:

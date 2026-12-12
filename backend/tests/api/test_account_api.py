@@ -40,20 +40,20 @@ def test_password_change_revokes_other_sessions_and_keeps_this_one(
     app: FastAPI, client: TestClient
 ) -> None:
     register(client)
-    other_device = TestClient(app)
-    assert login(other_device, PASSWORD) == 200
+    with TestClient(app) as other_device:
+        assert login(other_device, PASSWORD) == 200
 
-    response = client.post(
-        "/api/v1/users/me/password",
-        json={"current_password": PASSWORD, "new_password": NEW_PASSWORD},
-        headers=CLIENT,
-    )
+        response = client.post(
+            "/api/v1/users/me/password",
+            json={"current_password": PASSWORD, "new_password": NEW_PASSWORD},
+            headers=CLIENT,
+        )
 
-    assert response.status_code == 204
-    assert client.post("/api/v1/auth/refresh", headers=CLIENT).status_code == 200
-    assert other_device.post("/api/v1/auth/refresh", headers=CLIENT).status_code == 401
-    assert login(other_device, PASSWORD) == 401
-    assert login(other_device, NEW_PASSWORD) == 200
+        assert response.status_code == 204
+        assert client.post("/api/v1/auth/refresh", headers=CLIENT).status_code == 200
+        assert other_device.post("/api/v1/auth/refresh", headers=CLIENT).status_code == 401
+        assert login(other_device, PASSWORD) == 401
+        assert login(other_device, NEW_PASSWORD) == 200
 
 
 def test_password_change_needs_the_current_password(client: TestClient) -> None:
