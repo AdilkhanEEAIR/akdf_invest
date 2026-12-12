@@ -497,6 +497,12 @@
       "projects": "Projects",
       "invested": "Invested",
       "tooltipProjects": "{count, plural, one {# project} other {# projects}}"
+    },
+    "assistant-widget": {
+      "title": "Fund conditions assistant",
+      "open": "Ask a question",
+      "close": "Close",
+      "disclaimer": "Answers from the fund's conditions. The history stays only in this tab."
     }
   },
   "features": {
@@ -976,6 +982,21 @@
       "date": "Exit date",
       "note": "Comment",
       "submit": "Record the exit"
+    },
+    "assistant-chat": {
+      "intro": "Ask about the fund's conditions: share, term, sectors, documents.",
+      "roles": {
+        "user": "You",
+        "assistant": "Assistant"
+      },
+      "citations": "Conditions: {items}",
+      "thinking": "The assistant is answering…",
+      "unavailable": "The assistant is temporarily unavailable.",
+      "conditionsLink": "Open the fund conditions",
+      "question": "Question to the assistant",
+      "placeholder": "For example: what is the maximum investment term?",
+      "send": "Send",
+      "retry": "Retry"
     }
   },
   "pages": {

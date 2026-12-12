@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "@/shared/i18n";
 import { AppFooter } from "@/widgets/app-footer";
+import { AssistantWidget } from "@/widgets/assistant-widget";
 import { AppHeader } from "@/widgets/app-header";
 import { NotificationsBell } from "@/widgets/notifications-bell";
 import { QueryProvider } from "../providers/query-provider";
@@ -51,6 +52,7 @@ export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutPr
             <AppHeader notifications={<NotificationsBell />} />
             <div className="flex-1">{children}</div>
             <AppFooter />
+            <AssistantWidget />
           </QueryProvider>
         </NextIntlClientProvider>
       </body>
