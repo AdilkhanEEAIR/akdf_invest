@@ -25,6 +25,7 @@ def settings(tmp_path: Path) -> Settings:
         secret_key=SecretStr(TEST_SECRET_KEY),
         cookie_secure=False,
         allowed_origins="http://localhost:3000",
+        storage_dir=tmp_path / "storage",
     )
 
 

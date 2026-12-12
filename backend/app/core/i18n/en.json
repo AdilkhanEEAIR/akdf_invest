@@ -35,5 +35,8 @@
   "errors.application.invalid_transition": "The transition from status {from_status} to status {to_status} is not allowed",
   "errors.application.incomplete": "The application is not ready for this action: fill in the missing data",
   "errors.application.not_editable": "The application can only be changed as a draft",
-  "errors.application.version_conflict": "The application was changed in another window: reload the page to see the latest data"
+  "errors.application.version_conflict": "The application was changed in another window: reload the page to see the latest data",
+  "errors.document.type_not_allowed": "This file type is not accepted: check the document kind and format",
+  "errors.document.too_large": "The file is larger than allowed",
+  "errors.document.limit_reached": "A file of this kind is already uploaded: delete it to upload a new one"
 }

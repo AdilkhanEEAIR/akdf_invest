@@ -1,5 +1,6 @@
 import secrets
 from functools import cache
+from pathlib import Path
 from typing import Literal, Self, cast
 
 from fastapi import Request
@@ -28,6 +29,7 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:3000,http://localhost:8000"
     rate_limit_enabled: bool = True
     demo_user_password: SecretStr | None = None
+    storage_dir: Path = Path("./var/storage")
 
     @field_validator("secret_key", "demo_user_password", mode="before")
     @classmethod

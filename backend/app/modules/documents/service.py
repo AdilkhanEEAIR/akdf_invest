@@ -1,0 +1,101 @@
+import hashlib
+from dataclasses import dataclass
+from pathlib import Path
+from uuid import UUID
+
+from sqlalchemy.orm import Session
+
+from app.core import clock
+from app.core.errors import AppError
+from app.core.storage import FileStorage
+from app.modules.applications.public import ApplicationStatus, get_accessible_application
+from app.modules.documents.models import Document, DocumentKind, TextStatus
+from app.modules.documents.repository import DocumentRepository
+from app.modules.documents.validation import PDF, RULES, check_file, clean_filename
+from app.modules.users.public import UserRead, UserRole
+
+EDITABLE = frozenset({ApplicationStatus.DRAFT, ApplicationStatus.INFO_REQUESTED})
+
+
+@dataclass(frozen=True)
+class DownloadFile:
+    path: Path
+    filename: str
+    mime_type: str
+
+
+def _editable_application(session: Session, user: UserRead, application_id: UUID) -> UUID:
+    application = get_accessible_application(session, user, application_id)
+    if user.role != UserRole.APPLICANT:
+        raise AppError("auth.forbidden", 403)
+    if application.status not in EDITABLE:
+        raise AppError("application.not_editable", 409)
+    return application.id
+
+
+def list_documents(session: Session, user: UserRead, application_id: UUID) -> list[Document]:
+    application = get_accessible_application(session, user, application_id)
+    return DocumentRepository(session).for_application(application.id)
+
+
+@dataclass(frozen=True)
+class NewUpload:
+    kind: DocumentKind
+    filename: str | None
+    content: bytes
+
+
+def upload_document(
+    session: Session, storage: FileStorage, user: UserRead, application_id: UUID, upload: NewUpload
+) -> Document:
+    owned_id = _editable_application(session, user, application_id)
+    kind, content = upload.kind, upload.content
+    name = clean_filename(upload.filename)
+    mime_type = check_file(kind, name, content)
+    repository = DocumentRepository(session)
+    if repository.count_of_kind(owned_id, kind) >= RULES[kind].max_files:
+        raise AppError("document.limit_reached", 409)
+    document = repository.add(
+        Document(
+            application_id=owned_id,
+            kind=kind,
+            original_filename=name,
+            storage_key=storage.save(content),
+            mime_type=mime_type,
+            size_bytes=len(content),
+            sha256=hashlib.sha256(content).hexdigest(),
+            uploaded_by_id=user.id,
+            text_status=TextStatus.PENDING if mime_type == PDF else TextStatus.NOT_APPLICABLE,
+        )
+    )
+    session.commit()
+    return document
+
+
+def _accessible_document(session: Session, user: UserRead, document_id: UUID) -> Document:
+    document = DocumentRepository(session).get(document_id)
+    if document is None:
+        raise AppError("resource.not_found", 404)
+    get_accessible_application(session, user, document.application_id)
+    return document
+
+
+def download_document(
+    session: Session, storage: FileStorage, user: UserRead, document_id: UUID
+) -> DownloadFile:
+    document = _accessible_document(session, user, document_id)
+    return DownloadFile(
+        path=storage.path_for(document.storage_key),
+        filename=document.original_filename,
+        mime_type=document.mime_type,
+    )
+
+
+def delete_document(
+    session: Session, storage: FileStorage, user: UserRead, document_id: UUID
+) -> None:
+    document = _accessible_document(session, user, document_id)
+    _editable_application(session, user, document.application_id)
+    document.deleted_at = clock.utc_now()
+    session.commit()
+    storage.delete(document.storage_key)

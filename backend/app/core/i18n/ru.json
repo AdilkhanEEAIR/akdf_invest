@@ -35,5 +35,8 @@
   "errors.application.invalid_transition": "Переход из статуса {from_status} в статус {to_status} недопустим",
   "errors.application.incomplete": "Заявка не готова к этому действию: заполните недостающие данные",
   "errors.application.not_editable": "Заявку можно изменять только в статусе черновика",
-  "errors.application.version_conflict": "Заявку уже изменили в другом окне: обновите страницу, чтобы увидеть последние данные"
+  "errors.application.version_conflict": "Заявку уже изменили в другом окне: обновите страницу, чтобы увидеть последние данные",
+  "errors.document.type_not_allowed": "Этот тип файла не принимается: проверьте вид документа и формат",
+  "errors.document.too_large": "Файл больше допустимого размера",
+  "errors.document.limit_reached": "Файл этого вида уже загружен: удалите его, чтобы загрузить новый"
 }

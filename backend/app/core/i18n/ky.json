@@ -35,5 +35,8 @@
   "errors.application.invalid_transition": "{from_status} статусунан {to_status} статусуна өтүүгө болбойт",
   "errors.application.incomplete": "Өтүнмө бул аракетке даяр эмес: жетишпеген маалыматтарды толтуруңуз",
   "errors.application.not_editable": "Арызды долбоор статусунда гана өзгөртүүгө болот",
-  "errors.application.version_conflict": "Арыз башка терезеде өзгөртүлгөн: акыркы маалыматтарды көрүү үчүн баракты жаңыртыңыз"
+  "errors.application.version_conflict": "Арыз башка терезеде өзгөртүлгөн: акыркы маалыматтарды көрүү үчүн баракты жаңыртыңыз",
+  "errors.document.type_not_allowed": "Бул файлдын түрү кабыл алынбайт: документтин түрүн жана форматын текшериңиз",
+  "errors.document.too_large": "Файл уруксат берилген өлчөмдөн чоң",
+  "errors.document.limit_reached": "Бул түрдөгү файл мурунтан жүктөлгөн: жаңысын жүктөө үчүн аны өчүрүңүз"
 }

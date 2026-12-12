@@ -554,6 +554,7 @@ export default AnalystPipelinePage;
 | `application.incomplete` | 422 | Подача без обязательных полей или документов |
 | `document.type_not_allowed` | 415 | Тип файла не разрешён |
 | `document.too_large` | 413 | Файл больше предела |
+| `document.limit_reached` | 409 | Файл этого вида уже загружен или достигнут предел количества |
 | `rate_limit.exceeded` | 429 | Превышена частота запросов |
 | `ai.unavailable` | 503 | Все провайдеры цепочки отказали |
 | `report.not_ready` | 409 | Файл отчёта ещё формируется |
@@ -1126,9 +1127,9 @@ erDiagram
 | Метод | Путь | Роль | Запрос | Ответ | Ошибки |
 |---|---|---|---|---|---|
 | GET | `/applications/{id}/documents` | по матрице прав | | `{items: [Document]}` | |
-| POST | `/applications/{id}/documents` | applicant свои | multipart: `kind`, `file` | 201 `Document` | `document.type_not_allowed`, `document.too_large`, `application.not_editable` |
+| POST | `/applications/{id}/documents` | applicant свои, в `draft` и `info_requested` | multipart: `kind`, `file` | 201 `Document` | `document.type_not_allowed`, `document.too_large`, `document.limit_reached`, `application.not_editable` |
 | GET | `/documents/{id}/download` | по матрице прав | | файл | `resource.not_found` |
-| DELETE | `/documents/{id}` | applicant свои | | 204 | `application.not_editable` |
+| DELETE | `/documents/{id}` | applicant свои, в `draft` и `info_requested` | | 204 | `application.not_editable` |
 | GET | `/jobs/{id}` | создатель задачи, analyst, admin | | `{id, kind, status, attempts, error_code?, finished_at?}` | `resource.not_found` |
 
 **`ai`, `scoring`, `reports`**
