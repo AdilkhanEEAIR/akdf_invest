@@ -15,6 +15,9 @@ const navigation = {
   admin: [
     { href: "/admin/users", label: "adminUsers" },
     { href: "/admin/references", label: "adminReferences" },
+    { href: "/admin/fund-profile", label: "adminFundProfile" },
+    { href: "/admin/ai", label: "adminAi" },
+    { href: "/admin/audit", label: "adminAudit" },
   ],
 } as const satisfies Record<UserRole, readonly { href: string; label: string }[]>;
 

@@ -17,3 +17,46 @@ export const fundConditionsSchema = z.object({
 
 export type FundCondition = z.infer<typeof fundConditionSchema>;
 export type FundConditions = z.infer<typeof fundConditionsSchema>;
+
+const textItemSchema = z.object({ id: z.string(), title: z.string(), body: z.string() });
+
+export const ruleDefinitionSchema = z.object({
+  code: z.string(),
+  kind: z.string(),
+  severity: z.enum(["blocking", "warning"]),
+  inputs: z.array(z.string()),
+  parameter: z.string(),
+  enabled: z.boolean(),
+});
+
+export const profileConfigSchema = z.object({
+  currency: z.string(),
+  decision_deadline_months: z.number(),
+  deadline_warning_days: z.number(),
+  required_document_kinds: z.array(z.string()),
+  comparison_tolerance_percent: z.number(),
+  portfolio_signal_threshold_percent: z.number(),
+  parameters: z.record(z.string(), z.union([z.array(z.string()), z.number()])),
+  rules: z.array(ruleDefinitionSchema),
+});
+
+export const rulesTextSchema = z.object({
+  ru: z.array(textItemSchema),
+  ky: z.array(textItemSchema),
+  en: z.array(textItemSchema),
+});
+
+export const adminProfileSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  name: z.string(),
+  version: z.number(),
+  config: profileConfigSchema,
+  rules_text: rulesTextSchema,
+  updated_at: z.string(),
+});
+
+export type ProfileConfig = z.infer<typeof profileConfigSchema>;
+export type RulesText = z.infer<typeof rulesTextSchema>;
+export type AdminProfile = z.infer<typeof adminProfileSchema>;
+export type TextLanguage = keyof RulesText;

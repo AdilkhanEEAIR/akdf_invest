@@ -1,2 +1,19 @@
-export { fetchFundConditions, fundProfileKeys, useFundConditions } from "./api/fund-profile-api";
-export { type FundCondition, type FundConditions } from "./model/schema";
+export {
+  adminProfileKey,
+  fetchAdminProfile,
+  fetchFundConditions,
+  fundProfileKeys,
+  saveAdminProfile,
+  useAdminProfile,
+  useFundConditions,
+  type ProfileSave,
+} from "./api/fund-profile-api";
+export {
+  adminProfileSchema,
+  type AdminProfile,
+  type FundCondition,
+  type FundConditions,
+  type ProfileConfig,
+  type RulesText,
+  type TextLanguage,
+} from "./model/schema";

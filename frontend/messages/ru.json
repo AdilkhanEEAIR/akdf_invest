@@ -155,7 +155,10 @@
         "adminUsers": "Пользователи",
         "applicantCompany": "Профиль компании",
         "analystApplications": "Список заявок",
-        "adminReferences": "Справочники"
+        "adminReferences": "Справочники",
+        "adminFundProfile": "Профиль фонда",
+        "adminAi": "ИИ-провайдеры",
+        "adminAudit": "Журнал действий"
       }
     },
     "fund-conditions": {
@@ -882,6 +885,31 @@
         "name_ky": "Название {code} на кыргызском",
         "name_en": "Название {code} на английском"
       }
+    },
+    "fund-profile-edit": {
+      "name": "Название профиля",
+      "parametersTitle": "Параметры правил и сроки",
+      "fields": {
+        "max_fund_share_percent": "Предел доли фонда, %",
+        "max_investment_term_months": "Предельный срок инвестиций, мес.",
+        "decision_deadline_months": "Срок решения, мес.",
+        "deadline_warning_days": "Предупреждать о сроке за, дней",
+        "comparison_tolerance_percent": "Допуск сверки с документами, %",
+        "portfolio_signal_threshold_percent": "Порог сигнала портфеля, %"
+      },
+      "prioritySectors": "Приоритетные отрасли",
+      "rulesTitle": "Действующие правила",
+      "ruleEnabled": "Правило {code} включено",
+      "textsTitle": "Текст условий фонда",
+      "languages": {
+        "ru": "Русский",
+        "ky": "Кыргызский",
+        "en": "Английский"
+      },
+      "conditionTitle": "Заголовок пункта {id} ({language})",
+      "conditionBody": "Текст пункта {id} ({language})",
+      "save": "Сохранить (текущая версия {version})",
+      "saved": "Профиль сохранён, версия {version}"
     }
   },
   "pages": {
@@ -1045,6 +1073,76 @@
         "code": "Код",
         "actions": "Действия"
       }
+    },
+    "admin-fund-profile": {
+      "title": "Профиль фонда и критерии",
+      "hint": "Сохранение увеличивает версию профиля. Новые проверки сразу идут по новым значениям, прежние результаты хранят свою версию."
+    },
+    "admin-ai": {
+      "title": "ИИ-провайдеры",
+      "mode": "Режим шлюза: {mode}",
+      "columns": {
+        "model": "Провайдер и модель",
+        "state": "Состояние",
+        "minute": "За минуту",
+        "day": "За сутки",
+        "error": "Последняя ошибка"
+      },
+      "states": {
+        "off": "Выключен",
+        "nokey": "Нет ключа",
+        "paused": "Пауза",
+        "ready": "Готов"
+      },
+      "until": "до {time}",
+      "requests": "запросы {value}",
+      "tokens": "токены {value}",
+      "callsTitle": "Журнал вызовов",
+      "filters": {
+        "provider": "Все провайдеры",
+        "task": "Все задачи",
+        "outcome": "Все исходы"
+      },
+      "noCalls": "Вызовов нет",
+      "callColumns": {
+        "time": "Время",
+        "task": "Задача",
+        "model": "Модель",
+        "outcome": "Исход",
+        "position": "Звено",
+        "tokens": "Токены вход / выход",
+        "duration": "Длительность"
+      },
+      "position": "звено {position}, попытка {attempt}",
+      "duration": "{ms} мс",
+      "previous": "Назад",
+      "next": "Вперёд",
+      "page": "Страница {page} из {pages}"
+    },
+    "admin-audit": {
+      "title": "Журнал действий",
+      "filters": {
+        "action": "Действие, например auth.login",
+        "entity_type": "Тип объекта, например application",
+        "date_from": "С даты",
+        "date_to": "По дату"
+      },
+      "empty": "Записей нет",
+      "columns": {
+        "time": "Время",
+        "actor": "Кто",
+        "action": "Действие",
+        "entity": "Объект",
+        "request": "Запрос и адрес",
+        "details": "Подробности"
+      },
+      "roles": {
+        "system": "Система",
+        "guest": "Гость"
+      },
+      "previous": "Назад",
+      "next": "Вперёд",
+      "page": "Страница {page} из {pages}"
     }
   }
 }

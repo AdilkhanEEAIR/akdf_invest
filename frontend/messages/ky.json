@@ -155,7 +155,10 @@
         "adminUsers": "Колдонуучулар",
         "applicantCompany": "Компаниянын профили",
         "analystApplications": "Арыздар тизмеси",
-        "adminReferences": "Маалымдамалар"
+        "adminReferences": "Маалымдамалар",
+        "adminFundProfile": "Фонддун профили",
+        "adminAi": "ЖИ провайдерлери",
+        "adminAudit": "Аракеттер журналы"
       }
     },
     "fund-conditions": {
@@ -882,6 +885,31 @@
         "name_ky": "{code} кыргызча аталышы",
         "name_en": "{code} англисче аталышы"
       }
+    },
+    "fund-profile-edit": {
+      "name": "Профилдин аталышы",
+      "parametersTitle": "Эрежелердин параметрлери жана мөөнөттөр",
+      "fields": {
+        "max_fund_share_percent": "Фонддун үлүшүнүн чеги, %",
+        "max_investment_term_months": "Инвестициянын эң узак мөөнөтү, ай",
+        "decision_deadline_months": "Чечим мөөнөтү, ай",
+        "deadline_warning_days": "Мөөнөт жөнүндө эскертүү, күн",
+        "comparison_tolerance_percent": "Документтер менен салыштыруунун четтөөсү, %",
+        "portfolio_signal_threshold_percent": "Портфелдин сигнал чеги, %"
+      },
+      "prioritySectors": "Артыкчылыктуу тармактар",
+      "rulesTitle": "Колдонулуп жаткан эрежелер",
+      "ruleEnabled": "{code} эрежеси күйгүзүлгөн",
+      "textsTitle": "Фонддун шарттарынын тексти",
+      "languages": {
+        "ru": "Орусча",
+        "ky": "Кыргызча",
+        "en": "Англисче"
+      },
+      "conditionTitle": "{id} пунктунун аталышы ({language})",
+      "conditionBody": "{id} пунктунун тексти ({language})",
+      "save": "Сактоо (учурдагы версия {version})",
+      "saved": "Профиль сакталды, версия {version}"
     }
   },
   "pages": {
@@ -1045,6 +1073,76 @@
         "code": "Код",
         "actions": "Аракеттер"
       }
+    },
+    "admin-fund-profile": {
+      "title": "Фонддун профили жана критерийлери",
+      "hint": "Сактоо профилдин версиясын көбөйтөт. Жаңы текшерүүлөр жаңы маанилер боюнча жүрөт, мурунку натыйжалар өз версиясын сактайт."
+    },
+    "admin-ai": {
+      "title": "ЖИ провайдерлери",
+      "mode": "Шлюздун режими: {mode}",
+      "columns": {
+        "model": "Провайдер жана модель",
+        "state": "Абалы",
+        "minute": "Мүнөтүнө",
+        "day": "Суткасына",
+        "error": "Акыркы ката"
+      },
+      "states": {
+        "off": "Өчүк",
+        "nokey": "Ачкыч жок",
+        "paused": "Тыныгуу",
+        "ready": "Даяр"
+      },
+      "until": "{time} чейин",
+      "requests": "суроо-талаптар {value}",
+      "tokens": "токендер {value}",
+      "callsTitle": "Чакыруулар журналы",
+      "filters": {
+        "provider": "Бардык провайдерлер",
+        "task": "Бардык тапшырмалар",
+        "outcome": "Бардык натыйжалар"
+      },
+      "noCalls": "Чакыруулар жок",
+      "callColumns": {
+        "time": "Убакыт",
+        "task": "Тапшырма",
+        "model": "Модель",
+        "outcome": "Натыйжа",
+        "position": "Звено",
+        "tokens": "Токендер кирүү / чыгуу",
+        "duration": "Узактыгы"
+      },
+      "position": "{position}-звено, {attempt}-аракет",
+      "duration": "{ms} мс",
+      "previous": "Артка",
+      "next": "Алдыга",
+      "page": "{page}/{pages} барак"
+    },
+    "admin-audit": {
+      "title": "Аракеттер журналы",
+      "filters": {
+        "action": "Аракет, мисалы auth.login",
+        "entity_type": "Объекттин түрү, мисалы application",
+        "date_from": "Күндөн",
+        "date_to": "Күнгө чейин"
+      },
+      "empty": "Жазуулар жок",
+      "columns": {
+        "time": "Убакыт",
+        "actor": "Ким",
+        "action": "Аракет",
+        "entity": "Объект",
+        "request": "Суроо-талап жана дарек",
+        "details": "Чоо-жайы"
+      },
+      "roles": {
+        "system": "Система",
+        "guest": "Конок"
+      },
+      "previous": "Артка",
+      "next": "Алдыга",
+      "page": "{page}/{pages} барак"
     }
   }
 }

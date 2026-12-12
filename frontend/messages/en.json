@@ -155,7 +155,10 @@
         "adminUsers": "Users",
         "applicantCompany": "Company profile",
         "analystApplications": "Application list",
-        "adminReferences": "References"
+        "adminReferences": "References",
+        "adminFundProfile": "Fund profile",
+        "adminAi": "AI providers",
+        "adminAudit": "Audit log"
       }
     },
     "fund-conditions": {
@@ -882,6 +885,31 @@
         "name_ky": "Name of {code} in Kyrgyz",
         "name_en": "Name of {code} in English"
       }
+    },
+    "fund-profile-edit": {
+      "name": "Profile name",
+      "parametersTitle": "Rule parameters and deadlines",
+      "fields": {
+        "max_fund_share_percent": "Fund share limit, %",
+        "max_investment_term_months": "Investment term limit, months",
+        "decision_deadline_months": "Decision deadline, months",
+        "deadline_warning_days": "Warn about the deadline, days before",
+        "comparison_tolerance_percent": "Document comparison tolerance, %",
+        "portfolio_signal_threshold_percent": "Portfolio signal threshold, %"
+      },
+      "prioritySectors": "Priority sectors",
+      "rulesTitle": "Active rules",
+      "ruleEnabled": "Rule {code} is on",
+      "textsTitle": "Fund conditions text",
+      "languages": {
+        "ru": "Russian",
+        "ky": "Kyrgyz",
+        "en": "English"
+      },
+      "conditionTitle": "Title of item {id} ({language})",
+      "conditionBody": "Text of item {id} ({language})",
+      "save": "Save (current version {version})",
+      "saved": "Profile saved, version {version}"
     }
   },
   "pages": {
@@ -1045,6 +1073,76 @@
         "code": "Code",
         "actions": "Actions"
       }
+    },
+    "admin-fund-profile": {
+      "title": "Fund profile and criteria",
+      "hint": "Saving increases the profile version. New checks use the new values at once, earlier results keep their version."
+    },
+    "admin-ai": {
+      "title": "AI providers",
+      "mode": "Gateway mode: {mode}",
+      "columns": {
+        "model": "Provider and model",
+        "state": "State",
+        "minute": "Per minute",
+        "day": "Per day",
+        "error": "Last error"
+      },
+      "states": {
+        "off": "Off",
+        "nokey": "No key",
+        "paused": "Paused",
+        "ready": "Ready"
+      },
+      "until": "until {time}",
+      "requests": "requests {value}",
+      "tokens": "tokens {value}",
+      "callsTitle": "Call log",
+      "filters": {
+        "provider": "All providers",
+        "task": "All tasks",
+        "outcome": "All outcomes"
+      },
+      "noCalls": "No calls",
+      "callColumns": {
+        "time": "Time",
+        "task": "Task",
+        "model": "Model",
+        "outcome": "Outcome",
+        "position": "Link",
+        "tokens": "Tokens in / out",
+        "duration": "Duration"
+      },
+      "position": "link {position}, attempt {attempt}",
+      "duration": "{ms} ms",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
+    },
+    "admin-audit": {
+      "title": "Audit log",
+      "filters": {
+        "action": "Action, for example auth.login",
+        "entity_type": "Entity type, for example application",
+        "date_from": "From date",
+        "date_to": "To date"
+      },
+      "empty": "No entries",
+      "columns": {
+        "time": "Time",
+        "actor": "Who",
+        "action": "Action",
+        "entity": "Entity",
+        "request": "Request and address",
+        "details": "Details"
+      },
+      "roles": {
+        "system": "System",
+        "guest": "Guest"
+      },
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
     }
   }
 }
