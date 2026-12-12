@@ -12,7 +12,8 @@ import {
   useErrorMessage,
 } from "@/shared/ui";
 import { nextStep, previousStep, toActiveStep } from "../model/steps";
-import { useWizardNavigation } from "../model/use-wizard-navigation";
+import { useApplicationSave } from "../model/use-application-save";
+import { ProjectStep } from "./project-step";
 import { StepIndicator } from "./step-indicator";
 
 interface ApplicationWizardProps {
@@ -51,7 +52,7 @@ interface WizardBodyProps {
 function WizardBody({ application, companyStep }: WizardBodyProps) {
   const t = useTranslations("features.application-wizard");
   const errorMessage = useErrorMessage();
-  const navigation = useWizardNavigation(application);
+  const navigation = useApplicationSave(application);
   const step = toActiveStep(application.current_step);
   const next = nextStep(step);
   const previous = previousStep(step);
@@ -68,15 +69,23 @@ function WizardBody({ application, companyStep }: WizardBodyProps) {
         <h2 id="wizard-step-title" className="text-xl font-semibold tracking-tight">
           {t(`steps.${step}`)}
         </h2>
-        {step === "company" ? (
-          companyStep(() => {
-            if (next) {
-              navigation.goTo(next);
-            }
-          })
-        ) : (
+        {step === "company"
+          ? companyStep(() => {
+              if (next) {
+                navigation.goTo(next);
+              }
+            })
+          : null}
+        {step === "project" ? (
+          <ProjectStep
+            application={application}
+            pending={navigation.isPending}
+            onSubmit={navigation.save}
+          />
+        ) : null}
+        {step === "finance" || step === "review" ? (
           <p className="text-sm text-muted-foreground">{t("stepLater")}</p>
-        )}
+        ) : null}
       </section>
       {previous ? (
         <Button

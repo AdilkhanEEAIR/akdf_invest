@@ -45,6 +45,55 @@ function application(overrides: Record<string, unknown> = {}) {
   };
 }
 
+const references = {
+  sectors: {
+    items: [
+      {
+        id: "s-agro",
+        code: "agro_industry",
+        name_ru: "Агропромышленный комплекс",
+        name_ky: "Агроөнөр жай комплекси",
+        name_en: "Agro-industry",
+        is_active: true,
+        is_priority: true,
+      },
+    ],
+  },
+  regions: {
+    items: [
+      {
+        id: "r-naryn",
+        code: "naryn",
+        name_ru: "Нарынская область",
+        name_ky: "Нарын облусу",
+        name_en: "Naryn Region",
+        latitude: 41.43,
+        longitude: 75.99,
+        is_active: true,
+      },
+    ],
+  },
+};
+
+function urlOf(input: string | URL | Request): string {
+  return input instanceof Request ? input.url : input.toString();
+}
+
+function serve(...applicationResponses: Response[]) {
+  const queue = [...applicationResponses];
+  fetchMock.mockImplementation((input) => {
+    const url = urlOf(input);
+    if (url.endsWith("/references/sectors")) {
+      return Promise.resolve(Response.json(references.sectors));
+    }
+    if (url.endsWith("/references/regions")) {
+      return Promise.resolve(Response.json(references.regions));
+    }
+    const next = queue.shift();
+    return next ? Promise.resolve(next) : Promise.reject(new Error(`unexpected ${url}`));
+  });
+}
+
 function lastPatch(): unknown {
   const call = fetchMock.mock.calls.findLast(([, init]) => init?.method === "PATCH");
   const body = call?.[1]?.body;
@@ -79,10 +128,11 @@ afterEach(() => {
 
 describe("ApplicationWizard", () => {
   it("moves to the project step after the company is saved and back again", async () => {
-    fetchMock
-      .mockResolvedValueOnce(Response.json(application()))
-      .mockResolvedValueOnce(Response.json(application({ current_step: "project", version: 2 })))
-      .mockResolvedValueOnce(Response.json(application({ version: 3 })));
+    serve(
+      Response.json(application()),
+      Response.json(application({ current_step: "project", version: 2 })),
+      Response.json(application({ version: 3 })),
+    );
     renderWizard();
 
     expect(await screen.findByText("Шаг 1 из 4")).toBeTruthy();
@@ -98,9 +148,10 @@ describe("ApplicationWizard", () => {
   });
 
   it("lets the user jump back to a passed step", async () => {
-    fetchMock
-      .mockResolvedValueOnce(Response.json(application({ current_step: "finance", version: 4 })))
-      .mockResolvedValueOnce(Response.json(application({ version: 5 })));
+    serve(
+      Response.json(application({ current_step: "finance", version: 4 })),
+      Response.json(application({ version: 5 })),
+    );
     renderWizard();
 
     fireEvent.click(await screen.findByRole("button", { name: "1. Компания" }));
@@ -110,7 +161,8 @@ describe("ApplicationWizard", () => {
   });
 
   it("shows the server message when the step cannot be saved", async () => {
-    fetchMock.mockResolvedValueOnce(Response.json(application())).mockResolvedValueOnce(
+    serve(
+      Response.json(application()),
       Response.json(
         {
           error: {
@@ -132,7 +184,7 @@ describe("ApplicationWizard", () => {
   });
 
   it("does not open a submitted application for editing", async () => {
-    fetchMock.mockResolvedValueOnce(Response.json(application({ status: "in_review" })));
+    serve(Response.json(application({ status: "in_review" })));
     renderWizard();
 
     expect(await screen.findByText("Заявка уже подана")).toBeTruthy();

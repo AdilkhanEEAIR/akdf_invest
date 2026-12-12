@@ -240,7 +240,46 @@
       "back": "Back",
       "stepLater": "This step arrives in the next update.",
       "notDraftTitle": "The application has been submitted",
-      "notDraftDescription": "A submitted application cannot be changed. Its status is shown in the application list."
+      "notDraftDescription": "A submitted application cannot be changed. Its status is shown in the application list.",
+      "project": {
+        "fields": {
+          "title": "Project title",
+          "sector_id": "Sector",
+          "project_region_id": "Region of implementation",
+          "description": "Project description",
+          "goals": "Goals and expected results",
+          "new_jobs_count": "New jobs",
+          "planned_start_date": "Planned start date",
+          "implementation_months": "Implementation period, months"
+        },
+        "choose": "Choose from the list",
+        "descriptionCount": "Characters: {count}, at least {min} needed",
+        "prohibitedTitle": "Is the project related to areas the fund does not finance?",
+        "prohibited": {
+          "defense_dual_use": "Defense or dual-use products",
+          "gambling": "Gambling and casinos",
+          "forced_or_child_labor": "Forced or child labor",
+          "political_parties": "Political parties"
+        },
+        "answers": {
+          "yes": "Yes",
+          "no": "No"
+        },
+        "next": "Save and continue",
+        "saving": "Saving…",
+        "validation": {
+          "required": "Choose a value",
+          "number": "Enter a whole number",
+          "titleLength": "5 to 150 characters",
+          "descriptionLength": "200 to 5000 characters",
+          "goalsLength": "50 to 2000 characters",
+          "jobsRange": "0 to 100,000",
+          "monthsRange": "1 to 84 months",
+          "pastDate": "The date cannot be earlier than today",
+          "choose": "Answer yes or no",
+          "server": "Check this field"
+        }
+      }
     }
   },
   "pages": {

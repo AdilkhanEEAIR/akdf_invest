@@ -1,0 +1,225 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo } from "react";
+import { useForm, useWatch, type FieldPath } from "react-hook-form";
+import { prohibitedFlagNames, type Application } from "@/entities/application";
+import { activeOptions, useRegions, useSectors, type ReferenceOption } from "@/entities/reference";
+import { isApiError } from "@/shared/api";
+import {
+  Button,
+  ErrorState,
+  FormField,
+  Input,
+  LoadingState,
+  NativeSelect,
+  Textarea,
+  fieldA11yProps,
+} from "@/shared/ui";
+import {
+  DESCRIPTION_MIN,
+  createProjectSchema,
+  toProjectChanges,
+  toProjectDefaults,
+  type ProjectValues,
+} from "../model/project-schema";
+import type { StepChanges } from "../model/use-application-save";
+
+type FieldName = FieldPath<ProjectValues>;
+
+const fieldNames: readonly string[] = [
+  "title",
+  "sector_id",
+  "project_region_id",
+  "description",
+  "goals",
+  "new_jobs_count",
+  "planned_start_date",
+  "implementation_months",
+];
+
+function isFieldName(name: string): name is FieldName {
+  return fieldNames.includes(name);
+}
+
+interface ProjectStepProps {
+  application: Application;
+  pending: boolean;
+  onSubmit: (changes: StepChanges) => Promise<unknown>;
+}
+
+export function ProjectStep(props: ProjectStepProps) {
+  const locale = useLocale();
+  const sectors = useSectors();
+  const regions = useRegions();
+
+  if (sectors.isPending || regions.isPending) {
+    return <LoadingState rows={6} />;
+  }
+  if (sectors.isError || regions.isError) {
+    return (
+      <ErrorState
+        error={sectors.error ?? regions.error}
+        onRetry={() => {
+          void sectors.refetch();
+          void regions.refetch();
+        }}
+      />
+    );
+  }
+  return (
+    <ProjectForm
+      {...props}
+      sectors={activeOptions(sectors.data, locale)}
+      regions={activeOptions(regions.data, locale)}
+    />
+  );
+}
+
+interface ProjectFormProps extends ProjectStepProps {
+  sectors: ReferenceOption[];
+  regions: ReferenceOption[];
+}
+
+function ProjectForm({ application, pending, onSubmit, sectors, regions }: ProjectFormProps) {
+  const t = useTranslations("features.application-wizard.project");
+  const today = new Date().toISOString().slice(0, 10);
+  const schema = useMemo(
+    () => createProjectSchema((key) => t(`validation.${key}`), today),
+    [t, today],
+  );
+  const form = useForm<ProjectValues>({
+    resolver: zodResolver(schema),
+    defaultValues: toProjectDefaults(application),
+  });
+  const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
+  const description = useWatch({ control: form.control, name: "description" });
+
+  const submit = (values: ProjectValues) => {
+    onSubmit({ ...toProjectChanges(values), current_step: "finance" }).catch((error: unknown) => {
+      for (const detail of isApiError(error) ? error.details : []) {
+        if (isFieldName(detail.field)) {
+          form.setError(detail.field, { message: t("validation.server") });
+        }
+      }
+    });
+  };
+
+  const select = (name: "sector_id" | "project_region_id", options: ReferenceOption[]) => (
+    <FormField id={name} label={t(`fields.${name}`)} error={errorOf(name)}>
+      <NativeSelect {...fieldA11yProps(name, errorOf(name))} {...form.register(name)}>
+        <option value="">{t("choose")}</option>
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.name}
+          </option>
+        ))}
+      </NativeSelect>
+    </FormField>
+  );
+
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        void form.handleSubmit(submit)(event);
+      }}
+    >
+      <FormField id="title" label={t("fields.title")} error={errorOf("title")}>
+        <Input {...fieldA11yProps("title", errorOf("title"))} {...form.register("title")} />
+      </FormField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {select("sector_id", sectors)}
+        {select("project_region_id", regions)}
+      </div>
+      <FormField id="description" label={t("fields.description")} error={errorOf("description")}>
+        <Textarea
+          rows={6}
+          {...fieldA11yProps("description", errorOf("description"))}
+          {...form.register("description")}
+        />
+        <p className="text-xs text-muted-foreground">
+          {t("descriptionCount", { count: description.trim().length, min: DESCRIPTION_MIN })}
+        </p>
+      </FormField>
+      <FormField id="goals" label={t("fields.goals")} error={errorOf("goals")}>
+        <Textarea
+          rows={3}
+          {...fieldA11yProps("goals", errorOf("goals"))}
+          {...form.register("goals")}
+        />
+      </FormField>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <FormField
+          id="new_jobs_count"
+          label={t("fields.new_jobs_count")}
+          error={errorOf("new_jobs_count")}
+        >
+          <Input
+            type="number"
+            min={0}
+            {...fieldA11yProps("new_jobs_count", errorOf("new_jobs_count"))}
+            {...form.register("new_jobs_count", { valueAsNumber: true })}
+          />
+        </FormField>
+        <FormField
+          id="planned_start_date"
+          label={t("fields.planned_start_date")}
+          error={errorOf("planned_start_date")}
+        >
+          <Input
+            type="date"
+            min={today}
+            {...fieldA11yProps("planned_start_date", errorOf("planned_start_date"))}
+            {...form.register("planned_start_date")}
+          />
+        </FormField>
+        <FormField
+          id="implementation_months"
+          label={t("fields.implementation_months")}
+          error={errorOf("implementation_months")}
+        >
+          <Input
+            type="number"
+            min={1}
+            max={84}
+            {...fieldA11yProps("implementation_months", errorOf("implementation_months"))}
+            {...form.register("implementation_months", { valueAsNumber: true })}
+          />
+        </FormField>
+      </div>
+      <fieldset className="flex flex-col gap-3 rounded-lg border p-4">
+        <legend className="px-1 text-sm font-semibold">{t("prohibitedTitle")}</legend>
+        {prohibitedFlagNames.map((flag) => {
+          const error = errorOf(`prohibited.${flag}`);
+          return (
+            <div
+              key={flag}
+              role="radiogroup"
+              aria-labelledby={`${flag}-label`}
+              className="flex flex-col gap-1"
+            >
+              <p id={`${flag}-label`} className="text-sm">
+                {t(`prohibited.${flag}`)}
+              </p>
+              <div className="flex gap-4">
+                {(["no", "yes"] as const).map((value) => (
+                  <label key={value} className="flex items-center gap-2 text-sm">
+                    <input type="radio" value={value} {...form.register(`prohibited.${flag}`)} />
+                    {t(`answers.${value}`)}
+                  </label>
+                ))}
+              </div>
+              {error ? <p className="text-sm text-destructive">{error}</p> : null}
+            </div>
+          );
+        })}
+      </fieldset>
+      <Button type="submit" className="self-start" disabled={pending}>
+        {pending ? t("saving") : t("next")}
+      </Button>
+    </form>
+  );
+}
