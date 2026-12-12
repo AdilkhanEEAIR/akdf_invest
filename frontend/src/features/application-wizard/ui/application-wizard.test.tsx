@@ -122,6 +122,7 @@ function renderWizard() {
               Компания сохранена
             </button>
           )}
+          renderRuleResults={(evaluation) => <p>Итог проверки: {evaluation.overall}</p>}
         />
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -195,11 +196,20 @@ describe("ApplicationWizard", () => {
     expect(screen.getByRole("status").textContent).toBe("Ошибка сохранения");
   });
 
-  it("does not open a submitted application for editing", async () => {
-    serve(Response.json(application({ status: "in_review" })));
+  it("shows the number and the deadline of a submitted application", async () => {
+    serve(
+      Response.json(
+        application({
+          status: "in_review",
+          number: "APP-000007",
+          decision_due_at: "2027-02-12T10:00:00Z",
+        }),
+      ),
+    );
     renderWizard();
 
-    expect(await screen.findByText("Заявка уже подана")).toBeTruthy();
+    expect(await screen.findByText("Заявка APP-000007 подана")).toBeTruthy();
+    expect(screen.getByText("Решение будет принято до 12 февраля 2027 г.")).toBeTruthy();
     expect(screen.queryByText("Шаг 1 из 4")).toBeNull();
   });
 });

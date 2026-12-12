@@ -2,6 +2,7 @@ export { applicationKeys } from "./api/keys";
 export {
   createApplication,
   fetchApplication,
+  submitApplication,
   updateApplication,
   useApplication,
 } from "./api/application-api";

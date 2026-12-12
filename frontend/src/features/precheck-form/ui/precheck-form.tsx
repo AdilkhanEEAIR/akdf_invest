@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
-import type { EvaluationResult } from "@/entities/rule-evaluation";
+import { precheckRequest, type EvaluationResult } from "@/entities/rule-evaluation";
 import { localizedName, useSectors } from "@/entities/reference";
 import { isApiError } from "@/shared/api";
 import { countryName } from "@/shared/lib";
@@ -18,7 +18,7 @@ import {
   fieldA11yProps,
   useErrorMessage,
 } from "@/shared/ui";
-import { precheckRequest } from "../api/precheck-api";
+
 import {
   countryCodes,
   createPrecheckSchema,

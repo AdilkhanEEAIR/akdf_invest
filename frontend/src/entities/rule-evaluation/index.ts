@@ -1,3 +1,4 @@
+export { precheckRequest, type PrecheckPayload } from "./api/precheck-api";
 export {
   evaluationResultSchema,
   overallResults,

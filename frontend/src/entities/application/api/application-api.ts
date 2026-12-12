@@ -29,3 +29,11 @@ export function updateApplication(
 export function useApplication(id: string) {
   return useQuery({ queryKey: applicationKeys.detail(id), queryFn: () => fetchApplication(id) });
 }
+
+export function submitApplication(id: string, consentAccepted: boolean): Promise<Application> {
+  return apiRequest(`/applications/${id}/submit`, {
+    method: "POST",
+    body: { consent_accepted: consentAccepted },
+    schema: applicationSchema,
+  });
+}

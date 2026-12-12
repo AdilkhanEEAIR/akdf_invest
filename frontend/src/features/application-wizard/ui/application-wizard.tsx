@@ -3,29 +3,29 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useApplication, type Application } from "@/entities/application";
+import type { EvaluationResult } from "@/entities/rule-evaluation";
 import { isApiError } from "@/shared/api";
-import {
-  Button,
-  EmptyState,
-  ErrorState,
-  FormError,
-  LoadingState,
-  useErrorMessage,
-} from "@/shared/ui";
+import { Button, ErrorState, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
 import { nextStep, previousStep, toActiveStep } from "../model/steps";
 import { useApplicationSave } from "../model/use-application-save";
 import { FinanceStep } from "./finance-step";
 import { ProjectStep } from "./project-step";
+import { ReviewStep } from "./review-step";
 import { SaveStatusIndicator } from "./save-status";
+import { SubmittedNotice } from "./submitted-notice";
 import { StepIndicator } from "./step-indicator";
 
 interface ApplicationWizardProps {
   applicationId: string;
   companyStep: (onDone: () => void) => ReactNode;
+  renderRuleResults: (evaluation: EvaluationResult) => ReactNode;
 }
 
-export function ApplicationWizard({ applicationId, companyStep }: ApplicationWizardProps) {
-  const t = useTranslations("features.application-wizard");
+export function ApplicationWizard({
+  applicationId,
+  companyStep,
+  renderRuleResults,
+}: ApplicationWizardProps) {
   const application = useApplication(applicationId);
 
   if (application.isPending) {
@@ -42,17 +42,24 @@ export function ApplicationWizard({ applicationId, companyStep }: ApplicationWiz
     );
   }
   if (application.data.status !== "draft") {
-    return <EmptyState title={t("notDraftTitle")} description={t("notDraftDescription")} />;
+    return <SubmittedNotice application={application.data} />;
   }
-  return <WizardBody application={application.data} companyStep={companyStep} />;
+  return (
+    <WizardBody
+      application={application.data}
+      companyStep={companyStep}
+      renderRuleResults={renderRuleResults}
+    />
+  );
 }
 
 interface WizardBodyProps {
   application: Application;
   companyStep: (onDone: () => void) => ReactNode;
+  renderRuleResults: (evaluation: EvaluationResult) => ReactNode;
 }
 
-function WizardBody({ application, companyStep }: WizardBodyProps) {
+function WizardBody({ application, companyStep, renderRuleResults }: WizardBodyProps) {
   const t = useTranslations("features.application-wizard");
   const errorMessage = useErrorMessage();
   const { saver, goTo, status, error } = useApplicationSave(application);
@@ -105,7 +112,11 @@ function WizardBody({ application, companyStep }: WizardBodyProps) {
         {step === "project" ? <ProjectStep application={application} saver={saver} /> : null}
         {step === "finance" ? <FinanceStep application={application} saver={saver} /> : null}
         {step === "review" ? (
-          <p className="text-sm text-muted-foreground">{t("stepLater")}</p>
+          <ReviewStep
+            application={application}
+            onEdit={goTo}
+            renderRuleResults={renderRuleResults}
+          />
         ) : null}
       </section>
       {previous ? (

@@ -238,9 +238,6 @@
         "review": "Review and submit"
       },
       "back": "Back",
-      "stepLater": "This step arrives in the next update.",
-      "notDraftTitle": "The application has been submitted",
-      "notDraftDescription": "A submitted application cannot be changed. Its status is shown in the application list.",
       "project": {
         "fields": {
           "title": "Project title",
@@ -345,7 +342,30 @@
         "saved": "Saved",
         "error": "Saving failed"
       },
-      "reload": "Reload the page"
+      "reload": "Reload the page",
+      "review": {
+        "empty": "—",
+        "edit": "Edit",
+        "company": {
+          "legal_name": "Company",
+          "inn": "INN",
+          "region": "Region of registration"
+        },
+        "prohibited": "Prohibited areas",
+        "prohibitedNone": "Not related",
+        "previewHint": "A preliminary rule check on the current data. The server runs the final check on submission.",
+        "previewMissing": "Fill in the Project and Finance steps to see the check result.",
+        "previewWarning": "Some rules are not met. You can still submit; this will be taken into account in the review.",
+        "fixStep": "Fix: {step}",
+        "consent": "I confirm the data is accurate, synthetic and contains no real personal data",
+        "submit": "Submit the application",
+        "submitting": "Submitting…"
+      },
+      "submitted": {
+        "title": "Application {number} has been submitted",
+        "dueDate": "The decision will be made by {date}",
+        "toList": "My applications"
+      }
     }
   },
   "pages": {
