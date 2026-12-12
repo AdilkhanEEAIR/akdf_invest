@@ -74,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(rules.router)
     api.include_router(notifications_router)
     api.include_router(admin.router)
+    api.include_router(ai.router)
     api.include_router(build_jobs_router(auth.get_current_user))
     app.include_router(api)
     return app

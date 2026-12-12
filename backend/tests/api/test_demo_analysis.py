@@ -62,6 +62,20 @@ def test_seeded_plans_get_the_prepared_stub_answers(
         True,
         [],
     )
+    rows = current(db_session, "Малая ГЭС", "comparison")["rows"]
+    assert isinstance(rows, list)
+    mismatched = {row["field"]: row for row in rows if row["status"] == "mismatch"}
+    assert set(mismatched) == {
+        "requested_amount",
+        "total_project_cost",
+        "new_jobs_count",
+        "implementation_months",
+        "projected_annual_revenue",
+        "payback_months",
+    }
+    assert str(mismatched["requested_amount"]["explanation"]).startswith("В форме запрошено")
+    summary = current(db_session, "Развлекательный центр", "summary")
+    assert "игровой зал" in str(summary["summary"])
     generic = current(db_session, "Оптовый склад", "extraction")["indicators"]
     assert isinstance(generic, dict)
     assert generic["requested_amount"]["value"] is None

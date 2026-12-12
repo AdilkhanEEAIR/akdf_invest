@@ -38,5 +38,6 @@
   "errors.application.version_conflict": "The application was changed in another window: reload the page to see the latest data",
   "errors.document.type_not_allowed": "This file type is not accepted: check the document kind and format",
   "errors.document.too_large": "The file is larger than allowed",
-  "errors.document.limit_reached": "A file of this kind is already uploaded: delete it to upload a new one"
+  "errors.document.limit_reached": "A file of this kind is already uploaded: delete it to upload a new one",
+  "errors.ai.input_missing": "Nothing to analyse yet: the business plan text must be extracted, and comparison needs finished indicator extraction"
 }

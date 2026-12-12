@@ -2,23 +2,37 @@ import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select, update
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core import events
+from app.core.errors import AppError
+from app.core.i18n.translator import Locale
 from app.core.jobs.public import Job, JobRegistry, NewJob, PermanentJobError, enqueue
 from app.modules.ai.classification import ClassificationInput, classify
+from app.modules.ai.comparison import ComparisonInput, compare
 from app.modules.ai.extraction import extract_indicators
 from app.modules.ai.models import AIAnalysis, AnalysisKind, AnalysisStatus
 from app.modules.ai.prompts import classification as classification_prompt
+from app.modules.ai.prompts import comparison as comparison_prompt
 from app.modules.ai.prompts import extraction as extraction_prompt
+from app.modules.ai.prompts import summary as summary_prompt
+from app.modules.ai.schemas import ExtractionResult
+from app.modules.ai.summary import SummaryInput, summarize
 from app.modules.ai.types import AllProvidersFailedError, LLMGateway
 from app.modules.applications.public import ApplicationStatus, application_facts
 from app.modules.documents.public import DocumentKind, business_plan_text
-from app.modules.rules.public import prohibited_activity_codes, sector_catalog
+from app.modules.rules.public import (
+    active_profile,
+    latest_evaluation,
+    prohibited_activity_codes,
+    sector_catalog,
+)
 
 AI_ATTEMPTS = 5
 JOB_KINDS = {
@@ -29,14 +43,17 @@ JOB_KINDS = {
 }
 INACTIVE_STATUSES = frozenset({ApplicationStatus.DRAFT, ApplicationStatus.WITHDRAWN})
 START_KINDS = (AnalysisKind.EXTRACTION, AnalysisKind.CLASSIFICATION)
-FOLLOW_UPS: dict[AnalysisKind, tuple[AnalysisKind, ...]] = {}
+FOLLOW_UPS: dict[AnalysisKind, tuple[AnalysisKind, ...]] = {
+    AnalysisKind.EXTRACTION: (AnalysisKind.COMPARISON, AnalysisKind.SUMMARY)
+}
+RULES_LOCALE: Locale = "en"
 
 
 @dataclass(frozen=True)
 class Outcome:
     result: dict[str, object]
-    provider: str
-    model: str
+    provider: str | None
+    model: str | None
 
 
 @dataclass(frozen=True)
@@ -110,9 +127,85 @@ def prepare_classification(session: Session, application_id: UUID) -> Prepared |
     )
 
 
+def current_analysis(
+    session: Session, application_id: UUID, kind: AnalysisKind
+) -> AIAnalysis | None:
+    return session.scalars(
+        select(AIAnalysis).where(
+            AIAnalysis.application_id == application_id,
+            AIAnalysis.kind == kind.value,
+            AIAnalysis.is_current.is_(True),
+        )
+    ).first()
+
+
+def prepare_comparison(session: Session, application_id: UUID) -> Prepared | None:
+    facts = application_facts(session, application_id)
+    extraction = current_analysis(session, application_id, AnalysisKind.EXTRACTION)
+    if facts is None or extraction is None or extraction.result is None:
+        return None
+    data = ComparisonInput(
+        facts=facts,
+        extraction=ExtractionResult.model_validate(extraction.result),
+        tolerance_percent=active_profile(session).config.comparison_tolerance_percent,
+    )
+
+    def execute(run: Execution) -> Outcome:
+        compared = compare(run.gateway, data, use_cache=run.use_cache)
+        return Outcome(compared.result.model_dump(mode="json"), compared.provider, compared.model)
+
+    return Prepared(
+        digest=digest_of(
+            {
+                "form": facts.model_dump(mode="json", exclude={"status", "number"}),
+                "extraction": extraction.result,
+                "tolerance": data.tolerance_percent,
+            }
+        ),
+        prompt_version=comparison_prompt.PROMPT_VERSION,
+        execute=execute,
+    )
+
+
+def _rule_lines(session: Session, application_id: UUID) -> list[str]:
+    evaluation = latest_evaluation(session, application_id, RULES_LOCALE)
+    if evaluation is None:
+        return []
+    return [f"Overall: {evaluation.overall}"] + [
+        f"{item.code} {item.status} ({item.severity}): {item.explanation}"
+        for item in evaluation.results
+    ]
+
+
+def prepare_summary(session: Session, application_id: UUID) -> Prepared | None:
+    facts = application_facts(session, application_id)
+    plan = business_plan_text(session, application_id)
+    if facts is None or plan is None:
+        return None
+    data = SummaryInput(
+        facts=facts,
+        rules=_rule_lines(session, application_id),
+        plan_text="\n\n".join(page.strip() for page in plan.pages),
+    )
+
+    def execute(run: Execution) -> Outcome:
+        summarized = summarize(run.gateway, data, use_cache=run.use_cache)
+        return Outcome(
+            summarized.result.model_dump(mode="json"), summarized.provider, summarized.model
+        )
+
+    return Prepared(
+        digest=digest_of({"text": data.user()}),
+        prompt_version=summary_prompt.PROMPT_VERSION,
+        execute=execute,
+    )
+
+
 PREPARERS: dict[AnalysisKind, Preparer] = {
     AnalysisKind.EXTRACTION: prepare_extraction,
     AnalysisKind.CLASSIFICATION: prepare_classification,
+    AnalysisKind.COMPARISON: prepare_comparison,
+    AnalysisKind.SUMMARY: prepare_summary,
 }
 
 
@@ -232,6 +325,15 @@ def run_analysis(session: Session, gateway: LLMGateway, job: Job) -> dict[str, A
     return {"provider": outcome.provider, "model": outcome.model}
 
 
+def run_number(session: Session, application_id: UUID, kind: AnalysisKind) -> int:
+    count = session.scalar(
+        select(func.count())
+        .select_from(Job)
+        .where(Job.application_id == application_id, Job.kind == JOB_KINDS[kind])
+    )
+    return (count or 0) + 1
+
+
 def start_analysis(session: Session, application_id: UUID) -> None:
     facts = application_facts(session, application_id)
     if facts is None or facts.status in INACTIVE_STATUSES:
@@ -257,3 +359,52 @@ def register_jobs(registry: JobRegistry, gateway: LLMGateway) -> None:
 
     for job_kind in JOB_KINDS.values():
         registry.register(job_kind, handle)
+
+
+ALL_KINDS = tuple(AnalysisKind)
+
+
+def run_manually(
+    session: Session, application_id: UUID, kinds: list[AnalysisKind], user_id: UUID
+) -> list[UUID]:
+    facts = application_facts(session, application_id)
+    if facts is None:
+        raise AppError("resource.not_found", 404)
+    if facts.status in INACTIVE_STATUSES:
+        raise AppError("application.invalid_transition", 409)
+    job_ids = []
+    for kind in kinds or ALL_KINDS:
+        job = enqueue_analysis(
+            session,
+            RunRequest(application_id, kind, run_number(session, application_id, kind), user_id),
+        )
+        if job is not None:
+            job_ids.append(job.id)
+    if not job_ids:
+        raise AppError("ai.input_missing", 409)
+    session.commit()
+    return job_ids
+
+
+class AnalysisRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    kind: AnalysisKind
+    status: AnalysisStatus
+    result: dict[str, object] | None
+    provider: str | None
+    model: str | None
+    error_code: str | None
+    updated_at: datetime
+
+
+def current_analyses(session: Session, application_id: UUID) -> list[AnalysisRead]:
+    rows = {
+        row.kind: row
+        for row in session.scalars(
+            select(AIAnalysis).where(
+                AIAnalysis.application_id == application_id, AIAnalysis.is_current.is_(True)
+            )
+        )
+    }
+    return [AnalysisRead.model_validate(rows[kind]) for kind in ALL_KINDS if kind in rows]

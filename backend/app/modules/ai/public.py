@@ -15,6 +15,7 @@ from app.modules.ai.analysis_service import (
 from app.modules.ai.factory import build_gateway, stub_gateway
 from app.modules.ai.gateway import ChainLink, Gateway
 from app.modules.ai.models import AnalysisKind, AnalysisStatus
+from app.modules.ai.router import router
 from app.modules.ai.types import (
     AllProvidersFailedError,
     LLMGateway,
@@ -46,5 +47,6 @@ __all__ = [
     "on_document_text_extracted",
     "provider_overview",
     "register_jobs",
+    "router",
     "stub_gateway",
 ]

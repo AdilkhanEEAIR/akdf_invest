@@ -1,4 +1,4 @@
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -95,3 +95,46 @@ class ClassificationResult(BaseModel):
     form_sector_code: str | None
     matches_form: bool | None
     signals: list[SignalRead]
+
+
+ComparisonStatus = Literal["match", "mismatch", "missing_in_document", "not_comparable"]
+
+
+class ComparisonRow(BaseModel):
+    field: str
+    form_value: float | str | None
+    document_value: float | str | None
+    unit: str | None
+    status: ComparisonStatus
+    deviation_percent: float | None
+    quote: str | None
+    page: int | None
+    verified: bool
+    explanation: str | None = None
+
+
+class ComparisonResult(BaseModel):
+    tolerance_percent: float
+    rows: list[ComparisonRow]
+    explanations_available: bool
+
+
+class Explanation(BaseModel):
+    field: str = Field(max_length=50)
+    explanation: str = Field(min_length=1, max_length=400)
+
+
+class Explanations(BaseModel):
+    explanations: list[Explanation] = Field(default_factory=list, max_length=10)
+
+
+class Weakness(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+    severity: Literal["low", "medium", "high"]
+
+
+class Summary(BaseModel):
+    summary: str = Field(min_length=1, max_length=1200)
+    strengths: list[str] = Field(default_factory=list, max_length=8)
+    weaknesses: list[Weakness] = Field(default_factory=list, max_length=8)
+    questions: list[str] = Field(default_factory=list, max_length=8)
