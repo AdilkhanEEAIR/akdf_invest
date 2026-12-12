@@ -7,6 +7,7 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.request_context import current_request_id
+from app.modules.ai.limits import UsageTracker, estimate_tokens
 from app.modules.ai.models import CallOutcome, LLMCall
 from app.modules.ai.types import (
     AllProvidersFailedError,
@@ -57,6 +58,7 @@ class Gateway:
     ) -> None:
         self.chains = chains
         self.journal = journal
+        self.usage = UsageTracker(journal)
 
     def _record(self, request: LLMRequest, link: ChainLink, record: CallRecord) -> None:
         response = record.response
@@ -83,12 +85,15 @@ class Gateway:
         self, request: LLMRequest, schema: type[T], link: ChainLink, position: int
     ) -> LLMResult[T] | None:
         json_schema = schema.model_json_schema()
+        estimate = estimate_tokens(request)
         current = request
         for attempt in range(1, VALIDATION_ATTEMPTS + 1):
             started = time.monotonic()
+            self.usage.reserve(link.model, estimate)
             try:
                 response = link.adapter.complete(link.model, current, json_schema)
             except ProviderError as error:
+                self.usage.failed(link.model, error)
                 self._record(
                     request,
                     link,
@@ -102,6 +107,7 @@ class Gateway:
                 )
                 return None
             duration = int((time.monotonic() - started) * 1000)
+            self.usage.settle(link.model, estimate, response)
             try:
                 data = _parse(schema, response.text)
             except (ValidationError, ValueError) as error:
@@ -119,6 +125,7 @@ class Gateway:
                 )
                 current = _retry_request(request, response.text, str(error))
                 continue
+            self.usage.succeeded(link.model)
             self._record(
                 request,
                 link,
@@ -135,7 +142,16 @@ class Gateway:
         return None
 
     def complete[T: BaseModel](self, request: LLMRequest, schema: type[T]) -> LLMResult[T]:
+        estimate = estimate_tokens(request)
         for position, link in enumerate(self.chains.get(request.task, []), start=1):
+            reason = self.usage.blocked_reason(link.model, estimate)
+            if reason is not None:
+                self._record(
+                    request,
+                    link,
+                    CallRecord(CallOutcome.SKIPPED_LIMIT, 1, position, 0, error=reason),
+                )
+                continue
             result = self._try_link(request, schema, link, position)
             if result is not None:
                 return result

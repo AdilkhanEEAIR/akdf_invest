@@ -1,10 +1,11 @@
+from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.db import Base, CreatedMixin, IdMixin, enum_check
+from app.core.db import Base, CreatedMixin, IdMixin, current_time, enum_check
 from app.modules.ai.types import LLMTask
 
 
@@ -40,3 +41,35 @@ class LLMCall(IdMixin, CreatedMixin, Base):
     completion_tokens: Mapped[int | None]
     duration_ms: Mapped[int]
     error_message: Mapped[str | None] = mapped_column(String(500))
+
+
+class WindowKind(StrEnum):
+    MINUTE = "minute"
+    DAY = "day"
+
+
+class LLMUsageWindow(IdMixin, Base):
+    __tablename__ = "llm_usage_windows"
+    __table_args__ = (
+        CheckConstraint(enum_check("window_kind", WindowKind), name="window_kind"),
+        UniqueConstraint("provider", "model", "window_kind", "window_start"),
+    )
+
+    provider: Mapped[str] = mapped_column(String(30))
+    model: Mapped[str] = mapped_column(String(100))
+    window_kind: Mapped[str] = mapped_column(String(10))
+    window_start: Mapped[datetime]
+    requests: Mapped[int] = mapped_column(default=0)
+    tokens: Mapped[int] = mapped_column(default=0)
+
+
+class LLMProviderState(IdMixin, Base):
+    __tablename__ = "llm_provider_states"
+    __table_args__ = (UniqueConstraint("provider", "model"),)
+
+    provider: Mapped[str] = mapped_column(String(30))
+    model: Mapped[str] = mapped_column(String(100))
+    cooldown_until: Mapped[datetime | None]
+    consecutive_failures: Mapped[int] = mapped_column(default=0)
+    last_error: Mapped[str | None] = mapped_column(String(500))
+    updated_at: Mapped[datetime] = mapped_column(default=current_time, onupdate=current_time)

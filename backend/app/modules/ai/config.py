@@ -33,9 +33,7 @@ class ModelSettings(BaseModel):
         return f"{self.provider}/{self.model}"
 
     def to_model_config(self) -> ModelConfig:
-        return ModelConfig(
-            provider=self.provider, model=self.model, context_window=self.context_window
-        )
+        return ModelConfig.model_validate(self.model_dump())
 
 
 class LLMConfig(BaseModel):

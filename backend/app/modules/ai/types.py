@@ -41,6 +41,11 @@ class ModelConfig(BaseModel):
     provider: str
     model: str
     context_window: int = 128_000
+    requests_per_minute: int | None = None
+    requests_per_day: int | None = None
+    tokens_per_minute: int | None = None
+    tokens_per_day: int | None = None
+    usage_group: str | None = None
 
 
 class ProviderResponse(BaseModel):
