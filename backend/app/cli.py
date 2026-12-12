@@ -15,7 +15,7 @@ from app.demo.documents import write_samples
 from app.modules.ai.public import AllProvidersFailedError, LLMRequest, LLMTask, build_gateway
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.auth.schemas import StaffRole
-from app.modules.reports.public import build_excel_template
+from app.modules.reports.public import build_excel_template, build_memorandum_template
 from app.modules.scoring.public import MIN_ROC_AUC, train_and_register
 from app.seed import seed
 from app.wiring import connect_modules
@@ -145,6 +145,7 @@ def _train_risk_model(args: argparse.Namespace, stdout: TextIO) -> int:
 def _build_report_templates(args: argparse.Namespace, stdout: TextIO) -> int:
     output = Path(args.output)
     build_excel_template(output / "export.xlsx")
+    build_memorandum_template(output / "memorandum.docx")
     stdout.write(f"Report templates written to {output}\n")
     return 0
 

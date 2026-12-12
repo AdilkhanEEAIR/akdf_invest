@@ -1,6 +1,7 @@
 import io
 from uuid import UUID
 
+from docx import Document
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
@@ -10,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.modules.audit.models import AuditLog
 from tests.api.application_helpers import create, submitted
 from tests.api.auth_helpers import CLIENT
-from tests.api.test_review_api import url
+from tests.api.test_review_api import conclude, url
 from tests.api.test_text_extraction import run_jobs
 
 
@@ -105,3 +106,37 @@ def test_reports_need_rights_and_a_ready_file(
     }
     assert actions == {"report.generated", "report.downloaded"}
     assert UUID(pending["job_id"])
+
+
+def word_text(content: bytes) -> list[str]:
+    document = Document(io.BytesIO(content))
+    texts = [paragraph.text for paragraph in document.paragraphs]
+    for table in document.tables:
+        texts.extend(cell.text for row in table.rows for cell in row.cells)
+    texts.extend(
+        paragraph.text for section in document.sections for paragraph in section.footer.paragraphs
+    )
+    return texts
+
+
+def test_a_memorandum_fills_every_marker(
+    app: FastAPI, applicant: TestClient, analyst: TestClient, db_session: Session
+) -> None:
+    application_id = submitted(applicant, db_session)
+    assert conclude(analyst, application_id).status_code == 200
+
+    started = generate(app, analyst, application_id, "memorandum")
+    download = analyst.get(f"/api/v1/reports/{started['report_id']}/download")
+
+    assert download.headers["content-type"].startswith(
+        "application/vnd.openxmlformats-officedocument.wordprocessingml"
+    )
+    texts = word_text(download.content)
+    joined = "\n".join(texts)
+    assert "{{" not in joined
+    assert joined.count("Прототип. Синтетические данные.") >= 2
+    assert "Инвестиционный меморандум" in texts
+    assert "400\u00a0000" in joined
+    assert "R-006" in joined
+    assert "одобрить" in texts
+    assert texts.count("нет данных") >= 3

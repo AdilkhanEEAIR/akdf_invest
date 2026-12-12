@@ -5,6 +5,7 @@ from pathlib import Path
 from app.modules.reports.excel import render_excel
 from app.modules.reports.models import ReportKind
 from app.modules.reports.render import Context
+from app.modules.reports.word import render_word
 
 
 @dataclass(frozen=True)
@@ -21,5 +22,11 @@ GENERATORS: dict[ReportKind, Generator] = {
         "xlsx",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         render_excel,
+    ),
+    ReportKind.MEMORANDUM: Generator(
+        "memorandum.docx",
+        "docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        render_word,
     ),
 }
