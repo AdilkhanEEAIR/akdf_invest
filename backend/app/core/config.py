@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     demo_user_password: SecretStr | None = None
     storage_dir: Path = Path("./var/storage")
+    models_dir: Path = Path("./var/models")
     worker_mode: Literal["embedded", "external", "off"] = "embedded"
     job_poll_interval_seconds: float = 2
     job_lock_timeout_seconds: int = 600

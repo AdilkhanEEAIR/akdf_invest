@@ -124,3 +124,16 @@ def test_llm_check_explains_a_missing_key(monkeypatch: pytest.MonkeyPatch) -> No
         1,
         "No provider answered. Check LLM_MODE, the keys in .env and llm.toml\n",
     )
+
+
+def test_train_risk_model_prints_metrics(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("MODELS_DIR", str(tmp_path / "models"))
+    get_settings.cache_clear()
+
+    code, output = run("train-risk-model", "--rows", "1000", "--seed", "42")
+
+    assert code == 0
+    assert output.startswith("risk-v1: ROC-AUC 0.")
+    assert "baseline: ROC-AUC" in output
+    assert output.endswith("risk-v1 is active\n")
+    assert (tmp_path / "models" / "risk-v1.json").exists()

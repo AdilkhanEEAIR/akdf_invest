@@ -15,6 +15,7 @@ from app.demo.documents import write_samples
 from app.modules.ai.public import AllProvidersFailedError, LLMRequest, LLMTask, build_gateway
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.auth.schemas import StaffRole
+from app.modules.scoring.public import MIN_ROC_AUC, train_and_register
 from app.seed import seed
 from app.wiring import connect_modules
 
@@ -116,6 +117,30 @@ def _llm_check(stdout: TextIO) -> int:
     return 0
 
 
+def _train_risk_model(args: argparse.Namespace, stdout: TextIO) -> int:
+    settings = get_settings()
+    database = Database.from_url(settings.database_url)
+    try:
+        with database.session_factory() as session:
+            run = train_and_register(session, settings.models_dir, args.rows, args.seed)
+            version, active = run.model.version, run.model.is_active
+    finally:
+        database.engine.dispose()
+    metrics, baseline = run.result.metrics, run.result.baseline
+    stdout.write(
+        f"{version}: ROC-AUC {metrics.roc_auc:.3f}, PR-AUC {metrics.pr_auc:.3f}, "
+        f"Brier {metrics.brier:.3f}\n"
+        f"baseline: ROC-AUC {baseline.roc_auc:.3f}, PR-AUC {baseline.pr_auc:.3f}, "
+        f"Brier {baseline.brier:.3f}\n"
+        f"card: {run.card_path}\n"
+    )
+    if not active:
+        stdout.write(f"ROC-AUC is below {MIN_ROC_AUC}, the model is not active\n")
+        return 1
+    stdout.write(f"{version} is active\n")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -132,6 +157,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     build_documents.add_argument("--output", default="demo/build")
     commands.add_parser("llm-check", help="send a test request through the llm gateway")
+    training = commands.add_parser("train-risk-model", help="train and activate the risk model")
+    training.add_argument("--rows", type=int, default=5000)
+    training.add_argument("--seed", type=int, default=42)
     return parser
 
 
@@ -147,6 +175,8 @@ def main(
         return _build_demo_documents(args, stdout)
     if args.command == "llm-check":
         return _llm_check(stdout)
+    if args.command == "train-risk-model":
+        return _train_risk_model(args, stdout)
     return 1
 
 
