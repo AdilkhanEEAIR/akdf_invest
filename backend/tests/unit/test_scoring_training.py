@@ -24,7 +24,8 @@ def test_training_registers_an_active_model_with_its_card(
     )
     assert run.result.metrics.roc_auc >= 0.75
     assert run.result.baseline.roc_auc > 0.5
-    assert model.artifact_sha256 == file_sha256(Path(model.artifact_path))
+    assert model.artifact_path == "risk-v1.joblib"
+    assert model.artifact_sha256 == file_sha256(tmp_path / "models" / model.artifact_path)
     assert model.feature_names == list(FEATURE_NAMES)
     assert model.dataset_meta["rows"] == 2000
     assert len(run.result.calibration) <= 10

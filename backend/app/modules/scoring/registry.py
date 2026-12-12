@@ -58,7 +58,7 @@ def train_and_register(session: Session, models_dir: Path, rows: int, seed: int)
         metrics=result.report(),
         feature_names=list(FEATURE_NAMES),
         dataset_meta=dataset_meta,
-        artifact_path=str(artifact),
+        artifact_path=artifact.name,
         artifact_sha256=digest,
         is_active=False,
     )

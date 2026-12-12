@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -22,6 +23,22 @@ class ApplicationFacts(BaseModel):
     investment_term_months: int | None
     projected_annual_revenue: int | None
     payback_months: int | None
+    own_contribution: int | None = None
+    current_annual_revenue: int | None = None
+    projected_annual_net_profit: int | None = None
+    submitted_at: datetime | None = None
+    company_registration_date: date | None = None
+    company_employees_count: int | None = None
+
+
+def _snapshot_date(snapshot: dict[str, object] | None) -> date | None:
+    value = (snapshot or {}).get("registration_date")
+    return date.fromisoformat(value) if isinstance(value, str) else None
+
+
+def _snapshot_int(snapshot: dict[str, object] | None, key: str) -> int | None:
+    value = (snapshot or {}).get(key)
+    return value if isinstance(value, int) else None
 
 
 def application_facts(session: Session, application_id: UUID) -> ApplicationFacts | None:
@@ -43,4 +60,10 @@ def application_facts(session: Session, application_id: UUID) -> ApplicationFact
         investment_term_months=application.investment_term_months,
         projected_annual_revenue=application.projected_annual_revenue,
         payback_months=application.payback_months,
+        own_contribution=application.own_contribution,
+        current_annual_revenue=application.current_annual_revenue,
+        projected_annual_net_profit=application.projected_annual_net_profit,
+        submitted_at=application.submitted_at,
+        company_registration_date=_snapshot_date(application.company_snapshot),
+        company_employees_count=_snapshot_int(application.company_snapshot, "employees_count"),
     )

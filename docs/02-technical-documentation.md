@@ -960,7 +960,7 @@ erDiagram
 | `metrics` | JSON | NOT NULL |
 | `feature_names` | JSON | NOT NULL |
 | `dataset_meta` | JSON | NOT NULL: число строк, зерно, доля положительного класса |
-| `artifact_path` | String(300) | NOT NULL |
+| `artifact_path` | String(300) | NOT NULL, имя файла относительно `MODELS_DIR` |
 | `artifact_sha256` | String(64) | NOT NULL |
 | `is_active` | Boolean | NOT NULL. Активна одна модель |
 
@@ -1741,6 +1741,8 @@ sequenceDiagram
 | `base_value` | `b0`, оценка средней заявки в логитах |
 | `contributions` | Массив `{feature, value, contribution}`, отсортированный по модулю вклада |
 | `band` | `low` при `score < 0.33`, `medium` при `score < 0.66`, иначе `high` |
+
+Расчёт ведёт `scoring/service.py:score_application`. Данные берутся из заявки через `applications.public.application_facts`, дата регистрации и число сотрудников из снимка компании на момент подачи, приоритетные отрасли из активного профиля фонда. Если активной модели нет, расчёт останавливается с кодом `risk.model_missing`, если в заявке не хватает данных для признаков, с кодом `risk.input_missing`. Загруженная модель кэшируется в процессе по пути и контрольной сумме.
 
 Положительный вклад повышает риск, отрицательный снижает. Тест проверяет, что `sigmoid(base_value + сумма вкладов)` совпадает со `score` с точностью до 1e-9. В интерфейсе рядом с оценкой всегда показан текст: оценка получена моделью, обученной на синтетических данных, это подсказка, а не вердикт.
 
