@@ -120,6 +120,7 @@ describe("BoardApplicationView", () => {
     );
 
     expect(await screen.findByText("Рекомендация: Одобрить")).toBeTruthy();
+    expect(screen.getByText("ОсОО «Иссык-Куль Тур» · Аналитик назначен")).toBeTruthy();
     expect(await screen.findByText("45% (предел 49%)")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Обоснование"), {
       target: { value: "Проект соответствует стратегии фонда." },
@@ -138,6 +139,9 @@ describe("BoardApplicationView", () => {
     );
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: "Принять решение" })).toBeNull();
+    });
+    await waitFor(() => {
+      expect(screen.queryByText(/Осталось/)).toBeNull();
     });
   });
 });

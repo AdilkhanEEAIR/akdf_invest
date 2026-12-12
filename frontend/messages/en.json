@@ -168,8 +168,13 @@
     },
     "status-timeline": {
       "title": "Status timeline",
-      "bySystem": "System",
-      "byPerson": "User"
+      "actors": {
+        "system": "System",
+        "applicant": "Applicant",
+        "analyst": "Analyst",
+        "board": "Board member",
+        "admin": "Administrator"
+      }
     },
     "application-pipeline": {
       "columns": {
@@ -244,7 +249,8 @@
           "payback_months": "Payback period, months",
           "exit_strategy": "Exit strategy"
         }
-      }
+      },
+      "assigned": "Analyst assigned"
     },
     "notifications-bell": {
       "label": "Notifications, {count} unread",

@@ -168,8 +168,13 @@
     },
     "status-timeline": {
       "title": "Статустар тасмасы",
-      "bySystem": "Система",
-      "byPerson": "Колдонуучу"
+      "actors": {
+        "system": "Система",
+        "applicant": "Арыз берүүчү",
+        "analyst": "Аналитик",
+        "board": "Башкарма мүчөсү",
+        "admin": "Администратор"
+      }
     },
     "application-pipeline": {
       "columns": {
@@ -244,7 +249,8 @@
           "payback_months": "Өзүн актоо мөөнөтү, ай",
           "exit_strategy": "Чыгуу жолу"
         }
-      }
+      },
+      "assigned": "Аналитик дайындалган"
     },
     "notifications-bell": {
       "label": "Билдирүүлөр, окулбагандар: {count}",

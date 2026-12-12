@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { DeadlineBadge, StatusBadge, type Application } from "@/entities/application";
+import { DeadlineBadge, openStatuses, StatusBadge, type Application } from "@/entities/application";
 import { snapshotText } from "./format";
 
 interface ApplicationCardHeaderProps {
@@ -21,9 +21,12 @@ export function ApplicationCardHeader({
   const t = useTranslations("widgets.application-card");
   const analyst = application.assigned_analyst_id;
   let assignment = t("unassigned");
-  if (analyst) {
+  if (analyst && currentUserId === null) {
+    assignment = t("assigned");
+  } else if (analyst) {
     assignment = analyst === currentUserId ? t("assignedToYou") : t("assignedToOther");
   }
+  const open = openStatuses.includes(application.status);
 
   return (
     <header className="flex flex-col gap-3 rounded-lg border p-4">
@@ -32,7 +35,7 @@ export function ApplicationCardHeader({
           {application.number ?? "—"} · {application.title ?? "—"}
         </h1>
         <StatusBadge status={application.status} />
-        <DeadlineBadge dueAt={application.decision_due_at} now={now} />
+        {open ? <DeadlineBadge dueAt={application.decision_due_at} now={now} /> : null}
       </div>
       <p className="text-sm text-muted-foreground">
         {snapshotText(application.company_snapshot, "legal_name")} · {assignment}

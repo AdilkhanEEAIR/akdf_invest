@@ -168,8 +168,13 @@
     },
     "status-timeline": {
       "title": "Лента статусов",
-      "bySystem": "Система",
-      "byPerson": "Пользователь"
+      "actors": {
+        "system": "Система",
+        "applicant": "Заявитель",
+        "analyst": "Аналитик",
+        "board": "Член правления",
+        "admin": "Администратор"
+      }
     },
     "application-pipeline": {
       "columns": {
@@ -244,7 +249,8 @@
           "payback_months": "Срок окупаемости, месяцев",
           "exit_strategy": "Способ выхода"
         }
-      }
+      },
+      "assigned": "Аналитик назначен"
     },
     "notifications-bell": {
       "label": "Уведомления, непрочитанных: {count}",
