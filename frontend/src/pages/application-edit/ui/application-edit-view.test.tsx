@@ -1,0 +1,94 @@
+import messages from "@messages/ru.json";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, within } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApplicationEditView } from "./application-edit-view";
+
+const fetchMock = vi.fn<typeof fetch>();
+
+function urlOf(input: string | URL | Request): string {
+  return input instanceof Request ? input.url : input.toString();
+}
+
+const application = {
+  id: "a1",
+  number: null,
+  status: "draft",
+  current_step: "documents",
+  version: 6,
+  organization_id: "o1",
+  title: "Проект",
+  sector_id: null,
+  project_region_id: null,
+  description: null,
+  goals: null,
+  new_jobs_count: null,
+  planned_start_date: null,
+  implementation_months: null,
+  prohibited_flags: null,
+  financing_type: null,
+  total_project_cost: null,
+  requested_amount: null,
+  own_contribution: null,
+  other_financing: 0,
+  investment_term_months: null,
+  current_annual_revenue: null,
+  projected_annual_revenue: null,
+  projected_annual_net_profit: null,
+  payback_months: null,
+  exit_strategy: null,
+  exit_strategy_note: null,
+  submitted_at: null,
+  decision_due_at: null,
+  withdrawal_reason: null,
+  created_at: "2026-12-12T09:00:00Z",
+  updated_at: "2026-12-12T10:00:00Z",
+};
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", fetchMock);
+  fetchMock.mockImplementation((input) => {
+    const url = urlOf(input);
+    if (url.endsWith("/fund/conditions")) {
+      return Promise.resolve(
+        Response.json({
+          name: "Default",
+          currency: "USD",
+          decision_deadline_months: 2,
+          parameters: {},
+          required_document_kinds: ["business_plan", "financial_model"],
+          conditions: [],
+        }),
+      );
+    }
+    if (url.endsWith("/documents")) {
+      return Promise.resolve(Response.json({ items: [] }));
+    }
+    return Promise.resolve(Response.json(application));
+  });
+});
+
+afterEach(() => {
+  fetchMock.mockReset();
+  vi.unstubAllGlobals();
+});
+
+describe("ApplicationEditView", () => {
+  it("marks the documents that the fund requires", async () => {
+    render(
+      <NextIntlClientProvider locale="ru" messages={messages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ApplicationEditView applicationId="a1" />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const plan = await screen.findByRole("region", { name: /Бизнес-план/ });
+    expect(await within(plan).findByText("*")).toBeTruthy();
+    const model = screen.getByRole("region", { name: /Финансовая модель/ });
+    expect(within(model).getByText("*")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: /Устав/ })).queryByText("*")).toBeNull();
+    expect(screen.getByText("Шаг 4 из 5")).toBeTruthy();
+  });
+});

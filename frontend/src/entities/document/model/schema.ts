@@ -24,6 +24,10 @@ export const documentSchema = z.object({
 export const documentListSchema = z.object({ items: z.array(documentSchema) });
 
 export type Document = z.infer<typeof documentSchema>;
+
+export function isDocumentKind(value: string): value is (typeof documentKinds)[number] {
+  return documentKinds.some((kind) => kind === value);
+}
 export type DocumentKind = (typeof documentKinds)[number];
 
 export const kindRules: Record<DocumentKind, { accept: string; maxMb: number; maxFiles: number }> =

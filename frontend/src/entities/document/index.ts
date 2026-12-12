@@ -10,6 +10,7 @@ export {
 export {
   documentKinds,
   documentSchema,
+  isDocumentKind,
   kindRules,
   type Document,
   type DocumentKind,

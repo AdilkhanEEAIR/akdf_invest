@@ -11,6 +11,7 @@ export const fundConditionsSchema = z.object({
   currency: z.string(),
   decision_deadline_months: z.number(),
   parameters: z.record(z.string(), z.union([z.array(z.string()), z.number()])),
+  required_document_kinds: z.array(z.string()).default([]),
   conditions: z.array(fundConditionSchema),
 });
 
