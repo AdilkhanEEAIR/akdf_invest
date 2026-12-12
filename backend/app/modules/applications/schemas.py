@@ -1,14 +1,16 @@
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.modules.applications.models import (
     ApplicationStatus,
+    DecisionOutcome,
     ExitStrategy,
     FinancingType,
     InfoRequestStatus,
+    Recommendation,
     WizardStep,
 )
 
@@ -146,4 +148,71 @@ class InfoRequestRead(BaseModel):
     status: InfoRequestStatus
     response_message: str | None
     responded_at: datetime | None
+    created_at: datetime
+
+
+class CommentCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    body: str = Field(min_length=1, max_length=4000)
+
+
+class CommentRead(BaseModel):
+    id: UUID
+    author_id: UUID
+    author_name: str
+    body: str
+    created_at: datetime
+
+
+class ConclusionWrite(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    recommendation: Recommendation
+    summary: str = Field(min_length=50, max_length=5000)
+    strengths: str | None = Field(default=None, max_length=5000)
+    risks: str | None = Field(default=None, max_length=5000)
+    conditions: str | None = Field(default=None, max_length=5000)
+
+    @model_validator(mode="after")
+    def _conditions_for_conditional_approval(self) -> Self:
+        if self.recommendation == Recommendation.APPROVE_WITH_CONDITIONS and not self.conditions:
+            msg = "conditions are required for a conditional approval"
+            raise ValueError(msg)
+        return self
+
+
+class ConclusionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    application_id: UUID
+    author_id: UUID
+    recommendation: Recommendation
+    summary: str
+    strengths: str | None
+    risks: str | None
+    conditions: str | None
+    updated_at: datetime
+
+
+class DecisionCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    outcome: DecisionOutcome
+    rationale: str = Field(max_length=5000)
+    approved_amount: int | None = Field(default=None, gt=0, le=MAX_AMOUNT)
+    approved_share_percent: float | None = Field(default=None, gt=0, le=100)
+    conditions: str | None = Field(default=None, max_length=5000)
+
+
+class DecisionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    application_id: UUID
+    decided_by_id: UUID
+    outcome: DecisionOutcome
+    rationale: str
+    approved_amount: int | None
+    approved_share_percent: float | None
+    conditions: str | None
     created_at: datetime

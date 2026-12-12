@@ -1,0 +1,183 @@
+from uuid import UUID
+
+from sqlalchemy.orm import Session
+
+from app.core import clock
+from app.core.errors import AppError
+from app.modules.applications.info_service import assign_if_free
+from app.modules.applications.models import (
+    Application,
+    ApplicationStatus,
+    Comment,
+    Conclusion,
+    Decision,
+    DecisionOutcome,
+)
+from app.modules.applications.notifications import notify_event
+from app.modules.applications.repository import InfoRequestRepository, ReviewRepository
+from app.modules.applications.schemas import (
+    CommentCreate,
+    CommentRead,
+    ConclusionWrite,
+    DecisionCreate,
+)
+from app.modules.applications.service import actor_of, get_accessible_application
+from app.modules.applications.state_machine import TransitionContext, apply_transition
+from app.modules.rules.public import active_profile, latest_evaluation
+from app.modules.users.public import NotificationType, UserRead, UserRole, get_user
+
+STAFF = frozenset({UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN})
+REVIEW_STATUSES = frozenset({ApplicationStatus.IN_REVIEW, ApplicationStatus.INFO_REQUESTED})
+
+
+def _require(user: UserRead, roles: frozenset[UserRole]) -> None:
+    if user.role not in roles:
+        raise AppError("auth.forbidden", 403)
+
+
+def _staff_application(session: Session, user: UserRead, application_id: UUID) -> Application:
+    _require(user, STAFF)
+    return get_accessible_application(session, user, application_id)
+
+
+def _not_in_review(application: Application, target: ApplicationStatus) -> AppError:
+    return AppError(
+        "application.invalid_transition",
+        409,
+        params={"from_status": application.status, "to_status": target.value},
+    )
+
+
+def _comment_read(session: Session, comment: Comment) -> CommentRead:
+    author = get_user(session, comment.author_id)
+    return CommentRead(
+        id=comment.id,
+        author_id=comment.author_id,
+        author_name=author.full_name if author else "",
+        body=comment.body,
+        created_at=comment.created_at,
+    )
+
+
+def list_comments(session: Session, user: UserRead, application_id: UUID) -> list[CommentRead]:
+    application = _staff_application(session, user, application_id)
+    return [
+        _comment_read(session, item) for item in ReviewRepository(session).comments(application.id)
+    ]
+
+
+def add_comment(
+    session: Session, user: UserRead, application_id: UUID, data: CommentCreate
+) -> CommentRead:
+    _require(user, frozenset({UserRole.ANALYST, UserRole.BOARD}))
+    application = get_accessible_application(session, user, application_id)
+    comment = Comment(application_id=application.id, author_id=user.id, body=data.body)
+    ReviewRepository(session).add(comment)
+    session.commit()
+    return _comment_read(session, comment)
+
+
+def get_conclusion(session: Session, user: UserRead, application_id: UUID) -> Conclusion:
+    application = _staff_application(session, user, application_id)
+    conclusion = ReviewRepository(session).conclusion(application.id)
+    if conclusion is None:
+        raise AppError("resource.not_found", 404)
+    return conclusion
+
+
+def write_conclusion(
+    session: Session, user: UserRead, application_id: UUID, data: ConclusionWrite
+) -> Conclusion:
+    _require(user, frozenset({UserRole.ANALYST}))
+    application = get_accessible_application(session, user, application_id)
+    if application.status not in REVIEW_STATUSES:
+        raise _not_in_review(application, ApplicationStatus.COMMITTEE)
+    repository = ReviewRepository(session)
+    conclusion = repository.conclusion(application.id)
+    if conclusion is None:
+        conclusion = Conclusion(
+            application_id=application.id, author_id=user.id, **data.model_dump()
+        )
+        repository.add(conclusion)
+    else:
+        for name, value in data.model_dump().items():
+            setattr(conclusion, name, value)
+        conclusion.author_id = user.id
+    session.commit()
+    return conclusion
+
+
+def assign(session: Session, user: UserRead, application_id: UUID) -> Application:
+    _require(user, frozenset({UserRole.ANALYST}))
+    application = get_accessible_application(session, user, application_id)
+    if application.status not in REVIEW_STATUSES:
+        raise _not_in_review(application, ApplicationStatus.IN_REVIEW)
+    application.assigned_analyst_id = user.id
+    application.version += 1
+    session.commit()
+    return application
+
+
+def send_to_committee(session: Session, user: UserRead, application_id: UUID) -> Application:
+    application = get_accessible_application(session, user, application_id)
+    context = TransitionContext(
+        has_conclusion=ReviewRepository(session).conclusion(application.id) is not None,
+        has_rule_evaluation=latest_evaluation(session, application.id, "ru") is not None,
+        has_open_info_request=InfoRequestRepository(session).open_for(application.id) is not None,
+    )
+    apply_transition(session, application, "T06", actor_of(user), context)
+    assign_if_free(application, user)
+    application.version += 1
+    notify_event(session, application, NotificationType.SENT_TO_COMMITTEE)
+    session.commit()
+    return application
+
+
+def _terms_valid(session: Session, application: Application, data: DecisionCreate) -> bool:
+    amount, share = data.approved_amount, data.approved_share_percent
+    if amount is None or share is None:
+        return False
+    limit = active_profile(session).config.parameters.get("max_fund_share_percent")
+    within_limit = not isinstance(limit, float | int) or share <= limit
+    total = application.total_project_cost
+    return within_limit and (total is None or amount <= total)
+
+
+def make_decision(
+    session: Session, user: UserRead, application_id: UUID, data: DecisionCreate
+) -> Decision:
+    application = get_accessible_application(session, user, application_id)
+    approved = data.outcome == DecisionOutcome.APPROVED
+    context = TransitionContext(
+        rationale=data.rationale,
+        approved_terms_valid=approved and _terms_valid(session, application, data),
+        comment=data.rationale,
+    )
+    apply_transition(session, application, "T07" if approved else "T08", actor_of(user), context)
+    decision = Decision(
+        application_id=application.id,
+        decided_by_id=user.id,
+        outcome=data.outcome,
+        rationale=data.rationale,
+        approved_amount=data.approved_amount if approved else None,
+        approved_share_percent=data.approved_share_percent if approved else None,
+        conditions=data.conditions,
+    )
+    ReviewRepository(session).add(decision)
+    application.decided_at = clock.utc_now()
+    application.version += 1
+    notify_event(
+        session,
+        application,
+        NotificationType.APPROVED if approved else NotificationType.REJECTED,
+    )
+    session.commit()
+    return decision
+
+
+def get_decision(session: Session, user: UserRead, application_id: UUID) -> Decision:
+    application = get_accessible_application(session, user, application_id)
+    decision = ReviewRepository(session).decision(application.id)
+    if decision is None:
+        raise AppError("resource.not_found", 404)
+    return decision

@@ -141,3 +141,51 @@ class InfoRequest(IdMixin, TimestampMixin, Base):
     response_message: Mapped[str | None] = mapped_column(Text)
     responded_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     responded_at: Mapped[datetime | None]
+
+
+class Recommendation(StrEnum):
+    APPROVE = "approve"
+    APPROVE_WITH_CONDITIONS = "approve_with_conditions"
+    REJECT = "reject"
+
+
+class DecisionOutcome(StrEnum):
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+class Comment(IdMixin, CreatedMixin, Base):
+    __tablename__ = "comments"
+    __table_args__ = (Index("ix_comments_application_created", "application_id", "created_at"),)
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"))
+    author_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    body: Mapped[str] = mapped_column(Text)
+
+
+class Conclusion(IdMixin, TimestampMixin, Base):
+    __tablename__ = "conclusions"
+    __table_args__ = (
+        CheckConstraint(enum_check("recommendation", Recommendation), name="recommendation"),
+    )
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), unique=True)
+    author_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    recommendation: Mapped[str] = mapped_column(String(30))
+    summary: Mapped[str] = mapped_column(Text)
+    strengths: Mapped[str | None] = mapped_column(Text)
+    risks: Mapped[str | None] = mapped_column(Text)
+    conditions: Mapped[str | None] = mapped_column(Text)
+
+
+class Decision(IdMixin, CreatedMixin, Base):
+    __tablename__ = "decisions"
+    __table_args__ = (CheckConstraint(enum_check("outcome", DecisionOutcome), name="outcome"),)
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), unique=True)
+    decided_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    outcome: Mapped[str] = mapped_column(String(10))
+    rationale: Mapped[str] = mapped_column(Text)
+    approved_amount: Mapped[int | None] = mapped_column(BigInteger)
+    approved_share_percent: Mapped[float | None]
+    conditions: Mapped[str | None] = mapped_column(Text)

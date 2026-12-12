@@ -6,6 +6,9 @@ from sqlalchemy.orm import Session
 from app.modules.applications.models import (
     Application,
     ApplicationStatusHistory,
+    Comment,
+    Conclusion,
+    Decision,
     InfoRequest,
     InfoRequestStatus,
 )
@@ -82,3 +85,28 @@ class InfoRequestRepository:
     def get(self, application_id: UUID, request_id: UUID) -> InfoRequest | None:
         request = self.session.get(InfoRequest, request_id)
         return request if request and request.application_id == application_id else None
+
+
+class ReviewRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def add(self, item: Comment | Conclusion | Decision) -> None:
+        self.session.add(item)
+        self.session.flush()
+
+    def comments(self, application_id: UUID) -> list[Comment]:
+        query = (
+            select(Comment)
+            .where(Comment.application_id == application_id)
+            .order_by(Comment.created_at, Comment.id)
+        )
+        return list(self.session.scalars(query))
+
+    def conclusion(self, application_id: UUID) -> Conclusion | None:
+        query = select(Conclusion).where(Conclusion.application_id == application_id)
+        return self.session.scalars(query).first()
+
+    def decision(self, application_id: UUID) -> Decision | None:
+        query = select(Decision).where(Decision.application_id == application_id)
+        return self.session.scalars(query).first()

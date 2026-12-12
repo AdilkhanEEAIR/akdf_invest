@@ -208,7 +208,8 @@
 | ID | Что делается | Области | Сообщение коммита | FR | Как проверить |
 |---|---|---|---|---|---|
 | D06-C1 | Таблицы `info_requests`, `notifications`, запрос, ответ и отмена с переходами T04 и T05, маршруты уведомлений | `BE` `applications`, `users` | `feat(applications): add info requests and notifications` | FR-040, FR-041 | Через `/docs`: запрос переводит заявку в `info_requested`, ответ возвращает в `in_review`. У адресатов есть уведомления |
-| D06-C2 | Таблицы `comments`, `conclusions`, `decisions`, назначение аналитика, доска, фильтры и поиск списка, передача на комитет, решение, права по ролям | `BE` `applications` | `feat(applications): add review, committee and decision api` | FR-050, FR-051, FR-053, FR-054, FR-055, FR-056, FR-062 | Тесты прав: заявитель не видит комментарии, аналитик не может принять решение, член правления видит заявку только с `committee` |
+| D06-C2a | Таблицы `comments`, `conclusions`, `decisions`, назначение аналитика, заключение, передача на комитет, решение, права по ролям | `BE` `applications` | `feat(applications): add review, committee and decision api` | FR-053, FR-054, FR-055, FR-056, FR-062 | Тесты прав: заявитель не видит комментарии, аналитик не может принять решение, член правления видит заявку только с `committee` |
+| D06-C2b | Доска по этапам, фильтры, поиск и сортировка списка, поля списка для аналитика (компания, аналитик, итог проверки) | `BE` `applications`, `organizations`, `rules`, `users` | `feat(applications): add pipeline and list filters` | FR-039, FR-050, FR-051 | Тесты: фильтр по статусу, отрасли, итогу проверки и просрочке, поиск по номеру и компании, колонки доски |
 | D06-C3 | Доска заявок с таймером срока, список с фильтрами, поиском и постраничным выводом | `FE` `analyst-pipeline`, `analyst-applications`, `application-pipeline`, `application-table`, `application-filters` | `feat(analyst-pipeline): add pipeline board and filtered list` | FR-039, FR-050, FR-051 | Заявки стоят в колонках этапов, таймер показывает остаток дней. Фильтр и поиск меняют адрес страницы |
 | D06-C4 | Карточка аналитика: шапка с действиями, вкладки резюме, данные формы, правила, история. Кнопки «Взять в работу» и «Перезапустить проверку» | `FE` `analyst-application`, `application-card`, `application-assign` | `feat(application-card): add analyst card with tabs` | FR-024, FR-052, FR-053 | Вкладка сохраняется в адресе. После «Взять в работу» имя аналитика видно на доске |
 | D06-C5 | Вкладка комментариев, запросы уточнений у аналитика и ответ у заявителя, заключение, передача на комитет, колокольчик уведомлений | `FE` `comment-add`, `info-request`, `conclusion-edit`, `send-to-committee`, `notifications-bell` | `feat(application-card): add comments, requests and conclusion` | FR-040, FR-041, FR-054, FR-055, FR-056 | Аналитик задаёт вопрос, заявитель отвечает из своей карточки. Без заключения передать на комитет нельзя |
@@ -496,7 +497,8 @@
 | D05-C6 | `feat(applicant-overview): add application list` | [ ] |
 | D05-C7 | `feat(applicant-application): add card with status timeline` | [ ] |
 | D06-C1 | `feat(applications): add info requests and notifications` | [ ] |
-| D06-C2 | `feat(applications): add review, committee and decision api` | [ ] |
+| D06-C2a | `feat(applications): add review, committee and decision api` | [ ] |
+| D06-C2b | `feat(applications): add pipeline and list filters` | [ ] |
 | D06-C3 | `feat(analyst-pipeline): add pipeline board and filtered list` | [ ] |
 | D06-C4 | `feat(application-card): add analyst card with tabs` | [ ] |
 | D06-C5 | `feat(application-card): add comments, requests and conclusion` | [ ] |
@@ -573,19 +575,19 @@
 | FR-036 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C7 |
 | FR-037 | D05-C6 |
 | FR-038 | D05-C7 |
-| FR-039 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D06-C3, D09-C7 |
+| FR-039 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D06-C2b, D06-C3, D09-C7 |
 | FR-040 | D06-C1, D06-C5 |
 | FR-041 | D06-C1, D06-C5, D09-C7 |
-| FR-050 | D06-C2, D06-C3 |
-| FR-051 | D06-C2, D06-C3 |
+| FR-050 | D06-C2b, D06-C3 |
+| FR-051 | D06-C2b, D06-C3 |
 | FR-052 | D06-C4 |
-| FR-053 | D06-C2, D06-C4 |
-| FR-054 | D06-C2, D06-C5 |
-| FR-055 | D06-C2, D06-C5 |
-| FR-056 | D06-C2, D06-C5 |
+| FR-053 | D06-C2a, D06-C4 |
+| FR-054 | D06-C2a, D06-C5 |
+| FR-055 | D06-C2a, D06-C5 |
+| FR-056 | D06-C2a, D06-C5 |
 | FR-060 | D06-C6 |
 | FR-061 | D06-C6 |
-| FR-062 | D06-C2, D06-C6 |
+| FR-062 | D06-C2a, D06-C6 |
 | FR-070 | D07-C1, D07-C2 |
 | FR-071 | D07-C1 |
 | FR-072 | D07-C1, D07-C2 |

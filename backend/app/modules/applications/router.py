@@ -8,13 +8,19 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.i18n.translator import Locale, negotiate_locale
 from app.core.pagination import Page, Pagination
-from app.modules.applications import info_service, service
+from app.modules.applications import info_service, review_service, service
 from app.modules.applications.models import ApplicationStatus
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import (
     ApplicationListItem,
     ApplicationRead,
     ApplicationUpdate,
+    CommentCreate,
+    CommentRead,
+    ConclusionRead,
+    ConclusionWrite,
+    DecisionCreate,
+    DecisionRead,
     InfoRequestCreate,
     InfoRequestRead,
     InfoRequestRespond,
@@ -170,3 +176,61 @@ def cancel_info_request(
 ) -> InfoRequestRead:
     request = info_service.cancel_info_request(session, user, application_id, request_id)
     return InfoRequestRead.model_validate(request)
+
+
+class CommentList(BaseModel):
+    items: list[CommentRead]
+
+
+@router.post("/{application_id}/assign")
+def assign_application(
+    application_id: UUID, user: CurrentUser, session: DbSession
+) -> ApplicationRead:
+    return ApplicationRead.model_validate(review_service.assign(session, user, application_id))
+
+
+@router.get("/{application_id}/comments")
+def list_comments(application_id: UUID, user: CurrentUser, session: DbSession) -> CommentList:
+    return CommentList(items=review_service.list_comments(session, user, application_id))
+
+
+@router.post("/{application_id}/comments", status_code=status.HTTP_201_CREATED)
+def add_comment(
+    application_id: UUID, payload: CommentCreate, user: CurrentUser, session: DbSession
+) -> CommentRead:
+    return review_service.add_comment(session, user, application_id, payload)
+
+
+@router.get("/{application_id}/conclusion")
+def read_conclusion(application_id: UUID, user: CurrentUser, session: DbSession) -> ConclusionRead:
+    conclusion = review_service.get_conclusion(session, user, application_id)
+    return ConclusionRead.model_validate(conclusion)
+
+
+@router.put("/{application_id}/conclusion")
+def write_conclusion(
+    application_id: UUID, payload: ConclusionWrite, user: CurrentUser, session: DbSession
+) -> ConclusionRead:
+    conclusion = review_service.write_conclusion(session, user, application_id, payload)
+    return ConclusionRead.model_validate(conclusion)
+
+
+@router.post("/{application_id}/send-to-committee")
+def send_to_committee(
+    application_id: UUID, user: CurrentUser, session: DbSession
+) -> ApplicationRead:
+    application = review_service.send_to_committee(session, user, application_id)
+    return ApplicationRead.model_validate(application)
+
+
+@router.get("/{application_id}/decision")
+def read_decision(application_id: UUID, user: CurrentUser, session: DbSession) -> DecisionRead:
+    return DecisionRead.model_validate(review_service.get_decision(session, user, application_id))
+
+
+@router.post("/{application_id}/decision", status_code=status.HTTP_201_CREATED)
+def make_decision(
+    application_id: UUID, payload: DecisionCreate, user: CurrentUser, session: DbSession
+) -> DecisionRead:
+    decision = review_service.make_decision(session, user, application_id, payload)
+    return DecisionRead.model_validate(decision)
