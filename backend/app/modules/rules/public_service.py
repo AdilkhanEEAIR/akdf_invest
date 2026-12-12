@@ -44,6 +44,7 @@ class FundConditions(BaseModel):
     currency: str
     decision_deadline_months: int
     parameters: dict[str, list[str] | float]
+    required_document_kinds: list[str]
     conditions: list[RulesTextItem]
 
 
@@ -110,6 +111,7 @@ def fund_conditions(session: Session, locale: Locale) -> FundConditions:
         currency=config.currency,
         decision_deadline_months=config.decision_deadline_months,
         parameters=config.parameters,
+        required_document_kinds=list(config.required_document_kinds),
         conditions=getattr(text, locale),
     )
 

@@ -102,3 +102,7 @@ def delete_document(
     document.deleted_at = clock.utc_now()
     session.commit()
     storage.delete(document.storage_key)
+
+
+def attached_kinds(session: Session, application_id: UUID) -> set[str]:
+    return DocumentRepository(session).kinds(application_id)

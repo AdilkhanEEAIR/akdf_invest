@@ -18,6 +18,7 @@ from app.modules.auth import public as auth
 from app.modules.documents import public as documents
 from app.modules.rules import public as rules
 from app.modules.users.router import router as notifications_router
+from app.wiring import connect_modules
 
 API_PREFIX = "/api/v1"
 
@@ -39,6 +40,7 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or get_settings()
+    connect_modules()
     configure_logging(resolved_settings)
     database = Database.from_url(resolved_settings.database_url)
 

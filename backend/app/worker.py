@@ -5,10 +5,12 @@ from app.core.config import get_settings
 from app.core.db import Database
 from app.core.logging import configure_logging
 from app.main import build_registry, build_worker
+from app.wiring import connect_modules
 
 
 def main() -> None:
     settings = get_settings()
+    connect_modules()
     configure_logging(settings)
     database = Database.from_url(settings.database_url)
     worker = build_worker(settings, database, build_registry(settings))

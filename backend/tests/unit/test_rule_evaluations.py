@@ -16,7 +16,7 @@ from tests.factories import make_draft
 def test_active_profile_is_validated(db_session: Session) -> None:
     profile = active_profile(db_session)
 
-    assert profile.version == 1
+    assert profile.version == 2
     assert profile.config.decision_deadline_months == 2
 
 
@@ -47,7 +47,7 @@ def test_stored_evaluation_is_read_in_every_language(db_session: Session) -> Non
         stored = latest_evaluation(db_session, draft.application.id, locale)
         assert stored is not None
         assert stored.overall == "not_eligible"
-        assert stored.fund_profile_version == 1
+        assert stored.fund_profile_version == 2
         explanations[locale] = next(r.explanation for r in stored.results if r.code == "R-002")
     assert explanations["en"].startswith("The fund does not issue loans")
     assert explanations["ky"].startswith("Фонд кредит")

@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 from datetime import date
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from sqlalchemy.orm import Session
 
 from app.modules.applications.models import Application
 from app.modules.applications.repository import ApplicationRepository
+from app.modules.documents.models import Document
+from app.modules.documents.validation import XLSX
 from app.modules.organizations.models import LegalForm, Organization
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.users.models import User, UserRole
@@ -70,3 +72,21 @@ def make_staff(session: Session, role: UserRole) -> User:
     session.add(user)
     session.flush()
     return user
+
+
+def attach_required_documents(session: Session, application_id: UUID, uploader_id: UUID) -> None:
+    for kind, mime_type in (("business_plan", "application/pdf"), ("financial_model", XLSX)):
+        session.add(
+            Document(
+                application_id=application_id,
+                kind=kind,
+                original_filename=f"{kind}.bin",
+                storage_key=uuid4().hex,
+                mime_type=mime_type,
+                size_bytes=10,
+                sha256="0" * 64,
+                uploaded_by_id=uploader_id,
+                text_status="not_applicable",
+            )
+        )
+    session.flush()

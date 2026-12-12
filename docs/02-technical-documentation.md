@@ -515,7 +515,7 @@ export default AnalystPipelinePage;
 
 Маршруты уведомлений (`/notifications`) лежат в `users/router.py` и подключаются в `app/main.py` напрямую, а не через `users/public.py`: `auth` вызывает `users`, и экспорт маршрутов через публичный интерфейс создал бы цикл импорта. Уведомления создаёт модуль `applications` через `users.public.notify` в той же транзакции, что и переход.
 
-Проверка обязательных документов при подаче: модуль `applications` объявляет в `public.py` протокол `AttachedDocumentsProvider`, модуль `documents` регистрирует его реализацию при запуске. Так `applications` не импортирует `documents`.
+Проверка обязательных документов при подаче: модуль `applications` объявляет в `public.py` протокол `AttachedDocumentsProvider`, модуль `documents` даёт реализацию `attached_kinds`. Связь задаёт `app/wiring.py:connect_modules()`, её вызывают `create_app`, исполнитель задач и команда `seed`. Так `applications` не импортирует `documents`. Обязательные виды берутся из `required_document_kinds` активного профиля фонда (миграция 0012: бизнес-план и финансовая модель).
 
 Границы проверяет тест `tests/architecture`: он разбирает импорты и падает, если модуль импортирует из чужого модуля что-либо кроме `public`, или если связь не входит в таблицу.
 

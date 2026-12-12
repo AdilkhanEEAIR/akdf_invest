@@ -41,3 +41,9 @@ class DocumentRepository:
 
     def text(self, document_id: UUID) -> DocumentText | None:
         return self.session.get(DocumentText, document_id)
+
+    def kinds(self, application_id: UUID) -> set[str]:
+        query = select(Document.kind).where(
+            Document.application_id == application_id, Document.deleted_at.is_(None)
+        )
+        return set(self.session.scalars(query))

@@ -75,6 +75,9 @@ def test_deleted_file_is_gone_and_submitted_files_are_locked(
 ) -> None:
     application_id = create(applicant)
     kept = upload(applicant, application_id).json()["id"]
+    upload(
+        applicant, application_id, kind="financial_model", filename="m.xlsx", content=xlsx_bytes()
+    )
     dropped = upload(applicant, application_id, kind="charter").json()["id"]
 
     assert applicant.delete(f"/api/v1/documents/{dropped}", headers=CLIENT).status_code == 204

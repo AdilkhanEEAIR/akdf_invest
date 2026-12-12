@@ -1,8 +1,9 @@
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from tests.api.application_helpers import create, fields
+from tests.api.application_helpers import attach_documents, create, fields
 from tests.api.auth_helpers import CLIENT
+from tests.api.document_helpers import upload, xlsx_bytes
 
 
 def test_applicant_fills_and_submits_an_application(
@@ -14,6 +15,7 @@ def test_applicant_fills_and_submits_an_application(
     )
     assert patched.status_code == 200
     assert patched.json()["version"] == 2
+    attach_documents(applicant, application_id)
 
     submitted = applicant.post(
         f"/api/v1/applications/{application_id}/submit",
@@ -95,6 +97,7 @@ def test_analyst_sees_submitted_applications_and_reruns_the_rules(
     draft_id = create(applicant)
     submitted_id = create(applicant)
     applicant.patch(f"/api/v1/applications/{submitted_id}", json=fields(db_session), headers=CLIENT)
+    attach_documents(applicant, submitted_id)
     applicant.post(
         f"/api/v1/applications/{submitted_id}/submit",
         json={"consent_accepted": True},
@@ -151,3 +154,55 @@ def test_moving_forward_with_an_empty_step_is_refused(applicant: TestClient) -> 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "application.incomplete"
     assert "title" in {detail["field"] for detail in response.json()["error"]["details"]}
+
+
+def test_submission_needs_the_required_documents(
+    applicant: TestClient, db_session: Session
+) -> None:
+    application_id = create(applicant)
+    applicant.patch(
+        f"/api/v1/applications/{application_id}", json=fields(db_session), headers=CLIENT
+    )
+    upload(
+        applicant, application_id, kind="financial_model", filename="m.xlsx", content=xlsx_bytes()
+    )
+
+    response = applicant.post(
+        f"/api/v1/applications/{application_id}/submit",
+        json={"consent_accepted": True},
+        headers=CLIENT,
+    )
+
+    assert response.status_code == 422
+    fields_missing = [detail["field"] for detail in response.json()["error"]["details"]]
+    assert fields_missing == ["documents.business_plan"]
+
+
+def test_leaving_the_documents_step_checks_the_files(
+    applicant: TestClient, db_session: Session
+) -> None:
+    application_id = create(applicant)
+    url = f"/api/v1/applications/{application_id}"
+    applicant.patch(url, json=fields(db_session), headers=CLIENT)
+    version = applicant.get(url).json()["version"]
+
+    refused = applicant.patch(
+        url, json={"version": version, "current_step": "review"}, headers=CLIENT
+    )
+    attach_documents(applicant, application_id)
+    allowed = applicant.patch(
+        url, json={"version": version, "current_step": "review"}, headers=CLIENT
+    )
+
+    assert refused.status_code == 422
+    assert {detail["field"] for detail in refused.json()["error"]["details"]} == {
+        "documents.business_plan",
+        "documents.financial_model",
+    }
+    assert allowed.json()["current_step"] == "review"
+
+
+def test_fund_conditions_name_the_required_documents(client: TestClient) -> None:
+    conditions = client.get("/api/v1/fund/conditions").json()
+
+    assert conditions["required_document_kinds"] == ["business_plan", "financial_model"]

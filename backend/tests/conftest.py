@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.db import Database
 from app.main import create_app
+from app.wiring import connect_modules
 from tests.db import migrate
 
 TEST_SECRET_KEY = "test-secret-key-for-signing-tokens-0123456789"
@@ -54,3 +55,8 @@ def migrated_database(settings: Settings) -> Iterator[Database]:
 def db_session(migrated_database: Database) -> Iterator[Session]:
     with migrated_database.session_factory() as session:
         yield session
+
+
+@pytest.fixture(autouse=True)
+def connected_modules() -> None:
+    connect_modules()

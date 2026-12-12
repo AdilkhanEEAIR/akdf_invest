@@ -15,6 +15,7 @@ from app.demo.documents import write_samples
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.auth.schemas import StaffRole
 from app.seed import seed
+from app.wiring import connect_modules
 
 
 def _read_password(stdin: TextIO, *, from_stdin: bool) -> str | None:
@@ -63,6 +64,7 @@ def _seed(stdout: TextIO) -> int:
     if settings.demo_user_password is None:
         stdout.write("DEMO_USER_PASSWORD is not set\n")
         return 1
+    connect_modules()
     database = Database.from_url(settings.database_url)
     try:
         with database.session_factory() as session:

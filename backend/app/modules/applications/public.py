@@ -1,3 +1,7 @@
+from app.modules.applications.documents_provider import (
+    AttachedDocumentsProvider,
+    set_documents_provider,
+)
 from app.modules.applications.info_service import create_info_request
 from app.modules.applications.models import ApplicationStatus
 from app.modules.applications.review_service import (
@@ -25,6 +29,7 @@ from app.modules.applications.service import (
 __all__ = [
     "ApplicationStatus",
     "ApplicationUpdate",
+    "AttachedDocumentsProvider",
     "ConclusionWrite",
     "DecisionCreate",
     "InfoRequestCreate",
@@ -36,6 +41,7 @@ __all__ = [
     "make_decision",
     "router",
     "send_to_committee",
+    "set_documents_provider",
     "submit",
     "update_draft",
     "withdraw",

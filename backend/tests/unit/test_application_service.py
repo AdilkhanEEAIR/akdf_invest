@@ -13,7 +13,7 @@ from app.modules.applications.schemas import ApplicationUpdate
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.users.models import UserRole
 from app.modules.users.public import UserRead, get_user
-from tests.factories import Draft, make_draft, make_staff
+from tests.factories import Draft, attach_required_documents, make_draft, make_staff
 
 NOW = datetime(2026, 12, 31, 10, 0, tzinfo=UTC)
 
@@ -78,6 +78,7 @@ def complete_fields(db_session: Session, **overrides: object) -> ApplicationUpda
 def filled(db_session: Session, owner: UserRead, draft: Draft, **overrides: object) -> None:
     changes = complete_fields(db_session, version=draft.application.version, **overrides)
     service.update_draft(db_session, owner, draft.application.id, changes)
+    attach_required_documents(db_session, draft.application.id, owner.id)
 
 
 def test_only_applicants_create_drafts(db_session: Session, owner: UserRead) -> None:

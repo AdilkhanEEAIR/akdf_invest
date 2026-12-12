@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.errors import AppError, ErrorDetail
 from app.core.i18n.translator import Locale
+from app.modules.applications.documents_provider import missing_documents
 from app.modules.applications.models import (
     Application,
     ApplicationStatus,
@@ -185,6 +186,12 @@ def update_draft(
     for name, value in values.items():
         setattr(application, name, value)
     problems = _step_problems(application, passed)
+    if WizardStep.DOCUMENTS in passed:
+        required = list(active_profile(session).config.required_document_kinds)
+        problems += [
+            ErrorDetail(field=f"documents.{kind}", code="required", message="required")
+            for kind in missing_documents(session, application.id, required)
+        ]
     if problems:
         session.rollback()
         raise AppError("application.incomplete", 422, details=problems)
@@ -275,7 +282,9 @@ def submit(
     context = TransitionContext(
         missing_fields=facts.missing_fields,
         invalid_fields=facts.invalid_fields,
-        missing_documents=tuple(profile.config.required_document_kinds),
+        missing_documents=tuple(
+            missing_documents(session, application.id, list(profile.config.required_document_kinds))
+        ),
         consent_accepted=consent_accepted,
     )
     apply_transition(session, application, "T01", actor_of(user), context)
