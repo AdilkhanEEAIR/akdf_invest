@@ -117,3 +117,24 @@ def test_latest_rule_evaluation_wins(
     assert latest is not None
     assert latest.overall == "eligible"
     assert latest.created_at == NOW + timedelta(minutes=1)
+
+
+def test_history_keeps_insert_order_when_times_are_equal(
+    db_session: Session, draft: Application, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(clock, "utc_now", lambda: NOW)
+    repository = ApplicationRepository(db_session)
+    codes = ["T01", "T02", "T03", "T04", "T05"]
+    for code in codes:
+        repository.add_history(
+            ApplicationStatusHistory(
+                application_id=draft.id,
+                transition_code=code,
+                to_status="in_review",
+                actor_role="system",
+            )
+        )
+
+    history = repository.history(draft.id)
+    assert [entry.transition_code for entry in history] == codes
+    assert [entry.position for entry in history] == [1, 2, 3, 4, 5]

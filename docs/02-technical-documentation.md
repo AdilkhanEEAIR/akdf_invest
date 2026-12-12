@@ -758,6 +758,7 @@ erDiagram
 | Поле | Тип | Ограничения |
 |---|---|---|
 | `application_id` | Uuid | FK `applications.id`, NOT NULL |
+| `position` | Integer | NOT NULL, порядковый номер записи внутри заявки, уникален в паре с `application_id`. Порядок истории берётся по нему, а не по времени: переходы одного запроса могут получить одинаковое время |
 | `transition_code` | String(5) | NOT NULL, `T01`–`T09` |
 | `from_status` | String(20) | NULL для создания черновика |
 | `to_status` | String(20) | NOT NULL |

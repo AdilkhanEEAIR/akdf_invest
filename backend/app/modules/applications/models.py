@@ -3,7 +3,16 @@ from enum import StrEnum
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import JSON, BigInteger, CheckConstraint, ForeignKey, Index, String, Text
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedMixin, IdMixin, TimestampMixin, enum_check
@@ -96,9 +105,13 @@ class ApplicationStatusHistory(IdMixin, CreatedMixin, Base):
     __tablename__ = "application_status_history"
     __table_args__ = (
         Index("ix_application_status_history_application_created", "application_id", "created_at"),
+        UniqueConstraint(
+            "application_id", "position", name="uq_application_status_history_position"
+        ),
     )
 
     application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"))
+    position: Mapped[int]
     transition_code: Mapped[str] = mapped_column(String(5))
     from_status: Mapped[str | None] = mapped_column(String(20))
     to_status: Mapped[str] = mapped_column(String(20))

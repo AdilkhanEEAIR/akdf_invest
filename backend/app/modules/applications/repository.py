@@ -31,6 +31,12 @@ class ApplicationRepository:
         return (current or 0) + 1
 
     def add_history(self, entry: ApplicationStatusHistory) -> ApplicationStatusHistory:
+        last = self.session.scalar(
+            select(func.max(ApplicationStatusHistory.position)).where(
+                ApplicationStatusHistory.application_id == entry.application_id
+            )
+        )
+        entry.position = (last or 0) + 1
         self.session.add(entry)
         self.session.flush()
         return entry
@@ -39,6 +45,6 @@ class ApplicationRepository:
         query = (
             select(ApplicationStatusHistory)
             .where(ApplicationStatusHistory.application_id == application_id)
-            .order_by(ApplicationStatusHistory.created_at, ApplicationStatusHistory.id)
+            .order_by(ApplicationStatusHistory.position)
         )
         return list(self.session.scalars(query))
