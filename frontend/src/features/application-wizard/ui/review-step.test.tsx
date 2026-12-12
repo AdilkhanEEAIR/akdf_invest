@@ -100,7 +100,7 @@ function serve(submit: Response) {
     if (url.endsWith("/submit")) {
       return Promise.resolve(submit);
     }
-    const key = Object.keys(responses).find((path) => url.endsWith(path));
+    const key = Object.keys(responses).find((path) => url.split("?")[0]?.endsWith(path));
     return Promise.resolve(Response.json(key ? responses[key] : null));
   });
 }

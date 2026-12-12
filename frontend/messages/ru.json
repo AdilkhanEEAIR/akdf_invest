@@ -154,7 +154,8 @@
         "boardQueue": "Очередь на решение",
         "adminUsers": "Пользователи",
         "applicantCompany": "Профиль компании",
-        "analystApplications": "Список заявок"
+        "analystApplications": "Список заявок",
+        "adminReferences": "Справочники"
       }
     },
     "fund-conditions": {
@@ -840,6 +841,47 @@
         "memorandum": "Меморандум",
         "presentation": "Презентация"
       }
+    },
+    "user-manage": {
+      "createTitle": "Новый сотрудник фонда",
+      "email": "Email",
+      "fullName": "Имя и фамилия",
+      "role": "Роль",
+      "password": "Временный пароль, не короче 10 символов",
+      "create": "Создать",
+      "created": "Сотрудник создан",
+      "you": "Это вы",
+      "roleOf": "Роль пользователя {name}",
+      "disable": "Заблокировать",
+      "enable": "Разблокировать",
+      "roles": {
+        "analyst": "Аналитик",
+        "board": "Член правления",
+        "admin": "Администратор"
+      }
+    },
+    "reference-manage": {
+      "save": "Сохранить",
+      "disable": "Отключить",
+      "enable": "Включить",
+      "add": "Добавить",
+      "create": {
+        "sectors": "Новая отрасль",
+        "regions": "Новый регион"
+      },
+      "fields": {
+        "code": "Код (латиница)",
+        "name_ru": "Название на русском",
+        "name_ky": "Название на кыргызском",
+        "name_en": "Название на английском",
+        "latitude": "Широта",
+        "longitude": "Долгота"
+      },
+      "labels": {
+        "name_ru": "Название {code} на русском",
+        "name_ky": "Название {code} на кыргызском",
+        "name_en": "Название {code} на английском"
+      }
     }
   },
   "pages": {
@@ -897,8 +939,29 @@
     },
     "admin-users": {
       "title": "Пользователи",
-      "emptyTitle": "Управление пользователями появится позже",
-      "emptyDescription": "Пока сотрудников фонда создаёт команда create-user на сервере."
+      "search": "Поиск по имени или email",
+      "roleFilter": "Роль",
+      "activeFilter": "Состояние",
+      "anyRole": "Любая роль",
+      "anyState": "Любое состояние",
+      "active": "Активен",
+      "blocked": "Заблокирован",
+      "empty": "Пользователи не найдены",
+      "columns": {
+        "name": "Имя",
+        "email": "Email",
+        "state": "Состояние",
+        "actions": "Действия"
+      },
+      "previous": "Назад",
+      "next": "Вперёд",
+      "page": "Страница {page} из {pages}",
+      "roles": {
+        "applicant": "Заявитель",
+        "analyst": "Аналитик",
+        "board": "Член правления",
+        "admin": "Администратор"
+      }
     },
     "precheck": {
       "title": "Предварительная проверка",
@@ -970,6 +1033,18 @@
     "analyst-reports": {
       "back": "← К карточке заявки",
       "title": "Документы по заявке {number} · {title}"
+    },
+    "admin-references": {
+      "title": "Справочники",
+      "hint": "Отключённое значение не предлагается в новых заявках, но остаётся в старых.",
+      "sections": {
+        "sectors": "Отрасли",
+        "regions": "Регионы"
+      },
+      "columns": {
+        "code": "Код",
+        "actions": "Действия"
+      }
     }
   }
 }

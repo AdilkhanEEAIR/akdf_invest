@@ -12,7 +12,10 @@ const navigation = {
     { href: "/analyst/applications", label: "analystApplications" },
   ],
   board: [{ href: "/board/queue", label: "boardQueue" }],
-  admin: [{ href: "/admin/users", label: "adminUsers" }],
+  admin: [
+    { href: "/admin/users", label: "adminUsers" },
+    { href: "/admin/references", label: "adminReferences" },
+  ],
 } as const satisfies Record<UserRole, readonly { href: string; label: string }[]>;
 
 export function CabinetSidebar({ role }: { role: UserRole }) {

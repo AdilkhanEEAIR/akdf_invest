@@ -83,10 +83,10 @@ function serve(...applicationResponses: Response[]) {
   const queue = [...applicationResponses];
   fetchMock.mockImplementation((input) => {
     const url = urlOf(input);
-    if (url.endsWith("/references/sectors")) {
+    if (url.includes("/references/sectors")) {
       return Promise.resolve(Response.json(references.sectors));
     }
-    if (url.endsWith("/references/regions")) {
+    if (url.includes("/references/regions")) {
       return Promise.resolve(Response.json(references.regions));
     }
     if (url.endsWith("/fund/conditions")) {

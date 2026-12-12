@@ -1,0 +1,98 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { useState, type SyntheticEvent } from "react";
+import { createStaffUser, staffRoles, userKeys, type StaffRole } from "@/entities/user";
+import { Button, FormError, FormField, Input, NativeSelect, useErrorMessage } from "@/shared/ui";
+
+const EMPTY = { email: "", full_name: "", role: "analyst" as StaffRole, password: "" };
+
+function isStaffRole(value: string): value is StaffRole {
+  return staffRoles.some((role) => role === value);
+}
+
+export function CreateUserForm() {
+  const t = useTranslations("features.user-manage");
+  const errorMessage = useErrorMessage();
+  const queryClient = useQueryClient();
+  const [values, setValues] = useState(EMPTY);
+  const create = useMutation({
+    mutationFn: () => createStaffUser(values),
+    onSuccess: () => {
+      setValues(EMPTY);
+      void queryClient.invalidateQueries({ queryKey: userKeys.all });
+    },
+  });
+
+  const submit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    create.mutate();
+  };
+
+  return (
+    <form onSubmit={submit} className="grid gap-3 rounded-lg border p-4 md:grid-cols-2">
+      <h2 className="text-lg font-semibold md:col-span-2">{t("createTitle")}</h2>
+      <FormField id="new-user-email" label={t("email")}>
+        <Input
+          id="new-user-email"
+          type="email"
+          required
+          value={values.email}
+          onChange={(event) => {
+            setValues({ ...values, email: event.target.value });
+          }}
+        />
+      </FormField>
+      <FormField id="new-user-name" label={t("fullName")}>
+        <Input
+          id="new-user-name"
+          required
+          minLength={2}
+          value={values.full_name}
+          onChange={(event) => {
+            setValues({ ...values, full_name: event.target.value });
+          }}
+        />
+      </FormField>
+      <FormField id="new-user-role" label={t("role")}>
+        <NativeSelect
+          id="new-user-role"
+          value={values.role}
+          onChange={(event) => {
+            const role = event.target.value;
+            if (isStaffRole(role)) {
+              setValues({ ...values, role });
+            }
+          }}
+        >
+          {staffRoles.map((role) => (
+            <option key={role} value={role}>
+              {t(`roles.${role}`)}
+            </option>
+          ))}
+        </NativeSelect>
+      </FormField>
+      <FormField id="new-user-password" label={t("password")}>
+        <Input
+          id="new-user-password"
+          type="password"
+          required
+          minLength={10}
+          autoComplete="new-password"
+          value={values.password}
+          onChange={(event) => {
+            setValues({ ...values, password: event.target.value });
+          }}
+        />
+      </FormField>
+      <div className="flex flex-col gap-2 md:col-span-2">
+        <FormError message={create.error ? errorMessage(create.error) : undefined} />
+        {create.isSuccess ? <p role="status">{t("created")}</p> : null}
+        <Button type="submit" className="w-fit" disabled={create.isPending}>
+          {t("create")}
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -73,7 +73,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((input) =>
     Promise.resolve(
-      Response.json(urlOf(input).endsWith("/references/sectors") ? sectors : pipeline),
+      Response.json(urlOf(input).includes("/references/sectors") ? sectors : pipeline),
     ),
   );
 });

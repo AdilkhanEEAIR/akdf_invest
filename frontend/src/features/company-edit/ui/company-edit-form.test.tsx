@@ -45,7 +45,7 @@ function urlOf(input: string | URL | Request): string {
 function respondWith(update: () => Response) {
   fetchMock.mockImplementation((input, init) => {
     const url = urlOf(input);
-    if (url.endsWith("/references/regions")) {
+    if (url.includes("/references/regions")) {
       return Promise.resolve(Response.json(regions));
     }
     return Promise.resolve(init?.method === "PATCH" ? update() : Response.json(organization));

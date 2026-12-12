@@ -118,7 +118,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((input) =>
     Promise.resolve(
-      Response.json(urlOf(input).endsWith("/references/sectors") ? sectors : regions),
+      Response.json(urlOf(input).includes("/references/sectors") ? sectors : regions),
     ),
   );
 });

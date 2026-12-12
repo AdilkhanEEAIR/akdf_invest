@@ -1,0 +1,24 @@
+import { z } from "zod";
+
+export const staffRoles = ["analyst", "board", "admin"] as const;
+
+export const managedUserSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  full_name: z.string(),
+  role: z.enum(["applicant", ...staffRoles]),
+  organization_id: z.string().nullable(),
+  locale: z.string(),
+  is_active: z.boolean(),
+});
+
+export const userPageSchema = z.object({
+  items: z.array(managedUserSchema),
+  page: z.number(),
+  page_size: z.number(),
+  total: z.number(),
+});
+
+export type ManagedUser = z.infer<typeof managedUserSchema>;
+export type StaffRole = (typeof staffRoles)[number];
+export type UserPage = z.infer<typeof userPageSchema>;

@@ -103,7 +103,7 @@ async function fillAndSubmit(overrides: Record<string, string> = {}) {
 function respond(body: unknown, status: number) {
   fetchMock.mockImplementation((input) =>
     Promise.resolve(
-      urlOf(input).endsWith("/references/regions")
+      urlOf(input).includes("/references/regions")
         ? Response.json(regions)
         : Response.json(body, { status }),
     ),

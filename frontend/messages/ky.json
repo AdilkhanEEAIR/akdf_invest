@@ -154,7 +154,8 @@
         "boardQueue": "Чечим кезеги",
         "adminUsers": "Колдонуучулар",
         "applicantCompany": "Компаниянын профили",
-        "analystApplications": "Арыздар тизмеси"
+        "analystApplications": "Арыздар тизмеси",
+        "adminReferences": "Маалымдамалар"
       }
     },
     "fund-conditions": {
@@ -840,6 +841,47 @@
         "memorandum": "Меморандум",
         "presentation": "Презентация"
       }
+    },
+    "user-manage": {
+      "createTitle": "Фонддун жаңы кызматкери",
+      "email": "Email",
+      "fullName": "Аты-жөнү",
+      "role": "Ролу",
+      "password": "Убактылуу сырсөз, 10 белгиден кем эмес",
+      "create": "Түзүү",
+      "created": "Кызматкер түзүлдү",
+      "you": "Бул сиз",
+      "roleOf": "{name} колдонуучусунун ролу",
+      "disable": "Бөгөттөө",
+      "enable": "Бөгөттөн чыгаруу",
+      "roles": {
+        "analyst": "Аналитик",
+        "board": "Башкармалыктын мүчөсү",
+        "admin": "Администратор"
+      }
+    },
+    "reference-manage": {
+      "save": "Сактоо",
+      "disable": "Өчүрүү",
+      "enable": "Күйгүзүү",
+      "add": "Кошуу",
+      "create": {
+        "sectors": "Жаңы тармак",
+        "regions": "Жаңы аймак"
+      },
+      "fields": {
+        "code": "Код (латын тамгалары)",
+        "name_ru": "Орусча аталышы",
+        "name_ky": "Кыргызча аталышы",
+        "name_en": "Англисче аталышы",
+        "latitude": "Кеңдик",
+        "longitude": "Узундук"
+      },
+      "labels": {
+        "name_ru": "{code} орусча аталышы",
+        "name_ky": "{code} кыргызча аталышы",
+        "name_en": "{code} англисче аталышы"
+      }
     }
   },
   "pages": {
@@ -897,8 +939,29 @@
     },
     "admin-users": {
       "title": "Колдонуучулар",
-      "emptyTitle": "Колдонуучуларды башкаруу кийинчерээк пайда болот",
-      "emptyDescription": "Азырынча фонддун кызматкерлерин сервердеги create-user буйругу түзөт."
+      "search": "Аты же email боюнча издөө",
+      "roleFilter": "Ролу",
+      "activeFilter": "Абалы",
+      "anyRole": "Каалаган ролу",
+      "anyState": "Каалаган абалы",
+      "active": "Активдүү",
+      "blocked": "Бөгөттөлгөн",
+      "empty": "Колдонуучулар табылган жок",
+      "columns": {
+        "name": "Аты",
+        "email": "Email",
+        "state": "Абалы",
+        "actions": "Аракеттер"
+      },
+      "previous": "Артка",
+      "next": "Алдыга",
+      "page": "{page}/{pages} барак",
+      "roles": {
+        "applicant": "Арыз ээси",
+        "analyst": "Аналитик",
+        "board": "Башкармалыктын мүчөсү",
+        "admin": "Администратор"
+      }
     },
     "precheck": {
       "title": "Алдын ала текшерүү",
@@ -970,6 +1033,18 @@
     "analyst-reports": {
       "back": "← Өтүнмөнүн карточкасына",
       "title": "Өтүнмө боюнча документтер {number} · {title}"
+    },
+    "admin-references": {
+      "title": "Маалымдамалар",
+      "hint": "Өчүрүлгөн маани жаңы өтүнмөлөрдө сунушталбайт, бирок эскилеринде калат.",
+      "sections": {
+        "sectors": "Тармактар",
+        "regions": "Аймактар"
+      },
+      "columns": {
+        "code": "Код",
+        "actions": "Аракеттер"
+      }
     }
   }
 }

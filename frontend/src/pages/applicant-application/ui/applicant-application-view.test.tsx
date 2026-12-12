@@ -120,7 +120,7 @@ function serve(current: Record<string, unknown>, withdrawn?: Record<string, unkn
           : Response.json(evaluation),
       );
     }
-    if (url.endsWith("/references/sectors")) {
+    if (url.includes("/references/sectors")) {
       return Promise.resolve(Response.json(sectors));
     }
     return Promise.resolve(Response.json(current));

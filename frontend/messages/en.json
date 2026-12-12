@@ -154,7 +154,8 @@
         "boardQueue": "Decision queue",
         "adminUsers": "Users",
         "applicantCompany": "Company profile",
-        "analystApplications": "Application list"
+        "analystApplications": "Application list",
+        "adminReferences": "References"
       }
     },
     "fund-conditions": {
@@ -840,6 +841,47 @@
         "memorandum": "Memorandum",
         "presentation": "Presentation"
       }
+    },
+    "user-manage": {
+      "createTitle": "New fund staff member",
+      "email": "Email",
+      "fullName": "Full name",
+      "role": "Role",
+      "password": "Temporary password, at least 10 characters",
+      "create": "Create",
+      "created": "Staff member created",
+      "you": "This is you",
+      "roleOf": "Role of {name}",
+      "disable": "Block",
+      "enable": "Unblock",
+      "roles": {
+        "analyst": "Analyst",
+        "board": "Board member",
+        "admin": "Administrator"
+      }
+    },
+    "reference-manage": {
+      "save": "Save",
+      "disable": "Disable",
+      "enable": "Enable",
+      "add": "Add",
+      "create": {
+        "sectors": "New sector",
+        "regions": "New region"
+      },
+      "fields": {
+        "code": "Code (Latin letters)",
+        "name_ru": "Name in Russian",
+        "name_ky": "Name in Kyrgyz",
+        "name_en": "Name in English",
+        "latitude": "Latitude",
+        "longitude": "Longitude"
+      },
+      "labels": {
+        "name_ru": "Name of {code} in Russian",
+        "name_ky": "Name of {code} in Kyrgyz",
+        "name_en": "Name of {code} in English"
+      }
     }
   },
   "pages": {
@@ -897,8 +939,29 @@
     },
     "admin-users": {
       "title": "Users",
-      "emptyTitle": "User management comes later",
-      "emptyDescription": "For now fund staff are created with the create-user command on the server."
+      "search": "Search by name or email",
+      "roleFilter": "Role",
+      "activeFilter": "State",
+      "anyRole": "Any role",
+      "anyState": "Any state",
+      "active": "Active",
+      "blocked": "Blocked",
+      "empty": "No users found",
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "state": "State",
+        "actions": "Actions"
+      },
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}",
+      "roles": {
+        "applicant": "Applicant",
+        "analyst": "Analyst",
+        "board": "Board member",
+        "admin": "Administrator"
+      }
     },
     "precheck": {
       "title": "Preliminary check",
@@ -970,6 +1033,18 @@
     "analyst-reports": {
       "back": "← Back to the application",
       "title": "Documents for {number} · {title}"
+    },
+    "admin-references": {
+      "title": "References",
+      "hint": "A disabled value is not offered in new applications but stays in old ones.",
+      "sections": {
+        "sectors": "Sectors",
+        "regions": "Regions"
+      },
+      "columns": {
+        "code": "Code",
+        "actions": "Actions"
+      }
     }
   }
 }
