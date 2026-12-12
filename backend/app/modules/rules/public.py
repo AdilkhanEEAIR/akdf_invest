@@ -32,7 +32,7 @@ from app.modules.rules.models import FundProfile, Region, Sector
 from app.modules.rules.public_service import RegionItem, SectorItem
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.rules.router import router
-from app.modules.rules.schemas import FundProfileConfig, RulesText
+from app.modules.rules.schemas import FundProfileConfig, RulesText, RulesTextItem
 
 
 @dataclass(frozen=True)
@@ -91,6 +91,14 @@ def region_name(session: Session, region_id: UUID | None, locale: str) -> str | 
     return _localized(session.get(Region, region_id) if region_id else None, locale)
 
 
+def active_profile_texts(session: Session, locale: str) -> list[RulesTextItem]:
+    profile = ReferenceRepository(session).active_profile()
+    if profile is None:
+        return []
+    texts = RulesText.model_validate(profile.rules_text)
+    return {"ky": texts.ky, "en": texts.en}.get(locale, texts.ru)
+
+
 def prohibited_activity_codes(session: Session) -> list[str]:
     value = active_profile(session).config.parameters.get("prohibited_activity_codes", [])
     return [str(code) for code in value] if isinstance(value, list) else []
@@ -119,12 +127,14 @@ __all__ = [
     "RuleInput",
     "RuleResult",
     "RulesText",
+    "RulesTextItem",
     "SectorCreate",
     "SectorEntry",
     "SectorItem",
     "SectorUpdate",
     "StoredEvaluation",
     "active_profile",
+    "active_profile_texts",
     "applications_with_overall",
     "create_region",
     "create_sector",

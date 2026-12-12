@@ -43,5 +43,6 @@
   "errors.risk.model_missing": "Модель риска ещё не обучена. Выполните команду train-risk-model",
   "errors.risk.input_missing": "В заявке не хватает данных для оценки риска",
   "errors.risk.model_integrity": "Файл модели риска не прошёл проверку контрольной суммы",
-  "errors.report.not_ready": "Файл ещё не готов"
+  "errors.report.not_ready": "Файл ещё не готов",
+  "errors.ai.unavailable": "Помощник временно недоступен. Откройте страницу условий фонда или повторите позже"
 }

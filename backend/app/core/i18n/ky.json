@@ -43,5 +43,6 @@
   "errors.risk.model_missing": "Тобокелдик модели али үйрөтүлгөн жок. train-risk-model буйругун аткарыңыз",
   "errors.risk.input_missing": "Тобокелдикти баалоо үчүн өтүнмөдө маалымат жетишсиз",
   "errors.risk.model_integrity": "Тобокелдик моделинин файлы текшерүү суммасынан өткөн жок",
-  "errors.report.not_ready": "Файл али даяр эмес"
+  "errors.report.not_ready": "Файл али даяр эмес",
+  "errors.ai.unavailable": "Жардамчы убактылуу жеткиликсиз. Фонддун шарттары барагын ачыңыз же кийинчерээк кайталаңыз"
 }

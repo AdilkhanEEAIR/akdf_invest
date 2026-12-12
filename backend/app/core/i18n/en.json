@@ -43,5 +43,6 @@
   "errors.risk.model_missing": "The risk model is not trained yet. Run the train-risk-model command",
   "errors.risk.input_missing": "The application lacks data for the risk score",
   "errors.risk.model_integrity": "The risk model file failed the checksum check",
-  "errors.report.not_ready": "The file is not ready yet"
+  "errors.report.not_ready": "The file is not ready yet",
+  "errors.ai.unavailable": "The assistant is temporarily unavailable. Open the fund conditions page or try again later"
 }
