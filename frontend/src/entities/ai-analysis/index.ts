@@ -2,8 +2,10 @@ export {
   AI_ANALYSIS_REFRESH_MS,
   aiAnalysisKeys,
   fetchAnalyses,
+  fetchComparison,
   runAnalysis,
   useAnalyses,
+  useComparison,
 } from "./api/ai-analysis-api";
 export {
   analysisKinds,
@@ -19,6 +21,7 @@ export {
   type ClassificationResult,
   type ComparisonResult,
   type ComparisonRow,
+  type ComparisonView,
   type ExtractionResult,
   type Indicator,
   type IndicatorValue,

@@ -14,7 +14,7 @@ import { ConclusionEditor } from "@/features/conclusion-edit";
 import { AnalystInfoRequest } from "@/features/info-request";
 import { RerunRulesButton } from "@/features/rule-evaluation-rerun";
 import { SendToCommitteeButton } from "@/features/send-to-committee";
-import { usePathname, useRouter } from "@/shared/i18n";
+import { Link, usePathname, useRouter } from "@/shared/i18n";
 import { EmptyState, ErrorState, LoadingState, TabPanel, Tabs } from "@/shared/ui";
 import {
   ApplicationCardHeader,
@@ -25,7 +25,7 @@ import { AiAnalysisPanel } from "@/widgets/ai-analysis-panel";
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
 
-const analystTabs = ["summary", "ai", "form", "documents", "rules", "comments", "history"] as const;
+const analystTabs = ["summary", "form", "documents", "ai", "rules", "comments", "history"] as const;
 type AnalystTab = (typeof analystTabs)[number];
 
 function isAnalystTab(value: string | null | undefined): value is AnalystTab {
@@ -69,7 +69,20 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
         <ConclusionEditor application={data} />
       </div>
     ),
-    ai: <AiAnalysisPanel applicationId={data.id} canRun />,
+    ai: (
+      <AiAnalysisPanel
+        applicationId={data.id}
+        canRun
+        comparisonLink={() => (
+          <Link
+            href={`/analyst/applications/${data.id}/compare`}
+            className="text-primary font-medium underline-offset-4 hover:underline"
+          >
+            {t("openComparison")}
+          </Link>
+        )}
+      />
+    ),
     form: <ApplicationFormData application={data} />,
     documents:
       documents.data && documents.data.length > 0 ? (

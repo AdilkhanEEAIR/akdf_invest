@@ -89,6 +89,14 @@ export const analysisSchema = z.object({
 });
 
 export const analysisListSchema = z.object({ items: z.array(analysisSchema) });
+
+export const comparisonViewSchema = z.object({
+  status: z.enum(["not_started", ...analysisStatuses]),
+  rows: comparisonResultSchema.shape.rows,
+  tolerance_percent: z.number().nullable(),
+  explanations_available: z.boolean().nullable(),
+  error_code: z.string().nullable(),
+});
 export const runStartedSchema = z.object({ job_ids: z.array(z.string()) });
 
 export type AnalysisKind = (typeof analysisKinds)[number];
@@ -101,6 +109,7 @@ export type ClassificationResult = z.infer<typeof classificationResultSchema>;
 export type ComparisonResult = z.infer<typeof comparisonResultSchema>;
 export type ComparisonRow = ComparisonResult["rows"][number];
 export type SummaryResult = z.infer<typeof summaryResultSchema>;
+export type ComparisonView = z.infer<typeof comparisonViewSchema>;
 
 export interface AnalysisSet {
   extraction?: Analysis;

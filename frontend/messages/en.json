@@ -369,6 +369,37 @@
         "mismatches": "Discrepancies with the form: {count}",
         "noMismatches": "No discrepancies with the form"
       }
+    },
+    "comparison-table": {
+      "caption": "Values from the application form and from the business plan",
+      "columns": {
+        "field": "Indicator",
+        "form": "In the form",
+        "document": "In the documents",
+        "status": "Status",
+        "explanation": "Explanation",
+        "quote": "Quote"
+      },
+      "statuses": {
+        "match": "Matches",
+        "mismatch": "Differs",
+        "missing_in_document": "Not in the document",
+        "not_comparable": "Not compared"
+      },
+      "deviation": "Deviation {value}%",
+      "explanationUnavailable": "Explanation unavailable",
+      "page": "(p. {page})",
+      "quoteNotFound": "The quote is not confirmed, check it manually",
+      "fields": {
+        "requested_amount": "Requested amount",
+        "total_project_cost": "Total project cost",
+        "sector": "Sector",
+        "new_jobs_count": "New jobs",
+        "implementation_months": "Implementation, months",
+        "investment_term_months": "Investment term, months",
+        "projected_annual_revenue": "Projected annual revenue",
+        "payback_months": "Payback, months"
+      }
     }
   },
   "features": {
@@ -853,11 +884,22 @@
       },
       "noEvaluation": "The rule check has not run yet",
       "noComments": "No comments yet",
-      "noDocuments": "No documents uploaded"
+      "noDocuments": "No documents uploaded",
+      "openComparison": "Open comparison"
     },
     "board-application": {
       "conclusion": "Analyst conclusion",
       "noConclusion": "No conclusion"
+    },
+    "analyst-comparison": {
+      "back": "← Back to the application",
+      "title": "Form versus documents {number}",
+      "disclaimer": "Code compares the numbers, AI writes the explanations of discrepancies. The result must be checked by an analyst.",
+      "inProgress": "The comparison is running, the table updates automatically…",
+      "failed": "The comparison failed.",
+      "noData": "Nothing to compare yet: the business plan text and the indicator extraction are needed.",
+      "summary": "Discrepancies: {count}. Tolerance {tolerance}%.",
+      "noMismatches": "No discrepancies. Tolerance {tolerance}%."
     }
   }
 }

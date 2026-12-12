@@ -369,6 +369,37 @@
         "mismatches": "Расхождений с формой: {count}",
         "noMismatches": "Расхождений с формой не найдено"
       }
+    },
+    "comparison-table": {
+      "caption": "Значения из формы заявки и из бизнес-плана",
+      "columns": {
+        "field": "Показатель",
+        "form": "В форме",
+        "document": "В документах",
+        "status": "Статус",
+        "explanation": "Объяснение",
+        "quote": "Цитата"
+      },
+      "statuses": {
+        "match": "Совпадает",
+        "mismatch": "Расходится",
+        "missing_in_document": "Нет в документе",
+        "not_comparable": "Не сравнивается"
+      },
+      "deviation": "Отклонение {value}%",
+      "explanationUnavailable": "Объяснение недоступно",
+      "page": "(стр. {page})",
+      "quoteNotFound": "Цитата не подтверждена, проверьте вручную",
+      "fields": {
+        "requested_amount": "Запрашиваемая сумма",
+        "total_project_cost": "Общая стоимость проекта",
+        "sector": "Отрасль",
+        "new_jobs_count": "Новые рабочие места",
+        "implementation_months": "Срок реализации, мес.",
+        "investment_term_months": "Срок инвестиций, мес.",
+        "projected_annual_revenue": "Прогноз годовой выручки",
+        "payback_months": "Окупаемость, мес."
+      }
     }
   },
   "features": {
@@ -853,11 +884,22 @@
       },
       "noEvaluation": "Проверка по правилам ещё не выполнялась",
       "noComments": "Комментариев пока нет",
-      "noDocuments": "Документы не загружены"
+      "noDocuments": "Документы не загружены",
+      "openComparison": "Открыть сравнение"
     },
     "board-application": {
       "conclusion": "Заключение аналитика",
       "noConclusion": "Заключения нет"
+    },
+    "analyst-comparison": {
+      "back": "← К карточке заявки",
+      "title": "Сравнение формы и документов {number}",
+      "disclaimer": "Числа сравнивает код, объяснения расхождений пишет ИИ. Результат требует проверки аналитиком.",
+      "inProgress": "Сверка выполняется, таблица обновится автоматически…",
+      "failed": "Сверка завершилась с ошибкой.",
+      "noData": "Сравнивать пока нечего: нужен извлечённый текст бизнес-плана и готовое извлечение показателей.",
+      "summary": "Расхождений: {count}. Допуск {tolerance}%.",
+      "noMismatches": "Расхождений нет. Допуск {tolerance}%."
     }
   }
 }
