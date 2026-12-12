@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -36,14 +36,17 @@ class RegionList(BaseModel):
     items: list[RegionItem]
 
 
+IncludeInactive = Annotated[bool, Query()]
+
+
 @router.get("/references/sectors")
-def list_sectors(session: DbSession) -> SectorList:
-    return SectorList(items=public_service.sectors(session))
+def list_sectors(session: DbSession, *, include_inactive: IncludeInactive = False) -> SectorList:
+    return SectorList(items=public_service.sectors(session, include_inactive=include_inactive))
 
 
 @router.get("/references/regions")
-def list_regions(session: DbSession) -> RegionList:
-    return RegionList(items=public_service.regions(session))
+def list_regions(session: DbSession, *, include_inactive: IncludeInactive = False) -> RegionList:
+    return RegionList(items=public_service.regions(session, include_inactive=include_inactive))
 
 
 @router.get("/fund/conditions")

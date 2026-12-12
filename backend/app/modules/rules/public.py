@@ -3,6 +3,20 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.modules.rules.admin_service import (
+    FundProfileRead,
+    FundProfileWrite,
+    RegionCreate,
+    RegionUpdate,
+    SectorCreate,
+    SectorUpdate,
+    create_region,
+    create_sector,
+    read_profile,
+    save_profile,
+    update_region,
+    update_sector,
+)
 from app.modules.rules.engine import EvaluationResult, Overall, RuleInput, RuleResult, evaluate
 from app.modules.rules.evaluation_service import (
     ActiveProfile,
@@ -15,6 +29,7 @@ from app.modules.rules.evaluation_service import (
     store_evaluation,
 )
 from app.modules.rules.models import FundProfile, Region, Sector
+from app.modules.rules.public_service import RegionItem, SectorItem
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.rules.router import router
 from app.modules.rules.schemas import FundProfileConfig, RulesText
@@ -93,16 +108,26 @@ __all__ = [
     "ActiveProfile",
     "EvaluationResult",
     "FundProfileConfig",
+    "FundProfileRead",
+    "FundProfileWrite",
     "Overall",
     "ProfileInfo",
     "ReferenceIds",
+    "RegionCreate",
+    "RegionItem",
+    "RegionUpdate",
     "RuleInput",
     "RuleResult",
     "RulesText",
+    "SectorCreate",
     "SectorEntry",
+    "SectorItem",
+    "SectorUpdate",
     "StoredEvaluation",
     "active_profile",
     "applications_with_overall",
+    "create_region",
+    "create_sector",
     "evaluate",
     "is_active_region",
     "is_active_sector",
@@ -110,11 +135,15 @@ __all__ = [
     "latest_overall",
     "profile_info",
     "prohibited_activity_codes",
+    "read_profile",
     "reference_ids",
     "region_name",
     "router",
+    "save_profile",
     "sector_catalog",
     "sector_code",
     "sector_name",
     "store_evaluation",
+    "update_region",
+    "update_sector",
 ]

@@ -1,3 +1,4 @@
+from app.modules.users.admin_service import UserChange, UserFilters, change_user, list_users
 from app.modules.users.models import NotificationType, UserLocale, UserRole
 from app.modules.users.notification_service import (
     notify,
@@ -22,16 +23,20 @@ __all__ = [
     "NewUser",
     "NotificationType",
     "ProfileUpdate",
+    "UserChange",
     "UserCredentials",
+    "UserFilters",
     "UserLocale",
     "UserRead",
     "UserRole",
+    "change_user",
     "create_user",
     "email_taken",
     "full_names",
     "get_credentials",
     "get_credentials_by_id",
     "get_user",
+    "list_users",
     "notify",
     "organization_user_ids",
     "record_login",

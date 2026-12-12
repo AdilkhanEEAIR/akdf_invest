@@ -60,7 +60,7 @@ class PrecheckRequest(BaseModel):
     has_prohibited_activity: bool
 
 
-def sectors(session: Session) -> list[SectorItem]:
+def sectors(session: Session, *, include_inactive: bool = False) -> list[SectorItem]:
     priority = active_profile(session).config.parameters.get("priority_sector_codes", [])
     priority_codes = set(priority) if isinstance(priority, list) else set()
     return [
@@ -73,11 +73,11 @@ def sectors(session: Session) -> list[SectorItem]:
             is_active=sector.is_active,
             is_priority=sector.code in priority_codes,
         )
-        for sector in ReferenceRepository(session).sectors()
+        for sector in ReferenceRepository(session).sectors(include_inactive=include_inactive)
     ]
 
 
-def regions(session: Session) -> list[RegionItem]:
+def regions(session: Session, *, include_inactive: bool = False) -> list[RegionItem]:
     return [
         RegionItem.model_validate(
             {
@@ -91,7 +91,7 @@ def regions(session: Session) -> list[RegionItem]:
                 "is_active": region.is_active,
             }
         )
-        for region in ReferenceRepository(session).regions()
+        for region in ReferenceRepository(session).regions(include_inactive=include_inactive)
     ]
 
 

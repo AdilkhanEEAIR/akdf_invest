@@ -199,3 +199,7 @@ class AuthService:
             refresh_token=raw_token,
             refresh_expires_at=expires_at,
         )
+
+
+def revoke_user_sessions(session: Session, user_id: UUID) -> int:
+    return RefreshTokenRepository(session).revoke_all_for_user(user_id, clock.utc_now())

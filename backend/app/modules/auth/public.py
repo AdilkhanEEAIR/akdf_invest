@@ -2,7 +2,7 @@ from app.modules.auth.account_router import router as account_router
 from app.modules.auth.deps import CurrentUser, get_current_user, require_roles, verify_csrf
 from app.modules.auth.router import router
 from app.modules.auth.schemas import AuthSession, RegistrationRequest, StaffUserCreate
-from app.modules.auth.service import AuthService
+from app.modules.auth.service import AuthService, revoke_user_sessions
 
 __all__ = [
     "AuthService",
@@ -13,6 +13,7 @@ __all__ = [
     "account_router",
     "get_current_user",
     "require_roles",
+    "revoke_user_sessions",
     "router",
     "verify_csrf",
 ]

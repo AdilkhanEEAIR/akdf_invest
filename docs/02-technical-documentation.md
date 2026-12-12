@@ -499,7 +499,7 @@ export default AnalystPipelinePage;
 | `portfolio` | `applications`, `rules`, `audit` |
 | `assistant` | `ai`, `rules` |
 | `audit` | никого |
-| `admin` | `users`, `rules`, `ai`, `audit` |
+| `admin` | `users`, `rules`, `ai`, `audit`, `auth` (создание сотрудника и отзыв сессий при блокировке) |
 
 Циклов нет. Связи в обратную сторону идут через события ядра (`core/events.py`), которые вызываются синхронно внутри той же транзакции:
 
@@ -1177,10 +1177,10 @@ erDiagram
 |---|---|---|---|---|---|
 | GET | `/admin/users` | admin | `q`, `role`, `is_active`, `page`, `page_size` | список `User` | |
 | POST | `/admin/users` | admin | `{email, full_name, role, password}`, роль не `applicant` | 201 `User` | `resource.conflict` |
-| PATCH | `/admin/users/{id}` | admin | `{role?, is_active?, full_name?}` | `User` | `auth.forbidden` при изменении себя |
+| PATCH | `/admin/users/{id}` | admin | `{role?, is_active?, full_name?}` | `User`. Блокировка отзывает все сессии пользователя. Роль заявителя нельзя выдать сотруднику и наоборот | `auth.forbidden` при изменении себя, `validation.failed` |
 | POST | `/admin/users/{id}/reset-link` | admin | | `{reset_url, expires_at}` | `resource.not_found` |
 | GET | `/admin/fund-profile` | admin | | `FundProfile` целиком | |
-| PUT | `/admin/fund-profile` | admin | `{version, name, config, rules_text}` | `FundProfile` с новой версией | `resource.conflict` при устаревшей версии |
+| PUT | `/admin/fund-profile` | admin | `{version, name, config, rules_text}` | `FundProfile` с новой версией | `resource.conflict` при устаревшей версии, `validation.failed` при ошибке схемы профиля или неизвестном коде отрасли в `priority_sector_codes` |
 | POST | `/admin/references/sectors` | admin | `{code, name_ru, name_ky, name_en}` | 201 | `resource.conflict` |
 | PATCH | `/admin/references/sectors/{id}` | admin | `{name_*?, is_active?}` | 200 | |
 | POST | `/admin/references/regions` | admin | `{code, name_*, latitude, longitude}` | 201 | `resource.conflict` |
@@ -1188,6 +1188,8 @@ erDiagram
 | GET | `/admin/ai/providers` | admin | | `{mode, items: [{provider, model, enabled, has_key, limits, usage, cooldown_until, last_error}]}` | |
 | GET | `/admin/ai/calls` | admin | `provider`, `task`, `outcome`, `date_from`, `date_to`, `page`, `page_size` | список `LlmCall` | |
 | GET | `/admin/audit` | admin | `actor_id`, `action`, `entity_type`, `entity_id`, `date_from`, `date_to`, `page`, `page_size` | список `AuditEntry` | |
+
+Публичные `GET /references/sectors` и `GET /references/regions` принимают `include_inactive=true`: так интерфейс показывает название отключённого значения в старых заявках, а мастер по умолчанию получает только активные. Поиск `q` в списке пользователей сравнивает текст без учёта регистра в Python, потому что `lower()` в SQLite не меняет регистр кириллицы.
 
 ## 8. Конечный автомат заявки
 
