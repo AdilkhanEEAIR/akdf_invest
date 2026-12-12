@@ -4,6 +4,7 @@ from app.modules.users.schemas import NewUser, ProfileUpdate, UserCredentials, U
 from app.modules.users.service import (
     create_user,
     email_taken,
+    full_names,
     get_credentials,
     get_credentials_by_id,
     get_user,
@@ -22,6 +23,7 @@ __all__ = [
     "UserRole",
     "create_user",
     "email_taken",
+    "full_names",
     "get_credentials",
     "get_credentials_by_id",
     "get_user",

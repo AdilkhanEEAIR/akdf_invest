@@ -23,3 +23,14 @@ class OrganizationRepository:
 
     def inn_exists(self, inn: str) -> bool:
         return bool(self.session.scalar(select(exists().where(Organization.inn == inn))))
+
+    def ids_matching(self, text: str) -> list[UUID]:
+        needle = text.casefold()
+        rows = self.session.execute(
+            select(Organization.id, Organization.legal_name, Organization.inn)
+        )
+        return [
+            organization_id
+            for organization_id, legal_name, inn in rows
+            if needle in legal_name.casefold() or inn == text
+        ]

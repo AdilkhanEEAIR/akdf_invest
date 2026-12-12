@@ -25,3 +25,9 @@ class UserRepository:
     def email_exists(self, email: str) -> bool:
         query = select(exists().where(User.email == normalize_email(email)))
         return bool(self.session.scalar(query))
+
+    def full_names(self, user_ids: set[UUID]) -> dict[UUID, str]:
+        if not user_ids:
+            return {}
+        query = select(User.id, User.full_name).where(User.id.in_(user_ids))
+        return dict(self.session.execute(query).all())

@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from datetime import datetime
 from uuid import UUID
 
@@ -56,3 +57,7 @@ def set_password_hash(session: Session, user_id: UUID, password_hash: str) -> No
         raise AppError("resource.not_found", 404)
     user.password_hash = password_hash
     session.flush()
+
+
+def full_names(session: Session, user_ids: Iterable[UUID]) -> dict[UUID, str]:
+    return UserRepository(session).full_names(set(user_ids))

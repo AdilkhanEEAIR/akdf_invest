@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from uuid import UUID
 
 from sqlalchemy import select
@@ -23,3 +24,11 @@ class RuleEvaluationRepository:
             .limit(1)
         )
         return self.session.scalars(query).first()
+
+    def latest_overall(self, application_ids: Collection[UUID] | None = None) -> dict[UUID, str]:
+        query = select(RuleEvaluation.application_id, RuleEvaluation.overall).order_by(
+            RuleEvaluation.created_at, RuleEvaluation.id
+        )
+        if application_ids is not None:
+            query = query.where(RuleEvaluation.application_id.in_(application_ids))
+        return dict(self.session.execute(query).all())

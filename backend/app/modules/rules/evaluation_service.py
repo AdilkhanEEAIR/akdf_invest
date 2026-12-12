@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from datetime import datetime
 from typing import Any, get_args
 from uuid import UUID
@@ -100,3 +101,14 @@ def sector_code(session: Session, sector_id: UUID | None) -> str | None:
         return None
     sector = ReferenceRepository(session).active_sector(sector_id)
     return sector.code if sector else None
+
+
+def latest_overall(session: Session, application_ids: Collection[UUID]) -> dict[UUID, str]:
+    if not application_ids:
+        return {}
+    return RuleEvaluationRepository(session).latest_overall(application_ids)
+
+
+def applications_with_overall(session: Session, overall: Overall) -> set[UUID]:
+    latest = RuleEvaluationRepository(session).latest_overall()
+    return {application_id for application_id, value in latest.items() if value == overall}

@@ -105,9 +105,13 @@ class ApplicationListItem(BaseModel):
     title: str | None
     status: ApplicationStatus
     organization_id: UUID
+    organization_name: str | None = None
     sector_id: UUID | None
+    project_region_id: UUID | None
     requested_amount: int | None
     assigned_analyst_id: UUID | None
+    assigned_analyst_name: str | None = None
+    rule_overall: str | None = None
     submitted_at: datetime | None
     decision_due_at: datetime | None
     created_at: datetime

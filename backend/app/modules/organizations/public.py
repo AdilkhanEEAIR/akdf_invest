@@ -8,6 +8,7 @@ from app.modules.organizations.service import (
     create_organization,
     get_organization,
     inn_taken,
+    organization_ids_matching,
     update_organization,
 )
 
@@ -19,5 +20,6 @@ __all__ = [
     "create_organization",
     "get_organization",
     "inn_taken",
+    "organization_ids_matching",
     "update_organization",
 ]

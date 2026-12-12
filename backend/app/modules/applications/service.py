@@ -2,13 +2,12 @@ import calendar
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.errors import AppError, ErrorDetail
 from app.core.i18n.translator import Locale
-from app.core.pagination import PageParams
 from app.modules.applications.models import (
     Application,
     ApplicationStatus,
@@ -120,7 +119,7 @@ def get_accessible_application(
     return application
 
 
-def _visible_query(user: UserRead, status: ApplicationStatus | None) -> Select[Application]:
+def visible_query(user: UserRead, status: ApplicationStatus | None) -> Select[Application]:
     query = select(Application)
     if user.role == UserRole.APPLICANT:
         query = query.where(Application.organization_id == user.organization_id)
@@ -136,21 +135,8 @@ def _visible_query(user: UserRead, status: ApplicationStatus | None) -> Select[A
 def list_applications(
     session: Session, user: UserRead, status: ApplicationStatus | None = None
 ) -> list[Application]:
-    query = _visible_query(user, status).order_by(Application.created_at.desc())
+    query = visible_query(user, status).order_by(Application.created_at.desc())
     return list(session.scalars(query))
-
-
-def page_applications(
-    session: Session, user: UserRead, status: ApplicationStatus | None, params: PageParams
-) -> tuple[list[Application], int]:
-    query = _visible_query(user, status)
-    total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
-    items = session.scalars(
-        query.order_by(Application.created_at.desc(), Application.id)
-        .offset(params.offset)
-        .limit(params.page_size)
-    )
-    return list(items), total
 
 
 def create_draft(session: Session, user: UserRead) -> Application:

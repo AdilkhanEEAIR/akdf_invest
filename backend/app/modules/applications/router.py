@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.i18n.translator import Locale, negotiate_locale
 from app.core.pagination import Page, Pagination
-from app.modules.applications import info_service, review_service, service
-from app.modules.applications.models import ApplicationStatus
+from app.modules.applications import info_service, list_service, review_service, service
+from app.modules.applications.list_service import ListFilters, Pipeline
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import (
     ApplicationListItem,
@@ -62,15 +62,17 @@ def list_applications(
     user: CurrentUser,
     session: DbSession,
     pagination: Pagination,
-    status_filter: Annotated[ApplicationStatus | None, Query(alias="status")] = None,
+    filters: Annotated[ListFilters, Query()],
 ) -> Page[ApplicationListItem]:
-    items, total = service.page_applications(session, user, status_filter, pagination)
-    return Page(
-        items=[ApplicationListItem.model_validate(item) for item in items],
-        page=pagination.page,
-        page_size=pagination.page_size,
-        total=total,
-    )
+    items, total = list_service.page_applications(session, user, filters, pagination)
+    return Page(items=items, page=pagination.page, page_size=pagination.page_size, total=total)
+
+
+@router.get("/pipeline")
+def application_pipeline(
+    user: CurrentUser, session: DbSession, *, mine: Annotated[bool, Query()] = False
+) -> Pipeline:
+    return list_service.pipeline(session, user, mine=mine)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

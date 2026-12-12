@@ -54,3 +54,7 @@ def update_organization(
         setattr(organization, field, value)
     session.flush()
     return OrganizationRead.model_validate(organization)
+
+
+def organization_ids_matching(session: Session, text: str) -> list[UUID]:
+    return OrganizationRepository(session).ids_matching(text)
