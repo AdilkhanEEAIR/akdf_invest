@@ -64,12 +64,16 @@ class LLMGateway(Protocol):
 class ProviderError(Exception):
     outcome = "provider_error"
 
+    def __init__(self, message: str = "", status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
 
 class RateLimitedError(ProviderError):
     outcome = "rate_limited"
 
     def __init__(self, retry_after: float | None = None) -> None:
-        super().__init__(f"rate limited, retry after {retry_after}")
+        super().__init__(f"rate limited, retry after {retry_after}", 429)
         self.retry_after = retry_after
 
 

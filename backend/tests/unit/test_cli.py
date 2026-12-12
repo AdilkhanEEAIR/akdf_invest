@@ -99,3 +99,28 @@ def test_build_demo_documents_writes_the_samples(tmp_path: Path) -> None:
         "small-hydro.pdf",
     ]
     assert output.count("\n") == 5
+
+
+def test_llm_check_answers_through_the_stub(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_MODE", "stub")
+    get_settings.cache_clear()
+
+    code, output = run("llm-check")
+
+    assert code == 0
+    assert output.startswith("stub/stub: This is a stub answer")
+
+
+def test_llm_check_explains_a_missing_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_MODE", "live")
+    for name in ("GEMINI", "GROQ", "OPENROUTER", "CEREBRAS", "MISTRAL"):
+        monkeypatch.setenv(f"{name}_API_KEY", "")
+    monkeypatch.setenv(
+        "LLM_CONFIG_PATH", str(Path(__file__).resolve().parents[2] / "config" / "llm.toml")
+    )
+    get_settings.cache_clear()
+
+    assert run("llm-check") == (
+        1,
+        "No provider answered. Check LLM_MODE, the keys in .env and llm.toml\n",
+    )

@@ -33,8 +33,26 @@ class Settings(BaseSettings):
     worker_mode: Literal["embedded", "external", "off"] = "embedded"
     job_poll_interval_seconds: float = 2
     job_lock_timeout_seconds: int = 600
+    llm_mode: Literal["stub", "live"] = "stub"
+    llm_config_path: Path = Path("./config/llm.toml")
+    llm_request_timeout_seconds: float = 60
+    llm_cache_ttl_days: int = 30
+    gemini_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
+    cerebras_api_key: SecretStr | None = None
+    mistral_api_key: SecretStr | None = None
 
-    @field_validator("secret_key", "demo_user_password", mode="before")
+    @field_validator(
+        "secret_key",
+        "demo_user_password",
+        "gemini_api_key",
+        "groq_api_key",
+        "openrouter_api_key",
+        "cerebras_api_key",
+        "mistral_api_key",
+        mode="before",
+    )
     @classmethod
     def _empty_secret_is_missing(cls, value: object) -> object:
         return None if value == "" else value

@@ -1,4 +1,4 @@
-from app.modules.ai.factory import stub_gateway
+from app.modules.ai.factory import build_gateway, stub_gateway
 from app.modules.ai.gateway import ChainLink, Gateway
 from app.modules.ai.types import (
     AllProvidersFailedError,
@@ -18,5 +18,6 @@ __all__ = [
     "LLMResult",
     "LLMTask",
     "ModelConfig",
+    "build_gateway",
     "stub_gateway",
 ]

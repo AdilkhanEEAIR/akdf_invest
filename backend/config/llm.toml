@@ -1,0 +1,146 @@
+[providers.gemini]
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
+key_env = "GEMINI_API_KEY"
+enabled = true
+structured_output = "json_schema"
+
+[providers.groq]
+base_url = "https://api.groq.com/openai/v1/"
+key_env = "GROQ_API_KEY"
+enabled = true
+structured_output = "json_object"
+
+[providers.openrouter]
+base_url = "https://openrouter.ai/api/v1/"
+key_env = "OPENROUTER_API_KEY"
+enabled = true
+structured_output = "json_object"
+
+[providers.cerebras]
+base_url = "https://api.cerebras.ai/v1/"
+key_env = "CEREBRAS_API_KEY"
+enabled = false
+structured_output = "json_object"
+
+[providers.mistral]
+base_url = "https://api.mistral.ai/v1/"
+key_env = "MISTRAL_API_KEY"
+enabled = false
+structured_output = "json_object"
+
+[[models]]
+provider = "gemini"
+model = "gemini-4-hydrogen"
+context_window = 1048576
+requests_per_minute = 5
+requests_per_day = 50
+
+[[models]]
+provider = "gemini"
+model = "gemini-3.8-flash"
+context_window = 1048576
+requests_per_minute = 5
+requests_per_day = 100
+
+[[models]]
+provider = "gemini"
+model = "gemini-3.5-flash-lite"
+context_window = 1048576
+requests_per_minute = 15
+requests_per_day = 500
+
+[[models]]
+provider = "groq"
+model = "openai/gpt-oss-120b"
+context_window = 131072
+requests_per_minute = 30
+requests_per_day = 1000
+tokens_per_minute = 8000
+tokens_per_day = 200000
+
+[[models]]
+provider = "groq"
+model = "openai/gpt-oss-20b"
+context_window = 131072
+requests_per_minute = 30
+requests_per_day = 1000
+tokens_per_minute = 8000
+tokens_per_day = 200000
+
+[[models]]
+provider = "groq"
+model = "qwen/qwen3.8-27b"
+context_window = 131072
+requests_per_minute = 30
+requests_per_day = 1000
+tokens_per_minute = 8000
+tokens_per_day = 200000
+
+[[models]]
+provider = "openrouter"
+model = "meta/muse-ember-1.1:free"
+context_window = 1048576
+requests_per_minute = 20
+requests_per_day = 50
+usage_group = "openrouter-free"
+
+[[models]]
+provider = "openrouter"
+model = "nvidia/nemotron-3.5-super-vl:free"
+context_window = 1000000
+requests_per_minute = 20
+requests_per_day = 50
+usage_group = "openrouter-free"
+
+[[models]]
+provider = "openrouter"
+model = "google/gemma-4-31b-it:free"
+context_window = 262144
+requests_per_minute = 20
+requests_per_day = 50
+usage_group = "openrouter-free"
+
+[[models]]
+provider = "cerebras"
+model = "gpt-oss-120b"
+context_window = 65000
+requests_per_minute = 5
+tokens_per_minute = 30000
+tokens_per_day = 1000000
+
+[[models]]
+provider = "mistral"
+model = "mistral-small-latest"
+context_window = 256000
+
+[routing]
+extraction = [
+    "gemini/gemini-4-hydrogen",
+    "gemini/gemini-3.8-flash",
+    "openrouter/meta/muse-ember-1.1:free",
+    "openrouter/nvidia/nemotron-3.5-super-vl:free",
+]
+summary = [
+    "gemini/gemini-4-hydrogen",
+    "gemini/gemini-3.8-flash",
+    "openrouter/meta/muse-ember-1.1:free",
+    "openrouter/nvidia/nemotron-3.5-super-vl:free",
+]
+classification = [
+    "groq/openai/gpt-oss-20b",
+    "groq/qwen/qwen3.8-27b",
+    "gemini/gemini-3.5-flash-lite",
+    "openrouter/google/gemma-4-31b-it:free",
+]
+comparison = [
+    "groq/openai/gpt-oss-20b",
+    "groq/qwen/qwen3.8-27b",
+    "gemini/gemini-3.5-flash-lite",
+    "openrouter/google/gemma-4-31b-it:free",
+]
+assistant = [
+    "groq/openai/gpt-oss-20b",
+    "groq/qwen/qwen3.8-27b",
+    "gemini/gemini-3.5-flash-lite",
+    "openrouter/google/gemma-4-31b-it:free",
+]

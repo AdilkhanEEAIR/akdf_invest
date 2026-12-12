@@ -5,13 +5,14 @@ from getpass import getpass
 from pathlib import Path
 from typing import TextIO, get_args
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.core.config import get_settings
 from app.core.db import Database
 from app.core.errors import AppError
 from app.core.storage import FileStorage
 from app.demo.documents import write_samples
+from app.modules.ai.public import AllProvidersFailedError, LLMRequest, LLMTask, build_gateway
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.auth.schemas import StaffRole
 from app.seed import seed
@@ -89,6 +90,32 @@ def _build_demo_documents(args: argparse.Namespace, stdout: TextIO) -> int:
     return 0
 
 
+class LlmCheck(BaseModel):
+    answer: str
+
+
+def _llm_check(stdout: TextIO) -> int:
+    settings = get_settings()
+    database = Database.from_url(settings.database_url)
+    request = LLMRequest(
+        task=LLMTask.ASSISTANT,
+        prompt_version="check-v1",
+        system="You check that the AKDF Invest gateway works. Reply with JSON only.",
+        user='Return a JSON object {"answer": "ok"}.',
+        max_output_tokens=100,
+        use_cache=False,
+    )
+    try:
+        result = build_gateway(settings, database.session_factory).complete(request, LlmCheck)
+    except AllProvidersFailedError:
+        stdout.write("No provider answered. Check LLM_MODE, the keys in .env and llm.toml\n")
+        return 1
+    finally:
+        database.engine.dispose()
+    stdout.write(f"{result.provider}/{result.model}: {result.data.answer}\n")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -104,6 +131,7 @@ def build_parser() -> argparse.ArgumentParser:
         "build-demo-documents", help="write the synthetic demo documents to a folder"
     )
     build_documents.add_argument("--output", default="demo/build")
+    commands.add_parser("llm-check", help="send a test request through the llm gateway")
     return parser
 
 
@@ -117,6 +145,8 @@ def main(
         return _seed(stdout)
     if args.command == "build-demo-documents":
         return _build_demo_documents(args, stdout)
+    if args.command == "llm-check":
+        return _llm_check(stdout)
     return 1
 
 

@@ -1,5 +1,6 @@
 import json
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from pydantic import BaseModel, ValidationError
@@ -11,6 +12,7 @@ from app.modules.ai.types import (
     AllProvidersFailedError,
     LLMRequest,
     LLMResult,
+    LLMTask,
     ModelConfig,
     ProviderAdapter,
     ProviderError,
@@ -50,8 +52,10 @@ def _parse[T: BaseModel](schema: type[T], text: str) -> T:
 
 
 class Gateway:
-    def __init__(self, chain: list[ChainLink], journal: sessionmaker[Session]) -> None:
-        self.chain = chain
+    def __init__(
+        self, chains: Mapping[LLMTask, list[ChainLink]], journal: sessionmaker[Session]
+    ) -> None:
+        self.chains = chains
         self.journal = journal
 
     def _record(self, request: LLMRequest, link: ChainLink, record: CallRecord) -> None:
@@ -131,7 +135,7 @@ class Gateway:
         return None
 
     def complete[T: BaseModel](self, request: LLMRequest, schema: type[T]) -> LLMResult[T]:
-        for position, link in enumerate(self.chain, start=1):
+        for position, link in enumerate(self.chains.get(request.task, []), start=1):
             result = self._try_link(request, schema, link, position)
             if result is not None:
                 return result

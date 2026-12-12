@@ -72,7 +72,9 @@ def journal(migrated_database: Database) -> Database:
 def test_a_valid_answer_is_returned_and_logged(journal: Database, db_session: Session) -> None:
     adapter = ScriptedAdapter("alpha", [reply('{"answer": "Equity", "score": 7}')])
 
-    result = Gateway([link(adapter)], journal.session_factory).complete(REQUEST, Answer)
+    result = Gateway({LLMTask.ASSISTANT: [link(adapter)]}, journal.session_factory).complete(
+        REQUEST, Answer
+    )
 
     assert result.data == Answer(answer="Equity", score=7)
     assert (result.provider, result.model, result.cached) == ("alpha", "alpha-model", False)
@@ -89,7 +91,9 @@ def test_an_invalid_answer_is_retried_with_the_validation_error(
         [reply('{"answer": "Equity", "score": 70}'), reply('{"answer": "Equity", "score": 7}')],
     )
 
-    result = Gateway([link(adapter)], journal.session_factory).complete(REQUEST, Answer)
+    result = Gateway({LLMTask.ASSISTANT: [link(adapter)]}, journal.session_factory).complete(
+        REQUEST, Answer
+    )
 
     assert result.data.score == 7
     assert calls(db_session) == [("alpha", "invalid_output", 1, 1), ("alpha", "success", 2, 1)]
@@ -103,9 +107,9 @@ def test_three_invalid_answers_move_on_to_the_next_provider(
     broken = ScriptedAdapter("alpha", [reply("not json"), reply("{}"), reply('{"answer": "x"}')])
     backup = ScriptedAdapter("beta", [reply('{"answer": "Equity", "score": 3}')])
 
-    result = Gateway([link(broken), link(backup)], journal.session_factory).complete(
-        REQUEST, Answer
-    )
+    result = Gateway(
+        {LLMTask.ASSISTANT: [link(broken), link(backup)]}, journal.session_factory
+    ).complete(REQUEST, Answer)
 
     assert result.provider == "beta"
     assert calls(db_session) == [
@@ -123,7 +127,9 @@ def test_provider_errors_fall_through_and_all_failures_raise(
     slow = ScriptedAdapter("beta", [ProviderTimeoutError("timed out")])
 
     with pytest.raises(AllProvidersFailedError):
-        Gateway([link(limited), link(slow)], journal.session_factory).complete(REQUEST, Answer)
+        Gateway({LLMTask.ASSISTANT: [link(limited), link(slow)]}, journal.session_factory).complete(
+            REQUEST, Answer
+        )
 
     assert calls(db_session) == [("alpha", "rate_limited", 1, 1), ("beta", "timeout", 1, 2)]
     errors = [row.error_message for row in db_session.scalars(select(LLMCall))]
@@ -149,7 +155,7 @@ def test_the_bundled_stub_answers_the_assistant_task(journal: Database) -> None:
         answer: str
 
     gateway = Gateway(
-        [ChainLink(StubAdapter(), ModelConfig(provider="stub", model="stub"))],
+        {LLMTask.ASSISTANT: [ChainLink(StubAdapter(), ModelConfig(provider="stub", model="stub"))]},
         journal.session_factory,
     )
 

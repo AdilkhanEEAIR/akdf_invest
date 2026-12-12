@@ -1,9 +1,68 @@
+from collections.abc import Mapping
+
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.core.config import Settings
+from app.modules.ai.adapters.gemini import GeminiAdapter
+from app.modules.ai.adapters.openai_compatible import OpenAICompatibleAdapter
 from app.modules.ai.adapters.stub import StubAdapter
+from app.modules.ai.config import LLMConfig, load_llm_config
 from app.modules.ai.gateway import ChainLink, Gateway
-from app.modules.ai.types import ModelConfig
+from app.modules.ai.types import LLMTask, ModelConfig
+
+ADAPTERS: dict[str, type[OpenAICompatibleAdapter]] = {"gemini": GeminiAdapter}
 
 
 def stub_gateway(journal: sessionmaker[Session]) -> Gateway:
-    return Gateway([ChainLink(StubAdapter(), ModelConfig(provider="stub", model="stub"))], journal)
+    stub = ChainLink(StubAdapter(), ModelConfig(provider="stub", model="stub"))
+    return Gateway({task: [stub] for task in LLMTask}, journal)
+
+
+def provider_keys(settings: Settings) -> dict[str, str | None]:
+    secrets = {
+        "GEMINI_API_KEY": settings.gemini_api_key,
+        "GROQ_API_KEY": settings.groq_api_key,
+        "OPENROUTER_API_KEY": settings.openrouter_api_key,
+        "CEREBRAS_API_KEY": settings.cerebras_api_key,
+        "MISTRAL_API_KEY": settings.mistral_api_key,
+    }
+    return {name: value.get_secret_value() if value else None for name, value in secrets.items()}
+
+
+def live_gateway(
+    config: LLMConfig,
+    keys: Mapping[str, str | None],
+    journal: sessionmaker[Session],
+    timeout_seconds: float,
+) -> Gateway:
+    adapters: dict[str, OpenAICompatibleAdapter] = {}
+    for name, provider in config.providers.items():
+        key = keys.get(provider.key_env)
+        adapter_class = ADAPTERS.get(name)
+        if provider.enabled and key and adapter_class is not None:
+            adapters[name] = adapter_class(
+                provider.base_url,
+                key,
+                structured_output=provider.structured_output,
+                timeout_seconds=timeout_seconds,
+            )
+    chains = {
+        task: [
+            ChainLink(adapters[model.provider], model.to_model_config())
+            for model in (config.model(reference) for reference in references)
+            if model.provider in adapters
+        ]
+        for task, references in config.routing.items()
+    }
+    return Gateway(chains, journal)
+
+
+def build_gateway(settings: Settings, journal: sessionmaker[Session]) -> Gateway:
+    if settings.llm_mode == "stub":
+        return stub_gateway(journal)
+    return live_gateway(
+        load_llm_config(settings.llm_config_path),
+        provider_keys(settings),
+        journal,
+        settings.llm_request_timeout_seconds,
+    )
