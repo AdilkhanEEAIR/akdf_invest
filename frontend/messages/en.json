@@ -134,7 +134,8 @@
   },
   "widgets": {
     "app-footer": {
-      "disclaimer": "A prototype, not an official service of the fund. All companies, applications and figures are synthetic."
+      "disclaimer": "A prototype, not an official service of the fund. All companies, applications and figures are synthetic.",
+      "results": "Fund portfolio results"
     },
     "app-header": {
       "signIn": "Sign in",
@@ -487,6 +488,15 @@
         "net_profit": "Net profit",
         "jobs": "Jobs"
       }
+    },
+    "portfolio-map": {
+      "title": "Project map",
+      "fallback": "The map did not load, showing a table by region.",
+      "tableCaption": "Projects by region",
+      "region": "Region",
+      "projects": "Projects",
+      "invested": "Invested",
+      "tooltipProjects": "{count, plural, one {# project} other {# projects}}"
     }
   },
   "features": {
@@ -1222,6 +1232,16 @@
         "net_profit": "Net profit",
         "jobs": "Jobs"
       }
+    },
+    "public-results": {
+      "title": "Fund portfolio results",
+      "hint": "Aggregated figures for approved projects. The data is synthetic, company names are not disclosed.",
+      "empty": "No approved projects yet",
+      "projects": "Projects",
+      "invested": "Invested",
+      "jobs": "Planned jobs",
+      "bySector": "By sector",
+      "projectsCount": "{count, plural, one {# project} other {# projects}}"
     }
   }
 }
