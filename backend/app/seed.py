@@ -1,0 +1,341 @@
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from app.core import clock
+from app.core.security import hash_password
+from app.modules.applications import public as applications
+from app.modules.auth.public import AuthService, StaffUserCreate
+from app.modules.organizations.public import OrganizationCreate, create_organization
+from app.modules.rules.public import ReferenceIds, reference_ids
+from app.modules.users.public import (
+    NewUser,
+    UserRead,
+    UserRole,
+    create_user,
+    email_taken,
+    get_credentials,
+    get_user,
+)
+
+PROHIBITED_NONE = {
+    "defense_dual_use": False,
+    "gambling": False,
+    "forced_or_child_labor": False,
+    "political_parties": False,
+}
+
+
+@dataclass(frozen=True)
+class DemoApplication:
+    title: str
+    sector: str
+    outcome: str
+    requested: int = 400_000
+    own: int = 600_000
+    days_ago: int = 20
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class DemoCompany:
+    email: str
+    director: str
+    legal_name: str
+    inn: str
+    region: str
+    address: str
+    applications: tuple[DemoApplication, ...]
+
+
+STAFF = (
+    ("admin@example.test", "Администратор Демо", "admin"),
+    ("analyst1@example.test", "Айбек Аналитиков", "analyst"),
+    ("analyst2@example.test", "Нургуль Аналитикова", "analyst"),
+    ("board@example.test", "Эркин Правленцев", "board"),
+)
+
+COMPANIES = (
+    DemoCompany(
+        "agro@example.test",
+        "Токтогулова Асель",
+        "ОсОО «Ала-Тоо Агро»",
+        "20000000000001",
+        "chui",
+        "Кант, ул. Демонстрационная, 1",
+        (
+            DemoApplication("Переработка плодов и ягод", "agro_industry", "review:1", days_ago=30),
+            DemoApplication("Теплицы", "agro_industry", "draft"),
+        ),
+    ),
+    DemoCompany(
+        "energy@example.test",
+        "Абдыкадыров Марат",
+        "ОсОО «Нарын Энерго Плюс»",
+        "20000000000002",
+        "naryn",
+        "Нарын, ул. Демонстрационная, 2",
+        (
+            DemoApplication(
+                "Малая ГЭС", "energy", "review:2", requested=450_000, own=550_000, days_ago=25
+            ),
+            DemoApplication(
+                "Солнечная станция",
+                "energy",
+                "rejected",
+                requested=600_000,
+                own=400_000,
+                days_ago=45,
+            ),
+        ),
+    ),
+    DemoCompany(
+        "textile@example.test",
+        "Жээнбекова Айпери",
+        "ОсОО «Ош Текстиль Групп»",
+        "20000000000003",
+        "osh_city",
+        "Ош, ул. Демонстрационная, 3",
+        (
+            DemoApplication("Швейное производство", "textile", "info_requested", days_ago=18),
+            DemoApplication("Оптовый склад", "trade", "review", days_ago=10),
+        ),
+    ),
+    DemoCompany(
+        "tour@example.test",
+        "Исаков Бакыт",
+        "ОсОО «Иссык-Куль Тур»",
+        "20000000000004",
+        "issyk_kul",
+        "Каракол, ул. Демонстрационная, 4",
+        (
+            DemoApplication(
+                "Гостевой комплекс",
+                "tourism",
+                "committee",
+                requested=450_000,
+                own=550_000,
+                days_ago=40,
+            ),
+            DemoApplication("Развлекательный центр", "tourism", "review", days_ago=8),
+        ),
+    ),
+    DemoCompany(
+        "garden@example.test",
+        "Мамытова Гульмира",
+        "ОсОО «Чуй Сад»",
+        "20000000000005",
+        "chui",
+        "Токмок, ул. Демонстрационная, 5",
+        (
+            DemoApplication("Интенсивный сад", "horticulture", "approved", days_ago=50),
+            DemoApplication("Хранилище", "horticulture", "review", days_ago=55),
+        ),
+    ),
+    DemoCompany(
+        "pack@example.test",
+        "Сатыбалдиев Улан",
+        "ОсОО «Талас Пром»",
+        "20000000000006",
+        "talas",
+        "Талас, ул. Демонстрационная, 6",
+        (
+            DemoApplication("Цех упаковки", "manufacturing", "approved", days_ago=48),
+            DemoApplication("Линия розлива", "manufacturing", "withdrawn", days_ago=12),
+        ),
+    ),
+)
+
+SUMMARY = (
+    "Проект соответствует приоритетам фонда, финансовая модель реалистична, "
+    "команда имеет опыт в отрасли."
+)
+RATIONALE = "Проект соответствует стратегии фонда и условиям профиля."
+REJECTION = "Доля фонда превышает предел профиля."
+
+
+class SeedError(Exception):
+    pass
+
+
+def _existing_user(session: Session, email: str) -> UserRead:
+    credentials = get_credentials(session, email)
+    user = get_user(session, credentials.id) if credentials else None
+    if user is None:
+        raise SeedError(email)
+    return user
+
+
+@dataclass
+class SeedReport:
+    users: int = 0
+    companies: int = 0
+    applications: int = 0
+
+
+@dataclass(frozen=True)
+class SeedContext:
+    session: Session
+    password: str
+    staff: dict[str, UserRead]
+    ids: ReferenceIds
+    report: SeedReport
+
+
+def _fields(demo: DemoApplication, ids: ReferenceIds, region: str) -> dict[str, Any]:
+    return {
+        "title": demo.title,
+        "sector_id": ids.sectors[demo.sector],
+        "project_region_id": ids.regions[region],
+        "description": f"{demo.title}: синтетический проект для демонстрации. " * 5,
+        "goals": "Создать рабочие места в регионе и увеличить выпуск продукции.",
+        "new_jobs_count": 25,
+        "planned_start_date": clock.utc_now().date() + timedelta(days=120),
+        "implementation_months": 24,
+        "prohibited_flags": PROHIBITED_NONE,
+        "financing_type": "equity",
+        "total_project_cost": demo.requested + demo.own,
+        "requested_amount": demo.requested,
+        "own_contribution": demo.own,
+        "investment_term_months": 60,
+        "current_annual_revenue": 300_000,
+        "projected_annual_revenue": 900_000,
+        "projected_annual_net_profit": 150_000,
+        "payback_months": 48,
+        "exit_strategy": "founders_buyback",
+    } | demo.extra
+
+
+def _staff(
+    session: Session, auth: AuthService, password: str, report: SeedReport
+) -> dict[str, UserRead]:
+    users = {}
+    for email, name, role in STAFF:
+        if not email_taken(session, email):
+            auth.create_staff_user(
+                StaffUserCreate.model_validate(
+                    {"email": email, "password": password, "full_name": name, "role": role}
+                )
+            )
+            report.users += 1
+        users[email] = _existing_user(session, email)
+    session.commit()
+    return users
+
+
+def _move(context: SeedContext, demo: DemoApplication, applicant: UserRead, region: str) -> None:
+    session, staff, ids = context.session, context.staff, context.ids
+    draft = applications.create_draft(session, applicant)
+    applications.update_draft(
+        session,
+        applicant,
+        draft.id,
+        applications.ApplicationUpdate.model_validate(
+            {"version": draft.version, **_fields(demo, ids, region)}
+        ),
+    )
+    if demo.outcome == "draft":
+        return
+    submitted = applications.submit(session, applicant, draft.id, consent_accepted=True)
+    submitted.submitted_at = clock.utc_now() - timedelta(days=demo.days_ago)
+    submitted.decision_due_at = applications.add_calendar_months(submitted.submitted_at, 2)
+    session.commit()
+    analyst = staff[
+        "analyst2@example.test" if demo.outcome == "review:2" else "analyst1@example.test"
+    ]
+    board = staff["board@example.test"]
+    match demo.outcome:
+        case "review:1" | "review:2":
+            applications.assign(session, analyst, draft.id)
+        case "info_requested":
+            applications.create_info_request(
+                session,
+                analyst,
+                draft.id,
+                applications.InfoRequestCreate(message="Уточните график поставки оборудования."),
+            )
+        case "withdrawn":
+            applications.withdraw(session, applicant, draft.id, "Компания нашла другой источник")
+        case "committee" | "approved" | "rejected":
+            applications.write_conclusion(
+                session,
+                analyst,
+                draft.id,
+                applications.ConclusionWrite.model_validate(
+                    {
+                        "recommendation": "reject" if demo.outcome == "rejected" else "approve",
+                        "summary": SUMMARY,
+                    }
+                ),
+            )
+            applications.send_to_committee(session, analyst, draft.id)
+            if demo.outcome != "committee":
+                approved = demo.outcome == "approved"
+                applications.make_decision(
+                    session,
+                    board,
+                    draft.id,
+                    applications.DecisionCreate.model_validate(
+                        {
+                            "outcome": demo.outcome,
+                            "rationale": RATIONALE if approved else REJECTION,
+                            "approved_amount": demo.requested if approved else None,
+                            "approved_share_percent": (
+                                round(demo.requested / (demo.requested + demo.own) * 100, 2)
+                                if approved
+                                else None
+                            ),
+                        }
+                    ),
+                )
+
+
+def _company(context: SeedContext, company: DemoCompany) -> None:
+    session, ids, report = context.session, context.ids, context.report
+    if email_taken(session, company.email):
+        return
+    organization = create_organization(
+        session,
+        OrganizationCreate.model_validate(
+            {
+                "legal_name": company.legal_name,
+                "legal_form": "llc",
+                "inn": company.inn,
+                "registration_date": date(2018, 3, 1),
+                "region_id": ids.regions[company.region],
+                "address": company.address,
+                "director_full_name": company.director,
+                "contact_phone": "+996700000000",
+                "contact_email": company.email,
+                "employees_count": 20,
+            }
+        ),
+    )
+    created = create_user(
+        session,
+        NewUser(
+            email=company.email,
+            password_hash=hash_password(context.password),
+            full_name=company.director,
+            role=UserRole.APPLICANT,
+            organization_id=organization.id,
+        ),
+    )
+    session.commit()
+    report.users += 1
+    report.companies += 1
+    applicant = _existing_user(session, created.email)
+    for demo in company.applications:
+        _move(context, demo, applicant, company.region)
+        report.applications += 1
+
+
+def seed(session: Session, auth: AuthService, password: str) -> SeedReport:
+    report = SeedReport()
+    staff = _staff(session, auth, password, report)
+    context = SeedContext(session, password, staff, reference_ids(session), report)
+    for company in COMPANIES:
+        _company(context, company)
+    return report

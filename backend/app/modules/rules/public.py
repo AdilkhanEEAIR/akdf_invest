@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy.orm import Session
@@ -18,6 +19,20 @@ from app.modules.rules.router import router
 from app.modules.rules.schemas import FundProfileConfig, RulesText
 
 
+@dataclass(frozen=True)
+class ReferenceIds:
+    sectors: dict[str, UUID]
+    regions: dict[str, UUID]
+
+
+def reference_ids(session: Session) -> ReferenceIds:
+    repository = ReferenceRepository(session)
+    return ReferenceIds(
+        sectors={sector.code: sector.id for sector in repository.sectors()},
+        regions={region.code: region.id for region in repository.regions()},
+    )
+
+
 def is_active_region(session: Session, region_id: UUID) -> bool:
     return ReferenceRepository(session).active_region(region_id) is not None
 
@@ -31,6 +46,7 @@ __all__ = [
     "EvaluationResult",
     "FundProfileConfig",
     "Overall",
+    "ReferenceIds",
     "RuleInput",
     "RuleResult",
     "RulesText",
@@ -42,6 +58,7 @@ __all__ = [
     "is_active_sector",
     "latest_evaluation",
     "latest_overall",
+    "reference_ids",
     "router",
     "sector_code",
     "store_evaluation",

@@ -66,3 +66,18 @@ def test_create_user_command_rejects_a_short_password() -> None:
 
     assert code == 1
     assert output.startswith("password:")
+
+
+def test_seed_needs_a_demo_password(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DEMO_USER_PASSWORD", "")
+    get_settings.cache_clear()
+
+    assert run("seed") == (1, "DEMO_USER_PASSWORD is not set\n")
+
+
+def test_seed_command_reports_what_it_added(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DEMO_USER_PASSWORD", "demo-password-123")
+    get_settings.cache_clear()
+
+    assert run("seed") == (0, "Added 10 users, 6 companies, 12 applications\n")
+    assert run("seed") == (0, "Added 0 users, 0 companies, 0 applications\n")

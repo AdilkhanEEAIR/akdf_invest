@@ -1,0 +1,54 @@
+from collections import Counter
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings
+from app.modules.applications.models import Application, Decision, InfoRequest
+from app.modules.auth.public import AuthService
+from app.modules.organizations.models import Organization
+from app.modules.users.models import Notification, User
+from app.seed import seed
+
+
+def count(session: Session, model: type[User | Organization | Application]) -> int:
+    return session.scalar(select(func.count()).select_from(model)) or 0
+
+
+def test_seed_builds_the_demo_story_once(db_session: Session, settings: Settings) -> None:
+    auth = AuthService(db_session, settings)
+
+    first = seed(db_session, auth, "demo-password-123")
+    second = seed(db_session, auth, "demo-password-123")
+
+    assert (first.users, first.companies, first.applications) == (10, 6, 12)
+    assert (second.users, second.companies, second.applications) == (0, 0, 0)
+    assert count(db_session, User) == 10
+    assert count(db_session, Organization) == 6
+    statuses = Counter(db_session.scalars(select(Application.status)))
+    assert statuses == {
+        "in_review": 5,
+        "draft": 1,
+        "info_requested": 1,
+        "committee": 1,
+        "approved": 2,
+        "rejected": 1,
+        "withdrawn": 1,
+    }
+    roles = Counter(db_session.scalars(select(User.role)))
+    assert roles == {"applicant": 6, "analyst": 2, "board": 1, "admin": 1}
+
+
+def test_seed_spreads_deadlines_and_keeps_side_records(
+    db_session: Session, settings: Settings
+) -> None:
+    seed(db_session, AuthService(db_session, settings), "demo-password-123")
+
+    storage = db_session.scalars(select(Application).where(Application.title == "Хранилище")).one()
+    rejected = db_session.scalars(select(Decision).where(Decision.outcome == "rejected")).one()
+    assert storage.decision_due_at is not None
+    assert storage.submitted_at is not None
+    assert (storage.decision_due_at - storage.submitted_at).days >= 59
+    assert rejected.approved_amount is None
+    assert db_session.scalar(select(func.count()).select_from(InfoRequest)) == 1
+    assert (db_session.scalar(select(func.count()).select_from(Notification)) or 0) > 0

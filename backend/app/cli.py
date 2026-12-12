@@ -11,6 +11,7 @@ from app.core.db import Database
 from app.core.errors import AppError
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.auth.schemas import StaffRole
+from app.seed import seed
 
 
 def _read_password(stdin: TextIO, *, from_stdin: bool) -> str | None:
@@ -54,6 +55,28 @@ def _create_user(args: argparse.Namespace, stdin: TextIO, stdout: TextIO) -> int
     return 0
 
 
+def _seed(stdout: TextIO) -> int:
+    settings = get_settings()
+    if settings.demo_user_password is None:
+        stdout.write("DEMO_USER_PASSWORD is not set\n")
+        return 1
+    database = Database.from_url(settings.database_url)
+    try:
+        with database.session_factory() as session:
+            report = seed(
+                session,
+                AuthService(session, settings),
+                settings.demo_user_password.get_secret_value(),
+            )
+    finally:
+        database.engine.dispose()
+    stdout.write(
+        f"Added {report.users} users, {report.companies} companies, "
+        f"{report.applications} applications\n"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -64,6 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
     create_user.add_argument("--role", required=True, choices=get_args(StaffRole))
     create_user.add_argument("--locale", default="ru", choices=["ru", "ky", "en"])
     create_user.add_argument("--password-stdin", action="store_true")
+    commands.add_parser("seed", help="fill the database with synthetic demo data")
     return parser
 
 
@@ -73,6 +97,8 @@ def main(
     args = build_parser().parse_args(argv)
     if args.command == "create-user":
         return _create_user(args, stdin, stdout)
+    if args.command == "seed":
+        return _seed(stdout)
     return 1
 
 

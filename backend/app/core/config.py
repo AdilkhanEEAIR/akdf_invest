@@ -27,8 +27,9 @@ class Settings(BaseSettings):
     cookie_secure: bool = True
     allowed_origins: str = "http://localhost:3000,http://localhost:8000"
     rate_limit_enabled: bool = True
+    demo_user_password: SecretStr | None = None
 
-    @field_validator("secret_key", mode="before")
+    @field_validator("secret_key", "demo_user_password", mode="before")
     @classmethod
     def _empty_secret_is_missing(cls, value: object) -> object:
         return None if value == "" else value
