@@ -5,7 +5,12 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from app.modules.organizations.public import OrganizationCreate, create_organization, inn_taken
+from app.modules.organizations.public import (
+    OrganizationCreate,
+    OrganizationUpdate,
+    create_organization,
+    inn_taken,
+)
 from app.modules.users.public import (
     NewUser,
     UserRole,
@@ -16,6 +21,7 @@ from app.modules.users.public import (
     record_login,
 )
 from app.modules.users.repository import UserRepository
+from tests.factories import BISHKEK_REGION_ID
 
 
 def organization_fields(**overrides: Any) -> dict[str, Any]:
@@ -24,6 +30,7 @@ def organization_fields(**overrides: Any) -> dict[str, Any]:
         "legal_form": "llc",
         "inn": "01234567890123",
         "registration_date": date(2019, 3, 14),
+        "region_id": BISHKEK_REGION_ID,
         "address": "Бишкек, ул. Примерная, 1",
         "director_full_name": "Токтогулова Асель",
         "contact_phone": "+996555000111",
@@ -97,3 +104,13 @@ def test_record_login_sets_the_time(db_session: Session) -> None:
     stored = UserRepository(db_session).get(user.id)
     assert stored is not None
     assert stored.last_login_at == moment
+
+
+@pytest.mark.parametrize("field", ["region_id", "legal_name", "employees_count"])
+def test_organization_update_cannot_clear_a_required_field(field: str) -> None:
+    with pytest.raises(ValidationError, match=field):
+        OrganizationUpdate.model_validate({field: None})
+
+
+def test_organization_update_can_clear_the_website() -> None:
+    assert OrganizationUpdate.model_validate({"website": None}).website is None

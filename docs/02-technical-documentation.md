@@ -634,7 +634,7 @@ erDiagram
 | `inn` | String(14) | NOT NULL, уникален |
 | `registration_date` | Date | NOT NULL |
 | `country_code` | String(2) | NOT NULL |
-| `region_id` | Uuid | FK `regions.id`, NOT NULL. Внешний ключ добавляет D04-C1, NOT NULL и обязательность в API добавляет D04-C8 вместе с выбором региона в форме регистрации. До этого колонка допускает NULL |
+| `region_id` | Uuid | FK `regions.id`, NOT NULL. Внешний ключ добавляет D04-C1, NOT NULL и обязательность в API добавляет D04-C8a (миграция проставляет Бишкек компаниям без региона), выбор региона в форме регистрации добавляет D04-C8b |
 | `address` | String(300) | NOT NULL |
 | `director_full_name` | String(150) | NOT NULL |
 | `contact_phone` | String(20) | NOT NULL |

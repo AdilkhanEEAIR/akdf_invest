@@ -28,7 +28,7 @@ class Organization(IdMixin, TimestampMixin, Base):
     inn: Mapped[str] = mapped_column(String(14), unique=True)
     registration_date: Mapped[date]
     country_code: Mapped[str] = mapped_column(String(2))
-    region_id: Mapped[UUID | None] = mapped_column(ForeignKey("regions.id"))
+    region_id: Mapped[UUID] = mapped_column(ForeignKey("regions.id"))
     address: Mapped[str] = mapped_column(String(300))
     director_full_name: Mapped[str] = mapped_column(String(150))
     contact_phone: Mapped[str] = mapped_column(String(20))

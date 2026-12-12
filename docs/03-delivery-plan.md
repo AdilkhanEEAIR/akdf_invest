@@ -160,7 +160,8 @@
 | D04-C6 | Публичные маршруты: справочники, условия фонда, предварительная проверка с ограничением частоты | `BE` `rules` | `feat(rules): add public precheck and fund conditions api` | FR-023, FR-025 | `POST /precheck` без входа возвращает итог и правила. В базе ничего не сохраняется |
 | D04-C7a | Сущности справочников и профиля фонда (схемы и запросы), блок условий фонда на главной, кнопка «Войти» | `FE` `reference`, `fund-profile`, `fund-conditions`, `home` | `feat(home): add fund conditions block` | FR-025, FR-150 | Главная показывает условия фонда на языке интерфейса. Без бэкенда блок условий показывает ошибку с повтором, остальная страница работает |
 | D04-C7b | Сущность оценки по правилам, страница предварительной проверки: форма, виджет результатов правил с итогом, фактом, порогом и объяснением, кнопка «Подать заявку», кнопка «Проверить проект» на главной | `FE` `rule-evaluation`, `precheck`, `precheck-form`, `rule-results`, `home` | `feat(precheck): add precheck page` | FR-023 | Ввести долю 60%: правило R-003 красное с объяснением. Ввести 40%: итог «проходит» |
-| D04-C8 | Выбор региона в форме регистрации и в профиле компании, регион становится обязательным в API, миграция делает `organizations.region_id` NOT NULL (организациям без региона проставляется Бишкек) | `BE` `organizations`, `FE` `auth` | `feat(organizations): require company region` | FR-001, FR-010 | Регистрация без региона невозможна, список регионов на языке интерфейса |
+| D04-C8a | Регион компании обязателен в API, миграция делает `organizations.region_id` NOT NULL (организациям без региона проставляется Бишкек), изменение профиля компании не принимает пустых значений в обязательных полях | `BE` `organizations` | `feat(organizations): require company region` | FR-001, FR-010 | Регистрация без региона отклоняется с ошибкой у поля `region_id`, существующие компании получили Бишкек |
+| D04-C8b | Выбор региона в форме регистрации из справочника на языке интерфейса. Выбор региона в профиле компании появляется вместе со страницей профиля в D05-C2 | `FE` `auth` | `feat(auth): add region to registration` | FR-001 | Регистрация без региона невозможна, список регионов на языке интерфейса |
 
 **Чек-лист владельца**
 
@@ -477,7 +478,8 @@
 | D04-C6 | `feat(rules): add public precheck and fund conditions api` | [ ] |
 | D04-C7a | `feat(home): add fund conditions block` | [ ] |
 | D04-C7b | `feat(precheck): add precheck page` | [ ] |
-| D04-C8 | `feat(organizations): require company region` | [ ] |
+| D04-C8a | `feat(organizations): require company region` | [ ] |
+| D04-C8b | `feat(auth): add region to registration` | [ ] |
 | D05-C1 | `feat(applications): add draft autosave with versioning` | [ ] |
 | D05-C2 | `feat(application-wizard): add wizard shell and company step` | [ ] |
 | D05-C3 | `feat(application-wizard): add project step` | [ ] |
@@ -540,13 +542,13 @@
 
 | Требование | Коммиты |
 |---|---|
-| FR-001 | D03-C1, D03-C2a, D03-C2b, D03-C2c, D03-C5c, D03-C5d, D04-C8 |
+| FR-001 | D03-C1, D03-C2a, D03-C2b, D03-C2c, D03-C5c, D03-C5d, D04-C8a, D04-C8b |
 | FR-002 | D03-C2a, D03-C2c, D03-C3, D03-C5a, D03-C5b |
 | FR-003 | D03-C2a, D03-C2c, D03-C3, D03-C6a |
 | FR-004 | D12-C1, D12-C2 |
 | FR-005 | D03-C3, D03-C6a, D03-C6b |
 | FR-006 | D03-C4, D12-C2 |
-| FR-010 | D03-C2b, D03-C4, D05-C2, D04-C8 |
+| FR-010 | D03-C2b, D03-C4, D04-C8a, D05-C2 |
 | FR-011 | D04-C5a, D04-C5b, D04-C5c, D04-C5d |
 | FR-020 | D04-C1 |
 | FR-021 | D04-C2 |

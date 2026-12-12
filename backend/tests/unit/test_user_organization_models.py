@@ -10,6 +10,7 @@ from app.modules.organizations.models import LegalForm, Organization
 from app.modules.organizations.repository import OrganizationRepository
 from app.modules.users.models import User, UserRole
 from app.modules.users.repository import UserRepository
+from tests.factories import BISHKEK_REGION_ID
 
 
 def make_organization(inn: str = "01234567890123") -> Organization:
@@ -19,6 +20,7 @@ def make_organization(inn: str = "01234567890123") -> Organization:
         inn=inn,
         registration_date=date(2019, 3, 14),
         country_code="KG",
+        region_id=BISHKEK_REGION_ID,
         address="Бишкек, ул. Примерная, 1",
         director_full_name="Иванов Иван Иванович",
         contact_phone="+996555000111",

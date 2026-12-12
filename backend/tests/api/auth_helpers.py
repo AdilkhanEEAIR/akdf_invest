@@ -3,6 +3,8 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
+from tests.factories import BISHKEK_REGION_ID
+
 CLIENT = {"X-Requested-With": "akdf-web"}
 PASSWORD = "correct-horse-battery"
 
@@ -15,6 +17,7 @@ def registration(email: str = "owner@example.test", inn: str = "01234567890123")
             "legal_form": "llc",
             "inn": inn,
             "registration_date": date(2019, 3, 14).isoformat(),
+            "region_id": str(BISHKEK_REGION_ID),
             "address": "Бишкек, ул. Примерная, 1",
             "director_full_name": "Токтогулова Асель",
             "contact_phone": "+996555000111",

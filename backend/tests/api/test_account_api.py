@@ -96,3 +96,12 @@ def test_organization_inn_cannot_take_another_companys_value(client: TestClient)
 
 def test_organization_profile_is_for_applicants_only(client: TestClient) -> None:
     assert client.get("/api/v1/organizations/me").status_code == 401
+
+
+def test_company_region_cannot_be_removed(client: TestClient) -> None:
+    register(client)
+
+    response = client.patch("/api/v1/organizations/me", json={"region_id": None}, headers=CLIENT)
+
+    assert response.status_code == 422
+    assert client.get("/api/v1/organizations/me").json()["region_id"] is not None

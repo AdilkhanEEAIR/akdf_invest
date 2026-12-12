@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import date
+from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy.orm import Session
 
@@ -8,6 +9,8 @@ from app.modules.applications.repository import ApplicationRepository
 from app.modules.organizations.models import LegalForm, Organization
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.users.models import User, UserRole
+
+BISHKEK_REGION_ID = uuid5(NAMESPACE_URL, "akdf-invest/region/bishkek")
 
 
 @dataclass(frozen=True)
@@ -24,6 +27,7 @@ def make_organization(session: Session, inn: str = "01234567890123") -> Organiza
         inn=inn,
         registration_date=date(2019, 3, 14),
         country_code="KG",
+        region_id=BISHKEK_REGION_ID,
         address="Бишкек, ул. Примерная, 1",
         director_full_name="Токтогулова Асель",
         contact_phone="+996555000111",

@@ -12,6 +12,7 @@ from app.core.security import decode_access_token, hash_opaque_token
 from app.modules.auth.public import AuthService, RegistrationRequest, StaffUserCreate
 from app.modules.auth.repository import RefreshTokenRepository
 from app.modules.users.repository import UserRepository
+from tests.factories import BISHKEK_REGION_ID
 
 PASSWORD = "correct-horse-battery"
 
@@ -24,6 +25,7 @@ def registration(email: str = "Owner@Example.Test", inn: str = "01234567890123")
             "legal_form": "llc",
             "inn": inn,
             "registration_date": date(2019, 3, 14).isoformat(),
+            "region_id": str(BISHKEK_REGION_ID),
             "address": "Бишкек, ул. Примерная, 1",
             "director_full_name": "Токтогулова Асель",
             "contact_phone": "+996555000111",

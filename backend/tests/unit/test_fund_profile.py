@@ -93,3 +93,20 @@ def test_database_enforces_the_region_reference(db_session: Session) -> None:
 
     with pytest.raises(IntegrityError, match="FOREIGN KEY"):
         db_session.flush()
+
+
+def test_organization_requires_a_region() -> None:
+    fields = organization_fields()
+    del fields["region_id"]
+
+    with pytest.raises(ValidationError) as error:
+        OrganizationCreate.model_validate(fields)
+
+    assert error.value.errors()[0]["loc"] == ("region_id",)
+
+
+def test_database_requires_a_region(db_session: Session) -> None:
+    db_session.add(Organization(**organization_fields(country_code="KG", region_id=None)))
+
+    with pytest.raises(IntegrityError, match="NOT NULL"):
+        db_session.flush()

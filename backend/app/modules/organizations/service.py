@@ -13,8 +13,8 @@ from app.modules.organizations.schemas import (
 from app.modules.rules.public import is_active_region
 
 
-def _ensure_region_exists(session: Session, region_id: UUID | None) -> None:
-    if region_id is not None and not is_active_region(session, region_id):
+def _ensure_region_exists(session: Session, region_id: UUID) -> None:
+    if not is_active_region(session, region_id):
         raise AppError(
             "validation.failed",
             422,
