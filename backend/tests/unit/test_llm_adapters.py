@@ -5,7 +5,11 @@ import httpx2
 import pytest
 
 from app.core.db import Database
+from app.modules.ai.adapters.cerebras import CerebrasAdapter
 from app.modules.ai.adapters.gemini import GeminiAdapter
+from app.modules.ai.adapters.groq import GroqAdapter, parse_duration
+from app.modules.ai.adapters.mistral import MistralAdapter
+from app.modules.ai.adapters.openrouter import OpenRouterAdapter
 from app.modules.ai.config import load_llm_config
 from app.modules.ai.factory import live_gateway
 from app.modules.ai.types import (
@@ -138,3 +142,104 @@ def test_providers_without_a_key_are_left_out(migrated_database: Database) -> No
     assert [link.model.model for link in gemini.chains[LLMTask.CLASSIFICATION]] == [
         "gemini-3.5-flash-lite"
     ]
+
+
+def test_all_keys_fill_the_chains_in_routing_order(migrated_database: Database) -> None:
+    config = load_llm_config(CONFIG_PATH)
+    keys = dict.fromkeys(
+        (
+            "GEMINI_API_KEY",
+            "GROQ_API_KEY",
+            "OPENROUTER_API_KEY",
+            "CEREBRAS_API_KEY",
+            "MISTRAL_API_KEY",
+        ),
+        "key",
+    )
+
+    gateway = live_gateway(config, keys, migrated_database.session_factory, 10)
+
+    chain = gateway.chains[LLMTask.CLASSIFICATION]
+    assert [(link.adapter.name, link.model.model) for link in chain] == [
+        ("groq", "openai/gpt-oss-20b"),
+        ("groq", "qwen/qwen3.8-27b"),
+        ("gemini", "gemini-3.5-flash-lite"),
+        ("openrouter", "google/gemma-4-31b-it:free"),
+    ]
+    used = {link.adapter.name for links in gateway.chains.values() for link in links}
+    assert "cerebras" not in used
+    assert "mistral" not in used
+
+
+def recorder(seen: list[httpx2.Request]) -> httpx2.MockTransport:
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        seen.append(request)
+        return httpx2.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    return httpx2.MockTransport(handle)
+
+
+def test_openrouter_names_the_application() -> None:
+    seen: list[httpx2.Request] = []
+    adapter = OpenRouterAdapter(
+        "https://example.test/api/v1", "key", client=httpx2.Client(transport=recorder(seen))
+    )
+
+    adapter.complete(MODEL, REQUEST, SCHEMA)
+
+    assert seen[0].headers["x-title"] == "AKDF Invest prototype"
+    assert seen[0].headers["authorization"] == "Bearer key"
+
+
+def test_cerebras_sends_max_completion_tokens() -> None:
+    seen: list[httpx2.Request] = []
+    adapter = CerebrasAdapter(
+        "https://example.test/v1", "key", client=httpx2.Client(transport=recorder(seen))
+    )
+
+    adapter.complete(MODEL, REQUEST, SCHEMA)
+
+    body = json.loads(seen[0].content)
+    assert body["max_completion_tokens"] == 300
+    assert "max_tokens" not in body
+
+
+def test_mistral_payment_required_is_a_rejection() -> None:
+    transport = httpx2.MockTransport(lambda _request: httpx2.Response(402, text="no plan"))
+    adapter = MistralAdapter(
+        "https://example.test/v1", "key", client=httpx2.Client(transport=transport)
+    )
+
+    with pytest.raises(ProviderRejectedError) as raised:
+        adapter.complete(MODEL, REQUEST, SCHEMA)
+
+    assert raised.value.status_code == 402
+
+
+@pytest.mark.parametrize(
+    ("headers", "expected"),
+    [
+        ({"retry-after": "4"}, 4.0),
+        ({"x-ratelimit-reset-requests": "2m59.56s", "x-ratelimit-reset-tokens": "7.66s"}, 179.56),
+        ({"x-ratelimit-reset-tokens": "450ms"}, 0.45),
+        ({"x-ratelimit-reset-tokens": "soon"}, None),
+        ({}, None),
+    ],
+)
+def test_groq_reads_the_wait_from_rate_limit_headers(
+    headers: dict[str, str], expected: float | None
+) -> None:
+    transport = httpx2.MockTransport(lambda _request: httpx2.Response(429, headers=headers))
+    adapter = GroqAdapter(
+        "https://example.test/v1", "key", client=httpx2.Client(transport=transport)
+    )
+
+    with pytest.raises(RateLimitedError) as raised:
+        adapter.complete(MODEL, REQUEST, SCHEMA)
+
+    assert raised.value.retry_after == pytest.approx(expected)
+
+
+def test_duration_parser_rejects_partial_matches() -> None:
+    assert parse_duration("1h2m3s") == 3723
+    assert parse_duration("3s and more") is None

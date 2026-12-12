@@ -3,14 +3,24 @@ from collections.abc import Mapping
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
+from app.modules.ai.adapters.cerebras import CerebrasAdapter
 from app.modules.ai.adapters.gemini import GeminiAdapter
+from app.modules.ai.adapters.groq import GroqAdapter
+from app.modules.ai.adapters.mistral import MistralAdapter
 from app.modules.ai.adapters.openai_compatible import OpenAICompatibleAdapter
+from app.modules.ai.adapters.openrouter import OpenRouterAdapter
 from app.modules.ai.adapters.stub import StubAdapter
 from app.modules.ai.config import LLMConfig, load_llm_config
 from app.modules.ai.gateway import ChainLink, Gateway
 from app.modules.ai.types import LLMTask, ModelConfig
 
-ADAPTERS: dict[str, type[OpenAICompatibleAdapter]] = {"gemini": GeminiAdapter}
+ADAPTERS: dict[str, type[OpenAICompatibleAdapter]] = {
+    "gemini": GeminiAdapter,
+    "groq": GroqAdapter,
+    "openrouter": OpenRouterAdapter,
+    "cerebras": CerebrasAdapter,
+    "mistral": MistralAdapter,
+}
 
 
 def stub_gateway(journal: sessionmaker[Session]) -> Gateway:

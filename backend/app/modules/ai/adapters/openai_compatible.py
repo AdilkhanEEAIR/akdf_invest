@@ -1,5 +1,4 @@
 import json
-from typing import Any
 
 import httpx2
 
@@ -19,12 +18,26 @@ UNAUTHORIZED_STATUSES = frozenset({401, 402, 403})
 CLIENT_ERROR_STATUSES = frozenset({400, 404, 413, 422})
 
 
-def _retry_after(response: httpx2.Response) -> float | None:
-    value = response.headers.get("retry-after")
+def _seconds(value: str | None) -> float | None:
     try:
         return float(value) if value is not None else None
     except ValueError:
         return None
+
+
+def _content(body: object) -> tuple[str, dict[str, object]]:
+    if not isinstance(body, dict):
+        raise TypeError
+    choice = body["choices"][0]
+    content = choice["message"]["content"]
+    usage = body.get("usage")
+    text = content if isinstance(content, str) else json.dumps(content)
+    return text, usage if isinstance(usage, dict) else {}
+
+
+def _token_count(usage: dict[str, object], name: str) -> int | None:
+    value = usage.get(name)
+    return value if isinstance(value, int) else None
 
 
 def _error_text(response: httpx2.Response) -> str:
@@ -47,6 +60,9 @@ class OpenAICompatibleAdapter:
         self.api_key = api_key
         self.structured_output = structured_output
         self.client = client or httpx2.Client(timeout=timeout_seconds)
+
+    def retry_after(self, response: httpx2.Response) -> float | None:
+        return _seconds(response.headers.get("retry-after"))
 
     def headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
@@ -80,7 +96,7 @@ class OpenAICompatibleAdapter:
     def _raise_for(self, response: httpx2.Response) -> None:
         status = response.status_code
         if status == TOO_MANY_REQUESTS:
-            raise RateLimitedError(retry_after=_retry_after(response))
+            raise RateLimitedError(retry_after=self.retry_after(response))
         if status in UNAUTHORIZED_STATUSES or status in CLIENT_ERROR_STATUSES:
             raise ProviderRejectedError(_error_text(response), status)
         if status >= FIRST_ERROR_STATUS:
@@ -101,14 +117,12 @@ class OpenAICompatibleAdapter:
             raise ProviderUnavailableError(str(error) or "network error") from error
         self._raise_for(response)
         try:
-            body: dict[str, Any] = response.json()
-            content = body["choices"][0]["message"]["content"]
+            text, usage = _content(response.json())
         except (ValueError, KeyError, IndexError, TypeError) as error:
             message = "unexpected response format"
             raise ProviderUnavailableError(message) from error
-        usage = body.get("usage") or {}
         return ProviderResponse(
-            text=content if isinstance(content, str) else json.dumps(content),
-            prompt_tokens=usage.get("prompt_tokens"),
-            completion_tokens=usage.get("completion_tokens"),
+            text=text,
+            prompt_tokens=_token_count(usage, "prompt_tokens"),
+            completion_tokens=_token_count(usage, "completion_tokens"),
         )
