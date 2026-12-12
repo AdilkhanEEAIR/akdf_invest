@@ -6,6 +6,11 @@ from docx.shared import Pt
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.worksheet import Worksheet
+from pptx import Presentation
+from pptx.presentation import Presentation as PptxPresentation
+from pptx.slide import Slide
+from pptx.util import Emu, Inches
+from pptx.util import Pt as SlidePt
 
 MONEY = "#,##0"
 DECIMAL = "#,##0.0"
@@ -296,3 +301,106 @@ def build_memorandum_template(path: Path) -> None:
     document.sections[0].footer.paragraphs[0].text = _marker("meta.disclaimer")
     path.parent.mkdir(parents=True, exist_ok=True)
     document.save(str(path))
+
+
+SLIDE_WIDTH = Inches(13.333)
+SLIDE_HEIGHT = Inches(7.5)
+MARGIN = Inches(0.6)
+CONTENT_WIDTH = Emu(SLIDE_WIDTH - 2 * MARGIN)
+
+
+def _text_box(slide: Slide, top: float, height: float, lines: list[str], size: int = 16) -> None:
+    box = slide.shapes.add_textbox(MARGIN, Inches(top), CONTENT_WIDTH, Inches(height))
+    frame = box.text_frame
+    frame.word_wrap = True
+    for index, line in enumerate(lines):
+        paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
+        run = paragraph.add_run()
+        run.text = line
+        run.font.size = SlidePt(size)
+
+
+def _slide(presentation: PptxPresentation, title: str) -> Slide:
+    slide: Slide = presentation.slides.add_slide(presentation.slide_layouts[6])
+    _text_box(slide, 0.4, 0.9, [title], 30)
+    _text_box(slide, 6.9, 0.4, [_marker("meta.disclaimer")], 10)
+    return slide
+
+
+def _lines(rows: tuple[tuple[str, str], ...]) -> list[str]:
+    return [f"{_label(label)}: {_marker(value)}" for label, value in rows]
+
+
+def _slide_table(slide: Slide, top: float, headers: list[str], row: list[str]) -> None:
+    frame = slide.shapes.add_table(2, len(headers), MARGIN, Inches(top), CONTENT_WIDTH, Inches(0.8))
+    table = frame.table
+    for index, header in enumerate(headers):
+        table.cell(0, index).text = _label(header)
+        table.cell(1, index).text = row[index]
+        for cell in (table.cell(0, index), table.cell(1, index)):
+            for paragraph in cell.text_frame.paragraphs:
+                for run in paragraph.runs:
+                    run.font.size = SlidePt(11)
+
+
+def build_presentation_template(path: Path) -> None:
+    presentation = Presentation()
+    presentation.slide_width = SLIDE_WIDTH
+    presentation.slide_height = SLIDE_HEIGHT
+    title = _slide(presentation, _label("sections.presentation"))
+    _text_box(
+        title,
+        2.0,
+        3.5,
+        [
+            _marker("application.number") + " · " + _marker("project.title"),
+            _marker("company.legal_name"),
+            _label("fields.fund_name") + ": " + _marker("meta.fund_name"),
+            _label("fields.generated_at") + ": " + _marker("meta.generated_at"),
+        ],
+        22,
+    )
+    for section, rows in MEMO_SECTIONS:
+        slide = _slide(presentation, _label(f"sections.{section}"))
+        _text_box(slide, 1.5, 5.2, _lines(rows), 15)
+    rules = _slide(presentation, _label("sections.rules"))
+    _text_box(rules, 1.4, 0.6, [_label("columns.overall") + ": " + _marker("rules.overall")], 18)
+    _slide_table(
+        rules,
+        2.2,
+        ["columns.code", "columns.status", "columns.explanation"],
+        ["{{#rules.rows}}{{code}}", "{{status}}", "{{explanation}}"],
+    )
+    risk = _slide(presentation, _label("sections.risk") + " · " + _label("sections.ai"))
+    _text_box(
+        risk,
+        1.4,
+        5.4,
+        [
+            _label("columns.score") + ": " + _marker("risk.score"),
+            _label("columns.band") + ": " + _marker("risk.band"),
+            _label("columns.model_version") + ": " + _marker("risk.model_version"),
+            _label("sections.risk_note"),
+            "",
+            _marker("ai.summary"),
+            _label("sections.ai_note"),
+        ],
+        14,
+    )
+    conclusion = _slide(presentation, _label("sections.conclusion"))
+    _text_box(
+        conclusion,
+        1.5,
+        5.2,
+        _lines(
+            (
+                ("columns.recommendation", "conclusion.recommendation"),
+                ("columns.conclusion_summary", "conclusion.summary"),
+                ("columns.conclusion_risks", "conclusion.risks"),
+                ("columns.conclusion_conditions", "conclusion.conditions"),
+            )
+        ),
+        16,
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    presentation.save(str(path))

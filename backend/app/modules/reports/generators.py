@@ -5,6 +5,7 @@ from pathlib import Path
 from app.modules.reports.excel import render_excel
 from app.modules.reports.models import ReportKind
 from app.modules.reports.render import Context
+from app.modules.reports.slides import render_slides
 from app.modules.reports.word import render_word
 
 
@@ -28,5 +29,11 @@ GENERATORS: dict[ReportKind, Generator] = {
         "docx",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         render_word,
+    ),
+    ReportKind.PRESENTATION: Generator(
+        "presentation.pptx",
+        "pptx",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        render_slides,
     ),
 }

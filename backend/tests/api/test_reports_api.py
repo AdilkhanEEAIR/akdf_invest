@@ -5,6 +5,8 @@ from docx import Document
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
+from pptx import Presentation
+from pptx.shapes.graphfrm import GraphicFrame
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -140,3 +142,36 @@ def test_a_memorandum_fills_every_marker(
     assert "R-006" in joined
     assert "одобрить" in texts
     assert texts.count("нет данных") >= 3
+
+
+def slide_texts(content: bytes) -> list[list[str]]:
+    presentation = Presentation(io.BytesIO(content))
+    slides = []
+    for slide in presentation.slides:
+        texts: list[str] = []
+        for shape in slide.shapes:
+            if isinstance(shape, GraphicFrame) and shape.has_table:
+                texts.extend(cell.text for row in shape.table.rows for cell in row.cells)
+            elif shape.has_text_frame:
+                texts.append(shape.text_frame.text)
+        slides.append(texts)
+    return slides
+
+
+def test_a_presentation_has_seven_filled_slides(
+    app: FastAPI, applicant: TestClient, analyst: TestClient, db_session: Session
+) -> None:
+    application_id = submitted(applicant, db_session)
+
+    started = generate(app, analyst, application_id, "presentation")
+    download = analyst.get(f"/api/v1/reports/{started['report_id']}/download")
+
+    slides = slide_texts(download.content)
+    joined = "\n".join(text for slide in slides for text in slide)
+    assert len(slides) == 7
+    assert "{{" not in joined
+    assert slides[0][0] == "Заявка на инвестиции"
+    assert slides[0][2].startswith("APP-000001 · ")
+    assert all(any(text.startswith("Прототип.") for text in slide) for slide in slides)
+    assert "R-003" in slides[4]
+    assert "Проверка по правилам" in slides[4]
