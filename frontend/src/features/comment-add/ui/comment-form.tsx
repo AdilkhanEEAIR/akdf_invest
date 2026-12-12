@@ -1,0 +1,49 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { addComment, commentKeys } from "@/entities/comment";
+import { Button, FormError, FormField, Textarea, useErrorMessage } from "@/shared/ui";
+
+export function CommentForm({ applicationId }: { applicationId: string }) {
+  const t = useTranslations("features.comment-add");
+  const errorMessage = useErrorMessage();
+  const queryClient = useQueryClient();
+  const [body, setBody] = useState("");
+  const adding = useMutation({
+    mutationFn: () => addComment(applicationId, body.trim()),
+    onSuccess: () => {
+      setBody("");
+      void queryClient.invalidateQueries({ queryKey: commentKeys.list(applicationId) });
+    },
+  });
+
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (body.trim()) {
+          adding.mutate();
+        }
+      }}
+    >
+      <FormField id="comment-body" label={t("label")}>
+        <Textarea
+          id="comment-body"
+          rows={3}
+          maxLength={4000}
+          value={body}
+          onChange={(event) => {
+            setBody(event.target.value);
+          }}
+        />
+      </FormField>
+      <FormError message={adding.error ? errorMessage(adding.error) : undefined} />
+      <Button type="submit" className="self-start" disabled={adding.isPending || !body.trim()}>
+        {t("submit")}
+      </Button>
+    </form>
+  );
+}

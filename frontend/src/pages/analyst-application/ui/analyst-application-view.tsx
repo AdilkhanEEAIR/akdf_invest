@@ -4,9 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useApplication } from "@/entities/application";
+import { CommentList, useComments } from "@/entities/comment";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useCurrentSession } from "@/entities/session";
 import { AssignButton } from "@/features/application-assign";
+import { CommentForm } from "@/features/comment-add";
+import { AnalystInfoRequest } from "@/features/info-request";
 import { RerunRulesButton } from "@/features/rule-evaluation-rerun";
 import { usePathname, useRouter } from "@/shared/i18n";
 import { EmptyState, ErrorState, LoadingState, TabPanel, Tabs } from "@/shared/ui";
@@ -18,7 +21,7 @@ import {
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
 
-const analystTabs = ["summary", "form", "rules", "history"] as const;
+const analystTabs = ["summary", "form", "rules", "comments", "history"] as const;
 type AnalystTab = (typeof analystTabs)[number];
 
 function isAnalystTab(value: string | null | undefined): value is AnalystTab {
@@ -34,6 +37,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
   const session = useCurrentSession();
   const application = useApplication(applicationId);
   const evaluation = useLatestEvaluation(applicationId, locale);
+  const comments = useComments(applicationId);
   const [now] = useState(() => new Date());
   const requested = searchParams?.get("tab");
   const tab: AnalystTab = isAnalystTab(requested) ? requested : "summary";
@@ -61,6 +65,16 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
     ) : (
       <EmptyState title={t("noEvaluation")} />
     ),
+    comments: (
+      <div className="flex flex-col gap-4">
+        {comments.data && comments.data.length > 0 ? (
+          <CommentList comments={comments.data} />
+        ) : (
+          <EmptyState title={t("noComments")} />
+        )}
+        <CommentForm applicationId={data.id} />
+      </div>
+    ),
     history: <StatusTimeline applicationId={data.id} />,
   };
 
@@ -77,6 +91,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
           </>
         }
       />
+      <AnalystInfoRequest application={data} />
       <Tabs
         label={t("tabsLabel")}
         tabs={analystTabs.map((id) => ({ id, label: t(`tabs.${id}`) }))}

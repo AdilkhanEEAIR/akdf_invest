@@ -105,7 +105,36 @@ beforeEach(() => {
         }),
       );
     }
-    if (url.includes("/references/") || url.endsWith("/history")) {
+    if (url.endsWith("/comments")) {
+      return Promise.resolve(
+        Response.json(
+          init?.method === "POST"
+            ? {
+                id: "c2",
+                author_id: "u-me",
+                author_name: "Аналитик",
+                body: "Новый",
+                created_at: "2026-12-02T10:00:00Z",
+              }
+            : {
+                items: [
+                  {
+                    id: "c1",
+                    author_id: "u-me",
+                    author_name: "Аналитик",
+                    body: "Проверить договоры",
+                    created_at: "2026-12-02T09:00:00Z",
+                  },
+                ],
+              },
+        ),
+      );
+    }
+    if (
+      url.includes("/references/") ||
+      url.endsWith("/history") ||
+      url.endsWith("/info-requests")
+    ) {
       return Promise.resolve(Response.json({ items: [] }));
     }
     return Promise.resolve(Response.json(application));
@@ -164,5 +193,25 @@ describe("AnalystApplicationView", () => {
       expect(screen.getByText("ОсОО «Ала-Тоо Агро» · Назначена вам")).toBeTruthy();
     });
     expect(screen.queryByRole("button", { name: "Взять в работу" })).toBeNull();
+  });
+
+  it("shows internal comments and adds a new one", async () => {
+    search = "tab=comments";
+    renderView();
+
+    expect(await screen.findByText("Проверить договоры")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Внутренний комментарий, заявитель его не видит"), {
+      target: { value: "Новый" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Добавить комментарий" }));
+
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(
+          ([input, init]) => urlOf(input).endsWith("/comments") && init?.method === "POST",
+        ),
+      ).toBe(true);
+    });
+    expect(screen.getByRole("button", { name: "Запросить уточнение" })).toBeTruthy();
   });
 });

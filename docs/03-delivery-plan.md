@@ -213,7 +213,8 @@
 | D06-C3a | Поля списка для аналитика в сущности заявки, таймер срока, значок итога проверки, доска заявок по этапам с фильтром «мои» | `FE` `analyst-pipeline`, `application-pipeline`, `application`, `rule-evaluation` | `feat(analyst-pipeline): add pipeline board` | FR-039, FR-050 | Заявки стоят в колонках этапов, таймер показывает остаток дней. «Только мои» меняет адрес страницы |
 | D06-C3b | Список заявок с фильтрами, поиском, сортировкой и постраничным выводом, сброс фильтров | `FE` `analyst-applications`, `application-table`, `application-filters` | `feat(analyst-applications): add filtered application list` | FR-051 | Фильтр и поиск меняют адрес страницы. Пусто при фильтрах: кнопка сброса |
 | D06-C4 | Карточка аналитика: шапка с действиями, вкладки резюме, данные формы, правила, история. Вкладки документов, ИИ-анализа и риска добавляются в днях 7–9 вместе с их данными, вкладка комментариев в D06-C5. Кнопки «Взять в работу» и «Перезапустить проверку» | `FE` `analyst-application`, `application-card`, `application-assign`, `rule-evaluation-rerun` | `feat(application-card): add analyst card with tabs` | FR-024, FR-052, FR-053 | Вкладка сохраняется в адресе. После «Взять в работу» имя аналитика видно на доске |
-| D06-C5 | Вкладка комментариев, запросы уточнений у аналитика и ответ у заявителя, заключение, передача на комитет, колокольчик уведомлений | `FE` `comment-add`, `info-request`, `conclusion-edit`, `send-to-committee`, `notifications-bell` | `feat(application-card): add comments, requests and conclusion` | FR-040, FR-041, FR-054, FR-055, FR-056 | Аналитик задаёт вопрос, заявитель отвечает из своей карточки. Без заключения передать на комитет нельзя |
+| D06-C5a | Вкладка комментариев, запрос уточнения и его отмена у аналитика, ответ заявителя из своей карточки | `FE` `comment`, `info-request`, `comment-add`, `info-request` | `feat(application-card): add comments and info requests` | FR-040, FR-054 | Аналитик задаёт вопрос, заявитель отвечает из своей карточки. Заявитель не видит комментарии |
+| D06-C5b | Заключение, передача на комитет, колокольчик уведомлений в шапке | `FE` `conclusion`, `notification`, `conclusion-edit`, `send-to-committee`, `notifications-bell` | `feat(application-card): add conclusion, committee and notifications` | FR-041, FR-055, FR-056 | Без заключения передать на комитет нельзя. Счётчик непрочитанных в шапке, уведомление ведёт на заявку |
 | D06-C6 | Очередь на решение, сводка заявки, форма решения с обоснованием | `FE` `board-queue`, `board-application`, `decision-queue`, `decision-make` | `feat(board-queue): add decision queue and decision form` | FR-060, FR-061, FR-062 | Член правления одобряет заявку с обоснованием. Заявитель видит итог и обоснование |
 | D06-C7 | Команда наполнения демо-данными: пользователи всех ролей, шесть компаний, двенадцать заявок в разных статусах. Повторный запуск без дубликатов | `BE` `core` | `feat(core): add demo data seed command` | FR-153 | Команда `seed` на пустой базе создаёт данные раздела 13 документа 01. Второй запуск ничего не добавляет |
 
@@ -503,7 +504,8 @@
 | D06-C3a | `feat(analyst-pipeline): add pipeline board` | [ ] |
 | D06-C3b | `feat(analyst-applications): add filtered application list` | [ ] |
 | D06-C4 | `feat(application-card): add analyst card with tabs` | [ ] |
-| D06-C5 | `feat(application-card): add comments, requests and conclusion` | [ ] |
+| D06-C5a | `feat(application-card): add comments and info requests` | [ ] |
+| D06-C5b | `feat(application-card): add conclusion, committee and notifications` | [ ] |
 | D06-C6 | `feat(board-queue): add decision queue and decision form` | [ ] |
 | D06-C7 | `feat(core): add demo data seed command` | [ ] |
 | D07-C1 | `feat(documents): add upload api with file validation` | [ ] |
@@ -578,15 +580,15 @@
 | FR-037 | D05-C6 |
 | FR-038 | D05-C7 |
 | FR-039 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D06-C2b, D06-C3a, D09-C7 |
-| FR-040 | D06-C1, D06-C5 |
-| FR-041 | D06-C1, D06-C5, D09-C7 |
+| FR-040 | D06-C1, D06-C5a |
+| FR-041 | D06-C1, D06-C5b, D09-C7 |
 | FR-050 | D06-C2b, D06-C3a |
 | FR-051 | D06-C2b, D06-C3b |
 | FR-052 | D06-C4 |
 | FR-053 | D06-C2a, D06-C4 |
-| FR-054 | D06-C2a, D06-C5 |
-| FR-055 | D06-C2a, D06-C5 |
-| FR-056 | D06-C2a, D06-C5 |
+| FR-054 | D06-C2a, D06-C5a |
+| FR-055 | D06-C2a, D06-C5b |
+| FR-056 | D06-C2a, D06-C5b |
 | FR-060 | D06-C6 |
 | FR-061 | D06-C6 |
 | FR-062 | D06-C2a, D06-C6 |

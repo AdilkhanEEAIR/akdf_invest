@@ -5,6 +5,7 @@ import { openStatuses, StatusBadge, useApplication } from "@/entities/applicatio
 import { localizedName, useSectors } from "@/entities/reference";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { WithdrawApplication } from "@/features/application-withdraw";
+import { ApplicantInfoResponse } from "@/features/info-request";
 import { Link } from "@/shared/i18n";
 import { Button, ErrorState, LoadingState } from "@/shared/ui";
 import { RuleResults } from "@/widgets/rule-results";
@@ -77,6 +78,8 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
           </p>
         ) : null}
       </header>
+
+      {data.status === "draft" ? null : <ApplicantInfoResponse application={data} />}
 
       <dl className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-3">
         {facts.map((fact) => (

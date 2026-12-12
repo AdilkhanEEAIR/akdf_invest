@@ -77,6 +77,15 @@
         "eligible_with_warnings": "With remarks",
         "not_eligible": "Not eligible"
       }
+    },
+    "info-request": {
+      "status": {
+        "open": "Awaiting answer",
+        "answered": "Answered",
+        "cancelled": "Cancelled"
+      },
+      "question": "Question",
+      "answer": "Answer"
     }
   },
   "widgets": {
@@ -522,6 +531,24 @@
     "rule-evaluation-rerun": {
       "rerun": "Rerun the rule check",
       "running": "Checking…"
+    },
+    "comment-add": {
+      "label": "Internal comment, the applicant cannot see it",
+      "submit": "Add a comment"
+    },
+    "info-request": {
+      "title": "Clarification requests",
+      "open": "Open request",
+      "cancel": "Cancel the request",
+      "ask": "Request a clarification",
+      "message": "What needs clarifying",
+      "due": "Answer by, optional",
+      "send": "Send the request",
+      "close": "Cancel",
+      "questionTitle": "The fund asks for a clarification",
+      "dueBy": "Answer by {date}",
+      "answerLabel": "Your answer",
+      "sendAnswer": "Send the answer"
     }
   },
   "pages": {
@@ -624,9 +651,11 @@
         "summary": "Summary",
         "form": "Form data",
         "rules": "Rule check",
+        "comments": "Comments",
         "history": "History"
       },
-      "noEvaluation": "The rule check has not run yet"
+      "noEvaluation": "The rule check has not run yet",
+      "noComments": "No comments yet"
     }
   }
 }
