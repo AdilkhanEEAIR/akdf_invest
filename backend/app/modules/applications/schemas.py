@@ -28,11 +28,11 @@ class ApplicationUpdate(BaseModel):
 
     version: int = Field(ge=1)
     current_step: WizardStep | None = None
-    title: str | None = Field(default=None, min_length=5, max_length=150)
+    title: str | None = Field(default=None, max_length=150)
     sector_id: UUID | None = None
     project_region_id: UUID | None = None
-    description: str | None = Field(default=None, min_length=200, max_length=5000)
-    goals: str | None = Field(default=None, min_length=50, max_length=2000)
+    description: str | None = Field(default=None, max_length=5000)
+    goals: str | None = Field(default=None, max_length=2000)
     new_jobs_count: int | None = Field(default=None, ge=0, le=100_000)
     planned_start_date: date | None = None
     implementation_months: int | None = Field(default=None, ge=1, le=84)

@@ -185,7 +185,9 @@
 | D05-C2c | Каркас мастера: индикатор шагов, навигация, шаг «Компания» на форме профиля компании | `FE` `application-wizard`, `application-edit` | `feat(application-wizard): add wizard shell and company step` | FR-010, FR-031 | Создать заявку, изменить данные компании на шаге. Они изменились и в профиле компании |
 | D05-C3 | Шаг «Проект» со справочниками и вопросами о запрещённых направлениях | `FE` `application-wizard`, `reference` | `feat(application-wizard): add project step` | FR-031 | Короткое описание не пускает дальше. Список отраслей на выбранном языке |
 | D05-C4 | Шаг «Финансы»: проверка суммы источников, расчёт доли фонда, подсказка по правилам на лету | `FE` `application-wizard`, `rule-results` | `feat(application-wizard): add finance step with rule hints` | FR-031 | Сумма источников не равна стоимости: ошибка. Доля 55%: предупреждение по R-003 сразу при вводе |
-| D05-C5 | Шаг «Проверка и отправка», автосохранение с индикатором, восстановление шага, подача | `FE` `application-wizard` | `feat(application-wizard): add review step and submit` | FR-031, FR-032, FR-033 | Ввести данные, обновить страницу: данные и шаг на месте. Подать заявку: появились номер и срок |
+| D05-C5a | Минимальная длина названия, описания и целей проверяется при переходе вперёд и при подаче, а не при каждом сохранении, чтобы автосохранение не теряло начатый текст | `BE` `applications` | `fix(applications): check text length on step change and submit` | FR-032 | Тесты: короткое описание сохраняется, но не пускает на следующий шаг и не даёт подать заявку |
+| D05-C5b | Автосохранение через 1500 мс после остановки ввода и при переходе между шагами, индикатор «сохраняется», «сохранено», «ошибка», предложение обновить страницу при конфликте версий | `FE` `application-wizard` | `feat(application-wizard): add autosave with status indicator` | FR-032 | Ввести данные, обновить страницу: данные и шаг на месте |
+| D05-C5c | Шаг «Проверка и отправка»: сводка по шагам со ссылками «Изменить», предварительный результат правил, подтверждение, подача | `FE` `application-wizard`, `rule-evaluation`, `rule-results`, `application-edit` | `feat(application-wizard): add review step and submit` | FR-031, FR-033 | Подать заявку: появились номер и срок |
 | D05-C6 | Обзор заявителя: список заявок со статусом и сроком, создание заявки, пустое состояние | `FE` `applicant-overview`, `application` | `feat(applicant-overview): add application list` | FR-030, FR-037 | У нового заявителя пустое состояние с кнопкой. После создания заявка в списке |
 | D05-C7 | Карточка заявки заявителя: лента статусов, данные, результат правил, отзыв заявки | `FE` `applicant-application`, `status-timeline`, `application-withdraw` | `feat(applicant-application): add card with status timeline` | FR-035, FR-036, FR-038 | В карточке видны лента и результат правил. Отзыв переводит заявку в «Отозвана» |
 
@@ -488,7 +490,9 @@
 | D05-C2c | `feat(application-wizard): add wizard shell and company step` | [ ] |
 | D05-C3 | `feat(application-wizard): add project step` | [ ] |
 | D05-C4 | `feat(application-wizard): add finance step with rule hints` | [ ] |
-| D05-C5 | `feat(application-wizard): add review step and submit` | [ ] |
+| D05-C5a | `fix(applications): check text length on step change and submit` | [ ] |
+| D05-C5b | `feat(application-wizard): add autosave with status indicator` | [ ] |
+| D05-C5c | `feat(application-wizard): add review step and submit` | [ ] |
 | D05-C6 | `feat(applicant-overview): add application list` | [ ] |
 | D05-C7 | `feat(applicant-application): add card with status timeline` | [ ] |
 | D06-C1 | `feat(applications): add info requests and notifications` | [ ] |
@@ -561,9 +565,9 @@
 | FR-024 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D06-C4 |
 | FR-025 | D04-C6, D04-C7a |
 | FR-030 | D04-C3, D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C6 |
-| FR-031 | D05-C2a, D05-C2c, D05-C3, D05-C4, D05-C5, D07-C2 |
-| FR-032 | D05-C1, D05-C5 |
-| FR-033 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C5, D07-C5 |
+| FR-031 | D05-C2a, D05-C2c, D05-C3, D05-C4, D05-C5c, D07-C2 |
+| FR-032 | D05-C1, D05-C5a, D05-C5b |
+| FR-033 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C5c, D07-C5 |
 | FR-034 | D04-C4 |
 | FR-035 | D04-C4, D05-C7 |
 | FR-036 | D04-C5a, D04-C5b, D04-C5c, D04-C5d, D05-C7 |

@@ -390,3 +390,30 @@ def test_complete_steps_lead_to_review_and_back(
     save(db_session, owner, draft, current_step="company")
 
     assert draft.application.current_step == WizardStep.COMPANY
+
+
+def test_short_text_is_saved_but_blocks_the_next_step(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    save(db_session, owner, draft, current_step="project")
+    save(db_session, owner, draft, title="Цех", description="Начало описания")
+
+    assert draft.application.description == "Начало описания"
+    with pytest.raises(AppError) as error:
+        save(db_session, owner, draft, current_step="finance")
+
+    details = {(detail.field, detail.code) for detail in error.value.details or []}
+    assert {("title", "too_short"), ("description", "too_short")} <= details
+
+
+def test_short_text_blocks_the_submission(
+    db_session: Session, owner: UserRead, draft: Draft
+) -> None:
+    filled(db_session, owner, draft, goals="Коротко о целях")
+
+    with pytest.raises(AppError) as error:
+        service.submit(db_session, owner, draft.application.id, consent_accepted=True)
+
+    assert ("goals", "too_short") in {
+        (detail.field, detail.code) for detail in error.value.details or []
+    }

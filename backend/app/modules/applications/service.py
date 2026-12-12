@@ -61,6 +61,7 @@ FINANCE_FIELDS = (
     "exit_strategy",
 )
 REQUIRED_FIELDS = PROJECT_FIELDS + FINANCE_FIELDS
+MIN_TEXT_LENGTHS = {"title": 5, "description": 200, "goals": 50}
 STEP_ORDER = tuple(WizardStep)
 STEP_FIELDS: dict[WizardStep, tuple[str, ...]] = {
     WizardStep.PROJECT: PROJECT_FIELDS,
@@ -231,7 +232,11 @@ def submission_problems(application: Application) -> TransitionContext:
     missing = [name for name in REQUIRED_FIELDS if getattr(application, name) is None]
     if application.exit_strategy == ExitStrategy.OTHER and not application.exit_strategy_note:
         missing.append("exit_strategy_note")
-    invalid: list[tuple[str, str]] = []
+    invalid: list[tuple[str, str]] = [
+        (name, "too_short")
+        for name, minimum in MIN_TEXT_LENGTHS.items()
+        if (text := getattr(application, name)) is not None and len(text) < minimum
+    ]
     requested, total = application.requested_amount, application.total_project_cost
     own = application.own_contribution
     if requested is not None and total is not None:
