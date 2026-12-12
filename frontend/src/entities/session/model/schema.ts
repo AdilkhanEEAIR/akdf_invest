@@ -40,6 +40,7 @@ export interface RegistrationPayload {
     legal_form: string;
     inn: string;
     registration_date: string;
+    region_id: string;
     address: string;
     director_full_name: string;
     contact_phone: string;

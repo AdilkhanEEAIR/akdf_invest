@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
+import { localizedName, useRegions } from "@/entities/reference";
 import { registerRequest, roleHomePath, sessionKeys } from "@/entities/session";
 import { isApiError } from "@/shared/api";
 import { useRouter } from "@/shared/i18n";
@@ -67,6 +68,7 @@ const fieldNames: readonly string[] = [
   ...userFields.map((field) => field.name),
   ...organizationFields.map((field) => field.name),
   "organization.legal_form",
+  "organization.region_id",
   "organization.employees_count",
 ];
 
@@ -81,6 +83,7 @@ export function RegisterForm() {
   const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const regions = useRegions();
   const [fieldErrorsFromServer, setFieldErrorsFromServer] = useState(false);
 
   const schema = useMemo(() => createRegistrationSchema((key) => tValidation(key)), [tValidation]);
@@ -93,6 +96,7 @@ export function RegisterForm() {
         legal_form: "llc",
         inn: "",
         registration_date: "",
+        region_id: "",
         address: "",
         director_full_name: "",
         contact_phone: "+996",
@@ -102,6 +106,13 @@ export function RegisterForm() {
       },
     },
   });
+
+  const serverFieldMessage = (code: string, message: string) => {
+    if (code === "already_exists") {
+      return tValidation("alreadyExists");
+    }
+    return code === "not_found" ? tValidation("notFound") : message;
+  };
 
   const registration = useMutation({
     mutationFn: (values: RegistrationValues) =>
@@ -116,8 +127,7 @@ export function RegisterForm() {
       for (const detail of known) {
         if (isFieldName(detail.field)) {
           form.setError(detail.field, {
-            message:
-              detail.code === "already_exists" ? tValidation("alreadyExists") : detail.message,
+            message: serverFieldMessage(detail.code, detail.message),
           });
         }
       }
@@ -125,6 +135,10 @@ export function RegisterForm() {
     },
   });
 
+  const activeRegions = (regions.data ?? [])
+    .filter((region) => region.is_active)
+    .map((region) => ({ id: region.id, name: localizedName(region, locale) }))
+    .sort((first, second) => first.name.localeCompare(second.name, locale));
   const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
   const idOf = (name: FieldName) => name.replace(".", "-");
 
@@ -170,6 +184,24 @@ export function RegisterForm() {
             {legalForms.map((legalForm) => (
               <option key={legalForm} value={legalForm}>
                 {t(`legalForms.${legalForm}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField
+          id="organization-region_id"
+          label={t("region")}
+          error={errorOf("organization.region_id")}
+        >
+          <NativeSelect
+            {...fieldA11yProps("organization-region_id", errorOf("organization.region_id"))}
+            disabled={regions.isPending}
+            {...form.register("organization.region_id")}
+          >
+            <option value="">{t("chooseRegion")}</option>
+            {activeRegions.map((region) => (
+              <option key={region.id} value={region.id}>
+                {region.name}
               </option>
             ))}
           </NativeSelect>

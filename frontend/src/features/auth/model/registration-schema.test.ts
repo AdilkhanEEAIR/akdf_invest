@@ -14,6 +14,7 @@ const valid: RegistrationValues = {
     legal_form: "llc",
     inn: "01234567890123",
     registration_date: "2019-03-14",
+    region_id: "region-1",
     address: "Бишкек, 1",
     director_full_name: "Токтогулова Асель",
     contact_phone: "+996555000111",
@@ -42,6 +43,7 @@ describe("registration schema", () => {
     [{ registration_date: "2999-01-01" }, "futureDate"],
     [{ website: "ftp://example.test" }, "url"],
     [{ employees_count: Number.NaN }, "number"],
+    [{ region_id: "" }, "required"],
   ] as const)("rejects %o with %s", (organization, message) => {
     expect(issuesFor(organization)).toContain(message);
   });

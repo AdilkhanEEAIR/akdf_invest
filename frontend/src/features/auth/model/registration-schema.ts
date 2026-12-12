@@ -34,6 +34,7 @@ export function createRegistrationSchema(message: (key: ValidationMessage) => st
         .string()
         .min(1, message("required"))
         .refine((value) => value <= new Date().toISOString().slice(0, 10), message("futureDate")),
+      region_id: z.string().min(1, message("required")),
       address: text(5, 300),
       director_full_name: text(5, 150),
       contact_phone: z.string().trim().regex(PHONE_PATTERN, message("phone")),

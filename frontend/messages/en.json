@@ -122,7 +122,8 @@
         "number": "Enter a whole number from 0 to 100,000",
         "url": "The website starts with http:// or https://",
         "futureDate": "The date cannot be in the future",
-        "alreadyExists": "This value is already in use"
+        "alreadyExists": "This value is already in use",
+        "notFound": "Value not found, choose another one"
       },
       "login": {
         "email": "Email",
@@ -138,6 +139,8 @@
         "password": "Password, at least 10 characters",
         "legalName": "Full legal name",
         "legalForm": "Legal form",
+        "region": "Region of registration",
+        "chooseRegion": "Choose a region",
         "inn": "Tax ID (INN)",
         "registrationDate": "Registration date",
         "address": "Legal address",

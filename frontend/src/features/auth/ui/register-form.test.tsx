@@ -26,7 +26,61 @@ const validFields: Record<string, string> = {
   Телефон: "+996555000111",
   "Email компании": "office@example.test",
   "Число сотрудников": "25",
+  "Регион регистрации": "r-bishkek",
 };
+
+const regions = {
+  items: [
+    {
+      id: "r-bishkek",
+      code: "bishkek",
+      name_ru: "Бишкек",
+      name_ky: "Бишкек",
+      name_en: "Bishkek",
+      latitude: 42.87,
+      longitude: 74.59,
+      is_active: true,
+    },
+    {
+      id: "r-jalal-abad",
+      code: "jalal_abad",
+      name_ru: "Джалал-Абадская область",
+      name_ky: "Жалал-Абад облусу",
+      name_en: "Jalal-Abad Region",
+      latitude: 40.93,
+      longitude: 73,
+      is_active: true,
+    },
+    {
+      id: "r-old",
+      code: "old",
+      name_ru: "Упразднённый регион",
+      name_ky: "Жоюлган аймак",
+      name_en: "Abolished region",
+      latitude: 41,
+      longitude: 73,
+      is_active: false,
+    },
+    {
+      id: "r-batken",
+      code: "batken",
+      name_ru: "Баткенская область",
+      name_ky: "Баткен облусу",
+      name_en: "Batken Region",
+      latitude: 40.06,
+      longitude: 70.82,
+      is_active: true,
+    },
+  ],
+};
+
+function urlOf(input: string | URL | Request): string {
+  return input instanceof Request ? input.url : input.toString();
+}
+
+function registerCalls() {
+  return fetchMock.mock.calls.filter(([input]) => urlOf(input).endsWith("/auth/register"));
+}
 
 function renderForm() {
   render(
@@ -38,7 +92,8 @@ function renderForm() {
   );
 }
 
-function fillAndSubmit(overrides: Record<string, string> = {}) {
+async function fillAndSubmit(overrides: Record<string, string> = {}) {
+  await screen.findByRole("option", { name: "Бишкек" });
   for (const [label, value] of Object.entries({ ...validFields, ...overrides })) {
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
   }
@@ -46,11 +101,12 @@ function fillAndSubmit(overrides: Record<string, string> = {}) {
 }
 
 function respond(body: unknown, status: number) {
-  fetchMock.mockResolvedValue(
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
+  fetchMock.mockImplementation((input) =>
+    Promise.resolve(
+      urlOf(input).endsWith("/references/regions")
+        ? Response.json(regions)
+        : Response.json(body, { status }),
+    ),
   );
 }
 
@@ -82,12 +138,12 @@ describe("RegisterForm", () => {
     );
     renderForm();
 
-    fillAndSubmit();
+    await fillAndSubmit();
 
     await waitFor(() => {
       expect(push).toHaveBeenCalledWith("/ru/applicant");
     });
-    const rawBody = fetchMock.mock.calls[0]?.[1]?.body;
+    const rawBody = registerCalls()[0]?.[1]?.body;
     if (typeof rawBody !== "string") {
       throw new TypeError("request body must be a JSON string");
     }
@@ -98,17 +154,20 @@ describe("RegisterForm", () => {
     expect(body.user.locale).toBe("ru");
     expect(body.organization.employees_count).toBe(25);
     expect(body.organization.legal_form).toBe("llc");
+    expect(body.organization.region_id).toBe("r-bishkek");
     expect("website" in body.organization).toBe(false);
   });
 
   it("checks fields before calling the server", async () => {
+    respond({}, 500);
     renderForm();
 
-    fillAndSubmit({ ИНН: "123", Телефон: "555" });
+    await fillAndSubmit({ ИНН: "123", Телефон: "555", "Регион регистрации": "" });
 
     expect(await screen.findByText("ИНН состоит из 14 цифр")).toBeTruthy();
     expect(screen.getByText("Телефон в формате +996XXXXXXXXX")).toBeTruthy();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Регион регистрации").getAttribute("aria-invalid")).toBe("true");
+    expect(registerCalls()).toHaveLength(0);
   });
 
   it("puts a server conflict next to the taken fields", async () => {
@@ -127,10 +186,39 @@ describe("RegisterForm", () => {
     );
     renderForm();
 
-    fillAndSubmit();
+    await fillAndSubmit();
 
     expect(await screen.findAllByText("Это значение уже используется")).toHaveLength(2);
     expect(screen.getByLabelText("Email").getAttribute("aria-invalid")).toBe("true");
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("offers only active regions and marks an unknown one from the server", async () => {
+    respond(
+      {
+        error: {
+          code: "validation.failed",
+          message: "invalid",
+          details: [{ field: "organization.region_id", code: "not_found", message: "unknown" }],
+        },
+      },
+      422,
+    );
+    renderForm();
+
+    await fillAndSubmit();
+
+    expect(screen.queryByRole("option", { name: "Упразднённый регион" })).toBeNull();
+    const regionOptions = Array.from(
+      screen.getByLabelText<HTMLSelectElement>("Регион регистрации").options,
+      (option) => option.textContent,
+    );
+    expect(regionOptions).toEqual([
+      "Выберите регион",
+      "Баткенская область",
+      "Бишкек",
+      "Джалал-Абадская область",
+    ]);
+    expect(await screen.findByText("Значение не найдено, выберите другое")).toBeTruthy();
   });
 });
