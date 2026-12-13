@@ -1366,6 +1366,13 @@
       "jobs": "Planned jobs",
       "bySector": "By sector",
       "projectsCount": "{count, plural, one {# project} other {# projects}}"
+    },
+    "not-found": {
+      "overline": "Error 404",
+      "title": "Page not found",
+      "text": "The trail seems to have turned the wrong way. Check the address or go back to the home page.",
+      "home": "Home page",
+      "precheck": "Check a project"
     }
   }
 }
