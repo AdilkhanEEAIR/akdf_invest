@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { A11yButton } from "@/features/a11y-mode";
 import { LocaleSwitch } from "@/features/locale-switch";
 import { ThemeSwitch } from "@/features/theme-switch";
 import { Link } from "@/shared/i18n";
@@ -42,6 +43,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           {notifications}
+          <A11yButton />
           <ThemeSwitch />
           <LocaleSwitch />
           <UserMenu />

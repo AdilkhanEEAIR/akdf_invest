@@ -31,7 +31,15 @@ export const a11yDefaults: A11ySettings = {
   motion: "on",
 };
 
-const groups = Object.keys(a11yOptions) as A11yGroup[];
+export const a11yGroups = [
+  "size",
+  "scheme",
+  "spacing",
+  "font",
+  "images",
+  "motion",
+] as const satisfies readonly A11yGroup[];
+const groups = a11yGroups;
 const YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 function decode(raw: string): unknown {
@@ -48,6 +56,19 @@ export function parseA11y(raw: string | undefined): A11ySettings | null {
   }
   const parsed = a11ySchema.safeParse(decode(raw));
   return parsed.success ? parsed.data : null;
+}
+
+export function withA11yOption(
+  settings: A11ySettings,
+  group: A11yGroup,
+  option: string,
+): A11ySettings {
+  const parsed = a11ySchema.safeParse({ ...settings, [group]: option });
+  return parsed.success ? parsed.data : settings;
+}
+
+export function isA11yScheme(value: string): value is A11ySettings["scheme"] {
+  return a11yOptions.scheme.some((scheme) => scheme === value);
 }
 
 export function a11yAttributes(settings: A11ySettings | null): Record<string, string> {
