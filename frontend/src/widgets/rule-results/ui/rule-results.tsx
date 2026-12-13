@@ -1,9 +1,11 @@
 "use client";
 
+import { Check, Minus, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { EvaluationResult, RuleResult, RuleValue } from "@/entities/rule-evaluation";
 import { localizedName, useSectors } from "@/entities/reference";
 import { cn, countryName, isCountryCode } from "@/shared/lib";
+import { ThresholdBar } from "./rule-bars";
 
 const ruleNames = ["R-001", "R-002", "R-003", "R-004", "R-005", "R-006"] as const;
 const codeNames = ["equity", "loan", "grant"] as const;
@@ -13,9 +15,9 @@ function isOneOf<T extends string>(values: readonly T[], value: string): value i
 }
 
 const overallStyles = {
-  eligible: "border-emerald-600/40 bg-emerald-50 text-emerald-900",
-  eligible_with_warnings: "border-amber-500/40 bg-amber-50 text-amber-900",
-  not_eligible: "border-destructive/40 bg-red-50 text-red-900",
+  eligible: { box: "bg-success-soft text-fg-success", icon: Check },
+  eligible_with_warnings: { box: "bg-warning-soft text-fg-warning", icon: TriangleAlert },
+  not_eligible: { box: "bg-danger-soft text-fg-danger", icon: X },
 } as const;
 
 function ruleTone(result: RuleResult): keyof typeof statusStyles {
@@ -25,18 +27,33 @@ function ruleTone(result: RuleResult): keyof typeof statusStyles {
   return result.status;
 }
 
-const statusStyles = {
-  pass: "bg-emerald-100 text-emerald-900",
-  fail: "bg-red-100 text-red-900",
-  warning: "bg-amber-100 text-amber-900",
-  not_applicable: "bg-muted text-muted-foreground",
-} as const;
+const statusStyles: Record<"pass" | "fail" | "warning" | "not_applicable", string> = {
+  pass: "bg-success-soft text-fg-success",
+  fail: "bg-danger-soft text-fg-danger",
+  warning: "bg-warning-soft text-fg-warning",
+  not_applicable: "bg-sunken text-fg-muted",
+};
+
+const statusIcons: Record<keyof typeof statusStyles, LucideIcon> = {
+  pass: Check,
+  fail: X,
+  warning: TriangleAlert,
+  not_applicable: Minus,
+};
+
+function ratioOf(result: RuleResult): number | null {
+  if (typeof result.actual !== "number" || typeof result.threshold !== "number") {
+    return null;
+  }
+  return result.threshold > 0 ? result.actual / result.threshold : null;
+}
 
 interface RuleResultsProps {
   evaluation: EvaluationResult;
+  animateBars?: boolean;
 }
 
-export function RuleResults({ evaluation }: RuleResultsProps) {
+export function RuleResults({ evaluation, animateBars = false }: RuleResultsProps) {
   const t = useTranslations("widgets.rule-results");
   const locale = useLocale();
   const sectors = useSectors();
@@ -69,50 +86,69 @@ export function RuleResults({ evaluation }: RuleResultsProps) {
     return unit === "percent" ? `${number}%` : number;
   };
 
+  const overall = overallStyles[evaluation.overall];
+  const OverallIcon = overall.icon;
+
   return (
-    <section aria-labelledby="rule-results-title" className="flex flex-col gap-4">
-      <h2 id="rule-results-title" className="text-xl font-semibold tracking-tight">
-        {t("title")}
-      </h2>
-      <p
-        role="status"
-        className={cn("rounded-lg border p-4 font-medium", overallStyles[evaluation.overall])}
-      >
-        {t(`overall.${evaluation.overall}`)}
-      </p>
-      <ul className="flex flex-col gap-3">
+    <section aria-labelledby="rule-results-title" className="flex flex-col gap-5">
+      <div className="flex items-center gap-4">
+        <span className={cn("grid size-14 shrink-0 place-items-center rounded-full", overall.box)}>
+          <OverallIcon aria-hidden="true" className="size-7" />
+        </span>
+        <div className="flex flex-col gap-0.5">
+          <h2
+            id="rule-results-title"
+            className="text-xs font-semibold tracking-[0.08em] text-fg-muted uppercase"
+          >
+            {t("title")}
+          </h2>
+          <p role="status" className="text-xl font-semibold text-fg">
+            {t(`overall.${evaluation.overall}`)}
+          </p>
+        </div>
+      </div>
+      <ul className="flex flex-col">
         {evaluation.results.map((result) => {
           const tone = ruleTone(result);
+          const StatusIcon = statusIcons[tone];
+          const ratio = ratioOf(result);
           return (
-            <li key={result.code} className="rounded-lg border bg-card p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium">
-                  <span className="font-mono text-sm text-muted-foreground">{result.code}</span>{" "}
-                  {isOneOf(ruleNames, result.code) ? t(`rules.${result.code}`) : null}
-                </p>
+            <li key={result.code} className="flex flex-col gap-2 border-t border-line py-4">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span
+                  data-status={tone}
                   className={cn(
-                    "rounded-full px-2.5 py-0.5 text-xs font-medium",
+                    "inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-2 text-xs font-medium",
                     statusStyles[tone],
                   )}
                 >
+                  <StatusIcon aria-hidden="true" className="size-3.5" />
                   {t(`status.${tone}`)}
                 </span>
+                <p className="font-semibold text-fg">
+                  <span className="mr-1.5 text-xs font-medium text-fg-muted">{result.code}</span>
+                  {isOneOf(ruleNames, result.code) ? t(`rules.${result.code}`) : null}
+                </p>
               </div>
-              <p className="mt-2 text-sm">{result.explanation}</p>
+              <p className="text-sm text-fg">{result.explanation}</p>
               {result.unit === "flags" ? null : (
-                <dl className="mt-2 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">
+                <dl className="grid gap-1 text-sm text-fg-muted sm:grid-cols-2">
                   <div>
                     <dt className="inline">{t("actual")}: </dt>
-                    <dd className="inline text-foreground">{format(result.actual, result.unit)}</dd>
+                    <dd className="inline font-medium text-fg tabular-nums">
+                      {format(result.actual, result.unit)}
+                    </dd>
                   </div>
                   <div>
                     <dt className="inline">{t("threshold")}: </dt>
-                    <dd className="inline text-foreground">
+                    <dd className="inline font-medium text-fg tabular-nums">
                       {format(result.threshold, result.unit)}
                     </dd>
                   </div>
                 </dl>
+              )}
+              {ratio === null ? null : (
+                <ThresholdBar ratio={ratio} tone={tone} animate={animateBars} />
               )}
             </li>
           );

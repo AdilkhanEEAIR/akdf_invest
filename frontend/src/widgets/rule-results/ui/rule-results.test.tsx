@@ -71,7 +71,7 @@ describe("RuleResults", () => {
     expect(items).toHaveLength(3);
     const share = within(items[1] ?? document.body);
     expect(share.getByText("Доля фонда")).toBeTruthy();
-    expect(share.getByText("Не выполнено").className).toContain("bg-red-100");
+    expect(share.getByText("Не выполнено").getAttribute("data-status")).toBe("fail");
     expect(share.getByText("60%")).toBeTruthy();
     expect(share.getByText("49%")).toBeTruthy();
   });
@@ -82,7 +82,7 @@ describe("RuleResults", () => {
     const [financing, , sector] = screen.getAllByRole("listitem");
     expect(within(financing ?? document.body).getAllByText("участие в капитале")).toHaveLength(2);
     const sectorItem = within(sector ?? document.body);
-    expect(sectorItem.getByText("Замечание").className).toContain("bg-amber-100");
+    expect(sectorItem.getByText("Замечание").getAttribute("data-status")).toBe("warning");
     expect(sectorItem.getByText("Энергетика")).toBeTruthy();
   });
 });

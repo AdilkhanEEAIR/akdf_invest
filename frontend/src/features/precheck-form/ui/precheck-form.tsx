@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -144,19 +145,20 @@ export function PrecheckForm({ onResult }: PrecheckFormProps) {
           </FormField>
         ))}
       </div>
-      <div className="flex items-start gap-3 rounded-lg border p-4">
+      <div className="flex items-start gap-3 rounded-lg bg-sunken p-4">
         <input
           id="has_prohibited_activity"
           type="checkbox"
-          className="mt-1 size-4"
+          className="mt-0.5 size-5 shrink-0 accent-(--bg-accent)"
           {...form.register("has_prohibited_activity")}
         />
-        <label htmlFor="has_prohibited_activity" className="text-sm">
+        <label htmlFor="has_prohibited_activity" className="text-sm text-fg">
           {t("prohibitedActivity")}
         </label>
       </div>
-      <Button type="submit" className="self-start" disabled={precheck.isPending}>
-        {precheck.isPending ? t("submitting") : t("submit")}
+      <Button type="submit" className="self-start" loading={precheck.isPending}>
+        {t("submit")}
+        <ArrowRight aria-hidden="true" />
       </Button>
     </form>
   );

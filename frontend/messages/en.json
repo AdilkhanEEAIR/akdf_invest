@@ -1148,7 +1148,27 @@
       "title": "Preliminary check",
       "lead": "Answer a few questions to see whether the project meets the fund's conditions. No registration needed.",
       "notSaved": "The check data is not stored anywhere. A person makes the final decision on an application.",
-      "apply": "Apply"
+      "apply": "Apply",
+      "aside": {
+        "title": "What is checked",
+        "country": {
+          "title": "Country and financing form",
+          "text": "The company is registered in an allowed country and asks for equity participation."
+        },
+        "limits": {
+          "title": "Share and term",
+          "text": "Fund share and investment term within the fund profile limits."
+        },
+        "prohibited": {
+          "title": "Prohibited activities",
+          "text": "The project is not linked to activities the fund does not finance."
+        },
+        "sectors": {
+          "title": "Priority sectors",
+          "text": "A sector from the fund priority list is an advantage."
+        },
+        "note": "These are the same rules the analyst uses for the full application."
+      }
     },
     "application-edit": {
       "title": "Financing application"
