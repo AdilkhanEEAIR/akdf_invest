@@ -1,0 +1,177 @@
+# AKDF Invest: отметки выполнения
+
+Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md) и [05-redesign-plan.md](05-redesign-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
+
+Обновлено: 2026-12-13.
+
+## Сводка
+
+| План | Всего коммитов | Готово | Осталось |
+|---|---|---|---|
+| [Основной план](03-delivery-plan.md) | 107 | 100 | 7 |
+| [План редизайна](05-redesign-plan.md) | 30 | 3 | 27 |
+
+## 1. Основной план
+
+| ID | Сообщение коммита | Коммит | Дата | Статус |
+|---|---|---|---|---|
+| D01-C1 | `docs: add product context and requirements` | `a7239f2` | 2026-12-11 | готово |
+| D01-C2 | `docs: add technical documentation` | `d3442d9` | 2026-12-11 | готово |
+| D01-C3 | `docs: add delivery plan` | `bd20e06` | 2026-12-11 | готово |
+| D01-C4 | `docs: add claude working rules` | `b2f0194` | 2026-12-11 | готово |
+| D02-C1 | `chore(repo): add gitignore, editorconfig and readme` | `cbfd045` | 2026-12-11 | готово |
+| D02-C4 | `build(frontend): scaffold next app with strict typescript` | `b6a2a63` | 2026-12-11 | готово |
+| D02-C5a | `feat(frontend): add fsd layers with import boundaries` | `7bb162c` | 2026-12-11 | готово |
+| D02-C5b | `feat(shared): add tailwind and shadcn ui kit` | `77cf4f5` | 2026-12-11 | готово |
+| D02-C6 | `feat(i18n): add ru, ky and en locales with switcher` | `c41ab33` | 2026-12-11 | готово |
+| D02-C2a | `build(backend): scaffold fastapi app with health check` | `417099f` | 2026-12-11 | готово |
+| D02-C2b | `feat(core): add unified error format with localized messages` | `3da63aa` | 2026-12-11 | готово |
+| D02-C3 | `feat(core): add database session and migrations` | `016ba7e` | 2026-12-11 | готово |
+| D02-C7a | `feat(shared): add api client and query provider` | `feae784` | 2026-12-11 | готово |
+| D02-C7b | `feat(shared): add loading, empty, error and forbidden states` | `7262abd` | 2026-12-11 | готово |
+| D03-C7 | `ci(repo): add lint, type check and test workflow` | `a9485c4` | 2026-12-12 | готово |
+| D03-C1 | `feat(users): add user and organization models` | `817d3fb` | 2026-12-12 | готово |
+| D03-C2a | `feat(auth): add password hashing and session tokens` | `c289fc1` | 2026-12-12 | готово |
+| D03-C2b | `feat(users): add user and organization services` | `e357fed` | 2026-12-12 | готово |
+| D03-C2c | `feat(auth): add registration, login and session refresh` | `455128d` | 2026-12-12 | готово |
+| D03-C2d | `feat(auth): add create-user command` | `c4ec35c` | 2026-12-12 | готово |
+| D03-C3 | `feat(auth): add auth routes and role guards` | `a4c25f7` | 2026-12-12 | готово |
+| D03-C4 | `feat(organizations): add company and user profile api` | `0198e72` | 2026-12-12 | готово |
+| D03-C5a | `feat(session): add session api and form fields` | `e135ff2` | 2026-12-12 | готово |
+| D03-C5b | `feat(auth): add login page` | `e4e5cd7` | 2026-12-12 | готово |
+| D03-C5c | `feat(auth): add registration form schema` | `da0a9af` | 2026-12-12 | готово |
+| D03-C5d | `feat(auth): add register page` | `2e74b3c` | 2026-12-12 | готово |
+| D03-C6a | `feat(session): add session refresh, logout and sign-in redirect` | `3b8d305` | 2026-12-12 | готово |
+| D03-C6b | `feat(session): add role cabinets and route protection` | `95a6f15` | 2026-12-12 | готово |
+| D04-C1 | `feat(rules): add fund profile and reference data` | `012abf0` | 2026-12-12 | готово |
+| D04-C2 | `feat(rules): add rule engine with evaluators` | `00b3689` | 2026-12-12 | готово |
+| D04-C3 | `feat(applications): add application model` | `e94acc5` | 2026-12-12 | готово |
+| D04-C4 | `feat(applications): add status state machine` | `943a58c` | 2026-12-12 | готово |
+| D04-C5a | `feat(rules): store rule evaluations in three languages` | `153b540` | 2026-12-12 | готово |
+| D04-C5b | `feat(applications): add draft creation and editing` | `494e4b1` | 2026-12-12 | готово |
+| D04-C5c | `feat(applications): add submission with prescreening` | `52710f1` | 2026-12-12 | готово |
+| D04-C5d | `feat(applications): add application api with prescreening` | `9e6206b` | 2026-12-12 | готово |
+| D04-C6 | `feat(rules): add public precheck and fund conditions api` | `e2a9c68` | 2026-12-12 | готово |
+| D04-C7a | `feat(home): add fund conditions block` | `95d5830` | 2026-12-12 | готово |
+| D04-C7b | `feat(precheck): add precheck page` | `9b87a04` | 2026-12-12 | готово |
+| D04-C8a | `feat(organizations): require company region` | `16de709` | 2026-12-12 | готово |
+| D04-C8b | `feat(auth): add region to registration` | `0ef8127` | 2026-12-12 | готово |
+| D05-C1 | `feat(applications): add draft autosave with versioning` | `51a55ba` | 2026-12-12 | готово |
+| D05-C2a | `feat(entities): add organization and application entities` | `5b11739` | 2026-12-12 | готово |
+| D05-C2b | `feat(company-profile): add company profile page` | `d4c9bde` | 2026-12-12 | готово |
+| D05-C2c | `feat(application-wizard): add wizard shell and company step` | `4dab2ec` | 2026-12-12 | готово |
+| D05-C3 | `feat(application-wizard): add project step` | `4400e13` | 2026-12-12 | готово |
+| D05-C4 | `feat(application-wizard): add finance step with rule hints` | `82ddaff` | 2026-12-12 | готово |
+| D05-C5a | `fix(applications): check text length on step change and submit` | `96def24` | 2026-12-12 | готово |
+| D05-C5b | `feat(application-wizard): add autosave with status indicator` | `5661c95` | 2026-12-12 | готово |
+| D05-C5c | `feat(application-wizard): add review step and submit` | `372eeda` | 2026-12-12 | готово |
+| D05-C6 | `feat(applicant-overview): add application list` | `212175d` | 2026-12-12 | готово |
+| D05-C7 | `feat(applicant-application): add card with status timeline` | `1902e01` | 2026-12-12 | готово |
+| D06-C1 | `feat(applications): add info requests and notifications` | `63227d9` | 2026-12-12 | готово |
+| D06-C2a | `feat(applications): add review, committee and decision api` | `372ab3b` | 2026-12-12 | готово |
+| D06-C2b | `feat(applications): add pipeline and list filters` | `002c94e` | 2026-12-12 | готово |
+| D06-C3a | `feat(analyst-pipeline): add pipeline board` | `4d615e6` | 2026-12-12 | готово |
+| D06-C3b | `feat(analyst-applications): add filtered application list` | `9cf2fee` | 2026-12-12 | готово |
+| D06-C4 | `feat(application-card): add analyst card with tabs` | `7ce1dba` | 2026-12-12 | готово |
+| D06-C5a | `feat(application-card): add comments and info requests` | `a886520` | 2026-12-12 | готово |
+| D06-C5b | `feat(application-card): add conclusion, committee and notifications` | `9d2827a` | 2026-12-12 | готово |
+| D06-C6 | `feat(board-queue): add decision queue and decision form` | `5bbba0d` | 2026-12-12 | готово |
+| D06-C7 | `feat(core): add demo data seed command` | `ad41571` | 2026-12-12 | готово |
+| D07-C1 | `feat(documents): add upload api with file validation` | `a39edae` | 2026-12-12 | готово |
+| D07-C2 | `feat(document-upload): add documents step and tab` | `6e6721d` | 2026-12-12 | готово |
+| D07-C3 | `feat(jobs): add database job queue with retries` | `7f090e0` | 2026-12-12 | готово |
+| D07-C4 | `feat(documents): extract pdf text in background` | `129a80c` | 2026-12-12 | готово |
+| D07-C5a | `feat(documents): add synthetic demo documents` | `f574cf4` | 2026-12-12 | готово |
+| D07-C5b | `feat(documents): require business plan and financial model` | `f588f4d` | 2026-12-12 | готово |
+| D07-C5c | `feat(document-upload): mark required documents` | `18b5e48` | 2026-12-12 | готово |
+| D07-C6 | `feat(ai): add llm gateway core with stub provider` | `84123b3` | 2026-12-12 | готово |
+| D07-C7 | `feat(ai): add gemini adapter` | `c46754f` | 2026-12-12 | готово |
+| D08-C1 | `feat(ai): add groq, openrouter, cerebras and mistral adapters` | `bcb854d` | 2026-12-12 | готово |
+| D08-C2 | `feat(ai): add fallback chains and rate limit tracking` | `44fd156` | 2026-12-12 | готово |
+| D08-C3 | `feat(ai): add response cache and call log api` | `dfa386a` | 2026-12-12 | готово |
+| D08-C4a | `feat(ai): add indicator extraction` | `7b2c898` | 2026-12-12 | готово |
+| D08-C4b | `feat(ai): add sector and prohibited activity classification` | `7868ceb` | 2026-12-12 | готово |
+| D08-C5 | `feat(ai): add comparison, summary and analysis api` | `ae71f76` | 2026-12-12 | готово |
+| D08-C6 | `feat(ai-analysis-panel): add ai analysis tab` | `a1798c1` | 2026-12-12 | готово |
+| D08-C7a | `feat(ai): add comparison route` | `6aa5750` | 2026-12-12 | готово |
+| D08-C7b | `feat(comparison-table): add form versus documents screen` | `f3dfa16` | 2026-12-12 | готово |
+| D09-C1 | `feat(scoring): add synthetic dataset generator` | `c558c23` | 2026-12-12 | готово |
+| D09-C2 | `feat(scoring): add model training and registry` | `7c2034d` | 2026-12-12 | готово |
+| D09-C3 | `feat(scoring): add risk scoring with contributions` | `1e2937e` | 2026-12-12 | готово |
+| D09-C4 | `feat(scoring): add risk score api and job` | `d3c9be2` | 2026-12-12 | готово |
+| D09-C5 | `feat(risk-score-panel): add risk tab with contributions` | `49517c5` | 2026-12-12 | готово |
+| D09-C6 | `feat(audit): add audit log and record key actions` | `d99d51d` | 2026-12-12 | готово |
+| D09-C7 | `feat(applications): move prescreening and deadlines to jobs` | `640c2df` | 2026-12-12 | готово |
+| D10-C1 | `feat(reports): add report jobs and excel export` | `27ecc97` | 2026-12-13 | готово |
+| D10-C2 | `feat(reports): add memorandum from docx template` | `f0bf1c0` | 2026-12-13 | готово |
+| D10-C3 | `feat(reports): add presentation from pptx template` | `6fab4e1` | 2026-12-13 | готово |
+| D10-C4 | `feat(reports-panel): add document generation screen` | `ffe003e` | 2026-12-13 | готово |
+| D10-C5 | `feat(admin): add admin api` | `ae73595` | 2026-12-13 | готово |
+| D10-C6 | `feat(admin-users): add users and references pages` | `1765bd7` | 2026-12-13 | готово |
+| D10-C7 | `feat(admin-fund-profile): add fund profile, ai and audit pages` | `b4cee0d` | 2026-12-13 | готово |
+| D11-C1 | `feat(portfolio): add portfolio projects on approval` | `4f75f37` | 2026-12-13 | готово |
+| D11-C2 | `feat(portfolio): add plan versus fact, signals and summary` | `543f30d` | 2026-12-13 | готово |
+| D11-C3 | `feat(portfolio-dashboard): add portfolio dashboard and project page` | `3b5b5ac` | 2026-12-13 | готово |
+| D11-C4 | `feat(portfolio-map): add map and public results page` | `0f1f8fc` | 2026-12-13 | готово |
+| D11-C5 | `feat(assistant): add fund rules assistant api` | `c954ded` | 2026-12-13 | готово |
+| D11-C6 | `feat(assistant-widget): add assistant chat` | `df502f2` | 2026-12-13 | готово |
+| D12-C1 | `feat(auth): add password reset flow` | | | не начато |
+| D12-C2 | `feat(auth): add password reset and profile pages` | | | не начато |
+| D12-C3 | `test(e2e): add full application path scenario` | | | не начато |
+| D12-C4 | `fix(frontend): fix accessibility findings` | | | не начато |
+| D12-C5 | `chore(i18n): complete ky and en translations` | | | не начато |
+| D12-C6 | `docs(repo): add setup guide and demo script` | | | не начато |
+| D12-C7 | `fix(<область>): <что исправлено>` | | | не начато |
+
+## 2. План редизайна
+
+| ID | Сообщение коммита | Коммит | Дата | Статус |
+|---|---|---|---|---|
+| R1-C1 | `docs: add redesign design system decisions` | `11c603e` | 2026-12-13 | готово |
+| R1-C2 | `feat(ui): add burgundy design tokens and fonts` | `d8d3f43` | 2026-12-13 | готово |
+| R1-C3 | `feat(ui): restyle base components with feedback states` | `9212fc9` | 2026-12-13 | готово |
+| R1-C4 | `feat(ui): add overlays, toasts and motion helpers` | | | не начато |
+| R1-C5 | `feat(ui): add icons, logo mark and empty state art` | | | не начато |
+| R2-C1 | `feat(app-header): redesign public header and footer` | | | не начато |
+| R2-C2 | `feat(home): add hero with route map and live figures` | | | не начато |
+| R2-C3 | `feat(home): add how it works, conditions and sectors` | | | не начато |
+| R2-C4 | `feat(precheck): redesign precheck with threshold bars` | | | не начато |
+| R2-C5 | `feat(public-results): redesign results page` | | | не начато |
+| R2-C6 | `feat(auth): redesign sign in and registration screens` | | | не начато |
+| R2-C7 | `feat(ui): add not found and forbidden pages` | | | не начато |
+| R3-C1 | `feat(cabinet-layout): redesign cabinet shell` | | | не начато |
+| R3-C2 | `feat(applicant-overview): redesign applicant pages` | | | не начато |
+| R3-C3 | `feat(application-wizard): redesign wizard and uploads` | | | не начато |
+| R3-C4 | `feat(application-pipeline): redesign board and list` | | | не начато |
+| R3-C5 | `feat(analyst-application): redesign application card` | | | не начато |
+| R3-C6 | `feat(board-application): redesign board pages` | | | не начато |
+| R3-C7 | `feat(portfolio-dashboard): redesign portfolio pages` | | | не начато |
+| R4-C1 | `feat(admin-users): redesign users and references` | | | не начато |
+| R4-C2 | `feat(admin-fund-profile): redesign admin settings pages` | | | не начато |
+| R4-C3 | `feat(assistant-widget): redesign assistant and toasts` | | | не начато |
+| R5-C1 | `feat(ui): add dark theme tokens` | | | не начато |
+| R5-C2 | `feat(theme-switch): add theme switch` | | | не начато |
+| R5-C3 | `feat(a11y): add low vision settings` | | | не начато |
+| R5-C4 | `feat(a11y-toolbar): add low vision toolbar` | | | не начато |
+| R5-C5 | `fix(ui): adapt layouts to large text` | | | не начато |
+| R5-C6 | `fix(ui): tune motion after audit` | | | не начато |
+| R5-C7 | `fix(ui): meet contrast and keyboard requirements` | | | не начато |
+| R5-C8 | `docs: record redesign results` | | | не начато |
+
+## 3. Коммиты вне таблиц планов
+
+Исправления, найденные при проверке, и документы, которые не стоят отдельной строкой в таблицах планов. Новые сверху.
+
+| Коммит | Дата | Сообщение |
+|---|---|---|
+| `7514ed4` | 2026-12-13 | `docs: record redesign library and font decisions` |
+| `7252f99` | 2026-12-13 | `docs: add dark theme and low vision mode to redesign spec` |
+| `eef7736` | 2026-12-13 | `docs: add redesign design spec and plan` |
+| `fae2c62` | 2026-12-13 | `fix(assistant-widget): keep the chat above the map` |
+| `e5290a4` | 2026-12-13 | `fix(assistant): add stub refusal after the demo question` |
+| `f0ee291` | 2026-12-13 | `test(applications): close the app in the daily job test` |
+| `8bdb250` | 2026-12-12 | `fix(application-card): hide deadline after decision and name actor roles` |
+| `f082bb1` | 2026-12-12 | `fix(applications): order status history by position` |
+| `13bdf0b` | 2026-12-12 | `fix(auth): type the router mock in the login form test` |
+| `76eccdc` | 2026-12-12 | `ci(repo): pin setup-uv to a full version tag` |
+| `79dbdb0` | 2026-12-12 | `docs: let claude merge dev into prod on request` |
