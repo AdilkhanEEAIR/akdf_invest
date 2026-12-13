@@ -1024,7 +1024,15 @@
       "conditionTitle": "Заголовок пункта {id} ({language})",
       "conditionBody": "Текст пункта {id} ({language})",
       "save": "Сохранить (текущая версия {version})",
-      "saved": "Профиль сохранён, версия {version}"
+      "saved": "Профиль сохранён, версия {version}",
+      "sectionsNav": "Разделы профиля",
+      "sections": {
+        "general": "Общее",
+        "parameters": "Параметры",
+        "sectors": "Отрасли",
+        "rules": "Правила",
+        "texts": "Тексты условий"
+      }
     },
     "portfolio-metrics-edit": {
       "title": "План и факт по кварталам",
@@ -1358,7 +1366,8 @@
       },
       "previous": "Назад",
       "next": "Вперёд",
-      "page": "Страница {page} из {pages}"
+      "page": "Страница {page} из {pages}",
+      "detailsCount": "{count, plural, one {# поле} few {# поля} many {# полей} other {# поля}}"
     },
     "portfolio": {
       "title": "Портфель фонда"

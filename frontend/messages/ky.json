@@ -1024,7 +1024,15 @@
       "conditionTitle": "{id} пунктунун аталышы ({language})",
       "conditionBody": "{id} пунктунун тексти ({language})",
       "save": "Сактоо (учурдагы версия {version})",
-      "saved": "Профиль сакталды, версия {version}"
+      "saved": "Профиль сакталды, версия {version}",
+      "sectionsNav": "Профиль бөлүмдөрү",
+      "sections": {
+        "general": "Жалпы",
+        "parameters": "Параметрлер",
+        "sectors": "Тармактар",
+        "rules": "Эрежелер",
+        "texts": "Шарттардын тексттери"
+      }
     },
     "portfolio-metrics-edit": {
       "title": "Чейректер боюнча план жана факт",
@@ -1358,7 +1366,8 @@
       },
       "previous": "Артка",
       "next": "Алдыга",
-      "page": "{page}/{pages} барак"
+      "page": "{page}/{pages} барак",
+      "detailsCount": "{count, plural, other {# талаа}}"
     },
     "portfolio": {
       "title": "Фонддун портфели"

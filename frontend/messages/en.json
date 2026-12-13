@@ -1024,7 +1024,15 @@
       "conditionTitle": "Title of item {id} ({language})",
       "conditionBody": "Text of item {id} ({language})",
       "save": "Save (current version {version})",
-      "saved": "Profile saved, version {version}"
+      "saved": "Profile saved, version {version}",
+      "sectionsNav": "Profile sections",
+      "sections": {
+        "general": "General",
+        "parameters": "Parameters",
+        "sectors": "Sectors",
+        "rules": "Rules",
+        "texts": "Condition texts"
+      }
     },
     "portfolio-metrics-edit": {
       "title": "Plan and actual by quarter",
@@ -1358,7 +1366,8 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "page": "Page {page} of {pages}"
+      "page": "Page {page} of {pages}",
+      "detailsCount": "{count, plural, one {# field} other {# fields}}"
     },
     "portfolio": {
       "title": "Fund portfolio"

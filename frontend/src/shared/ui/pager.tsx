@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "./button";
 
 interface PagerProps {
@@ -23,9 +24,10 @@ export function Pager({ page, pages, labels, onChange }: PagerProps) {
           onChange(page - 1);
         }}
       >
+        <ChevronLeft aria-hidden="true" />
         {labels.previous}
       </Button>
-      <span className="text-sm">{labels.current}</span>
+      <span className="text-sm text-fg-muted tabular-nums">{labels.current}</span>
       <Button
         type="button"
         variant="outline"
@@ -35,6 +37,7 @@ export function Pager({ page, pages, labels, onChange }: PagerProps) {
         }}
       >
         {labels.next}
+        <ChevronRight aria-hidden="true" />
       </Button>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { CircleCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 import {
@@ -14,6 +15,7 @@ import {
 } from "@/entities/fund-profile";
 import { localizedName, useSectors } from "@/entities/reference";
 import { Button, FormError, FormField, Input, Textarea, useErrorMessage } from "@/shared/ui";
+import { cn } from "@/shared/lib";
 
 const numberFields = [
   "decision_deadline_months",
@@ -39,6 +41,10 @@ function parameterOf(config: ProfileConfig, name: string): string {
   const value = config.parameters[name];
   return typeof value === "number" ? String(value) : "";
 }
+
+const sections = ["general", "parameters", "sectors", "rules", "texts"] as const;
+const card = "scroll-mt-24 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs";
+const legend = "float-left mb-4 w-full text-lg font-semibold text-fg";
 
 export function FundProfileForm({ profile }: { profile: AdminProfile }) {
   const t = useTranslations("features.fund-profile-edit");
@@ -115,114 +121,152 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6">
-      <FormField id="profile-name" label={t("name")}>
-        <Input
-          id="profile-name"
-          required
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
-          }}
-        />
-      </FormField>
-      <fieldset className="grid gap-4 rounded-lg border p-4 md:grid-cols-3">
-        <legend className="px-1 font-semibold">{t("parametersTitle")}</legend>
-        {parameterFields.map((field) => (
-          <FormField key={field} id={`profile-${field}`} label={t(`fields.${field}`)}>
+    <form onSubmit={submit} className="grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <nav aria-label={t("sectionsNav")} className="lg:sticky lg:top-24">
+        <ul className="flex flex-wrap gap-1 lg:flex-col">
+          {sections.map((section) => (
+            <li key={section}>
+              <a
+                href={`#profile-${section}`}
+                className="block rounded-lg px-3 py-2 text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:bg-brand-subtle hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-line-brand"
+              >
+                {t(`sections.${section}`)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="flex min-w-0 flex-col gap-6">
+        <div id="profile-general" className={card}>
+          <FormField id="profile-name" label={t("name")}>
             <Input
-              id={`profile-${field}`}
-              type="number"
-              step="any"
-              value={parameters[field]}
+              id="profile-name"
+              required
+              value={name}
               onChange={(event) => {
-                setParameters({ ...parameters, [field]: event.target.value });
+                setName(event.target.value);
               }}
             />
           </FormField>
-        ))}
-        {numberFields.map((field) => (
-          <FormField key={field} id={`profile-${field}`} label={t(`fields.${field}`)}>
-            <Input
-              id={`profile-${field}`}
-              type="number"
-              step="any"
-              value={numbers[field]}
-              onChange={(event) => {
-                setNumbers({ ...numbers, [field]: event.target.value });
-              }}
-            />
-          </FormField>
-        ))}
-      </fieldset>
-      <fieldset className="flex flex-col gap-2 rounded-lg border p-4">
-        <legend className="px-1 font-semibold">{t("prioritySectors")}</legend>
-        <div className="grid gap-2 md:grid-cols-3">
-          {(sectors.data ?? []).map((sector) => (
-            <label key={sector.code} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={priority.includes(sector.code)}
+        </div>
+        <fieldset id="profile-parameters" className={cn(card, "grid gap-4 md:grid-cols-3")}>
+          <legend className={cn(legend, "md:col-span-3")}>{t("parametersTitle")}</legend>
+          {parameterFields.map((field) => (
+            <FormField key={field} id={`profile-${field}`} label={t(`fields.${field}`)}>
+              <Input
+                id={`profile-${field}`}
+                type="number"
+                step="any"
+                value={parameters[field]}
                 onChange={(event) => {
-                  setPriority(
-                    event.target.checked
-                      ? [...priority, sector.code]
-                      : priority.filter((code) => code !== sector.code),
-                  );
+                  setParameters({ ...parameters, [field]: event.target.value });
                 }}
               />
-              {localizedName(sector, locale)}
-            </label>
+            </FormField>
           ))}
-        </div>
-      </fieldset>
-      <fieldset className="flex flex-col gap-2 rounded-lg border p-4">
-        <legend className="px-1 font-semibold">{t("rulesTitle")}</legend>
-        {profile.config.rules.map((rule) => (
-          <label key={rule.code} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={enabled[rule.code] ?? rule.enabled}
-              onChange={(event) => {
-                setEnabled({ ...enabled, [rule.code]: event.target.checked });
-              }}
-            />
-            {t("ruleEnabled", { code: rule.code })}
-          </label>
-        ))}
-      </fieldset>
-      <fieldset className="flex flex-col gap-4 rounded-lg border p-4">
-        <legend className="px-1 font-semibold">{t("textsTitle")}</legend>
-        {languages.map((language) => (
-          <div key={language} className="flex flex-col gap-3">
-            <h3 className="font-medium">{t(`languages.${language}`)}</h3>
-            {texts[language].map((item, index) => (
-              <div key={item.id} className="grid gap-2 md:grid-cols-3">
-                <Input
-                  aria-label={t("conditionTitle", { id: item.id, language })}
-                  value={item.title}
+          {numberFields.map((field) => (
+            <FormField key={field} id={`profile-${field}`} label={t(`fields.${field}`)}>
+              <Input
+                id={`profile-${field}`}
+                type="number"
+                step="any"
+                value={numbers[field]}
+                onChange={(event) => {
+                  setNumbers({ ...numbers, [field]: event.target.value });
+                }}
+              />
+            </FormField>
+          ))}
+        </fieldset>
+        <fieldset id="profile-sectors" className={cn(card, "flex flex-col gap-2")}>
+          <legend className={legend}>{t("prioritySectors")}</legend>
+          <div className="grid gap-2 md:grid-cols-3">
+            {(sectors.data ?? []).map((sector) => (
+              <label
+                key={sector.code}
+                className="flex min-h-11 items-center gap-3 rounded-lg border border-line px-3 text-sm text-fg transition-colors duration-(--duration-fast) hover:border-line-brand-soft has-checked:border-line-brand has-checked:bg-brand-subtle"
+              >
+                <input
+                  type="checkbox"
+                  className="size-4 accent-(--bg-accent)"
+                  checked={priority.includes(sector.code)}
                   onChange={(event) => {
-                    setText(language, index, "title", event.target.value);
+                    setPriority(
+                      event.target.checked
+                        ? [...priority, sector.code]
+                        : priority.filter((code) => code !== sector.code),
+                    );
                   }}
                 />
-                <Textarea
-                  aria-label={t("conditionBody", { id: item.id, language })}
-                  className="md:col-span-2"
-                  value={item.body}
-                  onChange={(event) => {
-                    setText(language, index, "body", event.target.value);
-                  }}
-                />
-              </div>
+                {localizedName(sector, locale)}
+              </label>
             ))}
           </div>
-        ))}
-      </fieldset>
-      <FormError message={save.error ? errorMessage(save.error) : undefined} />
-      {save.isSuccess ? <p role="status">{t("saved", { version: save.data.version })}</p> : null}
-      <Button type="submit" className="w-fit" disabled={save.isPending}>
-        {t("save", { version })}
-      </Button>
+        </fieldset>
+        <fieldset id="profile-rules" className={cn(card, "flex flex-col gap-1")}>
+          <legend className={legend}>{t("rulesTitle")}</legend>
+          {profile.config.rules.map((rule) => (
+            <label
+              key={rule.code}
+              className="flex min-h-11 items-center gap-3 border-b border-line text-sm text-fg last:border-b-0"
+            >
+              <input
+                type="checkbox"
+                className="size-4 accent-(--bg-accent)"
+                checked={enabled[rule.code] ?? rule.enabled}
+                onChange={(event) => {
+                  setEnabled({ ...enabled, [rule.code]: event.target.checked });
+                }}
+              />
+              {t("ruleEnabled", { code: rule.code })}
+            </label>
+          ))}
+        </fieldset>
+        <fieldset id="profile-texts" className={cn(card, "flex flex-col gap-6")}>
+          <legend className={legend}>{t("textsTitle")}</legend>
+          {languages.map((language) => (
+            <div key={language} className="flex flex-col gap-3">
+              <h3 className="text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
+                {t(`languages.${language}`)}
+              </h3>
+              {texts[language].map((item, index) => (
+                <div key={item.id} className="grid gap-2 md:grid-cols-3">
+                  <Input
+                    aria-label={t("conditionTitle", { id: item.id, language })}
+                    value={item.title}
+                    onChange={(event) => {
+                      setText(language, index, "title", event.target.value);
+                    }}
+                  />
+                  <Textarea
+                    aria-label={t("conditionBody", { id: item.id, language })}
+                    className="md:col-span-2"
+                    value={item.body}
+                    onChange={(event) => {
+                      setText(language, index, "body", event.target.value);
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          ))}
+        </fieldset>
+        <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-xl border-2 border-line-card bg-surface p-4 shadow-lg">
+          <Button type="submit" loading={save.isPending}>
+            {t("save", { version })}
+          </Button>
+          {save.isSuccess ? (
+            <p
+              role="status"
+              className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-sm font-medium text-fg-success"
+            >
+              <CircleCheck aria-hidden="true" className="size-4" />
+              {t("saved", { version: save.data.version })}
+            </p>
+          ) : null}
+          <FormError message={save.error ? errorMessage(save.error) : undefined} />
+        </div>
+      </div>
     </form>
   );
 }
