@@ -1,0 +1,42 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { describe, expect, it } from "vitest";
+import { TabPanel, Tabs, type TabItem } from "./tabs";
+
+type TabId = "summary" | "risk";
+
+const tabs: readonly TabItem<TabId>[] = [
+  { id: "summary", label: "Резюме" },
+  { id: "risk", label: "Риск" },
+];
+
+function Harness() {
+  const [value, setValue] = useState<TabId>("summary");
+  return (
+    <>
+      <Tabs label="Разделы карточки" tabs={tabs} value={value} onChange={setValue} />
+      <TabPanel id={value}>{value}</TabPanel>
+    </>
+  );
+}
+
+describe("Tabs", () => {
+  it("marks the selected tab and switches the panel on click", () => {
+    render(<Harness />);
+
+    expect(screen.getByRole("tab", { name: "Резюме" }).getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(screen.getByRole("tab", { name: "Риск" }));
+
+    expect(screen.getByRole("tab", { name: "Риск" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: "Резюме" }).getAttribute("aria-selected")).toBe("false");
+    expect(screen.getByRole("tabpanel").textContent).toBe("risk");
+  });
+
+  it("draws one decorative indicator moved by transform", () => {
+    const { container } = render(<Harness />);
+
+    const indicator = container.querySelector<HTMLElement>('[data-slot="tabs-indicator"]');
+    expect(indicator?.getAttribute("aria-hidden")).toBe("true");
+    expect(indicator?.style.transform).toContain("translate(");
+  });
+});

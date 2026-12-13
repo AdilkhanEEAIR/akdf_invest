@@ -28,7 +28,7 @@ export function FormField({ id, label, error, className, children }: FormFieldPr
       <Label htmlFor={id}>{label}</Label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-sm text-destructive">
+        <p id={`${id}-error`} className="text-sm text-fg-danger">
           {error}
         </p>
       ) : null}
@@ -43,7 +43,7 @@ export function FormError({ message }: { message: string | undefined }) {
   return (
     <p
       role="alert"
-      className="rounded-md border border-destructive/40 p-3 text-sm text-destructive"
+      className="rounded-lg border border-fg-danger/30 bg-danger-soft p-3 text-sm text-fg-danger"
     >
       {message}
     </p>

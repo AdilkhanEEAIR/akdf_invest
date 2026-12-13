@@ -1,0 +1,2 @@
+export const fieldBase =
+  "w-full min-w-0 rounded-lg border border-line-field bg-surface text-base text-fg outline-none transition-[border-color,box-shadow] duration-(--duration-fast) ease-out placeholder:text-fg-muted md:text-[0.9375rem] focus-visible:border-line-brand focus-visible:ring-[3px] focus-visible:ring-brand-soft aria-invalid:border-fg-danger aria-invalid:ring-danger-soft disabled:cursor-not-allowed disabled:bg-sunken disabled:text-fg-muted";

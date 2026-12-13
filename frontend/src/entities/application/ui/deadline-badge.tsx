@@ -5,9 +5,9 @@ import { cn } from "@/shared/lib";
 import { deadlineOf } from "../lib/deadline";
 
 const tones = {
-  ok: "bg-muted text-muted-foreground",
-  warning: "bg-amber-100 text-amber-900",
-  overdue: "bg-red-100 text-red-900",
+  ok: "bg-sunken text-fg-muted",
+  warning: "bg-warning-soft text-fg-warning",
+  overdue: "bg-danger-soft text-fg-danger",
 } as const;
 
 export function DeadlineBadge({ dueAt, now }: { dueAt: string | null; now: Date }) {
@@ -17,7 +17,13 @@ export function DeadlineBadge({ dueAt, now }: { dueAt: string | null; now: Date 
   }
   const deadline = deadlineOf(dueAt, now);
   return (
-    <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", tones[deadline.state])}>
+    <span
+      data-deadline={deadline.state}
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        tones[deadline.state],
+      )}
+    >
       {t(deadline.state === "overdue" ? "overdue" : "left", { days: deadline.days })}
     </span>
   );

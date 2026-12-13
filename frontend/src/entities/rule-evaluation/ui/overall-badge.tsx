@@ -3,9 +3,9 @@ import { cn } from "@/shared/lib";
 import type { OverallResult } from "../model/schema";
 
 const tones: Record<OverallResult, string> = {
-  eligible: "bg-emerald-100 text-emerald-900",
-  eligible_with_warnings: "bg-amber-100 text-amber-900",
-  not_eligible: "bg-red-100 text-red-900",
+  eligible: "bg-success-soft text-fg-success",
+  eligible_with_warnings: "bg-warning-soft text-fg-warning",
+  not_eligible: "bg-danger-soft text-fg-danger",
 };
 
 export function OverallBadge({ overall }: { overall: OverallResult | null }) {
@@ -14,7 +14,13 @@ export function OverallBadge({ overall }: { overall: OverallResult | null }) {
     return null;
   }
   return (
-    <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", tones[overall])}>
+    <span
+      data-overall={overall}
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        tones[overall],
+      )}
+    >
       {t(overall)}
     </span>
   );

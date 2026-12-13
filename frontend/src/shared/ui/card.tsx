@@ -1,12 +1,18 @@
 import type * as React from "react";
 import { cn } from "@/shared/lib";
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+function Card({
+  className,
+  interactive = false,
+  ...props
+}: React.ComponentProps<"div"> & { interactive?: boolean }) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
+        "flex flex-col gap-6 rounded-xl border-2 border-line-card bg-surface py-6 text-fg shadow-sm",
+        interactive &&
+          "transition-[box-shadow,border-color] duration-(--duration-base) ease-out hover:border-line-brand-soft hover:shadow-md",
         className,
       )}
       {...props}
@@ -31,7 +37,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
+      className={cn("text-lg leading-snug font-semibold", className)}
       {...props}
     />
   );
@@ -41,7 +47,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-sm text-fg-muted", className)}
       {...props}
     />
   );
