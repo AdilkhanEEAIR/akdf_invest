@@ -41,21 +41,34 @@ export function Menu({ trigger, items, align = "end" }: MenuProps) {
                 }}
                 transition={{ duration: duration.base, ease: ease.out }}
               >
-                {items.map((item) => (
-                  <DropdownMenu.Item
-                    key={item.id}
-                    data-selected={item.selected === true || undefined}
-                    className={cn(
-                      "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm text-fg outline-none select-none data-[highlighted]:bg-brand-subtle [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-muted",
-                      item.selected === true &&
-                        "bg-brand-subtle font-medium text-fg-brand [&_svg]:text-fg-brand",
-                    )}
-                    onSelect={item.onSelect}
-                  >
-                    {item.icon}
-                    <span className="flex-1">{item.label}</span>
-                  </DropdownMenu.Item>
-                ))}
+                {items.map((item) => {
+                  const className = cn(
+                    "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm text-fg outline-none select-none data-[highlighted]:bg-brand-subtle [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-muted",
+                    item.selected === true &&
+                      "bg-brand-subtle font-medium text-fg-brand [&_svg]:text-fg-brand",
+                  );
+                  const content = (
+                    <>
+                      {item.icon}
+                      <span className="flex-1">{item.label}</span>
+                    </>
+                  );
+                  return item.selected === undefined ? (
+                    <DropdownMenu.Item key={item.id} className={className} onSelect={item.onSelect}>
+                      {content}
+                    </DropdownMenu.Item>
+                  ) : (
+                    <DropdownMenu.CheckboxItem
+                      key={item.id}
+                      checked={item.selected}
+                      data-selected={item.selected || undefined}
+                      className={className}
+                      onSelect={item.onSelect}
+                    >
+                      {content}
+                    </DropdownMenu.CheckboxItem>
+                  );
+                })}
               </motion.div>
             </DropdownMenu.Content>
           </DropdownMenu.Portal>

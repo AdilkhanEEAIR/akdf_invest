@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { LocaleSwitch } from "@/features/locale-switch";
+import { ThemeSwitch } from "@/features/theme-switch";
 import { Link } from "@/shared/i18n";
 import { Logo } from "@/shared/ui";
 import { HeaderShell } from "./header-shell";
@@ -41,6 +42,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           {notifications}
+          <ThemeSwitch />
           <LocaleSwitch />
           <UserMenu />
           <MobileNav />

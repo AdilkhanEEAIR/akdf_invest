@@ -1089,6 +1089,14 @@
       "placeholder": "For example: what is the maximum investment term?",
       "send": "Send",
       "retry": "Retry"
+    },
+    "theme-switch": {
+      "label": "Theme: {current}",
+      "choices": {
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System"
+      }
     }
   },
   "pages": {

@@ -25,8 +25,8 @@ export function LocaleSwitch() {
                 aria-label={t(`names.${locale}`)}
                 aria-current={isCurrent ? "true" : undefined}
                 className={cn(
-                  "rounded-md px-2 py-1 font-medium uppercase text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
-                  isCurrent && "bg-secondary text-secondary-foreground",
+                  "inline-flex min-h-9 items-center rounded-lg px-2 font-semibold text-fg-muted uppercase transition-colors duration-(--duration-fast) hover:bg-brand-subtle hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
+                  isCurrent && "bg-brand-soft text-fg-brand",
                 )}
               >
                 {locale}
