@@ -121,7 +121,7 @@ describe("AnalystComparisonView", () => {
     expect(await screen.findByText("Расхождений: 1. Допуск 5%.")).toBeTruthy();
     const [, mismatch, match, missing, sector] = screen.getAllByRole("row");
     const differing = within(mismatch ?? document.body);
-    expect(mismatch?.className).toContain("bg-red-50");
+    expect(mismatch?.getAttribute("data-status")).toBe("mismatch");
     expect(differing.getByText("450 000 USD")).toBeTruthy();
     expect(differing.getByText("520 000 USD")).toBeTruthy();
     expect(differing.getByText("Расходится")).toBeTruthy();
@@ -130,7 +130,7 @@ describe("AnalystComparisonView", () => {
       differing.getByText("В форме запрошено 450 000 USD, в бизнес-плане 520 000 USD."),
     ).toBeTruthy();
     expect(differing.getByText("Requested from the fund: 520,000 USD.")).toBeTruthy();
-    expect(match?.className).not.toContain("bg-red-50");
+    expect(match?.getAttribute("data-status")).toBe("match");
     expect(within(match ?? document.body).getByText("Совпадает")).toBeTruthy();
     expect(within(missing ?? document.body).getByText("Нет в документе")).toBeTruthy();
     expect(await within(sector ?? document.body).findByText("Энергетика")).toBeTruthy();

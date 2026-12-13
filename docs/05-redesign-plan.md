@@ -84,11 +84,12 @@
 | R3-C2 | Заявитель: обзор с блоком «Требует внимания» и карточками заявок, карточка заявки с лентой статусов, профиль компании | `FE` `applicant-overview`, `applicant-application`, `status-timeline`, `company-edit` | `feat(applicant-overview): redesign applicant pages` | Карточки реагируют на наведение, смена статуса подсвечивается |
 | R3-C3 | Мастер: индикатор шагов, переход между шагами по направлению, значок автосохранения, зоны загрузки с перетаскиванием | `FE` `application-wizard`, `document-upload` | `feat(application-wizard): redesign wizard and uploads` | Вперёд и назад: содержимое сдвигается в нужную сторону. Перетащить файл в зону |
 | R3-C4 | Аналитик: доска с новыми карточками, список с чипами фильтров и липкой шапкой таблицы | `FE` `application-pipeline`, `application-table`, `application-filters` | `feat(application-pipeline): redesign board and list` | Таблица листается, шапка остаётся видимой |
-| R3-C5 | Карточка аналитика: шапка, вкладки с бегунком, резюме, ИИ-анализ, сравнение, риск с круговым индикатором, документы с миниатюрами | `FE` `analyst-application`, `application-card`, `ai-analysis-panel`, `comparison-table`, `risk-score-panel`, `reports-panel` | `feat(analyst-application): redesign application card` | Вкладки переключаются мгновенно, бегунок плавно. Ход анализа виден |
+| R3-C5a | Карточка аналитика: шапка, вкладки с бегунком, резюме, анкета, сравнение | `FE` `analyst-application`, `application-card`, `comparison-table` | `feat(analyst-application): redesign card header and summary` | Вкладки переключаются мгновенно, бегунок плавно. Расхождения видны в таблице |
+| R3-C5b | Карточка аналитика: ИИ-анализ, риск с круговым индикатором, документы и отчёты | `FE` `ai-analysis-panel`, `risk-score-panel`, `reports-panel` | `feat(analyst-application): redesign analysis, risk and reports` | Ход анализа виден, индикатор риска заполняется один раз |
 | R3-C6 | Правление: очередь со срочными сверху, сводка с прилипающей формой, решение через окно подтверждения | `FE` `board-queue`, `board-application`, `decision-make` | `feat(board-application): redesign board pages` | Решение требует подтверждения, затем форма сменяется итогом |
 | R3-C7 | Портфель: панель, страница проекта, план и факт, выход через окно подтверждения | `FE` `portfolio-dashboard`, `portfolio-project`, `portfolio-metrics-edit`, `portfolio-exit` | `feat(portfolio-dashboard): redesign portfolio pages` | Сигналы медовой плашкой, графики растут один раз |
 
-Если коммит R3-C5 выходит больше 400 строк, он делится на R3-C5a (шапка, вкладки, резюме, сравнение) и R3-C5b (ИИ-анализ, риск, документы) с обновлением этой таблицы.
+Коммит R3-C5 оказался больше 400 строк и разделён на R3-C5a (шапка, вкладки, резюме, анкета, сравнение) и R3-C5b (ИИ-анализ, риск, документы и отчёты).
 
 **Чек-лист владельца**
 
@@ -170,7 +171,8 @@
 | R3-C2 | `feat(applicant-overview): redesign applicant pages` | [ ] |
 | R3-C3 | `feat(application-wizard): redesign wizard and uploads` | [ ] |
 | R3-C4 | `feat(application-pipeline): redesign board and list` | [ ] |
-| R3-C5 | `feat(analyst-application): redesign application card` | [ ] |
+| R3-C5a | `feat(analyst-application): redesign card header and summary` | [ ] |
+| R3-C5b | `feat(analyst-application): redesign analysis, risk and reports` | [ ] |
 | R3-C6 | `feat(board-application): redesign board pages` | [ ] |
 | R3-C7 | `feat(portfolio-dashboard): redesign portfolio pages` | [ ] |
 | R4-C1 | `feat(admin-users): redesign users and references` | [ ] |
@@ -197,7 +199,7 @@
 | A-02 Мастер | R3-C3 |
 | A-05 Профиль пользователя | R2-C6 (общий каркас форм), R3-C1 (каркас кабинета) |
 | N-01, N-02 Доска и список | R3-C4 |
-| N-03, N-04, N-05 Карточка, сравнение, документы | R3-C5 |
+| N-03, N-04, N-05 Карточка, сравнение, документы | R3-C5a, R3-C5b |
 | N-06, N-07, B-03 Портфель | R3-C7 |
 | B-01, B-02 Правление | R3-C6 |
 | D-01, D-03 Пользователи и справочники | R4-C1 |

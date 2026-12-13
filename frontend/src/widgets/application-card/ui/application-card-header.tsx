@@ -1,8 +1,10 @@
 "use client";
 
+import { Building2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { DeadlineBadge, openStatuses, StatusBadge, type Application } from "@/entities/application";
+import { UpdatedMark } from "@/shared/ui";
 import { snapshotText } from "./format";
 
 interface ApplicationCardHeaderProps {
@@ -29,18 +31,23 @@ export function ApplicationCardHeader({
   const open = openStatuses.includes(application.status);
 
   return (
-    <header className="flex flex-col gap-3 rounded-lg border p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">
+    <header className="flex flex-col gap-5 rounded-2xl border-2 border-line-card bg-surface p-6 shadow-sm">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <UpdatedMark value={application.status}>
+            <StatusBadge status={application.status} />
+          </UpdatedMark>
+          {open ? <DeadlineBadge dueAt={application.decision_due_at} now={now} /> : null}
+        </div>
+        <h1 className="text-3xl font-semibold tracking-tight text-balance text-fg">
           {application.number ?? "—"} · {application.title ?? "—"}
         </h1>
-        <StatusBadge status={application.status} />
-        {open ? <DeadlineBadge dueAt={application.decision_due_at} now={now} /> : null}
+        <p className="flex items-center gap-2 text-sm text-fg-muted">
+          <Building2 aria-hidden="true" className="size-4 shrink-0" />
+          {snapshotText(application.company_snapshot, "legal_name")} · {assignment}
+        </p>
       </div>
-      <p className="text-sm text-muted-foreground">
-        {snapshotText(application.company_snapshot, "legal_name")} · {assignment}
-      </p>
-      <div className="flex flex-wrap gap-2">{actions}</div>
+      <div className="flex flex-wrap gap-2 border-t border-line pt-4">{actions}</div>
     </header>
   );
 }

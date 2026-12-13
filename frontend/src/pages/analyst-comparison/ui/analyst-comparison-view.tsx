@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, ScanText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useComparison } from "@/entities/ai-analysis";
 import { useApplication } from "@/entities/application";
@@ -34,24 +35,26 @@ export function AnalystComparisonView({ applicationId }: { applicationId: string
     <div className="flex flex-col gap-4">
       <Link
         href={`/analyst/applications/${applicationId}?tab=ai`}
-        className="text-muted-foreground w-fit text-sm underline-offset-4 hover:underline"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:text-fg-brand"
       >
+        <ArrowLeft aria-hidden="true" className="size-4" />
         {t("back")}
       </Link>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title", { number })}</h1>
-        <p className="rounded-md border border-sky-600/30 bg-sky-50 px-3 py-2 text-sm text-sky-950">
+      <div className="flex flex-col gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight text-fg">{t("title", { number })}</h1>
+        <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-fg-info">
+          <ScanText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {t("disclaimer")}
         </p>
       </div>
       {view.status === "pending" || view.status === "running" ? (
-        <p role="status" className="text-muted-foreground text-sm">
+        <p role="status" className="text-fg-muted text-sm">
           {t("inProgress")}
         </p>
       ) : null}
       {view.status === "failed" ? (
         <div role="alert" className="flex flex-col gap-2 text-sm">
-          <p className="text-destructive">{t("failed")}</p>
+          <p className="text-fg-danger">{t("failed")}</p>
           <RunAnalysisButton applicationId={applicationId} kinds={["comparison"]} />
         </div>
       ) : null}

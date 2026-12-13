@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -86,7 +87,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
         comparisonLink={() => (
           <Link
             href={`/analyst/applications/${data.id}/compare`}
-            className="text-primary font-medium underline-offset-4 hover:underline"
+            className="font-semibold text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
           >
             {t("openComparison")}
           </Link>
@@ -120,7 +121,14 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <Link
+        href="/analyst/pipeline"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:text-fg-brand"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        {t("back")}
+      </Link>
       <ApplicationCardHeader
         application={data}
         currentUserId={userId}

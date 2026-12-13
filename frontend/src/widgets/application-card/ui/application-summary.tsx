@@ -30,22 +30,32 @@ export function ApplicationSummary({ application }: { application: Application }
 
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-3">
+      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs sm:grid-cols-3">
         {facts.map(([key, value]) => (
-          <div key={key}>
-            <dt className="text-muted-foreground">{t(key)}</dt>
-            <dd className="font-medium">{value}</dd>
+          <div key={key} className="flex flex-col-reverse gap-1 bg-surface p-4">
+            <dt className="text-sm text-fg-muted">{t(key)}</dt>
+            <dd className="text-lg font-semibold text-fg tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
-      <section className="flex flex-col gap-1">
-        <h2 className="font-semibold">{t("description")}</h2>
-        <p className="text-sm whitespace-pre-line">{application.description ?? "—"}</p>
-      </section>
-      <section className="flex flex-col gap-1">
-        <h2 className="font-semibold">{t("goals")}</h2>
-        <p className="text-sm whitespace-pre-line">{application.goals ?? "—"}</p>
-      </section>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-5">
+          <h2 className="text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
+            {t("description")}
+          </h2>
+          <p className="text-sm leading-relaxed whitespace-pre-line text-fg">
+            {application.description ?? "—"}
+          </p>
+        </section>
+        <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-5">
+          <h2 className="text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
+            {t("goals")}
+          </h2>
+          <p className="text-sm leading-relaxed whitespace-pre-line text-fg">
+            {application.goals ?? "—"}
+          </p>
+        </section>
+      </div>
     </div>
   );
 }

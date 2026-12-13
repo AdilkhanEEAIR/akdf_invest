@@ -111,7 +111,7 @@ function ConclusionForm({
           {t("save")}
         </Button>
         {save.isSuccess ? (
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="text-sm text-fg-muted">
             {t("saved")}
           </p>
         ) : null}

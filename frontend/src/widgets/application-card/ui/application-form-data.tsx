@@ -54,15 +54,20 @@ export function ApplicationFormData({ application }: { application: Application 
   ];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid gap-4 xl:grid-cols-2">
       {sections.map((section) => (
-        <section key={section.title} className="rounded-lg border p-4">
-          <h2 className="mb-3 font-semibold">{section.title}</h2>
-          <dl className="grid gap-2 text-sm sm:grid-cols-2">
+        <section key={section.title} className="rounded-xl border border-line bg-surface p-5">
+          <h2 className="mb-3 text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
+            {section.title}
+          </h2>
+          <dl className="flex flex-col text-sm">
             {section.rows.map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd>{value}</dd>
+              <div
+                key={label}
+                className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 border-t border-line py-2.5 first:border-t-0 first:pt-0"
+              >
+                <dt className="text-fg-muted">{label}</dt>
+                <dd className="text-fg">{value}</dd>
               </div>
             ))}
           </dl>

@@ -1239,7 +1239,8 @@
       "noComments": "Комментариев пока нет",
       "noDocuments": "Документы не загружены",
       "openComparison": "Открыть сравнение",
-      "openReports": "Документы для комитета"
+      "openReports": "Документы для комитета",
+      "back": "Доска заявок"
     },
     "board-application": {
       "conclusion": "Заключение аналитика",

@@ -18,10 +18,10 @@ const fields = [
 ] as const;
 
 const statusStyles: Record<ComparisonRow["status"], string> = {
-  match: "bg-emerald-100 text-emerald-900",
-  mismatch: "bg-red-100 text-red-900",
-  missing_in_document: "bg-amber-100 text-amber-900",
-  not_comparable: "bg-muted text-muted-foreground",
+  match: "bg-success-soft text-fg-success",
+  mismatch: "bg-danger-soft text-fg-danger",
+  missing_in_document: "bg-warning-soft text-fg-warning",
+  not_comparable: "bg-sunken text-fg-muted",
 };
 
 function isField(value: string): value is (typeof fields)[number] {
@@ -64,27 +64,27 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
   };
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
       <table className="w-full min-w-[56rem] text-left text-sm">
         <caption className="sr-only">{t("caption")}</caption>
-        <thead className="bg-muted/50 text-muted-foreground">
+        <thead className="bg-sunken text-xs tracking-wide text-fg-muted uppercase">
           <tr>
-            <th scope="col" className="p-3 font-medium">
+            <th scope="col" className="p-3 font-semibold">
               {t("columns.field")}
             </th>
-            <th scope="col" className="p-3 font-medium">
+            <th scope="col" className="p-3 font-semibold">
               {t("columns.form")}
             </th>
-            <th scope="col" className="p-3 font-medium">
+            <th scope="col" className="p-3 font-semibold">
               {t("columns.document")}
             </th>
-            <th scope="col" className="p-3 font-medium">
+            <th scope="col" className="p-3 font-semibold">
               {t("columns.status")}
             </th>
-            <th scope="col" className="p-3 font-medium">
+            <th scope="col" className="p-3 font-semibold">
               {t("columns.explanation")}
             </th>
-            <th scope="col" className="p-3 font-medium">
+            <th scope="col" className="p-3 font-semibold">
               {t("columns.quote")}
             </th>
           </tr>
@@ -94,9 +94,12 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
             <tr
               key={row.field}
               data-status={row.status}
-              className={cn("border-t align-top", row.status === "mismatch" && "bg-red-50")}
+              className={cn(
+                "border-t border-line align-top",
+                row.status === "mismatch" && "bg-danger-soft/50",
+              )}
             >
-              <th scope="row" className="p-3 font-medium">
+              <th scope="row" className="p-3 font-semibold">
                 {isField(row.field) ? t(`fields.${row.field}`) : row.field}
               </th>
               <td className="p-3">{format(row, row.form_value, true)}</td>
@@ -104,14 +107,14 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
               <td className="p-3">
                 <span
                   className={cn(
-                    "inline-block rounded-full px-2 py-0.5 text-xs font-medium",
+                    "inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold",
                     statusStyles[row.status],
                   )}
                 >
                   {t(`statuses.${row.status}`)}
                 </span>
                 {row.deviation_percent !== null ? (
-                  <span className="text-muted-foreground mt-1 block text-xs">
+                  <span className="mt-1 block text-xs text-fg-muted tabular-nums">
                     {t("deviation", {
                       value: `${row.deviation_percent > 0 ? "+" : ""}${numbers.format(row.deviation_percent)}`,
                     })}
@@ -119,13 +122,13 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
                 ) : null}
               </td>
               <td className="p-3">{explanation(row)}</td>
-              <td className="text-muted-foreground p-3">
+              <td className="p-3 text-fg-muted">
                 {row.quote ? (
                   <>
                     <q className="italic">{row.quote}</q>
                     {row.page ? ` ${t("page", { page: row.page })}` : ""}
                     {row.verified ? null : (
-                      <span className="mt-1 block text-xs text-amber-800">
+                      <span className="mt-1 block text-xs text-fg-warning">
                         {t("quoteNotFound")}
                       </span>
                     )}
