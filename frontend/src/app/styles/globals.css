@@ -334,3 +334,130 @@ html[data-theme="dark"] .portfolio-map .leaflet-tile-pane {
     scroll-behavior: auto !important;
   }
 }
+
+html[data-a11y-size="150"] {
+  font-size: 150%;
+}
+
+html[data-a11y-size="200"] {
+  font-size: 200%;
+}
+
+html[data-a11y-scheme="bw"] {
+  --a11y-bg: #ffffff;
+  --a11y-fg: #000000;
+  color-scheme: light;
+}
+
+html[data-a11y-scheme="wb"] {
+  --a11y-bg: #000000;
+  --a11y-fg: #ffffff;
+  color-scheme: dark;
+}
+
+html[data-a11y-scheme="blue"] {
+  --a11y-bg: #9dd1ff;
+  --a11y-fg: #063462;
+  color-scheme: light;
+}
+
+html[data-a11y-scheme="beige"] {
+  --a11y-bg: #f7f3d6;
+  --a11y-fg: #4d4b43;
+  color-scheme: light;
+}
+
+html[data-a11y-scheme="green"] {
+  --a11y-bg: #3b2716;
+  --a11y-fg: #a9e44d;
+  color-scheme: dark;
+}
+
+html[data-a11y-scheme] {
+  --bg-page: var(--a11y-bg);
+  --bg-surface: var(--a11y-bg);
+  --bg-sunken: var(--a11y-bg);
+  --bg-inverse: var(--a11y-bg);
+  --bg-accent: var(--a11y-fg);
+  --bg-accent-hover: var(--a11y-fg);
+  --bg-accent-pressed: var(--a11y-fg);
+  --bg-accent-soft: var(--a11y-bg);
+  --bg-accent-subtle: var(--a11y-bg);
+  --bg-highlight: var(--a11y-fg);
+  --bg-warning: var(--a11y-bg);
+  --bg-success: var(--a11y-bg);
+  --bg-danger: var(--a11y-bg);
+  --bg-info: var(--a11y-bg);
+  --bg-danger-strong: var(--a11y-fg);
+  --text-primary: var(--a11y-fg);
+  --text-secondary: var(--a11y-fg);
+  --text-accent: var(--a11y-fg);
+  --text-on-accent: var(--a11y-bg);
+  --text-on-inverse: var(--a11y-fg);
+  --text-on-inverse-muted: var(--a11y-fg);
+  --text-highlight: var(--a11y-fg);
+  --text-on-highlight: var(--a11y-bg);
+  --text-warning: var(--a11y-fg);
+  --text-success: var(--a11y-fg);
+  --text-danger: var(--a11y-fg);
+  --text-info: var(--a11y-fg);
+  --border-default: var(--a11y-fg);
+  --border-field: var(--a11y-fg);
+  --border-accent: var(--a11y-fg);
+  --border-accent-soft: var(--a11y-fg);
+  --border-card: var(--a11y-fg);
+  --data-success: var(--a11y-fg);
+  --data-danger: var(--a11y-fg);
+  --data-info: var(--a11y-fg);
+  --data-olive: var(--a11y-fg);
+  --data-accent-muted: var(--a11y-fg);
+  --data-graphite: var(--a11y-fg);
+  --elevation-xs: none;
+  --elevation-sm: none;
+  --elevation-md: none;
+  --elevation-lg: none;
+}
+
+html[data-a11y-scheme] a {
+  text-decoration-line: underline;
+}
+
+html[data-a11y-scheme] :focus-visible {
+  outline: 3px solid var(--a11y-fg) !important;
+  outline-offset: 2px !important;
+}
+
+html[data-a11y-scheme] .portfolio-map .leaflet-tile-pane {
+  filter: grayscale(1) contrast(1.2);
+}
+
+html[data-a11y-spacing="wide"] * {
+  letter-spacing: 0.05em !important;
+  line-height: 1.8 !important;
+}
+
+html[data-a11y-spacing="wider"] * {
+  letter-spacing: 0.12em !important;
+  line-height: 2 !important;
+}
+
+html[data-a11y-font="serif"] * {
+  font-family: var(--font-lora), Georgia, ui-serif, serif !important;
+}
+
+html[data-a11y-images="gray"] [data-illustration] {
+  filter: grayscale(1);
+}
+
+html[data-a11y-images="hide"] [data-illustration] {
+  display: none !important;
+}
+
+html[data-a11y-motion="off"] *,
+html[data-a11y-motion="off"] *::before,
+html[data-a11y-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

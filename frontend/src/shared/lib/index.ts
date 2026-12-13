@@ -10,3 +10,14 @@ export {
   themeChoices,
   type ThemeChoice,
 } from "./theme";
+export {
+  A11Y_COOKIE,
+  a11yAttributes,
+  a11yDefaults,
+  a11yOptions,
+  applyA11y,
+  parseA11y,
+  readA11yCookie,
+  type A11yGroup,
+  type A11ySettings,
+} from "./a11y";

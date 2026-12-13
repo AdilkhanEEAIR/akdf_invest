@@ -6,7 +6,14 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "@/shared/i18n";
-import { parseTheme, THEME_COOKIE, themeAttribute } from "@/shared/lib";
+import {
+  A11Y_COOKIE,
+  a11yAttributes,
+  parseA11y,
+  parseTheme,
+  THEME_COOKIE,
+  themeAttribute,
+} from "@/shared/lib";
 import { ToastProvider } from "@/shared/ui";
 import { AppFooter } from "@/widgets/app-footer";
 import { AssistantWidget } from "@/widgets/assistant-widget";
@@ -49,10 +56,17 @@ export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutPr
     notFound();
   }
 
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const jar = await cookies();
+  const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
+  const a11y = parseA11y(jar.get(A11Y_COOKIE)?.value);
 
   return (
-    <html lang={locale} className={fontVariables} data-theme={themeAttribute(theme)}>
+    <html
+      lang={locale}
+      className={fontVariables}
+      data-theme={themeAttribute(theme)}
+      {...a11yAttributes(a11y)}
+    >
       <body className="flex min-h-screen flex-col">
         <NextIntlClientProvider>
           <QueryProvider>
