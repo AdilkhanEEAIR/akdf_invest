@@ -45,6 +45,10 @@
       "forbiddenTitle": "Access denied",
       "forbiddenDescription": "Your role does not have access to this section. If this is a mistake, contact the administrator.",
       "backToCabinet": "Go to your cabinet"
+    },
+    "toast": {
+      "region": "Notifications",
+      "close": "Close notification"
     }
   },
   "entities": {

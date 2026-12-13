@@ -5,10 +5,12 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "@/shared/i18n";
+import { ToastProvider } from "@/shared/ui";
 import { AppFooter } from "@/widgets/app-footer";
 import { AssistantWidget } from "@/widgets/assistant-widget";
 import { AppHeader } from "@/widgets/app-header";
 import { NotificationsBell } from "@/widgets/notifications-bell";
+import { MotionProvider } from "../providers/motion-provider";
 import { QueryProvider } from "../providers/query-provider";
 import { fontVariables } from "../styles/fonts";
 
@@ -50,10 +52,14 @@ export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutPr
       <body className="flex min-h-screen flex-col">
         <NextIntlClientProvider>
           <QueryProvider>
-            <AppHeader notifications={<NotificationsBell />} />
-            <div className="flex-1">{children}</div>
-            <AppFooter />
-            <AssistantWidget />
+            <MotionProvider>
+              <ToastProvider>
+                <AppHeader notifications={<NotificationsBell />} />
+                <div className="flex-1">{children}</div>
+                <AppFooter />
+                <AssistantWidget />
+              </ToastProvider>
+            </MotionProvider>
           </QueryProvider>
         </NextIntlClientProvider>
       </body>

@@ -176,6 +176,21 @@
   }
 }
 
+@layer utilities {
+  .updated-flash {
+    animation: updated-flash 1200ms var(--motion-ease-out) 1;
+  }
+}
+
+@keyframes updated-flash {
+  from {
+    background-color: var(--bg-warning);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
