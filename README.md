@@ -6,7 +6,7 @@
 
 ## Статус
 
-Идёт разработка по плану на 12 рабочих дней. Готовы документация и план работ, код приложения появляется со второго дня. Ход работ отмечается в таблице прогресса плана.
+Готовы дни 1–11 основного плана и полный редизайн интерфейса (планы 03 и 05). Остаётся день 12 основного плана: сквозные проверки, доступность в Playwright и подготовка показа. Ход работ отмечается в [docs/06-progress.md](docs/06-progress.md).
 
 ## Документы
 
@@ -15,10 +15,23 @@
 | [docs/01-product-context-and-requirements.md](docs/01-product-context-and-requirements.md) | Контекст продукта и техническое задание |
 | [docs/02-technical-documentation.md](docs/02-technical-documentation.md) | Архитектура, данные, контракты, правила разработки |
 | [docs/03-delivery-plan.md](docs/03-delivery-plan.md) | План работ по дням и коммитам |
+| [docs/04-redesign-design-spec.md](docs/04-redesign-design-spec.md) | Техническое задание на редизайн интерфейса |
+| [docs/05-redesign-plan.md](docs/05-redesign-plan.md) | План редизайна по коммитам и его итоги |
+| [docs/06-progress.md](docs/06-progress.md) | Что из планов уже сделано |
+
+## Интерфейс
+
+Бордовый, белый, бело-серый и мягкий медовый цвет, шрифты Inter и Lora, собственные SVG-иллюстрации и значки lucide. Есть светлая и тёмная темы (переключатель в шапке, по умолчанию как в системе) и версия для слабовидящих: размер шрифта до 200%, пять цветовых схем, интервал, шрифт с засечками, скрытие изображений и отключение анимации. Интерфейс на русском, кыргызском и английском.
+
+| Главная | Карточка заявки | Версия для слабовидящих |
+|---|---|---|
+| ![Главная](docs/screenshots/01-home-light.jpg) | ![Карточка заявки](docs/screenshots/06-analyst-card.jpg) | ![Версия для слабовидящих](docs/screenshots/09-low-vision.jpg) |
+
+Остальные снимки лежат в [docs/screenshots](docs/screenshots/).
 
 ## Стек
 
-- **Фронтенд:** Next.js, React, TypeScript, Feature-Sliced Design, TanStack Query, React Hook Form, Zod, next-intl, shadcn/ui, Tailwind CSS.
+- **Фронтенд:** Next.js, React, TypeScript, Feature-Sliced Design, TanStack Query, React Hook Form, Zod, next-intl, shadcn/ui, Tailwind CSS, Motion, lucide-react.
 - **Бэкенд:** Python, FastAPI, Pydantic, SQLAlchemy, Alembic, SQLite с совместимостью с PostgreSQL.
 - **ИИ:** собственный шлюз к бесплатным API языковых моделей с резервированием между провайдерами, модель риска на scikit-learn.
 
