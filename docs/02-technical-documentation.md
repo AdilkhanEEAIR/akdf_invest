@@ -148,6 +148,13 @@ flowchart LR
 - **Альтернативы.** `reportlab` в основных зависимостях и шрифт DejaVu в репозитории: лишняя зависимость и сторонний файл. Готовые PDF в репозитории: двоичные файлы без исходника.
 - **Последствия.** Демо-документы на английском, интерфейс и данные формы остаются трёхъязычными. Извлечение текста и ИИ-анализ работают с любым языком.
 
+### ADR-014. Движение интерфейса: библиотека motion
+
+- **Контекст.** Редизайн (документ 04, раздел 7) требует прерываемых переходов, исчезновения окон, меню и уведомлений с анимацией после того, как React убрал их из дерева, прорисовки маршрута на первом экране и полного отказа от движения при `prefers-reduced-motion` и настройке «Анимация: выключена» версии для слабовидящих. CSS-переходы покрывают наведение, нажатие и фокус, но не исчезновение удалённого элемента.
+- **Решение.** Библиотека `motion`, точка входа `motion/react`. Через неё делаются только появление и исчезновение (`AnimatePresence`), прорисовка маршрута и шаг маршрута в индикаторе шагов и ленте статусов. Наведение, нажатие, фокус, бегунок вкладок и смена цвета остаются CSS-переходами. Длительности и кривые берутся только из токенов `shared/lib/motion`, числа в компонентах не пишутся. Пружины только без отскока (`bounce: 0`). `MotionConfig` подключается в провайдерах слоя `app` и отключает движение и по системной настройке, и по `data-a11y-motion="off"`.
+- **Альтернативы.** Только CSS и `@starting-style`: появление работает, исчезновение из дерева нет, элементы пришлось бы держать в разметке вручную. Анимации Radix через `data-state` и CSS `@keyframes`: подходят только для меню и окон Radix, ключевые кадры не прерываются. GSAP: тяжелее, часть плагинов под отдельной лицензией.
+- **Последствия.** Одна новая зависимость, она ставит `framer-motion` той же версии. Анимирующие компоненты клиентские (`"use client"`), серверные компоненты не анимируются. Соблюдение правил движения проверяет аудит навыком `design-motion-principles` в коммите R5-C6 документа 05.
+
 ## 3. Структура репозитория
 
 ```text
@@ -161,7 +168,9 @@ akdf-invest/
 ├── docs/
 │   ├── 01-product-context-and-requirements.md
 │   ├── 02-technical-documentation.md
-│   └── 03-delivery-plan.md
+│   ├── 03-delivery-plan.md
+│   ├── 04-redesign-design-spec.md
+│   └── 05-redesign-plan.md
 ├── backend/
 │   ├── pyproject.toml             зависимости, настройки ruff, mypy, pytest
 │   ├── uv.lock                    блокировка зависимостей
@@ -270,7 +279,8 @@ akdf-invest/
 | PostCSS | 8.5.x | Нужен `@tailwindcss/postcss` |
 | shadcn (CLI) | 4.24.1 | Запускается через `pnpm dlx` и в зависимости не входит. Используется только для просмотра кода компонента: `pnpm dlx shadcn@4.24.1 add <имя> --dry-run --view`. Код переносится в `src/shared/ui` вручную, импорт `cn` заменяется на `@/shared/lib`, компонент добавляется в `src/shared/ui/index.ts`. Запись файлов командой `add` не используется: с путями FSD версия 4.24.1 подставляет импорт из npm-пакета `cn` и устанавливает этот посторонний пакет. `components.json` хранит выбранный стиль и нужен для запуска команды |
 | radix-ui | 1.8.4 | |
-| lucide-react | 1.90.0 | |
+| lucide-react | 1.91.0 | Ставится в R1-C5 документа 05, решение в ADR-007 |
+| motion | 15.0.2 | Ставится в R1-C4 документа 05, решение в ADR-014. Ставит `framer-motion` 15.0.2 как свою зависимость. Ветка 15 вышла 4 декабря 2026, поэтому версия перепроверяется в день установки |
 | class-variance-authority | 0.7.1 | Варианты компонентов |
 | clsx, tailwind-merge | 2.1.1, 3.7.x | Функция `cn` в `shared/lib`: склейка классов без конфликтов Tailwind |
 | recharts | 3.11.3 | С дня 9 |
@@ -323,8 +333,8 @@ akdf-invest/
 |---|---|---|
 | `app` | Инициализация: провайдеры запросов, переводов, сессии, глобальные стили | Без слайсов: `providers`, `styles` |
 | `pages` | Сборка страницы из виджетов и возможностей, без собственной логики | `home`, `precheck`, `public-results`, `login`, `register`, `password-forgot`, `password-reset`, `profile`, `applicant-overview`, `application-edit`, `applicant-application`, `company-profile`, `analyst-pipeline`, `analyst-applications`, `analyst-application`, `analyst-comparison`, `analyst-reports`, `analyst-portfolio`, `portfolio-project`, `board-queue`, `board-application`, `board-portfolio`, `admin-users`, `admin-fund-profile`, `admin-references`, `admin-ai`, `admin-audit`, `forbidden`, `not-found` |
-| `widgets` | Крупные самостоятельные блоки интерфейса | `app-header`, `app-footer`, `cabinet-sidebar`, `notifications-bell`, `fund-conditions`, `application-pipeline`, `application-table`, `application-card`, `status-timeline`, `rule-results`, `ai-analysis-panel`, `comparison-table`, `risk-score-panel`, `reports-panel`, `decision-queue`, `portfolio-dashboard`, `portfolio-map`, `assistant-widget` |
-| `features` | Действия пользователя | `auth`, `locale-switch`, `precheck-form`, `application-create`, `application-wizard`, `application-withdraw`, `application-assign`, `rule-evaluation-rerun`, `application-filters`, `info-request`, `comment-add`, `conclusion-edit`, `send-to-committee`, `decision-make`, `document-upload`, `ai-analysis-run`, `risk-score-recalculate`, `report-generate`, `portfolio-metrics-edit`, `portfolio-exit`, `assistant-chat`, `user-manage`, `fund-profile-edit`, `reference-manage`, `company-edit`, `profile-edit` |
+| `widgets` | Крупные самостоятельные блоки интерфейса | `app-header`, `app-footer`, `cabinet-layout`, `a11y-toolbar`, `notifications-bell`, `fund-conditions`, `application-pipeline`, `application-table`, `application-card`, `status-timeline`, `rule-results`, `ai-analysis-panel`, `comparison-table`, `risk-score-panel`, `reports-panel`, `decision-queue`, `portfolio-dashboard`, `portfolio-map`, `assistant-widget` |
+| `features` | Действия пользователя | `auth`, `locale-switch`, `precheck-form`, `application-create`, `application-wizard`, `application-withdraw`, `application-assign`, `rule-evaluation-rerun`, `application-filters`, `info-request`, `comment-add`, `conclusion-edit`, `send-to-committee`, `decision-make`, `document-upload`, `ai-analysis-run`, `risk-score-recalculate`, `report-generate`, `portfolio-metrics-edit`, `portfolio-exit`, `assistant-chat`, `user-manage`, `fund-profile-edit`, `reference-manage`, `company-edit`, `profile-edit`, `theme-switch` |
 | `entities` | Бизнес-сущности: типы, схемы, запросы, простые представления | `session`, `user`, `organization`, `application`, `document`, `fund-profile`, `reference`, `rule-evaluation`, `info-request`, `comment`, `conclusion`, `decision`, `ai-analysis`, `risk-score`, `report`, `job`, `portfolio-project`, `notification`, `llm-provider`, `audit-entry` |
 | `shared` | Код без знания о предметной области | Сегменты `api`, `ui`, `lib`, `config`, `i18n` |
 
@@ -452,6 +462,41 @@ export default AnalystPipelinePage;
 | `/board/**` | `board` |
 | `/admin/**` | `admin` |
 | `/profile` | любая роль после входа |
+
+### 4.9. Оформление: токены, темы, версия для слабовидящих
+
+Вид интерфейса задают документ 04 и файл Figma из его раздела «Макеты». Здесь записано, как это устроено в коде.
+
+**Токены.** Цвета задаются семантическими токенами раздела 12.2 документа 04 как CSS-переменные в `src/app/styles/globals.css`: `--bg-page`, `--bg-surface`, `--text-primary`, `--border-field` и остальные. Тема Tailwind (`@theme inline`) ссылается на них, классы получаются вида `bg-page`, `bg-surface`, `text-secondary`, `border-field`. Палитра раздела 4.1 документа 04 в компонентах напрямую не используется. Переменные shadcn/ui (`--primary`, `--background`, `--border` и другие) переопределены через семантические токены, поэтому перенесённые компоненты работают без правки классов. Размеры шрифта и отступы задаются в `rem`, чтобы масштаб шрифта версии для слабовидящих менял всё сразу.
+
+**Темы.** `:root` хранит значения светлой темы, `html[data-theme="dark"]` тёмной. Выбор лежит в cookie `theme` со значением `light`, `dark` или `system`, срок один год. Корневой макет `app/[locale]/layout.tsx` читает cookie на сервере и ставит `data-theme` на `<html>` для `light` и `dark`. Для `system` и при отсутствии cookie встроенный в `<head>` скрипт до первой отрисовки ставит `data-theme` по `matchMedia("(prefers-color-scheme: dark)")` и следит за её сменой, поэтому вспышки светлой темы нет. Скрипт не содержит пользовательских данных. Если позже появится `Content-Security-Policy` с `script-src`, скрипт получит `nonce`. Переключение делает `features/theme-switch`: пишет cookie и меняет атрибут без перезагрузки. Логика чтения и записи лежит в `shared/lib/theme`.
+
+**Версия для слабовидящих.** Настройки лежат в cookie `a11y` в виде JSON, срок один год, разбор схемой Zod; при ошибке разбора режим считается выключенным. Корневой макет читает cookie на сервере и ставит атрибуты на `<html>`, поэтому вспышки нет. Без cookie атрибутов нет.
+
+| Атрибут | Значения | Что меняет CSS |
+|---|---|---|
+| `data-a11y-size` | `100`, `150`, `200` | `font-size` корня 100, 150 или 200%, все размеры в `rem` масштабируются |
+| `data-a11y-scheme` | `bw`, `wb`, `blue`, `beige`, `green` | все семантические токены получают два цвета схемы (раздел 13.2 документа 04); имеет приоритет над `data-theme` |
+| `data-a11y-spacing` | `normal`, `wide`, `wider` | `letter-spacing` 0, 0,05 и 0,12 em, межстрочный интервал 1,5, 1,8 и 2,0 |
+| `data-a11y-font` | `sans`, `serif` | основной шрифт Inter или Lora |
+| `data-a11y-images` | `show`, `gray`, `hide` | элементы с атрибутом `data-illustration`: как есть, `filter: grayscale(1)` или `display: none` |
+| `data-a11y-motion` | `on`, `off` | при `off` все переходы мгновенные, `MotionConfig` отключает анимации |
+
+При `data-a11y-size` 150 и 200 селекторы по атрибуту переводят двухколоночные раскладки в одну колонку, таблицы в списки карточек, а ссылки шапки прячутся за кнопку меню (коммит R5-C5 документа 05). Типы, схема, разбор и запись cookie, применение атрибутов лежат в `shared/lib/a11y`. Панель настроек является виджетом `a11y-toolbar`: она подключена в общем макете `src/app/layouts/locale-layout.tsx` над шапкой и видна, пока режим включён. Каждая группа панели является `role="radiogroup"` с подписью, варианты переключаются стрелками.
+
+### 4.10. Движение
+
+- Токены движения раздела 7.2 документа 04 лежат в `shared/lib/motion` двумя способами: константы TypeScript для `motion` и CSS-переменные `--ease-out`, `--ease-in-out`, `--ease-drawer`, `--duration-fast`, `--duration-base`, `--duration-medium`, `--duration-slow` для CSS-переходов.
+- `motion` используется только там, где это записано в ADR-014: окно подтверждения, меню и всплывающие элементы, всплывающие уведомления, сообщения помощника, маршрут первого экрана и панели входа, шаг маршрута. Остальное делается CSS-переходами по `transform`, `opacity` и цвету.
+- Глобальный блок `@media (prefers-reduced-motion: reduce)` и селектор `html[data-a11y-motion="off"]` сокращают все CSS-переходы до мгновенных. `MotionConfig` в провайдерах получает `reducedMotion="user"`, а при `data-a11y-motion="off"` значение `"always"`.
+- Запрещённые приёмы перечислены в разделе 6.4 документа 04 и проверяются аудитом в R5-C6.
+
+### 4.11. Иллюстрации и значки
+
+- Иллюстрации являются React-компонентами с встроенным SVG в `src/shared/ui/illustration/`, а не файлами в `public/`: картинка через `<img>` не видит CSS-переменных страницы и не перекрашивается по теме. Цвета линий заданы через `stroke="var(--text-accent)"` и другие токены раздела 6.2 документа 04.
+- Каждая иллюстрация получает `data-illustration` для настройки «Изображения» и `aria-hidden="true"`, если декоративная; если несёт смысл, у неё есть `<title>` из переводов.
+- Пути горизонталей карты маршрута посчитаны один раз по карте высот при подготовке макета и хранятся в компоненте как готовые строки. В браузере они не вычисляются.
+- Значки берутся из `lucide-react` с толщиной линии 1,75. Значки отраслей тоже получают `data-illustration`, значки действий и статусов нет: они остаются при скрытых изображениях.
 
 ## 5. Бэкенд
 
