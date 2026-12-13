@@ -14,7 +14,15 @@ import {
   type TextLanguage,
 } from "@/entities/fund-profile";
 import { localizedName, useSectors } from "@/entities/reference";
-import { Button, FormError, FormField, Input, Textarea, useErrorMessage } from "@/shared/ui";
+import {
+  Button,
+  FormError,
+  FormField,
+  Input,
+  Textarea,
+  useErrorMessage,
+  useToast,
+} from "@/shared/ui";
 import { cn } from "@/shared/lib";
 
 const numberFields = [
@@ -48,6 +56,8 @@ const legend = "float-left mb-4 w-full text-lg font-semibold text-fg";
 
 export function FundProfileForm({ profile }: { profile: AdminProfile }) {
   const t = useTranslations("features.fund-profile-edit");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
@@ -95,6 +105,7 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
         rules_text: texts,
       }),
     onSuccess: (saved) => {
+      toast.show({ title: tToast("saved"), tone: "success" });
       setVersion(saved.version);
       queryClient.setQueryData(adminProfileKey, saved);
       void queryClient.invalidateQueries({ queryKey: fundProfileKeys.conditions(locale) });

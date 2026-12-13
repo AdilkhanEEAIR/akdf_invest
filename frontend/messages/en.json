@@ -48,7 +48,17 @@
     },
     "toast": {
       "region": "Notifications",
-      "close": "Close notification"
+      "close": "Close notification",
+      "saved": "Changes saved",
+      "commentAdded": "Comment added",
+      "decisionSaved": "Decision saved",
+      "exitSaved": "Project exit recorded",
+      "staffCreated": "Staff member created",
+      "referenceAdded": "Reference entry added",
+      "requestSent": "Information request sent",
+      "answerSent": "Answer sent to the analyst",
+      "sentToCommittee": "Application sent to the committee",
+      "withdrawn": "Application withdrawn"
     }
   },
   "entities": {

@@ -5,11 +5,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Application } from "@/entities/application";
 import { InfoRequestList, respondToInfoRequest, useInfoRequests } from "@/entities/info-request";
-import { Button, FormError, FormField, Textarea, useErrorMessage } from "@/shared/ui";
+import { Button, FormError, FormField, Textarea, useErrorMessage, useToast } from "@/shared/ui";
 import { refreshAfterInfoRequest } from "../model/refresh";
 
 export function ApplicantInfoResponse({ application }: { application: Application }) {
   const t = useTranslations("features.info-request");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
@@ -20,6 +22,7 @@ export function ApplicantInfoResponse({ application }: { application: Applicatio
     mutationFn: (requestId: string) =>
       respondToInfoRequest(application.id, requestId, answer.trim()),
     onSuccess: () => {
+      toast.show({ title: tToast("answerSent"), tone: "success" });
       setAnswer("");
       refreshAfterInfoRequest(queryClient, application.id);
     },

@@ -11,7 +11,7 @@ import {
   type MetricKind,
   type ProjectDetail,
 } from "@/entities/portfolio-project";
-import { Button, FormError, Input, useErrorMessage } from "@/shared/ui";
+import { Button, FormError, Input, useErrorMessage, useToast } from "@/shared/ui";
 
 interface Cell {
   plan: string;
@@ -45,6 +45,8 @@ function value(text: string): number | null {
 
 export function MetricsEditor({ project }: { project: ProjectDetail }) {
   const t = useTranslations("features.portfolio-metrics-edit");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [grid, setGrid] = useState<Grid>(() => gridOf(project));
@@ -65,6 +67,7 @@ export function MetricsEditor({ project }: { project: ProjectDetail }) {
       return saveMetrics(project.id, items);
     },
     onSuccess: (saved) => {
+      toast.show({ title: tToast("saved"), tone: "success" });
       queryClient.setQueryData(portfolioKeys.project(project.id), saved);
       void queryClient.invalidateQueries({ queryKey: portfolioKeys.all });
     },

@@ -19,6 +19,7 @@ import {
   Textarea,
   fieldA11yProps,
   useErrorMessage,
+  useToast,
 } from "@/shared/ui";
 import {
   createDecisionSchema,
@@ -29,6 +30,8 @@ import {
 
 export function DecisionForm({ application }: { application: Application }) {
   const t = useTranslations("features.decision-make");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
@@ -58,6 +61,7 @@ export function DecisionForm({ application }: { application: Application }) {
     mutationFn: (values: DecisionValues) =>
       makeDecision(application.id, toDecisionPayload(values, total)),
     onSuccess: (saved) => {
+      toast.show({ title: tToast("decisionSaved"), tone: "success" });
       queryClient.setQueryData(decisionKeys.detail(application.id), saved);
       for (const queryKey of [
         applicationKeys.detail(application.id),

@@ -4,13 +4,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 import { createReference, referenceKeys, type ReferenceKind } from "@/entities/reference";
-import { Button, FormError, FormField, Input, useErrorMessage } from "@/shared/ui";
+import { Button, FormError, FormField, Input, useErrorMessage, useToast } from "@/shared/ui";
 
 const EMPTY = { code: "", name_ru: "", name_ky: "", name_en: "", latitude: "", longitude: "" };
 const textFields = ["code", "name_ru", "name_ky", "name_en"] as const;
 
 export function CreateReferenceForm({ kind }: { kind: ReferenceKind }) {
   const t = useTranslations("features.reference-manage");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [values, setValues] = useState(EMPTY);
@@ -26,6 +28,7 @@ export function CreateReferenceForm({ kind }: { kind: ReferenceKind }) {
           : {}),
       }),
     onSuccess: () => {
+      toast.show({ title: tToast("referenceAdded"), tone: "success" });
       setValues(EMPTY);
       void queryClient.invalidateQueries({ queryKey: referenceKeys[kind] });
     },

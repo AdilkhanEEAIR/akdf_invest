@@ -133,10 +133,10 @@ export function ToastProvider({
   );
 }
 
+const silentToast: ToastApi = {
+  show: () => undefined,
+};
+
 export function useToast(): ToastApi {
-  const api = useContext(ToastContext);
-  if (!api) {
-    throw new Error("useToast must be used inside ToastProvider");
-  }
-  return api;
+  return useContext(ToastContext) ?? silentToast;
 }

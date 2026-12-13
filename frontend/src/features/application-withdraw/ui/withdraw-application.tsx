@@ -4,10 +4,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { applicationKeys, withdrawApplication, type Application } from "@/entities/application";
-import { Button, FormError, FormField, Textarea, useErrorMessage } from "@/shared/ui";
+import { Button, FormError, FormField, Textarea, useErrorMessage, useToast } from "@/shared/ui";
 
 export function WithdrawApplication({ application }: { application: Application }) {
   const t = useTranslations("features.application-withdraw");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -15,6 +17,7 @@ export function WithdrawApplication({ application }: { application: Application 
   const withdrawal = useMutation({
     mutationFn: () => withdrawApplication(application.id, reason.trim() || null),
     onSuccess: (updated) => {
+      toast.show({ title: tToast("withdrawn"), tone: "success" });
       queryClient.setQueryData(applicationKeys.detail(updated.id), updated);
       void queryClient.invalidateQueries({ queryKey: applicationKeys.history(updated.id) });
       void queryClient.invalidateQueries({ queryKey: applicationKeys.lists() });

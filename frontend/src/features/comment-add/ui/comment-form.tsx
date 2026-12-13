@@ -4,16 +4,19 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { addComment, commentKeys } from "@/entities/comment";
-import { Button, FormError, FormField, Textarea, useErrorMessage } from "@/shared/ui";
+import { Button, FormError, FormField, Textarea, useErrorMessage, useToast } from "@/shared/ui";
 
 export function CommentForm({ applicationId }: { applicationId: string }) {
   const t = useTranslations("features.comment-add");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [body, setBody] = useState("");
   const adding = useMutation({
     mutationFn: () => addComment(applicationId, body.trim()),
     onSuccess: () => {
+      toast.show({ title: tToast("commentAdded"), tone: "success" });
       setBody("");
       void queryClient.invalidateQueries({ queryKey: commentKeys.list(applicationId) });
     },

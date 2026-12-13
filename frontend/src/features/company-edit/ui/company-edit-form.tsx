@@ -28,6 +28,7 @@ import {
   NativeSelect,
   fieldA11yProps,
   useErrorMessage,
+  useToast,
 } from "@/shared/ui";
 
 type FieldName = FieldPath<OrganizationFieldsValues>;
@@ -94,6 +95,8 @@ interface CompanyFieldsProps extends CompanyEditFormProps {
 
 function CompanyFields({ organization, regions, mode, onSaved }: CompanyFieldsProps) {
   const t = useTranslations("features.company-edit");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
@@ -115,6 +118,7 @@ function CompanyFields({ organization, regions, mode, onSaved }: CompanyFieldsPr
       setSaved(false);
     },
     onSuccess: (updated) => {
+      toast.show({ title: tToast("saved"), tone: "success" });
       queryClient.setQueryData(organizationKeys.mine(), updated);
       form.reset(toOrganizationFields(updated));
       setSaved(true);

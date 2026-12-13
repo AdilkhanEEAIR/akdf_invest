@@ -12,10 +12,13 @@ import {
   Input,
   Textarea,
   useErrorMessage,
+  useToast,
 } from "@/shared/ui";
 
 export function ExitForm({ project }: { project: ProjectDetail }) {
   const t = useTranslations("features.portfolio-exit");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [date, setDate] = useState("");
@@ -24,6 +27,7 @@ export function ExitForm({ project }: { project: ProjectDetail }) {
   const exit = useMutation({
     mutationFn: () => exitProject(project.id, { exited_at: date, exit_note: note }),
     onSuccess: (saved) => {
+      toast.show({ title: tToast("exitSaved"), tone: "success" });
       queryClient.setQueryData(portfolioKeys.project(project.id), saved);
       void queryClient.invalidateQueries({ queryKey: portfolioKeys.all });
     },

@@ -10,11 +10,21 @@ import {
   InfoRequestList,
   useInfoRequests,
 } from "@/entities/info-request";
-import { Button, FormError, FormField, Input, Textarea, useErrorMessage } from "@/shared/ui";
+import {
+  Button,
+  FormError,
+  FormField,
+  Input,
+  Textarea,
+  useErrorMessage,
+  useToast,
+} from "@/shared/ui";
 import { refreshAfterInfoRequest } from "../model/refresh";
 
 export function AnalystInfoRequest({ application }: { application: Application }) {
   const t = useTranslations("features.info-request");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const requests = useInfoRequests(application.id);
@@ -31,6 +41,7 @@ export function AnalystInfoRequest({ application }: { application: Application }
         ...(dueDate ? { due_at: `${dueDate}T23:59:59Z` } : {}),
       }),
     onSuccess: () => {
+      toast.show({ title: tToast("requestSent"), tone: "success" });
       setOpen(false);
       setMessage("");
       setDueDate("");

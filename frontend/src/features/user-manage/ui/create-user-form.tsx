@@ -5,7 +5,15 @@ import { CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 import { createStaffUser, staffRoles, userKeys, type StaffRole } from "@/entities/user";
-import { Button, FormError, FormField, Input, NativeSelect, useErrorMessage } from "@/shared/ui";
+import {
+  Button,
+  FormError,
+  FormField,
+  Input,
+  NativeSelect,
+  useErrorMessage,
+  useToast,
+} from "@/shared/ui";
 
 const EMPTY = { email: "", full_name: "", role: "analyst" as StaffRole, password: "" };
 
@@ -15,12 +23,15 @@ function isStaffRole(value: string): value is StaffRole {
 
 export function CreateUserForm() {
   const t = useTranslations("features.user-manage");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [values, setValues] = useState(EMPTY);
   const create = useMutation({
     mutationFn: () => createStaffUser(values),
     onSuccess: () => {
+      toast.show({ title: tToast("staffCreated"), tone: "success" });
       setValues(EMPTY);
       void queryClient.invalidateQueries({ queryKey: userKeys.all });
     },

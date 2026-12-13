@@ -23,6 +23,7 @@ import {
   Textarea,
   fieldA11yProps,
   useErrorMessage,
+  useToast,
 } from "@/shared/ui";
 import {
   createConclusionSchema,
@@ -53,6 +54,8 @@ function ConclusionForm({
   conclusion: Conclusion | null;
 }) {
   const t = useTranslations("features.conclusion-edit");
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const tView = useTranslations("entities.conclusion");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
@@ -71,6 +74,7 @@ function ConclusionForm({
     mutationFn: (values: ConclusionValues) =>
       saveConclusion(applicationId, toConclusionPayload(values)),
     onSuccess: (saved) => {
+      toast.show({ title: tToast("saved"), tone: "success" });
       queryClient.setQueryData(conclusionKeys.detail(applicationId), saved);
     },
   });
