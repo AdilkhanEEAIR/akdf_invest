@@ -15,6 +15,8 @@ interface PortfolioDashboardProps {
   map?: ReactNode;
 }
 
+let barsGrown = false;
+
 function Distribution({
   title,
   items,
@@ -43,9 +45,12 @@ function Distribution({
             <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-brand-subtle">
               <motion.div
                 className="h-full origin-left rounded-full bg-brand"
-                initial={{ scaleX: 0 }}
+                initial={barsGrown ? false : { scaleX: 0 }}
                 animate={{ scaleX: item.invested_amount / top }}
                 transition={{ duration: duration.slow, ease: ease.out }}
+                onAnimationComplete={() => {
+                  barsGrown = true;
+                }}
               />
             </div>
           </li>

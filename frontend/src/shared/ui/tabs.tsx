@@ -76,8 +76,8 @@ export function Tabs<T extends string>({ label, tabs, value, onChange }: TabsPro
             "-mb-px rounded-t-md px-1 py-3 text-sm transition-colors duration-(--duration-fast) ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
             tab.id === value ? "font-medium text-fg-brand" : "text-fg-muted hover:text-fg",
           )}
-          onClick={() => {
-            setAnimated(true);
+          onClick={(event) => {
+            setAnimated(event.detail > 0);
             onChange(tab.id);
           }}
         >
@@ -87,9 +87,10 @@ export function Tabs<T extends string>({ label, tabs, value, onChange }: TabsPro
       <span
         aria-hidden="true"
         data-slot="tabs-indicator"
+        data-animated={animated || undefined}
         className={cn(
           "pointer-events-none absolute top-0 left-0 h-0.5 w-px origin-left rounded-full bg-brand",
-          animated && "transition-transform duration-200 ease-in-out",
+          animated && "transition-transform duration-(--duration-base) ease-in-out",
           indicator ? "opacity-100" : "opacity-0",
         )}
         style={

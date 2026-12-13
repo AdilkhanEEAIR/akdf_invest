@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import { useId } from "react";
 import { cn, duration, ease } from "@/shared/lib";
 import { INDEX_CONTOURS, MINOR_CONTOURS, ROUTE_PATH } from "./route-map-paths";
@@ -24,7 +24,7 @@ interface RouteMapProps {
 
 export function RouteMap({ labels, scale, north, className }: RouteMapProps) {
   const maskId = useId();
-  const reduce = useReducedMotion() === true;
+  const reduce = useReducedMotionConfig() === true;
 
   return (
     <svg

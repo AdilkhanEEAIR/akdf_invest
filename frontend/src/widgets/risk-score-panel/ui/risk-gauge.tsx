@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import type { RiskBand } from "@/entities/risk-score";
 import { ease } from "@/shared/lib";
 
@@ -17,7 +17,7 @@ interface RiskGaugeProps {
 }
 
 export function RiskGauge({ value, band, percent }: RiskGaugeProps) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig() === true;
   const share = Math.min(Math.max(value, 0), 1);
 
   return (

@@ -39,4 +39,15 @@ describe("Tabs", () => {
     expect(indicator?.getAttribute("aria-hidden")).toBe("true");
     expect(indicator?.style.transform).toContain("translate(");
   });
+
+  it("slides the indicator after a pointer click but not after a keyboard press", () => {
+    const { container } = render(<Harness />);
+    const indicator = () => container.querySelector('[data-slot="tabs-indicator"]');
+
+    fireEvent.click(screen.getByRole("tab", { name: "Риск" }), { detail: 0 });
+    expect(indicator()?.hasAttribute("data-animated")).toBe(false);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Резюме" }), { detail: 1 });
+    expect(indicator()?.getAttribute("data-animated")).toBe("true");
+  });
 });
