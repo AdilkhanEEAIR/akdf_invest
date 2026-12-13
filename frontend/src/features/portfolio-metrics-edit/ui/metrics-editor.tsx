@@ -80,20 +80,20 @@ export function MetricsEditor({ project }: { project: ProjectDetail }) {
   };
 
   return (
-    <section aria-labelledby="metrics-title" className="flex flex-col gap-3">
-      <h2 id="metrics-title" className="text-lg font-semibold">
+    <section aria-labelledby="metrics-title" className="flex flex-col gap-4">
+      <h2 id="metrics-title" className="text-2xl font-semibold tracking-tight text-fg">
         {t("title")}
       </h2>
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
         <table className="w-full min-w-[48rem] text-left text-sm">
           <caption className="sr-only">{t("title")}</caption>
-          <thead className="bg-muted/50 text-muted-foreground">
+          <thead className="bg-sunken text-xs tracking-wide text-fg-muted uppercase">
             <tr>
-              <th scope="col" className="p-2 font-medium">
+              <th scope="col" className="px-3 py-3 font-semibold">
                 {t("period")}
               </th>
               {metricKinds.map((metric) => (
-                <th key={metric} scope="col" className="p-2 font-medium">
+                <th key={metric} scope="col" className="px-3 py-3 font-semibold">
                   {t(`metrics.${metric}`)}
                 </th>
               ))}
@@ -101,12 +101,12 @@ export function MetricsEditor({ project }: { project: ProjectDetail }) {
           </thead>
           <tbody>
             {periods.map((name) => (
-              <tr key={name} className="border-t align-top">
-                <th scope="row" className="p-2 font-medium">
+              <tr key={name} className="border-t border-line align-top">
+                <th scope="row" className="px-3 py-3 font-semibold">
                   {name}
                 </th>
                 {metricKinds.map((metric) => (
-                  <td key={metric} className="p-2">
+                  <td key={metric} className="px-3 py-2">
                     <div className="grid grid-cols-2 gap-1">
                       {(["plan", "fact"] as const).map((field) => (
                         <Input
@@ -134,7 +134,7 @@ export function MetricsEditor({ project }: { project: ProjectDetail }) {
         </table>
       </div>
       {readOnly ? (
-        <p className="text-muted-foreground text-sm">{t("readOnly")}</p>
+        <p className="text-fg-muted text-sm">{t("readOnly")}</p>
       ) : (
         <div className="flex flex-wrap items-end gap-2">
           <Input

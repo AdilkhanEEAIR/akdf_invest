@@ -1048,7 +1048,13 @@
       "title": "Record the exit",
       "date": "Exit date",
       "note": "Comment",
-      "submit": "Record the exit"
+      "submit": "Record the exit",
+      "confirm": {
+        "title": "Record the exit from “{title}”?",
+        "description": "The project moves to exited, and plan and fact become read-only.",
+        "action": "Record exit",
+        "cancel": "Cancel"
+      }
     },
     "assistant-chat": {
       "intro": "Ask about the fund's conditions: share, term, sectors, documents.",

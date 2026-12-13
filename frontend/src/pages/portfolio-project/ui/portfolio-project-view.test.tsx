@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PortfolioProjectView } from "./portfolio-project-view";
@@ -123,5 +123,35 @@ describe("PortfolioProjectView", () => {
       },
     ]);
     expect(screen.getByRole("button", { name: "Зафиксировать выход" })).toBeTruthy();
+  });
+
+  it("asks for confirmation before recording the exit", async () => {
+    render(
+      <NextIntlClientProvider locale="ru" messages={messages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <PortfolioProjectView projectId="p1" />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+    const posted = () =>
+      fetchMock.mock.calls.some(
+        ([input, init]) => init?.method === "POST" && urlOf(input).includes("/exit"),
+      );
+
+    fireEvent.change(await screen.findByLabelText("Дата выхода"), {
+      target: { value: "2027-06-01" },
+    });
+    fireEvent.change(screen.getByLabelText("Комментарий"), {
+      target: { value: "Выкуп доли основателем" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Зафиксировать выход" }));
+
+    const dialog = await screen.findByRole("alertdialog");
+    expect(posted()).toBe(false);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Зафиксировать" }));
+
+    await waitFor(() => {
+      expect(posted()).toBe(true);
+    });
   });
 });

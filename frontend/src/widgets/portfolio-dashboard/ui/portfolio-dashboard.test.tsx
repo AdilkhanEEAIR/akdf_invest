@@ -111,7 +111,7 @@ describe("PortfolioDashboard", () => {
     expect(screen.getByText("50 по плану, 44 по факту")).toBeTruthy();
     expect(await screen.findByText("Чуйская область")).toBeTruthy();
     const row = screen.getByRole("link", { name: "Интенсивный сад" }).closest("tr");
-    expect(row?.className).toContain("bg-amber-50");
+    expect(row?.getAttribute("data-signals")).toBe("true");
     expect(within(row ?? document.body).getByText("Выручка 2026-Q3: -36,4% к плану")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Интенсивный сад" }).getAttribute("href")).toBe(
       "/analyst/portfolio/p1",

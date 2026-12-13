@@ -1,9 +1,12 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
+import { motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useProjects, useSummary, type Breakdown } from "@/entities/portfolio-project";
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
+import { cn, duration, ease } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 
 interface PortfolioDashboardProps {
@@ -26,21 +29,23 @@ function Distribution({
   const t = useTranslations("widgets.portfolio-dashboard");
   const top = Math.max(...items.map((item) => item.invested_amount), 1);
   return (
-    <section className="flex flex-col gap-2 rounded-lg border p-4">
-      <h3 className="font-semibold">{title}</h3>
-      <ul className="flex flex-col gap-2">
+    <section className="flex flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs">
+      <h3 className="text-lg font-semibold text-fg">{title}</h3>
+      <ul className="flex flex-col gap-4">
         {items.map((item) => (
-          <li key={item.id} className="flex flex-col gap-1 text-sm">
-            <div className="flex justify-between gap-2">
-              <span>{name(item.id)}</span>
-              <span className="text-muted-foreground">
+          <li key={item.id} className="flex flex-col gap-1.5 text-sm">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-fg">{name(item.id)}</span>
+              <span className="text-right whitespace-nowrap text-fg-muted tabular-nums">
                 {t("projectsShort", { count: item.projects })} · {money(item.invested_amount)}
               </span>
             </div>
-            <div className="bg-muted h-2 rounded">
-              <div
-                className="bg-primary h-2 rounded"
-                style={{ width: `${String(Math.round((item.invested_amount / top) * 100))}%` }}
+            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-brand-subtle">
+              <motion.div
+                className="h-full origin-left rounded-full bg-brand"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: item.invested_amount / top }}
+                transition={{ duration: duration.slow, ease: ease.out }}
               />
             </div>
           </li>
@@ -98,15 +103,23 @@ export function PortfolioDashboard({ projectHref, link, map }: PortfolioDashboar
 
   return (
     <div className="flex flex-col gap-6">
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {counters.map(([label, value]) => (
-          <div key={label} className="rounded-lg border p-4">
-            <dt className="text-muted-foreground text-sm">{label}</dt>
-            <dd className="text-xl font-semibold">{value}</dd>
+      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs sm:grid-cols-2 lg:grid-cols-4">
+        {counters.map(([label, value], index) => (
+          <div
+            key={label}
+            className={cn(
+              "flex flex-col-reverse gap-1 p-5",
+              index === 3 && data.with_signals.length > 0 ? "bg-warning-soft" : "bg-surface",
+            )}
+          >
+            <dt className="text-sm text-fg-muted">{label}</dt>
+            <dd className="text-2xl font-semibold text-fg tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
-      {map}
+      {map ? (
+        <div className="rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs">{map}</div>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         <Distribution
           title={t("bySector")}
@@ -121,28 +134,28 @@ export function PortfolioDashboard({ projectHref, link, map }: PortfolioDashboar
           money={money}
         />
       </div>
-      <section aria-labelledby="portfolio-projects" className="flex flex-col gap-2">
-        <h3 id="portfolio-projects" className="font-semibold">
+      <section aria-labelledby="portfolio-projects" className="flex flex-col gap-3">
+        <h3 id="portfolio-projects" className="text-lg font-semibold text-fg">
           {t("list")}
         </h3>
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
           <table className="w-full min-w-[48rem] text-left text-sm">
             <caption className="sr-only">{t("list")}</caption>
-            <thead className="bg-muted/50 text-muted-foreground">
+            <thead className="bg-sunken text-xs tracking-wide text-fg-muted uppercase">
               <tr>
-                <th scope="col" className="p-2 font-medium">
+                <th scope="col" className="px-4 py-3 font-semibold">
                   {t("columns.project")}
                 </th>
-                <th scope="col" className="p-2 font-medium">
+                <th scope="col" className="px-4 py-3 font-semibold">
                   {t("columns.sector")}
                 </th>
-                <th scope="col" className="p-2 font-medium">
+                <th scope="col" className="px-4 py-3 font-semibold">
                   {t("columns.invested")}
                 </th>
-                <th scope="col" className="p-2 font-medium">
+                <th scope="col" className="px-4 py-3 font-semibold">
                   {t("columns.status")}
                 </th>
-                <th scope="col" className="p-2 font-medium">
+                <th scope="col" className="px-4 py-3 font-semibold">
                   {t("columns.signals")}
                 </th>
               </tr>
@@ -151,31 +164,39 @@ export function PortfolioDashboard({ projectHref, link, map }: PortfolioDashboar
               {projects.data.items.map((project) => (
                 <tr
                   key={project.id}
-                  className={project.signals.length > 0 ? "border-t bg-amber-50" : "border-t"}
+                  data-signals={project.signals.length > 0 || undefined}
+                  className={cn(
+                    "border-t border-line align-top",
+                    project.signals.length > 0 && "bg-warning-soft",
+                  )}
                 >
-                  <th scope="row" className="p-2 font-medium">
+                  <th scope="row" className="px-4 py-3 font-semibold">
                     {projectHref && link
                       ? link(projectHref(project.id), project.title)
                       : project.title}
-                    <span className="text-muted-foreground block text-xs">
+                    <span className="text-fg-muted block text-xs">
                       {project.organization_name ?? ""}
                     </span>
                   </th>
-                  <td className="p-2">{sectorName(project.sector_id)}</td>
-                  <td className="p-2">
+                  <td className="px-4 py-3">{sectorName(project.sector_id)}</td>
+                  <td className="px-4 py-3">
                     {money(project.invested_amount)}
-                    <span className="text-muted-foreground block text-xs">
+                    <span className="text-fg-muted block text-xs">
                       {numbers.format(project.fund_share_percent)}%
                     </span>
                   </td>
-                  <td className="p-2">{t(`statuses.${project.status}`)}</td>
-                  <td className="p-2">
+                  <td className="px-4 py-3">{t(`statuses.${project.status}`)}</td>
+                  <td className="px-4 py-3">
                     {project.signals.length > 0
                       ? project.signals.map((signal) => (
                           <span
                             key={`${signal.metric}-${signal.period}`}
-                            className="block text-amber-900"
+                            className="flex items-start gap-1.5 text-fg-warning"
                           >
+                            <TriangleAlert
+                              aria-hidden="true"
+                              className="mt-0.5 size-3.5 shrink-0"
+                            />
                             {t("signal", {
                               metric: t(`metrics.${signal.metric}`),
                               period: signal.period,

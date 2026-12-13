@@ -1,12 +1,13 @@
 "use client";
 
+import { ArrowLeft, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useProject } from "@/entities/portfolio-project";
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { ExitForm } from "@/features/portfolio-exit";
 import { MetricsEditor } from "@/features/portfolio-metrics-edit";
 import { Link } from "@/shared/i18n";
-import { ErrorState, LoadingState } from "@/shared/ui";
+import { ErrorState, LoadingState, PageHeader } from "@/shared/ui";
 
 export function PortfolioProjectView({ projectId }: { projectId: string }) {
   const t = useTranslations("pages.portfolio-project");
@@ -47,35 +48,37 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
     <div className="flex flex-col gap-6">
       <Link
         href="/analyst/portfolio"
-        className="text-muted-foreground w-fit text-sm underline-offset-4 hover:underline"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:text-fg-brand"
       >
+        <ArrowLeft aria-hidden="true" className="size-4" />
         {t("back")}
       </Link>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{data.title}</h1>
-        <p className="text-sm">
-          {data.status === "exited"
+      <PageHeader
+        title={data.title}
+        description={
+          data.status === "exited"
             ? t("exited", { date: data.exited_at ?? "", note: data.exit_note ?? "" })
-            : t("active")}
-        </p>
-      </div>
-      <dl className="grid gap-2 sm:grid-cols-2">
+            : t("active")
+        }
+      />
+      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs sm:grid-cols-2 lg:grid-cols-4">
         {facts.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-2 border-b py-1 text-sm">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd>{value}</dd>
+          <div key={label} className="flex flex-col-reverse gap-1 bg-surface p-4">
+            <dt className="text-sm text-fg-muted">{label}</dt>
+            <dd className="font-semibold text-fg tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
       {data.signals.length > 0 ? (
         <section
           role="status"
-          className="rounded-md border border-amber-500/40 bg-amber-50 p-3 text-sm text-amber-950"
+          className="flex flex-col gap-2 rounded-2xl bg-warning-soft p-5 text-sm text-fg-warning"
         >
-          <p className="font-medium">
+          <p className="flex items-center gap-2 font-semibold">
+            <TriangleAlert aria-hidden="true" className="size-4" />
             {t("signalsTitle", { threshold: numbers.format(data.signal_threshold_percent) })}
           </p>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc pl-11">
             {data.signals.map((signal) => (
               <li key={`${signal.metric}-${signal.period}`}>
                 {t("signal", {

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useSummary } from "@/entities/portfolio-project";
+import { PageHeader } from "@/shared/ui";
 import { PortfolioDashboard } from "@/widgets/portfolio-dashboard";
 import { PortfolioMap } from "@/widgets/portfolio-map";
 
@@ -10,8 +11,8 @@ export function BoardPortfolioPage() {
   const summary = useSummary();
   const map = summary.data ? <PortfolioMap regions={summary.data.by_region} /> : null;
   return (
-    <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+    <section className="flex flex-col gap-6">
+      <PageHeader title={t("title")} />
       <PortfolioDashboard map={map} />
     </section>
   );
