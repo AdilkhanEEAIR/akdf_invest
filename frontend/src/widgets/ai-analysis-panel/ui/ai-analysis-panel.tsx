@@ -1,5 +1,6 @@
 "use client";
 
+import { ScanText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import {
@@ -46,13 +47,14 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
   const mismatches = comparison?.rows.filter((row) => row.status === "mismatch").length ?? 0;
 
   return (
-    <section aria-labelledby="ai-analysis-title" className="flex flex-col gap-4">
+    <section aria-labelledby="ai-analysis-title" className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h2 id="ai-analysis-title" className="text-xl font-semibold tracking-tight">
+        <div className="flex max-w-3xl flex-col gap-3">
+          <h2 id="ai-analysis-title" className="text-2xl font-semibold tracking-tight text-fg">
             {t("title")}
           </h2>
-          <p className="rounded-md border border-sky-600/30 bg-sky-50 px-3 py-2 text-sm text-sky-950">
+          <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-fg-info">
+            <ScanText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             {t("disclaimer")}
           </p>
         </div>

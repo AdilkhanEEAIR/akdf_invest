@@ -12,6 +12,11 @@ const statusTones = {
   failed: "bg-danger-soft text-fg-danger",
 } as const;
 
+function extensionOf(filename: string): string {
+  const dot = filename.lastIndexOf(".");
+  return dot > 0 ? filename.slice(dot + 1, dot + 5).toUpperCase() : "FILE";
+}
+
 export function formatSize(bytes: number, locale: string): string {
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   return bytes >= 1024 * 1024
@@ -35,26 +40,35 @@ export function DocumentList({ documents, showKind = true, action }: DocumentLis
       {documents.map((document) => (
         <li
           key={document.id}
-          className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3 text-sm transition-colors duration-(--duration-fast) hover:border-line-brand-soft"
         >
-          <div className="flex flex-col gap-0.5">
-            <a
-              href={downloadUrl(document.id)}
-              className="font-medium text-fg-brand underline-offset-4 hover:underline"
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="relative grid h-12 w-10 shrink-0 place-items-end rounded-md border border-line bg-page pb-1.5 text-[0.625rem] font-bold tracking-wide text-fg-brand [clip-path:polygon(0_0,70%_0,100%_22%,100%_100%,0_100%)]"
             >
-              {document.original_filename}
-            </a>
-            <span className="text-xs text-fg-muted">
-              {showKind ? `${t(`kinds.${document.kind}`)} · ` : ""}
-              {formatSize(document.size_bytes, locale)} ·{" "}
-              {date.format(new Date(document.created_at))}
+              <span className="absolute top-0 right-0 size-3 rounded-bl-sm bg-brand-soft" />
+              <span className="w-full text-center">{extensionOf(document.original_filename)}</span>
             </span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <a
+                href={downloadUrl(document.id)}
+                className="truncate font-semibold text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
+              >
+                {document.original_filename}
+              </a>
+              <span className="text-xs text-fg-muted">
+                {showKind ? `${t(`kinds.${document.kind}`)} · ` : ""}
+                {formatSize(document.size_bytes, locale)} ·{" "}
+                {date.format(new Date(document.created_at))}
+              </span>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {document.text_status === "not_applicable" ? null : (
               <span
                 className={cn(
-                  "rounded-full px-2 py-0.5 text-xs",
+                  "rounded-full px-2.5 py-0.5 text-xs font-medium",
                   statusTones[document.text_status],
                 )}
               >

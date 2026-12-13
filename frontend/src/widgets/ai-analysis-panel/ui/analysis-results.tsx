@@ -12,9 +12,9 @@ import { cn } from "@/shared/lib";
 import { formatValue } from "./format";
 
 const severityStyles = {
-  low: "bg-muted text-muted-foreground",
-  medium: "bg-amber-100 text-amber-900",
-  high: "bg-red-100 text-red-900",
+  low: "bg-sunken text-fg-muted",
+  medium: "bg-warning-soft text-fg-warning",
+  high: "bg-danger-soft text-fg-danger",
 } as const;
 
 const categories = [
@@ -109,7 +109,7 @@ export function ClassificationView({ result }: { result: ClassificationResult | 
           {result.signals.map((signal) => (
             <li
               key={`${signal.category}-${signal.quote}`}
-              className="rounded-md border border-amber-500/40 bg-amber-50 p-3 text-amber-950"
+              className="rounded-xl bg-warning-soft p-4 text-fg-warning"
             >
               <p className="font-medium">
                 {isCategory(signal.category) ? t(`categories.${signal.category}`) : signal.category}
@@ -136,24 +136,24 @@ export function ExtractionView({ result }: { result: ExtractionResult }) {
         const value = indicator ? formatValue(name, indicator.value, locale, indicator.unit) : null;
         return (
           <div key={name} className="grid gap-1 border-b pb-3 last:border-b-0 sm:grid-cols-3">
-            <dt className="text-muted-foreground">{t(`fields.${name}`)}</dt>
+            <dt className="text-fg-muted">{t(`fields.${name}`)}</dt>
             <dd className="sm:col-span-2">
               {value === null || !indicator ? (
-                <span className="text-muted-foreground">{t("notFound")}</span>
+                <span className="text-fg-muted">{t("notFound")}</span>
               ) : (
                 <div className="flex flex-col gap-1">
                   <span className="font-medium">{value}</span>
                   {indicator.quote ? (
-                    <blockquote className="text-muted-foreground italic">
+                    <blockquote className="text-fg-muted italic">
                       «{indicator.quote}»
                       {indicator.page ? ` ${t("page", { page: indicator.page })}` : ""}
                     </blockquote>
                   ) : null}
                   {indicator.verified ? null : (
-                    <span className="text-xs text-amber-800">{t("quoteNotFound")}</span>
+                    <span className="text-xs text-fg-warning">{t("quoteNotFound")}</span>
                   )}
                   {result.conflicts.includes(name) ? (
-                    <span className="text-xs text-amber-800">{t("conflict")}</span>
+                    <span className="text-xs text-fg-warning">{t("conflict")}</span>
                   ) : null}
                 </div>
               )}

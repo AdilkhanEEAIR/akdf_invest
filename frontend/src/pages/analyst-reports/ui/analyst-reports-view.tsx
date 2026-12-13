@@ -15,7 +15,7 @@ export function AnalystReportsView({ applicationId }: { applicationId: string })
     <div className="flex flex-col gap-4">
       <Link
         href={`/analyst/applications/${applicationId}`}
-        className="text-muted-foreground w-fit text-sm underline-offset-4 hover:underline"
+        className="text-fg-muted w-fit text-sm underline-offset-4 hover:underline"
       >
         {t("back")}
       </Link>

@@ -186,6 +186,19 @@
   filter: grayscale(1) contrast(0.95);
 }
 
+.analysis-progress {
+  animation: analysis-progress 1400ms var(--ease-in-out) infinite;
+}
+
+@keyframes analysis-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
 @keyframes updated-flash {
   from {
     background-color: var(--bg-warning);

@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { AnalysisStatusBadge, type Analysis, type AnalysisKind } from "@/entities/ai-analysis";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui";
+import { Card, CardContent, CardHeader, CardTitle, Spinner } from "@/shared/ui";
 import { formatDateTime } from "./format";
 
 const errorKeys = { "ai.unavailable": "unavailable", "ai.input_changed": "input_changed" } as const;
@@ -38,23 +38,27 @@ export function AnalysisSection({ kind, analysis, retry, children }: AnalysisSec
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {analysis === undefined ? (
-          <p className="text-muted-foreground text-sm">{t("notStarted")}</p>
-        ) : null}
+        {analysis === undefined ? <p className="text-fg-muted text-sm">{t("notStarted")}</p> : null}
         {analysis?.status === "pending" || analysis?.status === "running" ? (
-          <p role="status" className="text-muted-foreground text-sm">
-            {t(`progress.${analysis.status}`)}
-          </p>
+          <div className="flex flex-col gap-2">
+            <p role="status" className="inline-flex items-center gap-2 text-sm text-fg-muted">
+              <Spinner className="text-fg-brand" />
+              {t(`progress.${analysis.status}`)}
+            </p>
+            <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-sunken">
+              <div className="analysis-progress h-full w-1/3 rounded-full bg-brand" />
+            </div>
+          </div>
         ) : null}
         {analysis?.status === "failed" ? (
           <div role="alert" className="flex flex-col gap-2 text-sm">
-            <p className="text-destructive">{t(`errors.${errorKey(analysis.error_code)}`)}</p>
+            <p className="text-fg-danger">{t(`errors.${errorKey(analysis.error_code)}`)}</p>
             {retry}
           </div>
         ) : null}
         {children}
         {analysis?.status === "succeeded" ? (
-          <p className="text-muted-foreground text-xs">
+          <p className="text-fg-muted text-xs">
             {analysis.provider && analysis.model
               ? t("madeBy", {
                   provider: analysis.provider,

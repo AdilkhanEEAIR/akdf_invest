@@ -1,5 +1,6 @@
 "use client";
 
+import { ScanText, TrendingDown, TrendingUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { localizedName, useSectors } from "@/entities/reference";
 import {
@@ -13,6 +14,7 @@ import { RecalculateRiskButton } from "@/features/risk-score-recalculate";
 import { cn } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 import { ContributionChart } from "./contribution-chart";
+import { RiskGauge } from "./risk-gauge";
 
 const featureNames = [
   "fund_share",
@@ -31,9 +33,9 @@ const featureNames = [
 ] as const;
 
 const bandStyles: Record<RiskBand, string> = {
-  low: "border-emerald-600/40 bg-emerald-50 text-emerald-900",
-  medium: "border-amber-500/40 bg-amber-50 text-amber-900",
-  high: "border-destructive/40 bg-red-50 text-red-900",
+  low: "bg-success-soft text-fg-success",
+  medium: "bg-warning-soft text-fg-warning",
+  high: "bg-danger-soft text-fg-danger",
 };
 
 function isFeature(value: string): value is (typeof featureNames)[number] {
@@ -91,7 +93,7 @@ export function RiskScorePanel({ applicationId, canRecalculate }: RiskScorePanel
     return (
       <section className="flex flex-col gap-3">
         <EmptyState title={t("noModel")} />
-        <p className="text-muted-foreground text-sm">
+        <p className="text-fg-muted text-sm">
           {t("trainHint")}{" "}
           <code className="font-mono">uv run python -m app.cli train-risk-model</code>
         </p>
@@ -111,50 +113,70 @@ export function RiskScorePanel({ applicationId, canRecalculate }: RiskScorePanel
   const auc = model.data ? rocAuc(model.data) : null;
 
   return (
-    <section aria-labelledby="risk-title" className="flex flex-col gap-4">
+    <section aria-labelledby="risk-title" className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id="risk-title" className="text-xl font-semibold tracking-tight">
+        <h2 id="risk-title" className="text-2xl font-semibold tracking-tight text-fg">
           {t("title")}
         </h2>
         {recalculate}
       </div>
-      <p className="rounded-md border border-sky-600/30 bg-sky-50 px-3 py-2 text-sm text-sky-950">
+      <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-fg-info">
+        <ScanText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {t("disclaimer")}
       </p>
-      <div role="status" className={cn("rounded-lg border p-4", bandStyles[data.band])}>
-        <p className="text-sm">{t("probability")}</p>
-        <p className="text-3xl font-semibold">{numbers.format(data.score * 100)}%</p>
-        <p className="font-medium">{t(`bands.${data.band}`)}</p>
-      </div>
-      <div className="flex flex-col gap-2">
-        <h3 className="font-medium">{t("contributionsTitle")}</h3>
-        <p className="text-muted-foreground text-sm">{t("contributionsHint")}</p>
-        <ContributionChart
-          rows={data.contributions.map((item) => ({
-            label: label(item.feature),
-            contribution: item.contribution,
-          }))}
-        />
-        <ul className="grid gap-1 text-sm" aria-label={t("contributionsTitle")}>
-          {data.contributions.map((item) => (
-            <li key={item.feature} className="flex flex-wrap justify-between gap-2 border-b py-1">
-              <span>
-                {label(item.feature)}: {valueText(item)}
-              </span>
-              <span
-                className={cn(
-                  "font-medium",
-                  item.contribution > 0 ? "text-red-700" : "text-emerald-700",
-                )}
+      <div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <div
+          role="status"
+          className="flex flex-col items-center gap-4 self-start rounded-xl border-2 border-line-card bg-surface p-6 text-center shadow-xs"
+        >
+          <p className="text-sm text-fg-muted">{t("probability")}</p>
+          <RiskGauge
+            value={data.score}
+            band={data.band}
+            percent={`${numbers.format(data.score * 100)}%`}
+          />
+          <p className={cn("rounded-full px-3 py-1 text-sm font-semibold", bandStyles[data.band])}>
+            {t(`bands.${data.band}`)}
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs">
+          <h3 className="font-semibold text-fg">{t("contributionsTitle")}</h3>
+          <p className="text-sm text-fg-muted">{t("contributionsHint")}</p>
+          <ContributionChart
+            rows={data.contributions.map((item) => ({
+              label: label(item.feature),
+              contribution: item.contribution,
+            }))}
+          />
+          <ul className="grid gap-1 text-sm" aria-label={t("contributionsTitle")}>
+            {data.contributions.map((item) => (
+              <li
+                key={item.feature}
+                className="flex flex-wrap justify-between gap-2 border-b border-line py-2 last:border-b-0"
               >
-                {item.contribution > 0 ? t("raises") : t("lowers")}{" "}
-                {numbers.format(Math.abs(item.contribution))}
-              </span>
-            </li>
-          ))}
-        </ul>
+                <span>
+                  {label(item.feature)}: {valueText(item)}
+                </span>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1 font-medium tabular-nums",
+                    item.contribution > 0 ? "text-fg-danger" : "text-fg-success",
+                  )}
+                >
+                  {item.contribution > 0 ? (
+                    <TrendingUp aria-hidden="true" className="size-4" />
+                  ) : (
+                    <TrendingDown aria-hidden="true" className="size-4" />
+                  )}
+                  {item.contribution > 0 ? t("raises") : t("lowers")}{" "}
+                  {numbers.format(Math.abs(item.contribution))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <p className="text-muted-foreground text-xs">
+      <p className="text-xs text-fg-muted">
         {t("modelLine", {
           version: data.model_version,
           base: numbers.format(data.base_value),

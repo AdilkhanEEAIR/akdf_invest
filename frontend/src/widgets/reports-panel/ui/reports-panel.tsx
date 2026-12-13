@@ -1,16 +1,17 @@
 "use client";
 
+import { Download, FileText } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatSize } from "@/entities/document";
 import { reportDownloadUrl, useReports, type Report } from "@/entities/report";
 import { GenerateReportButtons } from "@/features/report-generate";
 import { cn } from "@/shared/lib";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
+import { buttonVariants, EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 
 const statusStyles: Record<Report["status"], string> = {
-  pending: "bg-sky-100 text-sky-900",
-  ready: "bg-emerald-100 text-emerald-900",
-  failed: "bg-red-100 text-red-900",
+  pending: "bg-info-soft text-fg-info",
+  ready: "bg-success-soft text-fg-success",
+  failed: "bg-danger-soft text-fg-danger",
 };
 
 interface ReportsPanelProps {
@@ -26,12 +27,12 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
 
   return (
     <section aria-labelledby="reports-title" className="flex flex-col gap-4">
-      <h2 id="reports-title" className="text-xl font-semibold tracking-tight">
+      <h2 id="reports-title" className="text-2xl font-semibold tracking-tight text-fg">
         {t("title")}
       </h2>
       {canGenerate ? (
         <div className="flex flex-col gap-2">
-          <p className="text-muted-foreground text-sm">{t("hint")}</p>
+          <p className="text-fg-muted text-sm">{t("hint")}</p>
           <GenerateReportButtons applicationId={applicationId} />
         </div>
       ) : null}
@@ -46,20 +47,30 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
       ) : null}
       {reports.data?.length === 0 ? <EmptyState title={t("empty")} /> : null}
       {reports.data && reports.data.length > 0 ? (
-        <ul className="flex flex-col divide-y rounded-lg border" aria-label={t("listLabel")}>
+        <ul
+          className="flex flex-col divide-y divide-line rounded-xl border-2 border-line-card bg-surface shadow-xs"
+          aria-label={t("listLabel")}
+        >
           {reports.data.map((report) => (
-            <li key={report.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
-              <div className="flex flex-col gap-1">
-                <span className="font-medium">{t(`kinds.${report.kind}`)}</span>
-                <span className="text-muted-foreground text-xs">
-                  {dates.format(new Date(report.created_at))}
-                  {report.size_bytes !== null ? ` · ${formatSize(report.size_bytes, locale)}` : ""}
+            <li key={report.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-fg-brand">
+                  <FileText aria-hidden="true" className="size-5" />
                 </span>
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-semibold text-fg">{t(`kinds.${report.kind}`)}</span>
+                  <span className="text-fg-muted text-xs">
+                    {dates.format(new Date(report.created_at))}
+                    {report.size_bytes !== null
+                      ? ` · ${formatSize(report.size_bytes, locale)}`
+                      : ""}
+                  </span>
+                </div>
               </div>
               <div className="flex items-center gap-3">
                 <span
                   className={cn(
-                    "rounded-full px-2 py-0.5 text-xs font-medium",
+                    "rounded-full px-2.5 py-0.5 text-xs font-semibold",
                     statusStyles[report.status],
                   )}
                 >
@@ -68,9 +79,10 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
                 {report.status === "ready" && report.filename ? (
                   <a
                     href={reportDownloadUrl(report.id)}
-                    className="text-primary font-medium underline-offset-4 hover:underline"
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
                     download={report.filename}
                   >
+                    <Download aria-hidden="true" />
                     {t("download", { name: report.filename })}
                   </a>
                 ) : null}
