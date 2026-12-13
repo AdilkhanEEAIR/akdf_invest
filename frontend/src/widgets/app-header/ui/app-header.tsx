@@ -42,7 +42,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
               <li key={link.key}>
                 <Link
                   href={link.href}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-fg transition-colors duration-(--duration-fast) hover:bg-brand-subtle hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-line-brand"
+                  className="rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-fg transition-colors duration-(--duration-fast) hover:bg-brand-subtle hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-line-brand"
                 >
                   {t(`nav.${link.key}`)}
                 </Link>

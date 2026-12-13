@@ -24,7 +24,7 @@ export function A11yButton() {
       }}
     >
       <Glasses aria-hidden="true" className="size-5" />
-      <span className="sr-only xl:not-sr-only">{t("enable")}</span>
+      <span className="sr-only 2xl:not-sr-only">{t("enable")}</span>
     </Button>
   );
 }

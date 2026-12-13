@@ -34,7 +34,7 @@ export function UserMenu() {
   }
   return (
     <div className="flex items-center gap-2 text-sm">
-      <span className="hidden text-fg-muted sm:inline large:hidden!">
+      <span className="hidden text-fg-muted 2xl:inline large:hidden!">
         {t("signedInAs", { name: session.user.full_name })}
       </span>
       <LogoutButton />
