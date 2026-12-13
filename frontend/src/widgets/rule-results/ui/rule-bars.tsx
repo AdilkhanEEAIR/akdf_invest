@@ -19,7 +19,7 @@ interface ThresholdBarProps {
 export function ThresholdBar({ ratio, tone, animate }: ThresholdBarProps) {
   const value = Math.max(0.04, Math.min(ratio, 1));
   return (
-    <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-sunken">
+    <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-page">
       <motion.div
         data-slot="threshold-bar"
         className={cn("h-full w-full origin-left rounded-full", toneColor[tone])}

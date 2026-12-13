@@ -76,7 +76,9 @@ export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutPr
               <ToastProvider>
                 <A11yToolbar initial={a11y} />
                 <AppHeader notifications={<NotificationsBell />} />
-                <div className="flex-1">{children}</div>
+                <div id="content" tabIndex={-1} className="flex-1 outline-none">
+                  {children}
+                </div>
                 <AppFooter />
                 <AssistantWidget />
                 <LargeTextTables />

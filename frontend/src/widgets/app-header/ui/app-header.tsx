@@ -16,6 +16,12 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
 
   return (
     <HeaderShell>
+      <a
+        href="#content"
+        className="sr-only z-[1400] rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-fg-on-brand focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
+      >
+        {t("skip")}
+      </a>
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 large:h-auto large:flex-wrap large:gap-3 large:py-2">
         <Link
           href="/"

@@ -170,7 +170,8 @@
         "how": "How it works",
         "conditions": "Fund conditions",
         "results": "Results"
-      }
+      },
+      "skip": "Skip to content"
     },
     "cabinet-layout": {
       "navigation": "Cabinet sections",

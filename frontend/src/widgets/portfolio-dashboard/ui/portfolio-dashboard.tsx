@@ -42,7 +42,7 @@ function Distribution({
                 {t("projectsShort", { count: item.projects })} · {money(item.invested_amount)}
               </span>
             </div>
-            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-brand-subtle">
+            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-page">
               <motion.div
                 className="h-full origin-left rounded-full bg-brand"
                 initial={barsGrown ? false : { scaleX: 0 }}

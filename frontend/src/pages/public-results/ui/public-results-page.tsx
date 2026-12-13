@@ -90,7 +90,7 @@ export function PublicResultsPage() {
                         </div>
                         <div
                           aria-hidden="true"
-                          className="h-2 overflow-hidden rounded-full bg-brand-subtle"
+                          className="h-2 overflow-hidden rounded-full bg-page"
                         >
                           <div
                             className="h-full origin-left rounded-full bg-brand"

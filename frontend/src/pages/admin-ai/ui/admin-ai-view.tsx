@@ -31,7 +31,7 @@ function Meter({ text, used, limit }: { text: string; used: number; limit: numbe
         <span
           aria-hidden="true"
           data-level={share >= 0.9 ? "high" : share >= 0.7 ? "medium" : "low"}
-          className="h-1.5 w-32 overflow-hidden rounded-full bg-sunken"
+          className="h-1.5 w-32 overflow-hidden rounded-full bg-page"
         >
           <span
             className={cn(

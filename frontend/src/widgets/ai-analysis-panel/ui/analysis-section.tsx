@@ -45,7 +45,7 @@ export function AnalysisSection({ kind, analysis, retry, children }: AnalysisSec
               <Spinner className="text-fg-brand" />
               {t(`progress.${analysis.status}`)}
             </p>
-            <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-sunken">
+            <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-page">
               <div className="analysis-progress h-full w-1/3 rounded-full bg-brand" />
             </div>
           </div>

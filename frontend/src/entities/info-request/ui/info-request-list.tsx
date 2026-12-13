@@ -12,7 +12,7 @@ export function InfoRequestList({ requests }: { requests: InfoRequest[] }) {
     <ul className="flex flex-col gap-3">
       {requests.map((request) => (
         <li key={request.id} className="flex flex-col gap-1 rounded-lg border p-3 text-sm">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-fg-muted">
             {time.format(new Date(request.created_at))} · {t(`status.${request.status}`)}
           </p>
           <p>

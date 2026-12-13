@@ -124,7 +124,7 @@ function KindSlot({ applicationId, kind, required, documents }: KindSlotProps) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
-          className="h-1.5 overflow-hidden rounded-full bg-sunken"
+          className="h-1.5 overflow-hidden rounded-full bg-page"
         >
           <div
             className="h-full origin-left rounded-full bg-brand transition-transform duration-(--duration-fast) ease-out"
