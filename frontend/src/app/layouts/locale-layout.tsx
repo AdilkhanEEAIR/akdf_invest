@@ -10,6 +10,7 @@ import { AssistantWidget } from "@/widgets/assistant-widget";
 import { AppHeader } from "@/widgets/app-header";
 import { NotificationsBell } from "@/widgets/notifications-bell";
 import { QueryProvider } from "../providers/query-provider";
+import { fontVariables } from "../styles/fonts";
 
 interface LocaleLayoutProps {
   children: ReactNode;
@@ -45,7 +46,7 @@ export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutPr
   }
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={fontVariables}>
       <body className="flex min-h-screen flex-col">
         <NextIntlClientProvider>
           <QueryProvider>

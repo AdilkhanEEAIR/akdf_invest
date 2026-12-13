@@ -3,6 +3,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, ui-serif, serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -21,32 +24,141 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-sunken: var(--bg-sunken);
+  --color-inverse: var(--bg-inverse);
+  --color-brand: var(--bg-accent);
+  --color-brand-hover: var(--bg-accent-hover);
+  --color-brand-pressed: var(--bg-accent-pressed);
+  --color-brand-soft: var(--bg-accent-soft);
+  --color-brand-subtle: var(--bg-accent-subtle);
+  --color-highlight: var(--bg-highlight);
+  --color-warning-soft: var(--bg-warning);
+  --color-success-soft: var(--bg-success);
+  --color-danger-soft: var(--bg-danger);
+  --color-info-soft: var(--bg-info);
+  --color-danger-strong: var(--bg-danger-strong);
+
+  --color-fg: var(--text-primary);
+  --color-fg-muted: var(--text-secondary);
+  --color-fg-brand: var(--text-accent);
+  --color-fg-on-brand: var(--text-on-accent);
+  --color-fg-on-inverse: var(--text-on-inverse);
+  --color-fg-on-inverse-muted: var(--text-on-inverse-muted);
+  --color-fg-highlight: var(--text-highlight);
+  --color-fg-on-highlight: var(--text-on-highlight);
+  --color-fg-warning: var(--text-warning);
+  --color-fg-success: var(--text-success);
+  --color-fg-danger: var(--text-danger);
+  --color-fg-info: var(--text-info);
+
+  --color-line: var(--border-default);
+  --color-line-field: var(--border-field);
+  --color-line-brand: var(--border-accent);
+  --color-line-brand-soft: var(--border-accent-soft);
+  --color-line-card: var(--border-card);
+
+  --color-data-success: var(--data-success);
+  --color-data-danger: var(--data-danger);
+  --color-data-info: var(--data-info);
+  --color-data-olive: var(--data-olive);
+  --color-data-brand-muted: var(--data-accent-muted);
+  --color-data-graphite: var(--data-graphite);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+
+  --ease-out: var(--motion-ease-out);
+  --ease-in-out: var(--motion-ease-in-out);
+  --ease-drawer: var(--motion-ease-drawer);
 }
 
 :root {
+  --bg-page: #f6f4f2;
+  --bg-surface: #ffffff;
+  --bg-sunken: #edeae7;
+  --bg-inverse: #3f0f18;
+  --bg-accent: #7a1f2b;
+  --bg-accent-hover: #932a37;
+  --bg-accent-pressed: #561523;
+  --bg-accent-soft: #f6e6e8;
+  --bg-accent-subtle: #fbf3f4;
+  --bg-highlight: #e3b04b;
+  --bg-warning: #fbf0d2;
+  --bg-success: #e3f2ea;
+  --bg-danger: #fce9df;
+  --bg-info: #e8eef5;
+  --bg-danger-strong: #a2360a;
+
+  --text-primary: #231c1d;
+  --text-secondary: #6e6567;
+  --text-accent: #7a1f2b;
+  --text-on-accent: #ffffff;
+  --text-on-inverse: #ffffff;
+  --text-on-inverse-muted: #f6e6e8;
+  --text-highlight: #e3b04b;
+  --text-on-highlight: #3f0f18;
+  --text-warning: #5c420f;
+  --text-success: #236a4b;
+  --text-danger: #a2360a;
+  --text-info: #4a6587;
+
+  --border-default: #e1ddd9;
+  --border-field: #8e8487;
+  --border-accent: #7a1f2b;
+  --border-accent-soft: #f6e6e8;
+  --border-card: transparent;
+
+  --data-success: #2e7d5b;
+  --data-danger: #c2410c;
+  --data-info: #4a6587;
+  --data-olive: #7a8450;
+  --data-accent-muted: #c26872;
+  --data-graphite: #5b5557;
+
+  --elevation-xs: 0 1px 2px oklch(0.27 0.075 15 / 0.05);
+  --elevation-sm: 0 1px 2px oklch(0.27 0.075 15 / 0.06), 0 1px 1px oklch(0.27 0.075 15 / 0.04);
+  --elevation-md: 0 4px 12px oklch(0.27 0.075 15 / 0.08), 0 1px 3px oklch(0.27 0.075 15 / 0.06);
+  --elevation-lg: 0 16px 40px oklch(0.27 0.075 15 / 0.14), 0 4px 10px oklch(0.27 0.075 15 / 0.06);
+
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --motion-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-instant: 0ms;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-medium: 240ms;
+  --duration-slow: 450ms;
+
   --radius: 0.625rem;
-  --background: oklch(0.985 0.003 200);
-  --foreground: oklch(0.21 0.02 235);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.02 235);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.02 235);
-  --primary: oklch(0.46 0.08 195);
-  --primary-foreground: oklch(0.985 0.003 200);
-  --secondary: oklch(0.95 0.012 195);
-  --secondary-foreground: oklch(0.26 0.03 220);
-  --muted: oklch(0.96 0.006 220);
-  --muted-foreground: oklch(0.48 0.02 235);
-  --accent: oklch(0.94 0.02 195);
-  --accent-foreground: oklch(0.26 0.03 220);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.91 0.008 220);
-  --input: oklch(0.91 0.008 220);
-  --ring: oklch(0.6 0.08 195);
+  --background: var(--bg-page);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-surface);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--bg-accent);
+  --primary-foreground: var(--text-on-accent);
+  --secondary: var(--bg-sunken);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-sunken);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--bg-accent-subtle);
+  --accent-foreground: var(--text-accent);
+  --destructive: var(--bg-danger-strong);
+  --border: var(--border-default);
+  --input: var(--border-field);
+  --ring: var(--border-accent);
 }
 
 @layer base {
@@ -55,6 +167,22 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-page font-sans text-fg antialiased;
+  }
+
+  ::selection {
+    background-color: var(--bg-accent-soft);
+    color: var(--text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
