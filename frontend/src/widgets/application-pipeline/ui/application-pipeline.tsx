@@ -37,22 +37,26 @@ export function ApplicationPipeline({ mine, now }: { mine: boolean; now: Date })
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
       {pipeline.data.columns.map((column) => (
         <section
           key={column.status}
           aria-labelledby={`column-${column.status}`}
-          className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3"
+          className="flex flex-col gap-3 rounded-2xl bg-sunken p-3"
         >
           <h2
             id={`column-${column.status}`}
-            className="flex items-center justify-between text-sm font-semibold"
+            className="flex items-center justify-between px-1 pt-1 text-sm font-semibold text-fg"
           >
             {isColumnStatus(column.status) ? t(`columns.${column.status}`) : column.status}
-            <span className="rounded-full bg-background px-2 text-xs">{column.total}</span>
+            <span className="min-w-7 rounded-full bg-surface px-2 py-0.5 text-center text-xs text-fg-muted tabular-nums">
+              {column.total}
+            </span>
           </h2>
           {column.items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("empty")}</p>
+            <p className="rounded-xl border border-dashed border-line-field px-3 py-6 text-center text-sm text-fg-muted">
+              {t("empty")}
+            </p>
           ) : (
             column.items.map((item) => (
               <PipelineCard

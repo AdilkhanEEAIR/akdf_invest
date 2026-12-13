@@ -860,7 +860,9 @@
         "-submitted_at": "Submission date",
         "-requested_amount": "Amount: high to low",
         "requested_amount": "Amount: low to high"
-      }
+      },
+      "applied": "Applied filters",
+      "remove": "Remove filter: {label}"
     },
     "application-assign": {
       "take": "Take into work"

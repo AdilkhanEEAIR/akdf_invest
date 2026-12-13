@@ -860,7 +860,9 @@
         "-submitted_at": "Дата подачи",
         "-requested_amount": "Сумма: по убыванию",
         "requested_amount": "Сумма: по возрастанию"
-      }
+      },
+      "applied": "Применённые фильтры",
+      "remove": "Убрать фильтр: {label}"
     },
     "application-assign": {
       "take": "Взять в работу"

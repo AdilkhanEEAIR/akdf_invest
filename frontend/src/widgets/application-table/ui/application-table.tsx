@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { DeadlineBadge, StatusBadge, type ApplicationListItem } from "@/entities/application";
 import { localizedName, useSectors } from "@/entities/reference";
@@ -50,12 +51,16 @@ export function ApplicationTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="max-h-[min(70vh,48rem)] overflow-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
         <table className="w-full text-left text-sm">
-          <thead className="bg-muted/50 text-xs text-muted-foreground">
+          <thead className="sticky top-0 z-10 bg-sunken text-xs text-fg-muted shadow-[0_1px_0_var(--border-default)]">
             <tr>
               {headers.map((header) => (
-                <th key={header} scope="col" className="px-3 py-2 font-medium">
+                <th
+                  key={header}
+                  scope="col"
+                  className="px-4 py-3 font-semibold tracking-wide whitespace-nowrap uppercase"
+                >
                   {t(`headers.${header}`)}
                 </th>
               ))}
@@ -63,29 +68,32 @@ export function ApplicationTable({
           </thead>
           <tbody>
             {items.map((item) => (
-              <tr key={item.id} className="border-t align-top">
-                <td className="px-3 py-2">
+              <tr
+                key={item.id}
+                className="border-t border-line align-top transition-colors duration-(--duration-fast) hover:bg-brand-subtle"
+              >
+                <td className="px-4 py-3">
                   <Link
                     href={`/analyst/applications/${item.id}`}
-                    className="font-medium text-primary underline-offset-4 hover:underline"
+                    className="font-semibold text-fg-brand tabular-nums underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
                   >
                     {item.number ?? "—"}
                   </Link>
-                  <p className="text-xs text-muted-foreground">{item.title ?? "—"}</p>
+                  <p className="max-w-56 text-xs text-fg-muted">{item.title ?? "—"}</p>
                 </td>
-                <td className="px-3 py-2">{item.organization_name ?? "—"}</td>
-                <td className="px-3 py-2">
+                <td className="px-4 py-3">{item.organization_name ?? "—"}</td>
+                <td className="px-4 py-3">
                   <StatusBadge status={item.status} />
                 </td>
-                <td className="px-3 py-2">{sectorName(item.sector_id)}</td>
-                <td className="px-3 py-2 whitespace-nowrap">
+                <td className="px-4 py-3">{sectorName(item.sector_id)}</td>
+                <td className="px-4 py-3 font-medium whitespace-nowrap tabular-nums">
                   {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
                 </td>
-                <td className="px-3 py-2">{item.assigned_analyst_name ?? "—"}</td>
-                <td className="px-3 py-2">
+                <td className="px-4 py-3">{item.assigned_analyst_name ?? "—"}</td>
+                <td className="px-4 py-3">
                   <OverallBadge overall={item.rule_overall} />
                 </td>
-                <td className="px-3 py-2">
+                <td className="px-4 py-3">
                   <DeadlineBadge dueAt={item.decision_due_at} now={now} />
                 </td>
               </tr>
@@ -94,7 +102,7 @@ export function ApplicationTable({
         </table>
       </div>
       <nav aria-label={t("pagination")} className="flex items-center justify-between gap-2 text-sm">
-        <span className="text-muted-foreground">{t("pageOf", { page, pages, total })}</span>
+        <span className="text-fg-muted tabular-nums">{t("pageOf", { page, pages, total })}</span>
         <div className="flex gap-2">
           <Button
             type="button"
@@ -105,6 +113,7 @@ export function ApplicationTable({
               onPage(page - 1);
             }}
           >
+            <ChevronLeft aria-hidden="true" />
             {t("previous")}
           </Button>
           <Button
@@ -117,6 +126,7 @@ export function ApplicationTable({
             }}
           >
             {t("next")}
+            <ChevronRight aria-hidden="true" />
           </Button>
         </div>
       </nav>

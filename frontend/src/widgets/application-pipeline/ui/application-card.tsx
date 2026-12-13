@@ -21,27 +21,33 @@ export function PipelineCard({ item, sectorName, now }: PipelineCardProps) {
   });
 
   return (
-    <article className="flex flex-col gap-2 rounded-lg border bg-card p-3 text-sm shadow-xs">
+    <article className="group relative flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 text-sm shadow-xs transition-[box-shadow,border-color] duration-(--duration-fast) ease-out hover:border-line-brand-soft hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
         <Link
           href={`/analyst/applications/${item.id}`}
-          className="font-medium text-primary underline-offset-4 hover:underline"
+          className="text-xs font-semibold tracking-wide text-fg-brand tabular-nums after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-line-brand"
         >
           {item.number ?? "—"}
         </Link>
         <DeadlineBadge dueAt={item.decision_due_at} now={now} />
       </div>
-      <p className="font-medium">{item.organization_name ?? "—"}</p>
-      <p className="text-muted-foreground">{item.title ?? "—"}</p>
-      <dl className="grid grid-cols-2 gap-1 text-xs">
-        <dt className="text-muted-foreground">{t("amount")}</dt>
-        <dd>{item.requested_amount === null ? "—" : money.format(item.requested_amount)}</dd>
-        <dt className="text-muted-foreground">{t("sector")}</dt>
-        <dd>{sectorName ?? "—"}</dd>
-        <dt className="text-muted-foreground">{t("analyst")}</dt>
-        <dd>{item.assigned_analyst_name ?? t("unassigned")}</dd>
+      <div className="flex flex-col gap-0.5">
+        <p className="font-semibold text-fg">{item.organization_name ?? "—"}</p>
+        <p className="line-clamp-2 text-fg-muted">{item.title ?? "—"}</p>
+      </div>
+      <p className="text-lg font-semibold text-fg tabular-nums">
+        <span className="sr-only">{t("amount")}: </span>
+        {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
+      </p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+        <dt className="text-fg-muted">{t("sector")}</dt>
+        <dd className="text-fg">{sectorName ?? "—"}</dd>
+        <dt className="text-fg-muted">{t("analyst")}</dt>
+        <dd className="text-fg">{item.assigned_analyst_name ?? t("unassigned")}</dd>
       </dl>
-      <OverallBadge overall={item.rule_overall} />
+      <div className="border-t border-line pt-3">
+        <OverallBadge overall={item.rule_overall} />
+      </div>
     </article>
   );
 }

@@ -860,7 +860,9 @@
         "-submitted_at": "Берилген күнү",
         "-requested_amount": "Сумма: кемүү боюнча",
         "requested_amount": "Сумма: өсүү боюнча"
-      }
+      },
+      "applied": "Колдонулган чыпкалар",
+      "remove": "Чыпканы алып салуу: {label}"
     },
     "application-assign": {
       "take": "Ишке алуу"

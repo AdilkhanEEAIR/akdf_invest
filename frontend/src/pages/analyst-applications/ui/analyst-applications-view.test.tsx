@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnalystApplicationsView } from "./analyst-applications-view";
@@ -124,5 +124,21 @@ describe("AnalystApplicationsView", () => {
     await waitFor(() => {
       expect(listCalls().some((url) => url.includes("assigned_analyst_id=u-analyst"))).toBe(true);
     });
+  });
+
+  it("removes an applied filter with its chip", async () => {
+    search = "status=in_review&overdue=1";
+    serve([item]);
+    renderView();
+
+    const applied = await screen.findByRole("list", { name: "Применённые фильтры" });
+    fireEvent.click(
+      within(applied).getByRole("button", { name: "Убрать фильтр: На рассмотрении" }),
+    );
+
+    expect(replace).toHaveBeenCalledWith("/ru/analyst/applications?overdue=1");
+    expect(
+      screen.getByRole("button", { name: "Только просроченные" }).getAttribute("aria-pressed"),
+    ).toBe("true");
   });
 });

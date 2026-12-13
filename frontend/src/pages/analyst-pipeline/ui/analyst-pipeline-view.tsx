@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { usePathname, useRouter } from "@/shared/i18n";
+import { ToggleChip } from "@/shared/ui";
 import { ApplicationPipeline } from "@/widgets/application-pipeline";
 
 export function AnalystPipelineView() {
@@ -16,17 +17,15 @@ export function AnalystPipelineView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="size-4"
-          checked={mine}
-          onChange={(event) => {
-            router.replace(event.target.checked ? `${pathname}?mine=1` : pathname);
-          }}
-        />
+      <ToggleChip
+        pressed={mine}
+        className="self-start"
+        onPressedChange={(pressed) => {
+          router.replace(pressed ? `${pathname}?mine=1` : pathname);
+        }}
+      >
         {t("mine")}
-      </label>
+      </ToggleChip>
       <ApplicationPipeline mine={mine} now={now} />
     </div>
   );
