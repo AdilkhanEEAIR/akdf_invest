@@ -186,11 +186,6 @@
   filter: grayscale(1) contrast(0.95);
 }
 
-.portfolio-marker {
-  stroke: var(--bg-accent);
-  fill: var(--bg-accent);
-}
-
 @keyframes updated-flash {
   from {
     background-color: var(--bg-warning);
