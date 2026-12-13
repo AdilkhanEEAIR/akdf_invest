@@ -39,3 +39,4 @@ export { TOAST_DURATION_MS, ToastProvider, useToast } from "./toast";
 export { Tooltip, TooltipProvider } from "./tooltip";
 export { UpdatedMark } from "./updated-mark";
 export { useErrorMessage } from "./use-error-message";
+export { PageHeader } from "./page-header";

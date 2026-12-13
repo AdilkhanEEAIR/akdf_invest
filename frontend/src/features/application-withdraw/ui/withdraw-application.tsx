@@ -37,7 +37,7 @@ export function WithdrawApplication({ application }: { application: Application 
     );
   }
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-destructive/40 p-4">
+    <div className="flex flex-col gap-3 rounded-lg border border-fg-danger/30 p-4">
       <p className="text-sm">{t("warning")}</p>
       <FormField id="withdraw-reason" label={t("reason")}>
         <Textarea

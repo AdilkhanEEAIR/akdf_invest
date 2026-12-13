@@ -1208,7 +1208,8 @@
         "submitted": "Submitted",
         "due": "Decision due"
       },
-      "documents": "Documents"
+      "documents": "Documents",
+      "back": "All applications"
     },
     "analyst-applications": {
       "title": "Application list",

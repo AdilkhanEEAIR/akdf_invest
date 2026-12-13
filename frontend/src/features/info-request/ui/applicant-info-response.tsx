@@ -31,7 +31,7 @@ export function ApplicantInfoResponse({ application }: { application: Applicatio
     <>
       {pending ? (
         <form
-          className="flex flex-col gap-3 rounded-lg border border-amber-500/40 bg-amber-50 p-4"
+          className="flex flex-col gap-3 rounded-lg border border-highlight/60 bg-warning-soft p-4"
           onSubmit={(event) => {
             event.preventDefault();
             if (answer.trim()) {
@@ -39,10 +39,10 @@ export function ApplicantInfoResponse({ application }: { application: Applicatio
             }
           }}
         >
-          <h2 className="font-semibold text-amber-950">{t("questionTitle")}</h2>
+          <h2 className="font-semibold text-fg-warning">{t("questionTitle")}</h2>
           <p className="text-sm whitespace-pre-line">{pending.message}</p>
           {pending.due_at ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-fg-muted">
               {t("dueBy", { date: date.format(new Date(pending.due_at)) })}
             </p>
           ) : null}

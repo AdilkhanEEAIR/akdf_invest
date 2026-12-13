@@ -1,16 +1,16 @@
 import { useTranslations } from "next-intl";
 import { CompanyEditForm } from "@/features/company-edit";
+import { PageHeader } from "@/shared/ui";
 
 export function CompanyProfilePage() {
   const t = useTranslations("pages.company-profile");
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("lead")}</p>
-      </header>
-      <CompanyEditForm mode="profile" />
+      <PageHeader title={t("title")} description={t("lead")} />
+      <div className="max-w-3xl rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs">
+        <CompanyEditForm mode="profile" />
+      </div>
     </section>
   );
 }

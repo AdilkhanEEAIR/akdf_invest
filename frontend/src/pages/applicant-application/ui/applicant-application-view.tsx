@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { openStatuses, StatusBadge, useApplication } from "@/entities/application";
 import { DecisionView, useDecision } from "@/entities/decision";
@@ -10,7 +11,7 @@ import { WithdrawApplication } from "@/features/application-withdraw";
 import { DocumentUploader } from "@/features/document-upload";
 import { ApplicantInfoResponse } from "@/features/info-request";
 import { Link } from "@/shared/i18n";
-import { Button, ErrorState, LoadingState } from "@/shared/ui";
+import { Button, ErrorState, LoadingState, PageHeader, UpdatedMark } from "@/shared/ui";
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
 
@@ -67,40 +68,54 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {data.number ?? t("draft")} · {data.title ?? t("untitled")}
-          </h1>
-          <StatusBadge status={data.status} />
-        </div>
-        {data.status === "draft" ? (
-          <Button asChild className="self-start">
-            <Link href={`/applicant/applications/${data.id}/edit`}>{t("continue")}</Link>
-          </Button>
-        ) : null}
-        {data.status === "withdrawn" && data.withdrawal_reason ? (
-          <p className="text-sm text-muted-foreground">
-            {t("withdrawalReason", { reason: data.withdrawal_reason })}
-          </p>
-        ) : null}
-      </header>
+      <div className="flex flex-col gap-3">
+        <Link
+          href="/applicant"
+          className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:text-fg-brand"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          {t("back")}
+        </Link>
+        <PageHeader
+          title={`${data.number ?? t("draft")} · ${data.title ?? t("untitled")}`}
+          meta={
+            <UpdatedMark value={data.status}>
+              <StatusBadge status={data.status} />
+            </UpdatedMark>
+          }
+          description={
+            data.status === "withdrawn" && data.withdrawal_reason
+              ? t("withdrawalReason", { reason: data.withdrawal_reason })
+              : undefined
+          }
+          actions={
+            data.status === "draft" ? (
+              <Button asChild>
+                <Link href={`/applicant/applications/${data.id}/edit`}>{t("continue")}</Link>
+              </Button>
+            ) : undefined
+          }
+        />
+      </div>
 
       {decision.data ? <DecisionView decision={decision.data} /> : null}
       {data.status === "draft" ? null : <ApplicantInfoResponse application={data} />}
 
-      <dl className="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-3">
+      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs sm:grid-cols-3">
         {facts.map((fact) => (
-          <div key={fact.label}>
-            <dt className="text-muted-foreground">{fact.label}</dt>
-            <dd className="font-medium">{fact.value}</dd>
+          <div key={fact.label} className="flex flex-col-reverse gap-1 bg-surface p-4">
+            <dt className="text-sm text-fg-muted">{fact.label}</dt>
+            <dd className="text-lg font-semibold text-fg tabular-nums">{fact.value}</dd>
           </div>
         ))}
       </dl>
 
       {data.status === "draft" ? null : (
-        <section aria-labelledby="documents-title" className="flex flex-col gap-3">
-          <h2 id="documents-title" className="text-lg font-semibold">
+        <section
+          aria-labelledby="documents-title"
+          className="flex flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs"
+        >
+          <h2 id="documents-title" className="text-lg font-semibold text-fg">
             {t("documents")}
           </h2>
           {data.status === "info_requested" ? (

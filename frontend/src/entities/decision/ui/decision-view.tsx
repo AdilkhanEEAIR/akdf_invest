@@ -20,13 +20,13 @@ export function DecisionView({ decision }: { decision: Decision }) {
       aria-labelledby="decision-title"
       className={cn(
         "flex flex-col gap-2 rounded-lg border p-4 text-sm",
-        approved ? "border-emerald-600/40 bg-emerald-50" : "border-destructive/40 bg-red-50",
+        approved ? "border-data-success/40 bg-success-soft" : "border-fg-danger/30 bg-danger-soft",
       )}
     >
       <h2 id="decision-title" className="text-lg font-semibold">
         {t(`outcomes.${decision.outcome}`)}
       </h2>
-      <p className="text-xs text-muted-foreground">{date.format(new Date(decision.created_at))}</p>
+      <p className="text-xs text-fg-muted">{date.format(new Date(decision.created_at))}</p>
       {approved && decision.approved_amount !== null ? (
         <p>
           {t("terms", {

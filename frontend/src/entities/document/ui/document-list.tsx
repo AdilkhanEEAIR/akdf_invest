@@ -7,9 +7,9 @@ import { downloadUrl } from "../api/document-api";
 import type { Document } from "../model/schema";
 
 const statusTones = {
-  pending: "bg-sky-100 text-sky-900",
-  extracted: "bg-emerald-100 text-emerald-900",
-  failed: "bg-red-100 text-red-900",
+  pending: "bg-info-soft text-fg-info",
+  extracted: "bg-success-soft text-fg-success",
+  failed: "bg-danger-soft text-fg-danger",
 } as const;
 
 export function formatSize(bytes: number, locale: string): string {
@@ -40,11 +40,11 @@ export function DocumentList({ documents, showKind = true, action }: DocumentLis
           <div className="flex flex-col gap-0.5">
             <a
               href={downloadUrl(document.id)}
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="font-medium text-fg-brand underline-offset-4 hover:underline"
             >
               {document.original_filename}
             </a>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs text-fg-muted">
               {showKind ? `${t(`kinds.${document.kind}`)} · ` : ""}
               {formatSize(document.size_bytes, locale)} ·{" "}
               {date.format(new Date(document.created_at))}

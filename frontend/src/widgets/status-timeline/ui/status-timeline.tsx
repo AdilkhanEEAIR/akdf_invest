@@ -19,8 +19,11 @@ export function StatusTimeline({ applicationId }: { applicationId: string }) {
     isActorRole(role) ? t(`actors.${role}`) : t("actors.system");
 
   return (
-    <section aria-labelledby="status-timeline-title" className="flex flex-col gap-3">
-      <h2 id="status-timeline-title" className="text-lg font-semibold">
+    <section
+      aria-labelledby="status-timeline-title"
+      className="flex flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs"
+    >
+      <h2 id="status-timeline-title" className="text-lg font-semibold text-fg">
         {t("title")}
       </h2>
       {history.isPending ? <LoadingState rows={3} /> : null}
@@ -33,19 +36,41 @@ export function StatusTimeline({ applicationId }: { applicationId: string }) {
         />
       ) : null}
       {history.data ? (
-        <ol className="flex flex-col gap-3 border-l pl-4">
-          {history.data.map((entry, index) => (
-            <li key={`${entry.transition_code}-${String(index)}`} className="flex flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge status={entry.to_status} />
-                <time dateTime={entry.created_at} className="text-xs text-muted-foreground">
-                  {time.format(new Date(entry.created_at))}
-                </time>
-              </div>
-              <p className="text-xs text-muted-foreground">{actorLabel(entry.actor_role)}</p>
-              {entry.comment ? <p className="text-sm">{entry.comment}</p> : null}
-            </li>
-          ))}
+        <ol className="flex flex-col">
+          {history.data.map((entry, index) => {
+            const last = index === history.data.length - 1;
+            return (
+              <li
+                key={`${entry.transition_code}-${String(index)}`}
+                data-current={last || undefined}
+                className="relative flex gap-4 pb-5 last:pb-0"
+              >
+                <span aria-hidden="true" className="relative flex w-3 shrink-0 justify-center">
+                  <span
+                    className={
+                      last
+                        ? "mt-1.5 size-3 rounded-full bg-brand ring-4 ring-brand-soft"
+                        : "mt-1.5 size-3 rounded-full border-2 border-line-brand bg-surface"
+                    }
+                  />
+                  {last ? null : <span className="absolute top-5 bottom-[-0.25rem] w-px bg-line" />}
+                </span>
+                <div className="flex min-w-0 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={entry.to_status} />
+                    <time
+                      dateTime={entry.created_at}
+                      className="text-xs text-fg-muted tabular-nums"
+                    >
+                      {time.format(new Date(entry.created_at))}
+                    </time>
+                  </div>
+                  <p className="text-xs text-fg-muted">{actorLabel(entry.actor_role)}</p>
+                  {entry.comment ? <p className="text-sm text-fg">{entry.comment}</p> : null}
+                </div>
+              </li>
+            );
+          })}
         </ol>
       ) : null}
     </section>

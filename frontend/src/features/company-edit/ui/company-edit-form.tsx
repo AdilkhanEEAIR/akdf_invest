@@ -205,7 +205,7 @@ function CompanyFields({ organization, regions, mode, onSaved }: CompanyFieldsPr
           {save.isPending ? t("saving") : t(mode === "wizard" ? "saveAndContinue" : "save")}
         </Button>
         {saved && mode === "profile" ? (
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="text-sm text-fg-muted">
             {t("saved")}
           </p>
         ) : null}

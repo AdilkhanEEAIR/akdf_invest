@@ -1208,7 +1208,8 @@
         "submitted": "Дата подачи",
         "due": "Срок решения"
       },
-      "documents": "Документы"
+      "documents": "Документы",
+      "back": "Все заявки"
     },
     "analyst-applications": {
       "title": "Список заявок",

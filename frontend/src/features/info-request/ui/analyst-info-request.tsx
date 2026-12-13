@@ -51,7 +51,7 @@ export function AnalystInfoRequest({ application }: { application: Application }
       </h2>
       <FormError message={error ? errorMessage(error) : undefined} />
       {pending ? (
-        <div className="flex flex-col gap-2 rounded-lg border border-amber-500/40 bg-amber-50 p-3 text-sm">
+        <div className="flex flex-col gap-2 rounded-lg border border-highlight/60 bg-warning-soft p-3 text-sm">
           <p>
             <span className="font-medium">{t("open")}: </span>
             {pending.message}
