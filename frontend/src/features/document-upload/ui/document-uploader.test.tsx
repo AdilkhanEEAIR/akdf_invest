@@ -122,4 +122,26 @@ describe("DocumentUploader", () => {
       ).toBe(true);
     });
   });
+
+  it("uploads a file dropped onto the zone", async () => {
+    renderUploader();
+    const charter = await screen.findByLabelText("Выбрать файл: Устав");
+    const zone = charter.parentElement;
+    if (!zone) {
+      throw new Error("zone not found");
+    }
+
+    fireEvent.dragOver(zone, { dataTransfer: { files: [] } });
+    expect(zone.getAttribute("data-dragging")).toBe("true");
+    fireEvent.drop(zone, {
+      dataTransfer: {
+        files: [new File(["%PDF-1.4"], "Устав.pdf", { type: "application/pdf" })],
+      },
+    });
+
+    await waitFor(() => {
+      expect(uploaded).toEqual(["charter:Устав.pdf"]);
+    });
+    expect(zone.getAttribute("data-dragging")).toBeNull();
+  });
 });

@@ -928,7 +928,10 @@
       "rules": "{formats}, up to {size} MB",
       "delete": "Delete",
       "progress": "Upload progress",
-      "choose": "Choose a file: {kind}"
+      "choose": "Choose a file: {kind}",
+      "dropAction": "Choose a file",
+      "dropHint": "or drag it here",
+      "dropRelease": "release to upload"
     },
     "ai-analysis-run": {
       "runAll": "Run analysis again",

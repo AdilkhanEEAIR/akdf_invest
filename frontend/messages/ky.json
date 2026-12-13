@@ -928,7 +928,10 @@
       "rules": "{formats}, {size} МБ чейин",
       "delete": "Өчүрүү",
       "progress": "Жүктөөнүн жүрүшү",
-      "choose": "Файлды тандоо: {kind}"
+      "choose": "Файлды тандоо: {kind}",
+      "dropAction": "Файлды тандаңыз",
+      "dropHint": "же аны бул жерге сүйрөп келиңиз",
+      "dropRelease": "жүктөө үчүн коё бериңиз"
     },
     "ai-analysis-run": {
       "runAll": "Талдоону кайра баштоо",

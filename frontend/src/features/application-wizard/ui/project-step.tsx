@@ -146,7 +146,7 @@ function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps)
           {...fieldA11yProps("description", errorOf("description"))}
           {...form.register("description")}
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-fg-muted">
           {t("descriptionCount", { count: description.trim().length, min: DESCRIPTION_MIN })}
         </p>
       </FormField>
@@ -218,7 +218,7 @@ function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps)
                   </label>
                 ))}
               </div>
-              {error ? <p className="text-sm text-destructive">{error}</p> : null}
+              {error ? <p className="text-sm text-fg-danger">{error}</p> : null}
             </div>
           );
         })}

@@ -1,12 +1,15 @@
 "use client";
 
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useApplication, type Application } from "@/entities/application";
 import type { EvaluationResult } from "@/entities/rule-evaluation";
 import { isApiError } from "@/shared/api";
+import { duration, ease } from "@/shared/lib";
 import { Button, ErrorState, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
-import { nextStep, previousStep } from "../model/steps";
+import { nextStep, previousStep, stepIndex } from "../model/steps";
 import { useApplicationSave } from "../model/use-application-save";
 import { FinanceStep } from "./finance-step";
 import { ProjectStep } from "./project-step";
@@ -76,10 +79,15 @@ function WizardBody({
   const next = nextStep(step);
   const previous = previousStep(step);
   const conflict = isApiError(error) && error.code === "application.version_conflict";
+  const index = stepIndex(step);
+  const [shown, setShown] = useState({ index, direction: 0 });
+  if (shown.index !== index) {
+    setShown({ index, direction: index > shown.index ? 1 : -1 });
+  }
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-col-reverse gap-4 rounded-xl border-2 border-line-card bg-surface p-5 shadow-xs sm:flex-row sm:items-start sm:justify-between">
         <StepIndicator
           current={application.current_step}
           disabled={saver.isPending}
@@ -90,7 +98,7 @@ function WizardBody({
       {conflict ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/40 p-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft p-4 text-sm text-fg-danger"
         >
           <span>{errorMessage(error)}</span>
           <Button
@@ -107,8 +115,15 @@ function WizardBody({
       ) : (
         <FormError message={error ? errorMessage(error) : undefined} />
       )}
-      <section aria-labelledby="wizard-step-title" className="flex flex-col gap-4">
-        <h2 id="wizard-step-title" className="text-xl font-semibold tracking-tight">
+      <motion.section
+        key={step}
+        aria-labelledby="wizard-step-title"
+        className="flex flex-col gap-5 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs"
+        initial={shown.direction === 0 ? false : { opacity: 0, x: shown.direction * 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: duration.base, ease: ease.out }}
+      >
+        <h2 id="wizard-step-title" className="text-2xl font-semibold tracking-tight text-fg">
           {t(`steps.${step}`)}
         </h2>
         {step === "company"
@@ -122,7 +137,7 @@ function WizardBody({
         {step === "finance" ? <FinanceStep application={application} saver={saver} /> : null}
         {step === "documents" ? (
           <div className="flex flex-col gap-4">
-            <p className="text-sm text-muted-foreground">{t("documentsLead")}</p>
+            <p className="text-sm text-fg-muted">{t("documentsLead")}</p>
             {documentsStep}
             <Button
               type="button"
@@ -133,6 +148,7 @@ function WizardBody({
               }}
             >
               {t("documentsNext")}
+              <ArrowRight aria-hidden="true" />
             </Button>
           </div>
         ) : null}
@@ -143,17 +159,18 @@ function WizardBody({
             renderRuleResults={renderRuleResults}
           />
         ) : null}
-      </section>
+      </motion.section>
       {previous ? (
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           className="self-start"
           disabled={saver.isPending}
           onClick={() => {
             goTo(previous);
           }}
         >
+          <ArrowLeft aria-hidden="true" />
           {t("back")}
         </Button>
       ) : null}

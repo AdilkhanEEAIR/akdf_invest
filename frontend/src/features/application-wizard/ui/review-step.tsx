@@ -200,7 +200,7 @@ export function ReviewStep({ application, onEdit, renderRuleResults }: ReviewSte
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
             {section.rows.map((row) => (
               <div key={row.label}>
-                <dt className="text-muted-foreground">{row.label}</dt>
+                <dt className="text-fg-muted">{row.label}</dt>
                 <dd>{row.value}</dd>
               </div>
             ))}
@@ -209,14 +209,14 @@ export function ReviewStep({ application, onEdit, renderRuleResults }: ReviewSte
       ))}
 
       <section className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">{t("review.previewHint")}</p>
+        <p className="text-sm text-fg-muted">{t("review.previewHint")}</p>
         {payload === null ? <p className="text-sm">{t("review.previewMissing")}</p> : null}
         {preview.isPending && payload !== null ? <LoadingState rows={3} /> : null}
         {preview.data ? (
           <>
             {renderRuleResults(preview.data)}
             {preview.data.overall === "eligible" ? null : (
-              <p className="rounded-md border border-amber-500/40 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="rounded-md border border-highlight/60 bg-warning-soft p-3 text-sm text-fg-warning">
                 {t("review.previewWarning")}
               </p>
             )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { WizardStep } from "@/entities/application";
 import { cn } from "@/shared/lib";
@@ -16,16 +17,25 @@ export function StepIndicator({ current, disabled, onSelect }: StepIndicatorProp
   const currentIndex = stepIndex(current);
 
   return (
-    <nav aria-label={t("stepsLabel")}>
-      <p className="mb-2 text-sm text-muted-foreground">
+    <nav aria-label={t("stepsLabel")} className="flex w-full flex-col gap-3">
+      <p className="text-sm font-medium text-fg-muted tabular-nums">
         {t("progress", { current: currentIndex + 1, total: activeSteps.length })}
       </p>
-      <ol className="grid gap-2 sm:grid-cols-5">
+      <ol className="grid gap-x-3 gap-y-4 sm:grid-cols-5">
         {activeSteps.map((step, index) => {
           const label = `${String(index + 1)}. ${t(`steps.${step}`)}`;
           const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "next";
           return (
-            <li key={step}>
+            <li key={step} data-state={state} className="flex flex-col gap-2">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-1.5 rounded-full transition-colors duration-(--duration-base) ease-out",
+                  state === "done" && "bg-brand",
+                  state === "current" && "bg-highlight",
+                  state === "next" && "bg-sunken",
+                )}
+              />
               {state === "done" ? (
                 <button
                   type="button"
@@ -33,18 +43,17 @@ export function StepIndicator({ current, disabled, onSelect }: StepIndicatorProp
                   onClick={() => {
                     onSelect(step);
                   }}
-                  className="w-full rounded-md border border-primary/40 px-3 py-2 text-left text-sm text-primary hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="inline-flex items-center gap-1.5 self-start rounded-sm text-left text-sm font-medium text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand disabled:opacity-60"
                 >
                   {label}
+                  <Check aria-hidden="true" className="size-4" />
                 </button>
               ) : (
                 <span
                   aria-current={state === "current" ? "step" : undefined}
                   className={cn(
-                    "block rounded-md border px-3 py-2 text-sm",
-                    state === "current"
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "text-muted-foreground",
+                    "text-sm",
+                    state === "current" ? "font-semibold text-fg" : "text-fg-muted",
                   )}
                 >
                   {label}

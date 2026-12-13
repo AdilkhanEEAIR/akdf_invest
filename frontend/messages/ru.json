@@ -928,7 +928,10 @@
       "rules": "{formats}, до {size} МБ",
       "delete": "Удалить",
       "progress": "Ход загрузки",
-      "choose": "Выбрать файл: {kind}"
+      "choose": "Выбрать файл: {kind}",
+      "dropAction": "Выберите файл",
+      "dropHint": "или перетащите его сюда",
+      "dropRelease": "отпустите, чтобы загрузить"
     },
     "ai-analysis-run": {
       "runAll": "Перезапустить анализ",

@@ -160,8 +160,8 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
               className={cn(
                 "rounded-md border px-3 py-2 text-sm",
                 hint.passed
-                  ? "border-emerald-600/40 bg-emerald-50 text-emerald-900"
-                  : "border-amber-500/40 bg-amber-50 text-amber-900",
+                  ? "border-data-success/40 bg-success-soft text-fg-success"
+                  : "border-highlight/60 bg-warning-soft text-fg-warning",
               )}
             >
               <span className="font-mono text-xs">{hint.code}</span> {hintText(hint)}
