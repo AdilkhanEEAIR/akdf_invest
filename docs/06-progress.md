@@ -2,14 +2,14 @@
 
 Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md) и [05-redesign-plan.md](05-redesign-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
 
-Обновлено: 2026-12-13.
+Обновлено: 2026-12-14.
 
 ## Сводка
 
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 107 | 100 | 7 |
-| [План редизайна](05-redesign-plan.md) | 30 | 3 | 27 |
+| [План редизайна](05-redesign-plan.md) | 31 | 31 | 0 |
 
 ## 1. Основной план
 
@@ -130,33 +130,34 @@
 | R1-C1 | `docs: add redesign design system decisions` | `11c603e` | 2026-12-13 | готово |
 | R1-C2 | `feat(ui): add burgundy design tokens and fonts` | `d8d3f43` | 2026-12-13 | готово |
 | R1-C3 | `feat(ui): restyle base components with feedback states` | `9212fc9` | 2026-12-13 | готово |
-| R1-C4 | `feat(ui): add overlays, toasts and motion helpers` | | | не начато |
-| R1-C5 | `feat(ui): add icons, logo mark and empty state art` | | | не начато |
-| R2-C1 | `feat(app-header): redesign public header and footer` | | | не начато |
-| R2-C2 | `feat(home): add hero with route map and live figures` | | | не начато |
-| R2-C3 | `feat(home): add how it works, conditions and sectors` | | | не начато |
-| R2-C4 | `feat(precheck): redesign precheck with threshold bars` | | | не начато |
-| R2-C5 | `feat(public-results): redesign results page` | | | не начато |
-| R2-C6 | `feat(auth): redesign sign in and registration screens` | | | не начато |
-| R2-C7 | `feat(ui): add not found and forbidden pages` | | | не начато |
-| R3-C1 | `feat(cabinet-layout): redesign cabinet shell` | | | не начато |
-| R3-C2 | `feat(applicant-overview): redesign applicant pages` | | | не начато |
-| R3-C3 | `feat(application-wizard): redesign wizard and uploads` | | | не начато |
-| R3-C4 | `feat(application-pipeline): redesign board and list` | | | не начато |
-| R3-C5 | `feat(analyst-application): redesign application card` | | | не начато |
-| R3-C6 | `feat(board-application): redesign board pages` | | | не начато |
-| R3-C7 | `feat(portfolio-dashboard): redesign portfolio pages` | | | не начато |
-| R4-C1 | `feat(admin-users): redesign users and references` | | | не начато |
-| R4-C2 | `feat(admin-fund-profile): redesign admin settings pages` | | | не начато |
-| R4-C3 | `feat(assistant-widget): redesign assistant and toasts` | | | не начато |
-| R5-C1 | `feat(ui): add dark theme tokens` | | | не начато |
-| R5-C2 | `feat(theme-switch): add theme switch` | | | не начато |
-| R5-C3 | `feat(a11y): add low vision settings` | | | не начато |
-| R5-C4 | `feat(a11y-toolbar): add low vision toolbar` | | | не начато |
-| R5-C5 | `fix(ui): adapt layouts to large text` | | | не начато |
-| R5-C6 | `fix(ui): tune motion after audit` | | | не начато |
-| R5-C7 | `fix(ui): meet contrast and keyboard requirements` | | | не начато |
-| R5-C8 | `docs: record redesign results` | | | не начато |
+| R1-C4 | `feat(ui): add overlays, toasts and motion helpers` | `42520fd` | 2026-12-13 | готово |
+| R1-C5 | `feat(ui): add icons, logo mark and empty state art` | `00842cb` | 2026-12-13 | готово |
+| R2-C1 | `feat(app-header): redesign public header and footer` | `93cde2d` | 2026-12-13 | готово |
+| R2-C2 | `feat(home): add hero with route map and live figures` | `0759203` | 2026-12-13 | готово |
+| R2-C3 | `feat(home): add how it works, conditions and sectors` | `7c61d8a` | 2026-12-13 | готово |
+| R2-C4 | `feat(precheck): redesign precheck with threshold bars` | `46646b0` | 2026-12-13 | готово |
+| R2-C5 | `feat(public-results): redesign results page` | `80c6cd6` | 2026-12-13 | готово |
+| R2-C6 | `feat(auth): redesign sign in and registration screens` | `7e9e71f` | 2026-12-13 | готово |
+| R2-C7 | `feat(ui): add not found and forbidden pages` | `2b2fdad` | 2026-12-13 | готово |
+| R3-C1 | `feat(cabinet-layout): redesign cabinet shell` | `7d257ae` | 2026-12-13 | готово |
+| R3-C2 | `feat(applicant-overview): redesign applicant pages` | `bb7b792` | 2026-12-13 | готово |
+| R3-C3 | `feat(application-wizard): redesign wizard and uploads` | `a6764d8` | 2026-12-13 | готово |
+| R3-C4 | `feat(application-pipeline): redesign board and list` | `ae6646a` | 2026-12-13 | готово |
+| R3-C5a | `feat(analyst-application): redesign card header and summary` | `674bf3e` | 2026-12-13 | готово |
+| R3-C5b | `feat(analyst-application): redesign analysis, risk and reports` | `d050e06` | 2026-12-13 | готово |
+| R3-C6 | `feat(board-application): redesign board pages` | `b8d24c5` | 2026-12-13 | готово |
+| R3-C7 | `feat(portfolio-dashboard): redesign portfolio pages` | `ef01197` | 2026-12-13 | готово |
+| R4-C1 | `feat(admin-users): redesign users and references` | `5525956` | 2026-12-13 | готово |
+| R4-C2 | `feat(admin-fund-profile): redesign admin settings pages` | `4a6dece` | 2026-12-13 | готово |
+| R4-C3 | `feat(assistant-widget): redesign assistant and toasts` | `e9e7075` | 2026-12-13 | готово |
+| R5-C1 | `feat(ui): add dark theme tokens` | `7f14f1a` | 2026-12-13 | готово |
+| R5-C2 | `feat(theme-switch): add theme switch` | `fe713ba` | 2026-12-13 | готово |
+| R5-C3 | `feat(a11y): add low vision settings` | `79c82d1` | 2026-12-14 | готово |
+| R5-C4 | `feat(a11y-toolbar): add low vision toolbar` | `7034dc9` | 2026-12-14 | готово |
+| R5-C5 | `fix(ui): adapt layouts to large text` | `e73255b` | 2026-12-14 | готово |
+| R5-C6 | `fix(ui): tune motion after audit` | `aeb98f3` | 2026-12-14 | готово |
+| R5-C7 | `fix(ui): meet contrast and keyboard requirements` | `81bd93a` | 2026-12-14 | готово |
+| R5-C8 | `docs: record redesign results` | `5cb30c9` | 2026-12-14 | готово |
 
 ## 3. Коммиты вне таблиц планов
 
@@ -164,6 +165,10 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `ee39462` | 2026-12-14 | `fix(a11y-toolbar): show selected options in every scheme` |
+| `625b1fe` | 2026-12-14 | `fix(app-header): keep header links on one line` |
+| `d68f3b0` | 2026-12-13 | `fix(portfolio-map): color markers with the theme accent` |
+| `2af4ace` | 2026-12-13 | `docs: add progress tracking document` |
 | `7514ed4` | 2026-12-13 | `docs: record redesign library and font decisions` |
 | `7252f99` | 2026-12-13 | `docs: add dark theme and low vision mode to redesign spec` |
 | `eef7736` | 2026-12-13 | `docs: add redesign design spec and plan` |
