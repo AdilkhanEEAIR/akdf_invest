@@ -1,10 +1,10 @@
 import messages from "@messages/ru.json";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { useState } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ConfirmDialog } from "./confirm-dialog";
-import { TOAST_DURATION_MS, ToastProvider, useToast } from "./toast";
+import { ToastProvider, useToast } from "./toast";
 import { UpdatedMark } from "./updated-mark";
 
 function DialogHarness({ onConfirm }: { onConfirm: () => void }) {
@@ -65,18 +65,10 @@ function ToastButton() {
 }
 
 describe("ToastProvider", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("shows a polite notification and hides it after the timeout", async () => {
     render(
       <NextIntlClientProvider locale="ru" messages={messages}>
-        <ToastProvider>
+        <ToastProvider durationMs={30}>
           <ToastButton />
         </ToastProvider>
       </NextIntlClientProvider>,
@@ -87,10 +79,6 @@ describe("ToastProvider", () => {
     expect(region.getAttribute("aria-live")).toBe("polite");
     expect(screen.getByText("Заявка отправлена")).toBeTruthy();
 
-    act(() => {
-      vi.advanceTimersByTime(TOAST_DURATION_MS);
-    });
-    vi.useRealTimers();
     await waitFor(() => {
       expect(screen.queryByText("Заявка отправлена")).toBeNull();
     });

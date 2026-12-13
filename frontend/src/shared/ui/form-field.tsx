@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib";
 import { Label } from "./label";
@@ -28,7 +29,8 @@ export function FormField({ id, label, error, className, children }: FormFieldPr
       <Label htmlFor={id}>{label}</Label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-sm text-fg-danger">
+        <p id={`${id}-error`} className="flex items-start gap-1.5 text-sm text-fg-danger">
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>
       ) : null}

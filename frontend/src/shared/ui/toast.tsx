@@ -41,7 +41,10 @@ const toneClasses: Record<ToastTone, string> = {
   danger: "bg-danger-soft text-fg-danger",
 };
 
-export function ToastProvider({ children }: Readonly<{ children: ReactNode }>) {
+export function ToastProvider({
+  children,
+  durationMs = TOAST_DURATION_MS,
+}: Readonly<{ children: ReactNode; durationMs?: number }>) {
   const t = useTranslations("shared.toast");
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const nextId = useRef(1);
@@ -65,10 +68,10 @@ export function ToastProvider({ children }: Readonly<{ children: ReactNode }>) {
         id,
         setTimeout(() => {
           dismiss(id);
-        }, TOAST_DURATION_MS),
+        }, durationMs),
       );
     },
-    [dismiss],
+    [dismiss, durationMs],
   );
 
   useEffect(() => {
@@ -94,7 +97,6 @@ export function ToastProvider({ children }: Readonly<{ children: ReactNode }>) {
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              layout
               data-slot="toast"
               data-tone={toast.tone}
               className="pointer-events-auto flex items-start gap-3 rounded-xl border-2 border-line-card bg-surface p-4 shadow-lg"

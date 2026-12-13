@@ -1,5 +1,6 @@
 "use client";
 
+import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/shared/lib";
 import { deadlineOf } from "../lib/deadline";
@@ -20,10 +21,11 @@ export function DeadlineBadge({ dueAt, now }: { dueAt: string | null; now: Date 
     <span
       data-deadline={deadline.state}
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-2 text-xs font-medium whitespace-nowrap",
         tones[deadline.state],
       )}
     >
+      <Clock aria-hidden="true" className="size-3.5 shrink-0" />
       {t(deadline.state === "overdue" ? "overdue" : "left", { days: deadline.days })}
     </span>
   );

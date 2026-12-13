@@ -15,7 +15,18 @@ export { ForbiddenState } from "./forbidden-state";
 export { FormError, FormField, fieldA11yProps, type FieldA11yProps } from "./form-field";
 export { Input } from "./input";
 export { Label } from "./label";
+export {
+  AnalysisPendingArt,
+  EmptyListArt,
+  ForbiddenArt,
+  LoadFailedArt,
+  NoDocumentsArt,
+  NoNotificationsArt,
+  NotFoundArt,
+  NothingFoundArt,
+} from "./illustration";
 export { LoadingState } from "./loading-state";
+export { Logo, LogoMark } from "./logo";
 export { Menu, type MenuItem } from "./menu";
 export { NativeSelect } from "./native-select";
 export { Pager } from "./pager";
