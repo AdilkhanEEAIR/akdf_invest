@@ -1022,7 +1022,7 @@
   },
   "pages": {
     "home": {
-      "title": "AKDF Invest",
+      "title": "Investment in projects that grow the regions",
       "lead": "A platform for a development fund: a company submits an application, the system checks it against the fund's rules and prepares a full picture of the project for the analyst. A person always makes the decision.",
       "howItWorksTitle": "How it works",
       "steps": {
@@ -1045,7 +1045,22 @@
       },
       "disclaimer": "A prototype, not an official service of the fund.",
       "signIn": "Sign in",
-      "checkProject": "Check a project"
+      "checkProject": "Check a project",
+      "route": {
+        "check": "check",
+        "apply": "apply",
+        "analyze": "analysis",
+        "decide": "decision",
+        "scale": "0          5 km",
+        "north": "N"
+      },
+      "figures": {
+        "label": "Fund portfolio in figures",
+        "projects": "Projects in portfolio",
+        "invested": "Invested by the fund",
+        "jobs": "Planned jobs",
+        "sectors": "Priority sectors"
+      }
     },
     "login": {
       "title": "Sign in",

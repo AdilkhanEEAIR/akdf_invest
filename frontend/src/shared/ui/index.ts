@@ -24,6 +24,7 @@ export {
   NoNotificationsArt,
   NotFoundArt,
   NothingFoundArt,
+  RouteMap,
 } from "./illustration";
 export { LoadingState } from "./loading-state";
 export { Logo, LogoMark } from "./logo";

@@ -33,10 +33,12 @@ describe("HomePage", () => {
     fetchMock.mockReturnValue(new Promise<Response>(() => undefined));
     renderHome();
 
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("AKDF Invest");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(messages.pages.home.title);
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
     expect(screen.getByText("Прототип, не официальный сервис фонда.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Войти" }).getAttribute("href")).toBe("/ru/login");
+    expect(
+      screen.getByRole("link", { name: messages.pages.home.checkProject }).getAttribute("href"),
+    ).toBe("/ru/precheck");
   });
 
   it("keeps the page working when the fund conditions fail to load", async () => {
@@ -44,6 +46,6 @@ describe("HomePage", () => {
     renderHome();
 
     expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("AKDF Invest");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(messages.pages.home.title);
   });
 });
