@@ -2,14 +2,17 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { applicationKeys, type Application } from "@/entities/application";
 import { decisionKeys, makeDecision } from "@/entities/decision";
 import { useFundConditions } from "@/entities/fund-profile";
+import { cn } from "@/shared/lib";
 import {
   Button,
+  ConfirmDialog,
   FormError,
   FormField,
   Input,
@@ -66,29 +69,47 @@ export function DecisionForm({ application }: { application: Application }) {
     },
   });
   const errors = form.formState.errors;
+  const [pending, setPending] = useState<DecisionValues | null>(null);
 
   return (
     <form
       noValidate
-      className="flex flex-col gap-4 rounded-lg border p-4"
+      className="flex flex-col gap-5 rounded-2xl border-2 border-line-card bg-surface p-6 shadow-md"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
-          decision.mutate(values);
+          setPending(values);
         })(event);
       }}
     >
-      <h2 className="text-lg font-semibold">{t("title")}</h2>
-      <fieldset className="flex gap-4 text-sm">
-        <legend className="mb-2 font-medium">{t("outcome")}</legend>
-        {(["approved", "rejected"] as const).map((value) => (
-          <label key={value} className="flex items-center gap-2">
-            <input type="radio" value={value} {...form.register("outcome")} />
-            {t(`outcomes.${value}`)}
-          </label>
-        ))}
+      <h2 className="text-xl font-semibold tracking-tight text-fg">{t("title")}</h2>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium text-fg">{t("outcome")}</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {(["approved", "rejected"] as const).map((value) => (
+            <label
+              key={value}
+              className={cn(
+                "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 px-3 text-sm font-semibold transition-colors duration-(--duration-fast) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-line-brand",
+                outcome === value
+                  ? value === "approved"
+                    ? "border-data-success bg-success-soft text-fg-success"
+                    : "border-fg-danger bg-danger-soft text-fg-danger"
+                  : "border-line-field bg-surface text-fg hover:border-line-brand-soft",
+              )}
+            >
+              <input type="radio" value={value} className="sr-only" {...form.register("outcome")} />
+              {value === "approved" ? (
+                <Check aria-hidden="true" className="size-4" />
+              ) : (
+                <X aria-hidden="true" className="size-4" />
+              )}
+              {t(`outcomes.${value}`)}
+            </label>
+          ))}
+        </div>
       </fieldset>
       {outcome === "approved" ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           <FormField
             id="approved_amount"
             label={t("amount")}
@@ -101,9 +122,9 @@ export function DecisionForm({ application }: { application: Application }) {
               {...form.register("approved_amount", { valueAsNumber: true })}
             />
           </FormField>
-          <div className="flex flex-col gap-2 text-sm">
-            <span className="font-medium">{t("share")}</span>
-            <span>
+          <div className="flex items-baseline justify-between gap-2 rounded-lg bg-sunken px-3 py-2 text-sm">
+            <span className="text-fg-muted">{t("share")}</span>
+            <span className="font-semibold text-fg tabular-nums">
               {share === null ? "—" : `${String(share)}%`}
               {maxShare === null ? "" : ` ${t("limit", { limit: maxShare })}`}
             </span>
@@ -120,11 +141,37 @@ export function DecisionForm({ application }: { application: Application }) {
       <FormField id="decision-conditions" label={t("conditions")}>
         <Textarea id="decision-conditions" rows={2} {...form.register("conditions")} />
       </FormField>
-      <p className="text-xs text-muted-foreground">{t("final")}</p>
+      <p className="text-xs text-fg-muted">{t("final")}</p>
       <FormError message={decision.error ? errorMessage(decision.error) : undefined} />
-      <Button type="submit" className="self-start" disabled={decision.isPending}>
+      <Button type="submit" size="lg" loading={decision.isPending}>
         {t("submit")}
       </Button>
+      <ConfirmDialog
+        open={pending !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPending(null);
+          }
+        }}
+        title={t("confirm.title", {
+          outcome: t(`outcomes.${pending?.outcome ?? outcome}`),
+          number: application.number ?? "—",
+        })}
+        description={t("final")}
+        confirmLabel={t("confirm.action")}
+        cancelLabel={t("confirm.cancel")}
+        tone={pending?.outcome === "rejected" ? "danger" : "default"}
+        pending={decision.isPending}
+        onConfirm={() => {
+          if (pending) {
+            decision.mutate(pending, {
+              onSettled: () => {
+                setPending(null);
+              },
+            });
+          }
+        }}
+      />
     </form>
   );
 }

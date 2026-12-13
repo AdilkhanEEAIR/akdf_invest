@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BoardApplicationView } from "./board-application-view";
@@ -126,6 +126,10 @@ describe("BoardApplicationView", () => {
       target: { value: "Проект соответствует стратегии фонда." },
     });
     fireEvent.click(screen.getByRole("button", { name: "Принять решение" }));
+
+    const dialog = await screen.findByRole("alertdialog", { name: "Одобрить: заявка APP-000004?" });
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Подтвердить" }));
 
     expect(await screen.findByText("Заявка одобрена")).toBeTruthy();
     const call = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");

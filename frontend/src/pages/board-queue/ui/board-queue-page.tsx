@@ -1,12 +1,13 @@
 import { useTranslations } from "next-intl";
+import { PageHeader } from "@/shared/ui";
 import { DecisionQueue } from "@/widgets/decision-queue";
 
 export function BoardQueuePage() {
   const t = useTranslations("pages.board-queue");
 
   return (
-    <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+    <section className="flex flex-col gap-6">
+      <PageHeader title={t("title")} />
       <DecisionQueue />
     </section>
   );

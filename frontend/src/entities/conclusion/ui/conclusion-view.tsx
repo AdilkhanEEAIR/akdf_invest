@@ -21,7 +21,7 @@ export function ConclusionView({ conclusion }: { conclusion: Conclusion }) {
         {rows.map(([key, value]) =>
           value ? (
             <div key={key}>
-              <dt className="text-muted-foreground">{t(key)}</dt>
+              <dt className="text-fg-muted">{t(key)}</dt>
               <dd className="whitespace-pre-line">{value}</dd>
             </div>
           ) : null,

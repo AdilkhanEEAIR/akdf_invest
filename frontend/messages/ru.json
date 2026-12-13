@@ -343,7 +343,9 @@
       "recommendation": "Рекомендация",
       "rules": "Проверка",
       "emptyTitle": "Заявок на решение нет",
-      "emptyDescription": "Здесь появятся заявки, переданные на комитет."
+      "emptyDescription": "Здесь появятся заявки, переданные на комитет.",
+      "urgent": "Срочно: срок решения в ближайшие 7 дней",
+      "later": "Остальные"
     },
     "ai-analysis-panel": {
       "title": "ИИ-анализ",
@@ -924,6 +926,11 @@
         "rationaleLength": "Обоснование не короче 20 символов",
         "amountRange": "Сумма больше нуля и не больше стоимости проекта",
         "shareLimit": "Доля фонда превышает предел профиля"
+      },
+      "confirm": {
+        "title": "{outcome}: заявка {number}?",
+        "action": "Подтвердить",
+        "cancel": "Вернуться к форме"
       }
     },
     "document-upload": {
@@ -1244,7 +1251,8 @@
     },
     "board-application": {
       "conclusion": "Заключение аналитика",
-      "noConclusion": "Заключения нет"
+      "noConclusion": "Заключения нет",
+      "back": "Очередь на решение"
     },
     "analyst-comparison": {
       "back": "← К карточке заявки",

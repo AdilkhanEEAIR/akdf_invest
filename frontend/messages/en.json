@@ -343,7 +343,9 @@
       "recommendation": "Recommendation",
       "rules": "Check",
       "emptyTitle": "No applications awaiting a decision",
-      "emptyDescription": "Applications sent to committee appear here."
+      "emptyDescription": "Applications sent to committee appear here.",
+      "urgent": "Urgent: decision due within 7 days",
+      "later": "Others"
     },
     "ai-analysis-panel": {
       "title": "AI analysis",
@@ -924,6 +926,11 @@
         "rationaleLength": "At least 20 characters",
         "amountRange": "Greater than zero and not above the project cost",
         "shareLimit": "The fund share exceeds the profile limit"
+      },
+      "confirm": {
+        "title": "{outcome}: application {number}?",
+        "action": "Confirm",
+        "cancel": "Back to the form"
       }
     },
     "document-upload": {
@@ -1244,7 +1251,8 @@
     },
     "board-application": {
       "conclusion": "Analyst conclusion",
-      "noConclusion": "No conclusion"
+      "noConclusion": "No conclusion",
+      "back": "Decision queue"
     },
     "analyst-comparison": {
       "back": "← Back to the application",

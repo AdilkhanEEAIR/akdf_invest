@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DecisionQueue } from "./decision-queue";
@@ -86,6 +86,47 @@ describe("DecisionQueue", () => {
       .find((url) => url.includes("/applications?"));
     expect(list).toContain("status=committee");
     expect(list).toContain("sort=decision_due_at");
+  });
+
+  it("puts applications due within a week above the rest", async () => {
+    const day = 24 * 60 * 60 * 1000;
+    const base = {
+      status: "committee",
+      organization_name: "ОсОО «Тест»",
+      sector_id: null,
+      requested_amount: 100_000,
+      assigned_analyst_id: null,
+      assigned_analyst_name: null,
+      rule_overall: "eligible",
+      submitted_at: "2026-11-20T10:00:00Z",
+      created_at: "2026-11-20T09:00:00Z",
+    };
+    serve([
+      {
+        ...base,
+        id: "u1",
+        number: "APP-000010",
+        title: "Срочная",
+        decision_due_at: new Date(Date.now() + 2 * day).toISOString(),
+      },
+      {
+        ...base,
+        id: "l1",
+        number: "APP-000011",
+        title: "Плановая",
+        decision_due_at: new Date(Date.now() + 60 * day).toISOString(),
+      },
+    ]);
+    renderQueue();
+
+    const urgent = await screen.findByRole("region", { name: /Срочно/ });
+    expect(within(urgent).getByRole("link", { name: "APP-000010 · Срочная" })).toBeTruthy();
+    expect(within(urgent).queryByRole("link", { name: "APP-000011 · Плановая" })).toBeNull();
+    expect(
+      within(screen.getByRole("region", { name: "Остальные" })).getByRole("link", {
+        name: "APP-000011 · Плановая",
+      }),
+    ).toBeTruthy();
   });
 
   it("says when nothing awaits a decision", async () => {

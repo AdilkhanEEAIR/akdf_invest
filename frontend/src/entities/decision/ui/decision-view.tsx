@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck, CircleX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/shared/lib";
 import type { Decision } from "../model/schema";
@@ -19,14 +20,22 @@ export function DecisionView({ decision }: { decision: Decision }) {
     <section
       aria-labelledby="decision-title"
       className={cn(
-        "flex flex-col gap-2 rounded-lg border p-4 text-sm",
-        approved ? "border-data-success/40 bg-success-soft" : "border-fg-danger/30 bg-danger-soft",
+        "flex flex-col gap-2 rounded-2xl p-6 text-sm",
+        approved ? "bg-success-soft text-fg-success" : "bg-danger-soft text-fg-danger",
       )}
     >
-      <h2 id="decision-title" className="text-lg font-semibold">
+      <h2
+        id="decision-title"
+        className="flex items-center gap-2 text-xl font-semibold tracking-tight"
+      >
+        {approved ? (
+          <CircleCheck aria-hidden="true" className="size-6" />
+        ) : (
+          <CircleX aria-hidden="true" className="size-6" />
+        )}
         {t(`outcomes.${decision.outcome}`)}
       </h2>
-      <p className="text-xs text-fg-muted">{date.format(new Date(decision.created_at))}</p>
+      <p className="text-xs opacity-80">{date.format(new Date(decision.created_at))}</p>
       {approved && decision.approved_amount !== null ? (
         <p>
           {t("terms", {
