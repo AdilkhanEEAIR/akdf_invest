@@ -116,7 +116,7 @@
 
 | ID | Что делается | Области | Сообщение коммита | Как проверить |
 |---|---|---|---|---|
-| R5-C1 | Значения токенов тёмной темы, cookie `theme`, скрипт в `<head>` без вспышки, `data-theme` на `<html>` | `FE` `app/styles`, `app/layouts`, `shared/lib/theme` | `feat(ui): add dark theme tokens` | Системная тёмная тема включает тёмный интерфейс сразу при загрузке |
+| R5-C1 | Значения токенов тёмной темы, cookie `theme`, медиазапрос `prefers-color-scheme` без вспышки, `data-theme` на `<html>` | `FE` `app/styles`, `app/layouts`, `shared/lib/theme` | `feat(ui): add dark theme tokens` | Системная тёмная тема включает тёмный интерфейс сразу при загрузке |
 | R5-C2 | Переключатель темы в шапке и верхней полосе кабинета: «Светлая, Тёмная, Как в системе» | `FE` `app-header`, `cabinet-layout`, `theme-switch` | `feat(theme-switch): add theme switch` | Выбор сохраняется после перезагрузки и входа в кабинет |
 | R5-C3 | Настройки версии для слабовидящих: хранение в cookie `a11y`, атрибуты на `<html>`, CSS цветовых схем, шкалы шрифта, интервала, шрифта, изображений и анимации | `FE` `app/styles`, `shared/lib/a11y` | `feat(a11y): add low vision settings` | Смена атрибута вручную меняет вид всех страниц |
 | R5-C4 | Кнопка «Для слабовидящих» и панель настроек с группами радиокнопок, «Сбросить», «Обычная версия» | `FE` `a11y-toolbar`, `app-header`, `cabinet-layout` | `feat(a11y-toolbar): add low vision toolbar` | Каждая настройка работает с клавиатуры, панель видна на всех страницах |
