@@ -1,16 +1,46 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/shared/i18n";
+import { Logo } from "@/shared/ui";
+
+const linkClass =
+  "rounded-md text-sm text-fg-on-inverse transition-colors duration-(--duration-fast) hover:text-fg-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-highlight";
 
 export function AppFooter() {
   const t = useTranslations("widgets.app-footer");
+  const app = useTranslations("app");
 
   return (
-    <footer className="border-t bg-muted">
-      <div className="mx-auto w-full max-w-5xl px-4 py-6 text-sm text-muted-foreground">
-        <p>{t("disclaimer")}</p>
-        <Link href="/results" className="mt-2 inline-block underline-offset-4 hover:underline">
-          {t("results")}
-        </Link>
+    <footer className="bg-inverse text-fg-on-inverse">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1fr_auto_auto]">
+        <div className="flex max-w-md flex-col gap-4">
+          <Logo name={app("name")} caption={t("caption")} tone="inverse" />
+          <p className="text-sm text-fg-on-inverse-muted">{t("disclaimer")}</p>
+        </div>
+        <nav aria-label={t("platform")} className="flex flex-col gap-3">
+          <p className="text-xs font-semibold tracking-[0.08em] text-fg-highlight uppercase">
+            {t("platform")}
+          </p>
+          <Link href="/precheck" className={linkClass}>
+            {t("precheck")}
+          </Link>
+          <Link href="/results" className={linkClass}>
+            {t("results")}
+          </Link>
+          <Link href={{ pathname: "/", hash: "fund-conditions" }} className={linkClass}>
+            {t("conditions")}
+          </Link>
+        </nav>
+        <nav aria-label={t("account")} className="flex flex-col gap-3">
+          <p className="text-xs font-semibold tracking-[0.08em] text-fg-highlight uppercase">
+            {t("account")}
+          </p>
+          <Link href="/login" className={linkClass}>
+            {t("signIn")}
+          </Link>
+          <Link href="/register" className={linkClass}>
+            {t("register")}
+          </Link>
+        </nav>
       </div>
     </footer>
   );

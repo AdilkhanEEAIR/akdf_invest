@@ -15,14 +15,26 @@ export function UserMenu() {
   }
   if (!session) {
     return (
-      <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm" })}>
-        {t("signIn")}
-      </Link>
+      <div className="flex items-center gap-2">
+        <Link
+          href="/precheck"
+          className={buttonVariants({
+            variant: "outline",
+            size: "sm",
+            className: "hidden md:inline-flex",
+          })}
+        >
+          {t("checkProject")}
+        </Link>
+        <Link href="/login" className={buttonVariants({ size: "sm" })}>
+          {t("signIn")}
+        </Link>
+      </div>
     );
   }
   return (
     <div className="flex items-center gap-2 text-sm">
-      <span className="hidden text-muted-foreground sm:inline">
+      <span className="hidden text-fg-muted sm:inline">
         {t("signedInAs", { name: session.user.full_name })}
       </span>
       <LogoutButton />

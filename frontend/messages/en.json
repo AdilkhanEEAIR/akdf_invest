@@ -139,11 +139,28 @@
   "widgets": {
     "app-footer": {
       "disclaimer": "A prototype, not an official service of the fund. All companies, applications and figures are synthetic.",
-      "results": "Fund portfolio results"
+      "results": "Fund portfolio results",
+      "caption": "Prototype · synthetic data",
+      "platform": "Platform",
+      "account": "Account",
+      "precheck": "Preliminary check",
+      "conditions": "Fund conditions",
+      "signIn": "Sign in",
+      "register": "Register"
     },
     "app-header": {
       "signIn": "Sign in",
-      "signedInAs": "Signed in as {name}"
+      "signedInAs": "Signed in as {name}",
+      "caption": "Prototype · synthetic data",
+      "checkProject": "Check a project",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "nav": {
+        "label": "Main navigation",
+        "how": "How it works",
+        "conditions": "Fund conditions",
+        "results": "Results"
+      }
     },
     "cabinet-layout": {
       "navigation": "Cabinet sections",
