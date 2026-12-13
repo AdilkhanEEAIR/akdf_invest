@@ -40,11 +40,11 @@ export async function CabinetLayout({ role, locale, children }: CabinetLayoutPro
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)]">
-      <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-66 shrink-0 overflow-y-auto bg-inverse px-4 py-6 lg:block">
+      <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-66 shrink-0 overflow-y-auto bg-inverse px-4 py-6 lg:block large:hidden!">
         <CabinetSidebar role={role} />
       </aside>
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:py-8">
-        <div className="mb-4 lg:hidden">
+        <div className="mb-4 lg:hidden large:block!">
           <CabinetMobileNav role={role} />
         </div>
         <div className="mx-auto w-full max-w-6xl">{children}</div>

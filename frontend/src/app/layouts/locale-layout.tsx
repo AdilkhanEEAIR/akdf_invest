@@ -20,6 +20,7 @@ import { AppFooter } from "@/widgets/app-footer";
 import { AssistantWidget } from "@/widgets/assistant-widget";
 import { AppHeader } from "@/widgets/app-header";
 import { NotificationsBell } from "@/widgets/notifications-bell";
+import { LargeTextTables } from "../providers/large-text-tables";
 import { MotionProvider } from "../providers/motion-provider";
 import { QueryProvider } from "../providers/query-provider";
 import { fontVariables } from "../styles/fonts";
@@ -78,6 +79,7 @@ export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutPr
                 <div className="flex-1">{children}</div>
                 <AppFooter />
                 <AssistantWidget />
+                <LargeTextTables />
               </ToastProvider>
             </MotionProvider>
           </QueryProvider>

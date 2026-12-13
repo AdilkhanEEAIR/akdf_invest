@@ -17,7 +17,7 @@ export function CabinetMobileNav({ role }: { role: UserRole }) {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <Button variant="outline" size="sm" className="lg:hidden">
+        <Button variant="outline" size="sm" className="lg:hidden large:inline-flex!">
           <MenuIcon aria-hidden="true" />
           {t(`roles.${role}`)}
         </Button>

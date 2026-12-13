@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant large (&:where([data-a11y-size="150"] *, [data-a11y-size="200"] *));
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -460,4 +461,57 @@ html[data-a11y-motion="off"] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+html:is([data-a11y-size="150"], [data-a11y-size="200"]) body {
+  overflow-wrap: break-word;
+}
+
+html:is([data-a11y-size="150"], [data-a11y-size="200"]) :is(td, dd, code) {
+  overflow-wrap: anywhere;
+}
+
+html:is([data-a11y-size="150"], [data-a11y-size="200"]) .grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html:is([data-a11y-size="150"], [data-a11y-size="200"]) .whitespace-nowrap {
+  white-space: normal !important;
+}
+
+html:is([data-a11y-size="150"], [data-a11y-size="200"]) :is(table, tbody, tr) {
+  display: block;
+  width: 100%;
+  min-width: 0 !important;
+}
+
+html:is([data-a11y-size="150"], [data-a11y-size="200"]) thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html:is([data-a11y-size="150"], [data-a11y-size="200"]) tbody tr {
+  margin: 0.75rem;
+  border: 2px solid var(--border-default);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-surface);
+}
+
+html:is([data-a11y-size="150"], [data-a11y-size="200"]) :is(tbody td, tbody th) {
+  display: block;
+  padding: 0.375rem 0 !important;
+  text-align: start;
+}
+
+html:is([data-a11y-size="150"], [data-a11y-size="200"]) :is(td, th)[data-label]::before {
+  content: attr(data-label);
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }

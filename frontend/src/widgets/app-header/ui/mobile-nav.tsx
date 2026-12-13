@@ -17,7 +17,12 @@ export function MobileNav() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("openMenu")}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden large:inline-flex!"
+          aria-label={t("openMenu")}
+        >
           <MenuIcon aria-hidden="true" className="size-5" />
         </Button>
       </Dialog.Trigger>

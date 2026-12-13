@@ -16,7 +16,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
 
   return (
     <HeaderShell>
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 large:h-auto large:flex-wrap large:gap-3 large:py-2">
         <Link
           href="/"
           className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-line-brand"
@@ -24,10 +24,13 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
           <Logo
             name={app("name")}
             caption={t("caption")}
-            className="[&>span>span:last-child]:hidden sm:[&>span>span:last-child]:inline"
+            className="[&>span>span:last-child]:hidden sm:[&>span>span:last-child]:inline large:[&>span>span:last-child]:hidden!"
           />
         </Link>
-        <nav aria-label={t("nav.label")} className="hidden flex-1 justify-center lg:flex">
+        <nav
+          aria-label={t("nav.label")}
+          className="hidden flex-1 justify-center lg:flex large:hidden!"
+        >
           <ul className="flex items-center gap-1">
             {navLinks.map((link) => (
               <li key={link.key}>
@@ -41,7 +44,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 lg:ml-0">
           {notifications}
           <A11yButton />
           <ThemeSwitch />
