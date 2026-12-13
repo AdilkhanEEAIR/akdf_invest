@@ -84,8 +84,8 @@ export function LoginForm() {
           {...form.register("password")}
         />
       </FormField>
-      <Button type="submit" disabled={login.isPending}>
-        {login.isPending ? t("submitting") : t("submit")}
+      <Button type="submit" loading={login.isPending}>
+        {t("submit")}
       </Button>
     </form>
   );

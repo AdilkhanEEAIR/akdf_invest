@@ -540,6 +540,23 @@
       "open": "Ask a question",
       "close": "Close",
       "disclaimer": "Answers from the fund's conditions. The history stays only in this tab."
+    },
+    "auth-shell": {
+      "caption": "Prototype · synthetic data",
+      "headline": "A platform where a person makes the project decision",
+      "facts": {
+        "precheck": "Check against fund rules without registration",
+        "status": "Application status and info requests in one place",
+        "decision": "AI prepares a summary, the analyst checks and decides"
+      },
+      "route": {
+        "check": "check",
+        "apply": "apply",
+        "analyze": "analysis",
+        "decide": "decision",
+        "scale": "0          5 km",
+        "north": "N"
+      }
     }
   },
   "features": {

@@ -157,7 +157,15 @@ export function RegisterForm() {
         }
       />
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 text-base font-semibold">{t("userSection")}</legend>
+        <legend className="mb-2 flex items-center gap-2.5 text-base font-semibold text-fg">
+          <span
+            aria-hidden="true"
+            className="grid size-6 place-items-center rounded-full bg-brand text-xs text-fg-on-brand"
+          >
+            1
+          </span>
+          {t("userSection")}
+        </legend>
         {userFields.map((field) => (
           <FormField
             key={field.name}
@@ -175,7 +183,15 @@ export function RegisterForm() {
         ))}
       </fieldset>
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 text-base font-semibold">{t("organizationSection")}</legend>
+        <legend className="mb-2 flex items-center gap-2.5 text-base font-semibold text-fg">
+          <span
+            aria-hidden="true"
+            className="grid size-6 place-items-center rounded-full bg-brand text-xs text-fg-on-brand"
+          >
+            2
+          </span>
+          {t("organizationSection")}
+        </legend>
         <FormField id="organization-legal_form" label={t("legalForm")}>
           <NativeSelect id="organization-legal_form" {...form.register("organization.legal_form")}>
             {legalForms.map((legalForm) => (
@@ -234,8 +250,8 @@ export function RegisterForm() {
           />
         </FormField>
       </fieldset>
-      <Button type="submit" disabled={registration.isPending}>
-        {registration.isPending ? t("submitting") : t("submit")}
+      <Button type="submit" loading={registration.isPending}>
+        {t("submit")}
       </Button>
     </form>
   );
