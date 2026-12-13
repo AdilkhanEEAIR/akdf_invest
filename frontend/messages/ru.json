@@ -182,7 +182,8 @@
         "adminAi": "ИИ-провайдеры",
         "adminAudit": "Журнал действий",
         "portfolio": "Портфель"
-      }
+      },
+      "close": "Закрыть меню"
     },
     "fund-conditions": {
       "title": "Условия фонда",

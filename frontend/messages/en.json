@@ -182,7 +182,8 @@
         "adminAi": "AI providers",
         "adminAudit": "Audit log",
         "portfolio": "Portfolio"
-      }
+      },
+      "close": "Close menu"
     },
     "fund-conditions": {
       "title": "Fund conditions",

@@ -1,7 +1,10 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Bell } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
+import { Popover } from "radix-ui";
 import { useState } from "react";
 import {
   markAllNotificationsRead,
@@ -13,8 +16,8 @@ import {
 } from "@/entities/notification";
 import { useCurrentSession } from "@/entities/session";
 import { useRouter } from "@/shared/i18n";
-import { cn } from "@/shared/lib";
-import { Button } from "@/shared/ui";
+import { cn, duration, ease, exitDuration } from "@/shared/lib";
+import { Button, NoNotificationsArt } from "@/shared/ui";
 import { notificationHref } from "../lib/link";
 
 const typeKeys = {
@@ -67,77 +70,97 @@ export function NotificationsBell() {
   };
 
   return (
-    <div className="relative">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        aria-expanded={open}
-        aria-label={t("label", { count: unread })}
-        onClick={() => {
-          setOpen(!open);
-        }}
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="size-4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label={t("label", { count: unread })}
         >
-          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-        </svg>
-        {unread > 0 ? (
-          <span className="rounded-full bg-destructive px-1.5 text-xs text-white">{unread}</span>
-        ) : null}
-      </Button>
-      {open ? (
-        <div className="absolute right-0 z-20 mt-2 flex w-80 flex-col gap-2 rounded-lg border bg-popover p-3 shadow-lg">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold">{t("title")}</p>
-            {unread > 0 ? (
-              <Button
-                type="button"
-                variant="link"
-                size="sm"
-                onClick={() => {
-                  readAll.mutate();
-                }}
-              >
-                {t("readAll")}
-              </Button>
-            ) : null}
-          </div>
-          {items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("empty")}</p>
+          <Bell aria-hidden="true" className="size-5" />
+          {unread > 0 ? (
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 right-1 min-w-5 rounded-full bg-highlight px-1 text-[0.6875rem] leading-5 font-semibold text-fg-on-highlight tabular-nums"
+            >
+              {unread}
+            </span>
           ) : null}
-          <ul className="flex flex-col gap-1">
-            {items.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className={cn(
-                    "w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent",
-                    item.is_read ? "text-muted-foreground" : "font-medium",
-                  )}
-                  onClick={() => {
-                    openItem(item);
-                  }}
-                >
-                  {text(item)}
-                  <span className="block text-xs font-normal text-muted-foreground">
-                    {time.format(new Date(item.created_at))}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-    </div>
+        </Button>
+      </Popover.Trigger>
+      <AnimatePresence>
+        {open ? (
+          <Popover.Portal forceMount>
+            <Popover.Content forceMount asChild align="end" sideOffset={8}>
+              <motion.div
+                className="z-[1300] flex w-[min(22rem,calc(100vw-2rem))] origin-(--radix-popover-content-transform-origin) flex-col gap-2 rounded-xl border-2 border-line-card bg-surface p-3 shadow-lg outline-none"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.98,
+                  transition: { duration: exitDuration(duration.base) },
+                }}
+                transition={{ duration: duration.base, ease: ease.out }}
+              >
+                <div className="flex items-center justify-between px-1">
+                  <p className="text-sm font-semibold text-fg">{t("title")}</p>
+                  {unread > 0 ? (
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="sm"
+                      onClick={() => {
+                        readAll.mutate();
+                      }}
+                    >
+                      {t("readAll")}
+                    </Button>
+                  ) : null}
+                </div>
+                {items.length === 0 ? (
+                  <div className="flex flex-col items-center gap-2 py-4 text-center">
+                    <NoNotificationsArt className="w-28" />
+                    <p className="text-sm text-fg-muted">{t("empty")}</p>
+                  </div>
+                ) : null}
+                <ul className="flex max-h-96 flex-col gap-0.5 overflow-y-auto">
+                  {items.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={cn(
+                          "flex w-full gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors duration-(--duration-fast) hover:bg-brand-subtle focus-visible:outline-2 focus-visible:outline-line-brand",
+                          item.is_read ? "text-fg-muted" : "font-medium text-fg",
+                        )}
+                        onClick={() => {
+                          openItem(item);
+                        }}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "mt-1.5 size-2 shrink-0 rounded-full",
+                            item.is_read ? "bg-transparent" : "bg-brand",
+                          )}
+                        />
+                        <span className="flex flex-col">
+                          {text(item)}
+                          <span className="text-xs font-normal text-fg-muted">
+                            {time.format(new Date(item.created_at))}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </Popover.Content>
+          </Popover.Portal>
+        ) : null}
+      </AnimatePresence>
+    </Popover.Root>
   );
 }

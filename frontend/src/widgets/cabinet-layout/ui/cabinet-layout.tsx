@@ -5,6 +5,7 @@ import { roleHomePath, type UserRole } from "@/entities/session";
 import { Link, redirect } from "@/shared/i18n";
 import { ForbiddenState, buttonVariants } from "@/shared/ui";
 import { getServerSession } from "../api/server-session";
+import { CabinetMobileNav } from "./cabinet-mobile-nav";
 import { CabinetSidebar } from "./cabinet-sidebar";
 
 interface CabinetLayoutProps {
@@ -22,7 +23,7 @@ export async function CabinetLayout({ role, locale, children }: CabinetLayoutPro
   if (session.user.role !== role) {
     const t = await getTranslations({ locale, namespace: "shared.states" });
     return (
-      <main className="mx-auto w-full max-w-5xl px-4 py-12">
+      <main className="mx-auto w-full max-w-2xl px-4 py-16">
         <ForbiddenState
           action={
             <Link
@@ -38,11 +39,16 @@ export async function CabinetLayout({ role, locale, children }: CabinetLayoutPro
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-8 md:grid-cols-[200px_1fr]">
-      <aside>
+    <div className="flex min-h-[calc(100vh-4rem)]">
+      <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-66 shrink-0 overflow-y-auto bg-inverse px-4 py-6 lg:block">
         <CabinetSidebar role={role} />
       </aside>
-      <main>{children}</main>
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:py-8">
+        <div className="mb-4 lg:hidden">
+          <CabinetMobileNav role={role} />
+        </div>
+        <div className="mx-auto w-full max-w-6xl">{children}</div>
+      </main>
     </div>
   );
 }
