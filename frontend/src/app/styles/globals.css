@@ -423,6 +423,19 @@ html[data-a11y-scheme] a {
   text-decoration-line: underline;
 }
 
+html[data-a11y-scheme]
+  :is(
+    [aria-current]:not([aria-current="false"]),
+    [aria-pressed="true"],
+    [role="switch"][aria-checked="true"],
+    [role="tab"][aria-selected="true"],
+    [data-selected],
+    label:has(> input:checked)
+  ) {
+  background-color: var(--a11y-fg) !important;
+  color: var(--a11y-bg) !important;
+}
+
 html[data-a11y-scheme] :focus-visible {
   outline: 3px solid var(--a11y-fg) !important;
   outline-offset: 2px !important;
