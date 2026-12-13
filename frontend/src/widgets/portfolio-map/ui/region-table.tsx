@@ -9,10 +9,10 @@ export function RegionTable({ points }: { points: MapPoint[] }) {
   const numbers = new Intl.NumberFormat(locale);
   const withAmount = points.some((point) => point.invested !== null);
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="overflow-x-auto rounded-xl border border-line">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">{t("tableCaption")}</caption>
-        <thead className="bg-muted/50 text-muted-foreground">
+        <thead className="bg-sunken text-fg-muted">
           <tr>
             <th scope="col" className="p-2 font-medium">
               {t("region")}
@@ -29,7 +29,10 @@ export function RegionTable({ points }: { points: MapPoint[] }) {
         </thead>
         <tbody>
           {points.map((point) => (
-            <tr key={point.id} className="border-t">
+            <tr
+              key={point.id}
+              className="border-t border-line transition-colors duration-(--duration-fast) hover:bg-brand-subtle"
+            >
               <th scope="row" className="p-2 font-medium">
                 {point.name}
               </th>

@@ -58,12 +58,12 @@ export function PortfolioMap({ regions, mode = "map" }: PortfolioMapProps) {
 
   return (
     <section aria-labelledby="portfolio-map-title" className="flex flex-col gap-2">
-      <h3 id="portfolio-map-title" className="font-semibold">
+      <h3 id="portfolio-map-title" className="text-lg font-semibold text-fg">
         {t("title")}
       </h3>
       {showTable ? (
         <>
-          {mode === "map" ? <p className="text-muted-foreground text-sm">{t("fallback")}</p> : null}
+          {mode === "map" ? <p className="text-sm text-fg-muted">{t("fallback")}</p> : null}
           <RegionTable points={points} />
         </>
       ) : (

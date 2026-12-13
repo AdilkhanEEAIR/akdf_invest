@@ -21,7 +21,7 @@ export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
       center={CENTER}
       zoom={6}
       scrollWheelZoom={false}
-      className="h-80 w-full rounded-lg"
+      className="portfolio-map h-80 w-full rounded-lg"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -33,7 +33,7 @@ export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
           key={point.id}
           center={[point.latitude, point.longitude]}
           radius={8 + Math.min(point.projects, 10) * 2}
-          pathOptions={{ color: "#0f766e", fillOpacity: 0.6 }}
+          pathOptions={{ className: "portfolio-marker", fillOpacity: 0.55, weight: 2 }}
         >
           <Tooltip>
             {point.name}: {t("tooltipProjects", { count: point.projects })}
