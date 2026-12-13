@@ -38,8 +38,11 @@ export function CreateReferenceForm({ kind }: { kind: ReferenceKind }) {
   const coordinates = kind === "regions" ? (["latitude", "longitude"] as const) : [];
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-lg border p-4 md:grid-cols-3">
-      <h3 className="font-semibold md:col-span-3">{t(`create.${kind}`)}</h3>
+    <form
+      onSubmit={submit}
+      className="grid gap-4 rounded-xl border border-dashed border-line-field bg-page p-5 md:grid-cols-3"
+    >
+      <h3 className="font-semibold text-fg md:col-span-3">{t(`create.${kind}`)}</h3>
       {textFields.map((name) => (
         <FormField key={name} id={`${kind}-${name}`} label={t(`fields.${name}`)}>
           <Input
@@ -68,7 +71,7 @@ export function CreateReferenceForm({ kind }: { kind: ReferenceKind }) {
       ))}
       <div className="flex flex-col gap-2 md:col-span-3">
         <FormError message={create.error ? errorMessage(create.error) : undefined} />
-        <Button type="submit" className="w-fit" disabled={create.isPending}>
+        <Button type="submit" className="w-fit" loading={create.isPending}>
           {t("add")}
         </Button>
       </div>

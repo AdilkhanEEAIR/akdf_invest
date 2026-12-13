@@ -41,3 +41,6 @@ export { UpdatedMark } from "./updated-mark";
 export { useErrorMessage } from "./use-error-message";
 export { PageHeader } from "./page-header";
 export { ToggleChip } from "./toggle-chip";
+export { Switch } from "./switch";
+export { Sheet } from "./sheet";
+export { Avatar, initialsOf } from "./avatar";

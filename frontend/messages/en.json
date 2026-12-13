@@ -998,7 +998,8 @@
         "name_ru": "Name of {code} in Russian",
         "name_ky": "Name of {code} in Kyrgyz",
         "name_en": "Name of {code} in English"
-      }
+      },
+      "activeOf": "Active: {code}"
     },
     "fund-profile-edit": {
       "name": "Profile name",
@@ -1178,7 +1179,9 @@
         "analyst": "Analyst",
         "board": "Board member",
         "admin": "Administrator"
-      }
+      },
+      "add": "Add staff member",
+      "close": "Close panel"
     },
     "precheck": {
       "title": "Preliminary check",
@@ -1283,7 +1286,8 @@
       },
       "columns": {
         "code": "Code",
-        "actions": "Actions"
+        "actions": "Actions",
+        "active": "Active"
       }
     },
     "admin-fund-profile": {

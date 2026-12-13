@@ -72,7 +72,10 @@ describe("AdminUsersView", () => {
 
     const own = (await screen.findByText("Админ Демо")).closest("tr");
     expect(await within(own ?? document.body).findByText("Это вы")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "new@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Добавить сотрудника" }));
+    fireEvent.change(await screen.findByLabelText("Email"), {
+      target: { value: "new@example.test" },
+    });
     fireEvent.change(screen.getByLabelText("Имя и фамилия"), { target: { value: "Новый Член" } });
     fireEvent.change(document.getElementById("new-user-role") ?? document.body, {
       target: { value: "board" },
@@ -89,6 +92,10 @@ describe("AdminUsersView", () => {
       full_name: "Новый Член",
       role: "board",
       password: "board-password-1",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Закрыть панель" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
     });
 
     const analyst = within(screen.getByText("Аналитик Один").closest("tr") ?? document.body);

@@ -28,7 +28,7 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
   });
 
   if (isSelf) {
-    return <span className="text-muted-foreground text-sm">{t("you")}</span>;
+    return <span className="text-fg-muted text-sm">{t("you")}</span>;
   }
 
   return (

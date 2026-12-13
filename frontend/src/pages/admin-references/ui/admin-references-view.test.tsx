@@ -69,10 +69,14 @@ describe("AdminReferencesView", () => {
 
     const row = (await screen.findByLabelText("Название energy на русском")).closest("tr");
     const energy = within(row ?? document.body);
-    fireEvent.click(energy.getAllByRole("button", { name: "Отключить" })[0] ?? document.body);
+    const toggle = energy.getByRole("switch", { name: "Действует: energy" });
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(toggle);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Включить" })).toBeTruthy();
+      expect(
+        screen.getByRole("switch", { name: "Действует: energy" }).getAttribute("aria-checked"),
+      ).toBe("false");
     });
     expect(patches).toEqual([{ is_active: false }]);
     expect(screen.getByLabelText("Широта")).toBeTruthy();

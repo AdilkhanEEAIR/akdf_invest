@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 import { createStaffUser, staffRoles, userKeys, type StaffRole } from "@/entities/user";
@@ -31,8 +32,7 @@ export function CreateUserForm() {
   };
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-lg border p-4 md:grid-cols-2">
-      <h2 className="text-lg font-semibold md:col-span-2">{t("createTitle")}</h2>
+    <form onSubmit={submit} className="flex flex-col gap-4">
       <FormField id="new-user-email" label={t("email")}>
         <Input
           id="new-user-email"
@@ -86,10 +86,18 @@ export function CreateUserForm() {
           }}
         />
       </FormField>
-      <div className="flex flex-col gap-2 md:col-span-2">
+      <div className="flex flex-col gap-3 pt-2">
         <FormError message={create.error ? errorMessage(create.error) : undefined} />
-        {create.isSuccess ? <p role="status">{t("created")}</p> : null}
-        <Button type="submit" className="w-fit" disabled={create.isPending}>
+        {create.isSuccess ? (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-lg bg-success-soft px-3 py-2 text-sm font-medium text-fg-success"
+          >
+            <CircleCheck aria-hidden="true" className="size-4" />
+            {t("created")}
+          </p>
+        ) : null}
+        <Button type="submit" className="w-fit" loading={create.isPending}>
           {t("create")}
         </Button>
       </div>

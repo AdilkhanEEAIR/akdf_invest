@@ -9,7 +9,7 @@ import {
   type ReferenceKind,
   type ReferenceUpdate,
 } from "@/entities/reference";
-import { Button, FormError, Input, useErrorMessage } from "@/shared/ui";
+import { Button, FormError, Input, Switch, useErrorMessage } from "@/shared/ui";
 
 interface ReferenceItem {
   id: string;
@@ -40,12 +40,12 @@ export function ReferenceRow({ kind, item }: { kind: ReferenceKind; item: Refere
   const changed = languages.some((name) => names[name] !== item[name]);
 
   return (
-    <tr className="border-t align-top" data-active={item.is_active}>
-      <th scope="row" className="p-2 font-mono text-xs">
+    <tr className="border-t border-line align-top" data-active={item.is_active}>
+      <th scope="row" className="p-3 pt-5 font-mono text-xs text-fg-muted">
         {item.code}
       </th>
       {languages.map((name) => (
-        <td key={name} className="p-2">
+        <td key={name} className="p-3">
           <Input
             aria-label={t(`labels.${name}`, { code: item.code })}
             value={names[name]}
@@ -55,29 +55,28 @@ export function ReferenceRow({ kind, item }: { kind: ReferenceKind; item: Refere
           />
         </td>
       ))}
-      <td className="p-2">
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!changed || update.isPending}
-            onClick={() => {
-              update.mutate(names);
-            }}
-          >
-            {t("save")}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={update.isPending}
-            onClick={() => {
-              update.mutate({ is_active: !item.is_active });
-            }}
-          >
-            {item.is_active ? t("disable") : t("enable")}
-          </Button>
-        </div>
+      <td className="p-3 pt-5">
+        <Switch
+          checked={item.is_active}
+          disabled={update.isPending}
+          label={t("activeOf", { code: item.code })}
+          onCheckedChange={(checked) => {
+            update.mutate({ is_active: checked });
+          }}
+        />
+      </td>
+      <td className="p-3">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!changed}
+          loading={update.isPending && changed}
+          onClick={() => {
+            update.mutate(names);
+          }}
+        >
+          {t("save")}
+        </Button>
         <FormError message={update.error ? errorMessage(update.error) : undefined} />
       </td>
     </tr>
