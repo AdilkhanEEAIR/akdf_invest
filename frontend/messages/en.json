@@ -185,7 +185,23 @@
       }
     },
     "fund-conditions": {
-      "title": "Fund conditions"
+      "title": "Fund conditions",
+      "lead": "The preliminary check uses the same rules the analyst does.",
+      "figures": {
+        "label": "Key conditions",
+        "shareLabel": "Fund share",
+        "shareValue": "up to {value}%",
+        "termLabel": "Investment term",
+        "termValue": "{value} mo.",
+        "financingLabel": "Financing form",
+        "decisionLabel": "Decision time",
+        "decisionValue": "{value} mo.",
+        "financing": {
+          "equity": "Equity",
+          "loan": "Loan",
+          "grant": "Grant"
+        }
+      }
     },
     "rule-results": {
       "title": "Check result",
@@ -1060,6 +1076,20 @@
         "invested": "Invested by the fund",
         "jobs": "Planned jobs",
         "sectors": "Priority sectors"
+      },
+      "howItWorksOverline": "How it works",
+      "stepsTitle": "Four steps from idea to decision",
+      "stepsLead": "Every step is transparent: you see the application status and what is needed from you.",
+      "sectors": {
+        "overline": "Sectors",
+        "title": "Sectors the fund considers",
+        "priority": "Priority: rule R-006",
+        "other": "Also considered"
+      },
+      "cta": {
+        "title": "Check your project in a minute",
+        "text": "No registration. The result shows which fund conditions the project already meets.",
+        "action": "Start the check"
       }
     },
     "login": {

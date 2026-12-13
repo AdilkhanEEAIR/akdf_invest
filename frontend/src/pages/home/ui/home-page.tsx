@@ -1,9 +1,11 @@
+import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/shared/ui";
+import { Link } from "@/shared/i18n";
+import { Button } from "@/shared/ui";
 import { FundConditionsBlock } from "@/widgets/fund-conditions";
 import { HomeHero } from "./home-hero";
-
-const stepKeys = ["application", "rules", "documents", "decision"] as const;
+import { HomeSectors } from "./home-sectors";
+import { HomeSteps } from "./home-steps";
 
 export function HomePage() {
   const t = useTranslations("pages.home");
@@ -11,26 +13,30 @@ export function HomePage() {
   return (
     <main>
       <HomeHero />
-      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
-        <section id="how-it-works" className="mt-12 flex flex-col gap-4">
-          <h2 className="text-xl font-semibold tracking-tight">{t("howItWorksTitle")}</h2>
-          <ol className="grid gap-4 sm:grid-cols-2">
-            {stepKeys.map((key) => (
-              <li key={key}>
-                <Card className="h-full">
-                  <CardHeader>
-                    <CardTitle>{t(`steps.${key}.title`)}</CardTitle>
-                    <CardDescription>{t(`steps.${key}.description`)}</CardDescription>
-                  </CardHeader>
-                </Card>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <div className="mt-12">
+      <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
+        <HomeSteps />
+      </div>
+      <div className="bg-surface">
+        <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
           <FundConditionsBlock />
         </div>
+      </div>
+      <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
+        <HomeSectors />
+      </div>
+      <div className="mx-auto w-full max-w-7xl px-4 pb-20 sm:px-6">
+        <section className="flex flex-col items-start gap-6 bg-inverse px-8 py-12 text-fg-on-inverse md:flex-row md:items-center md:justify-between md:px-14">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <h2 className="font-serif text-3xl font-semibold">{t("cta.title")}</h2>
+            <p className="text-lg text-fg-on-inverse-muted">{t("cta.text")}</p>
+          </div>
+          <Button asChild variant="onDark">
+            <Link href="/precheck">
+              {t("cta.action")}
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </section>
       </div>
     </main>
   );

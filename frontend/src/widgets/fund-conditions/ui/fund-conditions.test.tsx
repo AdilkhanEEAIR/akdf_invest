@@ -44,7 +44,8 @@ describe("FundConditionsBlock", () => {
     fetchMock.mockResolvedValue(Response.json(conditions));
     renderBlock();
 
-    expect(await screen.findByText("Fund share")).toBeTruthy();
+    expect(await screen.findByText("The fund takes no more than 49%.")).toBeTruthy();
+    expect(screen.getByText("up to 49%")).toBeTruthy();
     expect(screen.getByText("Investment term up to 10 years.")).toBeTruthy();
     const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
     expect(headers.get("Accept-Language")).toBe("en");
@@ -58,7 +59,7 @@ describe("FundConditionsBlock", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
 
     await waitFor(() => {
-      expect(screen.getByText("Fund share")).toBeTruthy();
+      expect(screen.getByText("The fund takes no more than 49%.")).toBeTruthy();
     });
   });
 });
