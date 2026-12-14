@@ -17,3 +17,4 @@ export {
   type Region,
   type Sector,
 } from "./model/schema";
+export { sectorPhotos, type SectorPhoto } from "./model/sector-photos";

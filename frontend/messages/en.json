@@ -1213,8 +1213,9 @@
       "sectors": {
         "overline": "Sectors",
         "title": "Sectors the fund considers",
-        "priority": "Priority: rule R-006",
-        "other": "Also considered"
+        "priority": "Priority",
+        "other": "Also considered",
+        "lead": "{count, plural, one {# sector is} other {# sectors are}} the fund's priority. A project from another sector can still apply: the check shows a warning but does not reject it."
       },
       "cta": {
         "title": "Check your project in a minute",
