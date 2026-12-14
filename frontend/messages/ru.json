@@ -199,20 +199,31 @@
     "fund-conditions": {
       "title": "Условия фонда",
       "lead": "Предварительная проверка идёт по тем же правилам, что использует аналитик.",
-      "figures": {
-        "label": "Ключевые условия",
-        "shareLabel": "Доля фонда",
-        "shareValue": "до {value}%",
-        "termLabel": "Срок инвестиции",
-        "termValue": "{value} мес.",
-        "financingLabel": "Форма финансирования",
-        "decisionLabel": "Срок решения",
-        "decisionValue": "{value} мес.",
-        "financing": {
-          "equity": "Капитал",
-          "loan": "Кредит",
-          "grant": "Грант"
-        }
+      "deal": {
+        "cost": "Стоимость вашего проекта",
+        "fundInvests": "может вложить фонд",
+        "fund": "Фонд",
+        "company": "Ваша компания",
+        "fundShare": "до {value}%",
+        "companyShare": "от {value}%",
+        "half": "50%",
+        "noLoan": "Без кредитов",
+        "example": "Суммы приведены для примера. Точную сумму фонд определяет после проверки заявки.",
+        "heading": "Сколько вложит фонд",
+        "companyInvests": "вкладывает ваша компания",
+        "yes": "да",
+        "no": "нет"
+      },
+      "financing": {
+        "equity": "Участие в капитале",
+        "loan": "Кредит",
+        "grant": "Грант"
+      },
+      "prohibited": {
+        "defense_dual_use": "Оборонная продукция и товары двойного назначения",
+        "gambling": "Азартные игры и казино",
+        "forced_or_child_labor": "Принудительный или детский труд",
+        "political_parties": "Политические партии"
       }
     },
     "rule-results": {

@@ -18,8 +18,21 @@ const conditions = {
   ],
 };
 
+class SizeObserver {
+  observe() {
+    return undefined;
+  }
+  unobserve() {
+    return undefined;
+  }
+  disconnect() {
+    return undefined;
+  }
+}
+
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("ResizeObserver", SizeObserver);
 });
 
 afterEach(() => {
@@ -49,6 +62,40 @@ describe("FundConditionsBlock", () => {
     expect(screen.getByText("Investment term up to 10 years.")).toBeTruthy();
     const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
     expect(headers.get("Accept-Language")).toBe("en");
+  });
+
+  it("splits the project cost and recalculates it from the slider", async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({
+        ...conditions,
+        parameters: {
+          max_fund_share_percent: 49,
+          max_investment_term_months: 84,
+          allowed_financing_types: ["equity"],
+          prohibited_activity_codes: ["gambling"],
+        },
+        conditions: [
+          ...conditions.conditions,
+          { id: "prohibited", title: "Excluded areas", body: "Gambling and casinos." },
+        ],
+      }),
+    );
+    renderBlock();
+
+    expect(await screen.findByText("Equity stake")).toBeTruthy();
+    expect(screen.getByText("Loan")).toBeTruthy();
+    expect(screen.getByText("Excluded areas")).toBeTruthy();
+    expect(screen.getByText("Gambling and casinos")).toBeTruthy();
+    expect((await screen.findAllByText("$490,000")).length).toBeGreaterThan(0);
+
+    const slider = screen.getByRole("slider", { name: "Your project cost" });
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+
+    expect(await screen.findByText("$1,050,000")).toBeTruthy();
+    expect((await screen.findAllByText("$514,500")).length).toBeGreaterThan(0);
+
+    fireEvent.pointerOver(screen.getByText("Your company"));
+    expect(await screen.findByText("your company invests")).toBeTruthy();
   });
 
   it("offers a retry after an error", async () => {

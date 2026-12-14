@@ -199,20 +199,31 @@
     "fund-conditions": {
       "title": "Fund conditions",
       "lead": "The preliminary check uses the same rules the analyst does.",
-      "figures": {
-        "label": "Key conditions",
-        "shareLabel": "Fund share",
-        "shareValue": "up to {value}%",
-        "termLabel": "Investment term",
-        "termValue": "{value} mo.",
-        "financingLabel": "Financing form",
-        "decisionLabel": "Decision time",
-        "decisionValue": "{value} mo.",
-        "financing": {
-          "equity": "Equity",
-          "loan": "Loan",
-          "grant": "Grant"
-        }
+      "deal": {
+        "cost": "Your project cost",
+        "fundInvests": "the fund can invest",
+        "fund": "Fund",
+        "company": "Your company",
+        "fundShare": "up to {value}%",
+        "companyShare": "from {value}%",
+        "half": "50%",
+        "noLoan": "No loans",
+        "example": "Amounts are an example. The fund sets the exact amount after reviewing the application.",
+        "heading": "How much the fund invests",
+        "companyInvests": "your company invests",
+        "yes": "yes",
+        "no": "no"
+      },
+      "financing": {
+        "equity": "Equity stake",
+        "loan": "Loan",
+        "grant": "Grant"
+      },
+      "prohibited": {
+        "defense_dual_use": "Defense or dual-use products",
+        "gambling": "Gambling and casinos",
+        "forced_or_child_labor": "Forced or child labor",
+        "political_parties": "Political parties"
       }
     },
     "rule-results": {

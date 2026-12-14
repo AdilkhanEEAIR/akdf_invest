@@ -199,20 +199,31 @@
     "fund-conditions": {
       "title": "Фонддун шарттары",
       "lead": "Алдын ала текшерүү аналитик колдонгон эле эрежелер боюнча жүрөт.",
-      "figures": {
-        "label": "Негизги шарттар",
-        "shareLabel": "Фонддун үлүшү",
-        "shareValue": "{value}% чейин",
-        "termLabel": "Инвестициянын мөөнөтү",
-        "termValue": "{value} ай",
-        "financingLabel": "Каржылоо формасы",
-        "decisionLabel": "Чечим мөөнөтү",
-        "decisionValue": "{value} ай",
-        "financing": {
-          "equity": "Капитал",
-          "loan": "Кредит",
-          "grant": "Грант"
-        }
+      "deal": {
+        "cost": "Долбооруңуздун наркы",
+        "fundInvests": "фонд сала алат",
+        "fund": "Фонд",
+        "company": "Сиздин компания",
+        "fundShare": "{value}% чейин",
+        "companyShare": "кеминде {value}%",
+        "half": "50%",
+        "noLoan": "Насыясыз",
+        "example": "Суммалар мисал катары берилген. Так сумманы фонд арызды текшергенден кийин аныктайт.",
+        "heading": "Фонд канча салат",
+        "companyInvests": "сиздин компания салат",
+        "yes": "ооба",
+        "no": "жок"
+      },
+      "financing": {
+        "equity": "Капиталга катышуу",
+        "loan": "Насыя",
+        "grant": "Грант"
+      },
+      "prohibited": {
+        "defense_dual_use": "Коргонуу же кош максаттагы продукция",
+        "gambling": "Кумар оюндары жана казино",
+        "forced_or_child_labor": "Мажбурлап же балдар эмгеги",
+        "political_parties": "Саясий партиялар"
       }
     },
     "rule-results": {
