@@ -9,7 +9,7 @@
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 100 | 8 |
-| [План редизайна](05-redesign-plan.md) | 36 | 36 | 0 |
+| [План редизайна](05-redesign-plan.md) | 39 | 39 | 0 |
 
 ## 1. Основной план
 
@@ -164,6 +164,9 @@
 | R6-C3 | `feat(locale-switch): pick the language from a dropdown` | `d65f011` | 2026-12-14 | готово |
 | R6-C4 | `feat(home): add figure cards and rounded call to action` | `c262661` | 2026-12-14 | готово |
 | R6-C5 | `feat(home): animate how it works steps` | `f7805dd` | 2026-12-14 | готово |
+| R6-C6 | `fix(home): keep step numbers inside the card` | `f1195ff` | 2026-12-14 | готово |
+| R6-C7 | `feat(a11y-mode): show low vision settings in a header dropdown` | `21e218a` | 2026-12-14 | готово |
+| R6-C8 | `fix(a11y-mode): reflow layouts like browser zoom` | `bbb020c` | 2026-12-14 | готово |
 
 ## 3. Коммиты вне таблиц планов
 
@@ -171,6 +174,8 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `7050009` | 2026-12-14 | `docs: record low vision dropdown and layout reflow` |
+| `0565d70` | 2026-12-14 | `docs: update progress` |
 | `a8a1075` | 2026-12-14 | `docs: record second redesign round decisions` |
 | `efe3c0c` | 2026-12-14 | `docs: update progress` |
 | `f40c528` | 2026-12-14 | `docs: add second redesign round and live ai fix to plan` |
