@@ -8,7 +8,7 @@
 
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
-| [Основной план](03-delivery-plan.md) | 107 | 100 | 7 |
+| [Основной план](03-delivery-plan.md) | 108 | 100 | 8 |
 | [План редизайна](05-redesign-plan.md) | 31 | 31 | 0 |
 
 ## 1. Основной план
@@ -117,6 +117,7 @@
 | D11-C6 | `feat(assistant-widget): add assistant chat` | `df502f2` | 2026-12-13 | готово |
 | D12-C1 | `feat(auth): add password reset flow` | | | не начато |
 | D12-C2 | `feat(auth): add password reset and profile pages` | | | не начато |
+| D12-C2a | `fix(ai): make live analysis reliable` | | | не начато |
 | D12-C3 | `test(e2e): add full application path scenario` | | | не начато |
 | D12-C4 | `fix(frontend): fix accessibility findings` | | | не начато |
 | D12-C5 | `chore(i18n): complete ky and en translations` | | | не начато |
@@ -165,6 +166,8 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `f40c528` | 2026-12-14 | `docs: add second redesign round and live ai fix to plan` |
+| `74f8cb5` | 2026-12-14 | `docs: update progress` |
 | `ee39462` | 2026-12-14 | `fix(a11y-toolbar): show selected options in every scheme` |
 | `625b1fe` | 2026-12-14 | `fix(app-header): keep header links on one line` |
 | `d68f3b0` | 2026-12-13 | `fix(portfolio-map): color markers with the theme accent` |
