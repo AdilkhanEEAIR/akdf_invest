@@ -9,7 +9,7 @@
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 100 | 8 |
-| [План редизайна](05-redesign-plan.md) | 39 | 39 | 0 |
+| [План редизайна](05-redesign-plan.md) | 42 | 42 | 0 |
 
 ## 1. Основной план
 
@@ -167,6 +167,9 @@
 | R6-C6 | `fix(home): keep step numbers inside the card` | `f1195ff` | 2026-12-14 | готово |
 | R6-C7 | `feat(a11y-mode): show low vision settings in a header dropdown` | `21e218a` | 2026-12-14 | готово |
 | R6-C8 | `fix(a11y-mode): reflow layouts like browser zoom` | `bbb020c` | 2026-12-14 | готово |
+| R6-C9 | `feat(fund-conditions): add animated deal panel with cost slider` | `d2d6da3` | 2026-12-14 | готово |
+| R6-C10 | `feat(fund-conditions): animate term and decision cards` | `4f0fb51` | 2026-12-14 | готово |
+| R6-C11 | `feat(home): show sectors with licensed photos` | `d4decf7` | 2026-12-14 | готово |
 
 ## 3. Коммиты вне таблиц планов
 
@@ -174,6 +177,8 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `e305873` | 2026-12-14 | `docs: record deal panel, sector photos and their licenses` |
+| `ef184a1` | 2026-12-14 | `docs: update progress` |
 | `7050009` | 2026-12-14 | `docs: record low vision dropdown and layout reflow` |
 | `0565d70` | 2026-12-14 | `docs: update progress` |
 | `a8a1075` | 2026-12-14 | `docs: record second redesign round decisions` |
