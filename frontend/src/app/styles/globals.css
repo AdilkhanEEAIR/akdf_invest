@@ -311,17 +311,6 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   }
 }
 
-.portfolio-map .leaflet-control-attribution {
-  background: transparent;
-  box-shadow: none;
-  font-size: 0.625rem;
-  color: var(--text-secondary);
-}
-
-.portfolio-map .leaflet-control-attribution a {
-  color: inherit;
-}
-
 .portfolio-map .leaflet-tile-pane {
   filter: grayscale(1) contrast(0.95);
 }
