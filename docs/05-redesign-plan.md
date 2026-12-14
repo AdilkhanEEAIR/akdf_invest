@@ -161,6 +161,13 @@
 | R6-C10 | Условия фонда: лента лет с календарными годами, настоящий календарь от сегодняшнего дня до решения, подсказки при наведении, карточка отраслей и запретов (документ 04, раздел 14.6) | `FE` `fund-conditions` | `feat(fund-conditions): animate term and decision cards` | Годы и дни заполняются по очереди при появлении; отрасли метками, запреты отдельной карточкой |
 | R6-C11 | Отрасли на главной фотографиями с Wikimedia Commons: крупные плитки приоритетных отраслей, ряд «Также рассматриваем» (документ 04, раздел 14.7; документ 02, ADR-016) | `FE` `entities/reference`, `pages/home`, `public/images/sectors` | `feat(home): show sectors with licensed photos` | У каждой отрасли своя фотография; при скрытых изображениях названия читаются |
 | R6-C12 | Иконка сайта из знака фонда: `favicon.ico`, `icon.png`, `apple-icon.png` (документ 04, раздел 14.1) | `FE` `app` | `feat(ui): use the fund mark as the site icon` | Во вкладке браузера знак фонда вместо пустой иконки |
+| R6-C13 | Колесо мыши масштабирует все карты портфеля, а не прокручивает страницу (документ 04, раздел 14.8) | `FE` `portfolio-map` | `fix(portfolio-map): zoom maps with the mouse wheel` | На результатах и в портфелях колесо над картой меняет масштаб |
+| R6-C14 | Объёмные полосы отраслей на странице результатов, заполнение слева направо при открытии (документ 04, раздел 14.8) | `FE` `public-results`, `app/styles` | `feat(public-results): animate sector bars` | Полосы заполняются друг за другом слева направо; при выключенном движении сразу целиком |
+| R6-C15 | Кнопка «Для слабовидящих» в шапке только значком, без подписи (документ 04, раздел 13.1) | `FE` `a11y-mode` | `fix(a11y-mode): show the header button as an icon only` | На широком экране у кнопки нет подписи, диктор читает название |
+| R6-C16 | Без подписи «© OpenStreetMap» на картах портфеля по решению владельца (документ 04, раздел 14.4; документ 02, ADR-012) | `FE` `portfolio-map`, `app/styles` | `fix(portfolio-map): hide the map attribution` | Под картами нет подписи |
+| R6-C17 | Вход и регистрация одной карточкой в границах контейнера шапки, панель с приветствием на четырёх языках и сценой из частиц вместо карты маршрута, форма с показом пароля и кнопкой регистрации (документ 04, раздел 14.9) | `FE` `auth-shell`, `pages/login`, `features/auth` | `feat(auth): redesign sign-in and sign-up screens` | Края карточки совпадают с шапкой; пароль можно показать; на телефоне поля по 16 пикселей |
+| R6-C18 | Шапка на телефоне не шире экрана: тема, язык и выход в выезжающем меню; цифры первого экрана главной на телефоне меньше и не вылезают из карточек (документ 04, раздел 9.1) | `FE` `app-header` | `fix(app-header): fit the header on phones` | На ширине 390 пикселей нет прокрутки вбок ни у гостя, ни у вошедшего |
+| R6-C19 | Зелёная галочка у блока регистрации, когда все его поля верны (документ 04, раздел 14.9) | `FE` `features/auth` | `feat(auth): mark completed registration sections` | Номер блока превращается в зелёную галочку при верных полях и возвращается при ошибке |
 4. Коммиты выполняются по общему порядку работы: один коммит, проверки, проверка владельцем, команда «коммить».
 
 День R6 идёт раньше D12-C3 и D12-C4 основного плана: сквозной тест и проверки axe делаются на окончательном интерфейсе. D12-C1 и D12-C2 можно делать до R6, их новые экраны сразу получают каркас и стиль текущего интерфейса.
@@ -251,6 +258,13 @@
 | R6-C10 | `feat(fund-conditions): animate term and decision cards` | [ ] |
 | R6-C11 | `feat(home): show sectors with licensed photos` | [ ] |
 | R6-C12 | `feat(ui): use the fund mark as the site icon` | [ ] |
+| R6-C13 | `fix(portfolio-map): zoom maps with the mouse wheel` | [ ] |
+| R6-C14 | `feat(public-results): animate sector bars` | [ ] |
+| R6-C15 | `fix(a11y-mode): show the header button as an icon only` | [ ] |
+| R6-C16 | `fix(portfolio-map): hide the map attribution` | [ ] |
+| R6-C17 | `feat(auth): redesign sign-in and sign-up screens` | [ ] |
+| R6-C18 | `fix(app-header): fit the header on phones` | [ ] |
+| R6-C19 | `feat(auth): mark completed registration sections` | [ ] |
 
 ## 7. Соответствие экранов и коммитов
 
