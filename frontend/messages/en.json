@@ -1197,7 +1197,8 @@
       "bridge": {
         "azerbaijan": "Azerbaijan",
         "kyrgyzstan": "Kyrgyzstan"
-      }
+      },
+      "stepLabel": "Step {number}"
     },
     "login": {
       "title": "Sign in",

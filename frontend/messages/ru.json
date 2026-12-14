@@ -1197,7 +1197,8 @@
       "bridge": {
         "azerbaijan": "Азербайджан",
         "kyrgyzstan": "Кыргызстан"
-      }
+      },
+      "stepLabel": "Шаг {number}"
     },
     "login": {
       "title": "Вход",

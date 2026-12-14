@@ -26,6 +26,10 @@ export {
   NothingFoundArt,
   ParticleBridge,
   RouteMap,
+  ApplicationStepArt,
+  DecisionStepArt,
+  DocumentsStepArt,
+  RulesStepArt,
 } from "./illustration";
 export { LoadingState } from "./loading-state";
 export { FUND_LOGO_SRC, Logo } from "./logo";

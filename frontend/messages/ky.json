@@ -1197,7 +1197,8 @@
       "bridge": {
         "azerbaijan": "Азербайжан",
         "kyrgyzstan": "Кыргызстан"
-      }
+      },
+      "stepLabel": "{number}-кадам"
     },
     "login": {
       "title": "Кирүү",
