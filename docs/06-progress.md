@@ -9,7 +9,7 @@
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 100 | 8 |
-| [План редизайна](05-redesign-plan.md) | 42 | 42 | 0 |
+| [План редизайна](05-redesign-plan.md) | 43 | 43 | 0 |
 
 ## 1. Основной план
 
@@ -170,6 +170,7 @@
 | R6-C9 | `feat(fund-conditions): add animated deal panel with cost slider` | `d2d6da3` | 2026-12-14 | готово |
 | R6-C10 | `feat(fund-conditions): animate term and decision cards` | `4f0fb51` | 2026-12-14 | готово |
 | R6-C11 | `feat(home): show sectors with licensed photos` | `d4decf7` | 2026-12-14 | готово |
+| R6-C12 | `feat(ui): use the fund mark as the site icon` | `11f4108` | 2026-12-14 | готово |
 
 ## 3. Коммиты вне таблиц планов
 
@@ -177,6 +178,8 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `b0beb2b` | 2026-12-14 | `docs: record the site icon from the fund mark` |
+| `4ec0349` | 2026-12-14 | `docs: update progress` |
 | `e305873` | 2026-12-14 | `docs: record deal panel, sector photos and their licenses` |
 | `ef184a1` | 2026-12-14 | `docs: update progress` |
 | `7050009` | 2026-12-14 | `docs: record low vision dropdown and layout reflow` |
