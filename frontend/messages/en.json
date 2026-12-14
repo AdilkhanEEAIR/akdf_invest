@@ -150,18 +150,17 @@
     "app-footer": {
       "disclaimer": "A prototype, not an official service of the fund. All companies, applications and figures are synthetic.",
       "results": "Fund portfolio results",
-      "caption": "Prototype · synthetic data",
       "platform": "Platform",
       "account": "Account",
       "precheck": "Preliminary check",
       "conditions": "Fund conditions",
       "signIn": "Sign in",
-      "register": "Register"
+      "register": "Register",
+      "logo": "Azerbaijan-Kyrgyz Development Fund"
     },
     "app-header": {
       "signIn": "Sign in",
       "signedInAs": "Signed in as {name}",
-      "caption": "Prototype · synthetic data",
       "checkProject": "Check a project",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
@@ -171,7 +170,8 @@
         "conditions": "Fund conditions",
         "results": "Results"
       },
-      "skip": "Skip to content"
+      "skip": "Skip to content",
+      "home": "Azerbaijan-Kyrgyz Development Fund, home"
     },
     "cabinet-layout": {
       "navigation": "Cabinet sections",
@@ -556,7 +556,6 @@
       "disclaimer": "Answers from the fund's conditions. The history stays only in this tab."
     },
     "auth-shell": {
-      "caption": "Prototype · synthetic data",
       "headline": "A platform where a person makes the project decision",
       "facts": {
         "precheck": "Check against fund rules without registration",
@@ -570,7 +569,8 @@
         "decide": "decision",
         "scale": "0          5 km",
         "north": "N"
-      }
+      },
+      "logo": "Azerbaijan-Kyrgyz Development Fund"
     },
     "a11y-toolbar": {
       "title": "Low vision version",

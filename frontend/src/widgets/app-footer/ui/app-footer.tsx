@@ -7,13 +7,12 @@ const linkClass =
 
 export function AppFooter() {
   const t = useTranslations("widgets.app-footer");
-  const app = useTranslations("app");
 
   return (
     <footer className="bg-inverse text-fg-on-inverse">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1fr_auto_auto]">
         <div className="flex max-w-md flex-col gap-4">
-          <Logo name={app("name")} caption={t("caption")} tone="inverse" />
+          <Logo tone="inverse" label={t("logo")} className="h-13" />
           <p className="text-sm text-fg-on-inverse-muted">{t("disclaimer")}</p>
         </div>
         <nav aria-label={t("platform")} className="flex flex-col gap-3">

@@ -7,12 +7,11 @@ const factKeys = ["precheck", "status", "decision"] as const;
 
 export function AuthShell({ children }: { children: ReactNode }) {
   const t = useTranslations("widgets.auth-shell");
-  const app = useTranslations("app");
 
   return (
     <main className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-2">
       <section className="hidden flex-col gap-8 overflow-hidden bg-inverse px-12 pt-12 text-fg-on-inverse lg:flex">
-        <Logo name={app("name")} caption={t("caption")} tone="inverse" />
+        <Logo tone="inverse" label={t("logo")} className="h-13" />
         <p className="max-w-lg font-serif text-4xl leading-tight font-semibold">{t("headline")}</p>
         <ul className="flex flex-col gap-4">
           {factKeys.map((key) => (

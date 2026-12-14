@@ -289,6 +289,28 @@ html[data-theme="dark"] {
   }
 }
 
+[data-logo-mono="adaptive"] {
+  display: none;
+}
+
+html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-color] {
+  display: none;
+}
+
+html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) [data-logo-color] {
+    display: none;
+  }
+
+  html:not([data-theme]) [data-logo-mono="adaptive"] {
+    display: block;
+  }
+}
+
 .portfolio-map .leaflet-tile-pane {
   filter: grayscale(1) contrast(0.95);
 }

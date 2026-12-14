@@ -12,7 +12,6 @@ import { UserMenu } from "./user-menu";
 
 export function AppHeader({ notifications }: { notifications?: ReactNode }) {
   const t = useTranslations("widgets.app-header");
-  const app = useTranslations("app");
 
   return (
     <HeaderShell>
@@ -25,13 +24,10 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 large:h-auto large:flex-wrap large:gap-3 large:py-2">
         <Link
           href="/"
-          className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-line-brand"
+          aria-label={t("home")}
+          className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-line-brand"
         >
-          <Logo
-            name={app("name")}
-            caption={t("caption")}
-            className="[&>span>span:last-child]:hidden sm:[&>span>span:last-child]:inline large:[&>span>span:last-child]:hidden!"
-          />
+          <Logo className="h-10 sm:h-11" />
         </Link>
         <nav
           aria-label={t("nav.label")}
