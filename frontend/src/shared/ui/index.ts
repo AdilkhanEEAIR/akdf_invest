@@ -25,7 +25,6 @@ export {
   NotFoundArt,
   NothingFoundArt,
   ParticleBridge,
-  RouteMap,
   ApplicationStepArt,
   DecisionStepArt,
   DocumentsStepArt,

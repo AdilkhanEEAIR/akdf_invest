@@ -7,7 +7,7 @@ const inter = Inter({
 });
 
 const lora = Lora({
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
   variable: "--font-lora",
   display: "swap",
 });

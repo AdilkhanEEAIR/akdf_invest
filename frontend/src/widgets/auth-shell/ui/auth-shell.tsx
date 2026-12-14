@@ -1,37 +1,42 @@
-import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
-import { Logo, RouteMap } from "@/shared/ui";
+import type { CSSProperties, ReactNode } from "react";
+import { ParticleBridge } from "@/shared/ui";
+import { AuthGreeting } from "./auth-greeting";
 
-const factKeys = ["precheck", "status", "decision"] as const;
+function rise(step: number): CSSProperties {
+  return { animationDelay: `${String(step * 150)}ms` };
+}
 
-export function AuthShell({ children }: { children: ReactNode }) {
+export function AuthShell({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
   const t = useTranslations("widgets.auth-shell");
 
   return (
-    <main className="grid min-h-[calc(100vh-4rem)] @min-[64rem]:grid-cols-2">
-      <section className="hidden flex-col gap-8 overflow-hidden bg-inverse px-12 pt-12 text-fg-on-inverse @min-[64rem]:flex">
-        <Logo tone="inverse" label={t("logo")} className="h-13" />
-        <p className="max-w-lg font-serif text-4xl leading-tight font-semibold">{t("headline")}</p>
-        <ul className="flex flex-col gap-4">
-          {factKeys.map((key) => (
-            <li key={key} className="flex items-center gap-3 text-fg-on-inverse-muted">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-highlight">
-                <Check aria-hidden="true" className="size-3.5 text-fg-on-highlight" />
-              </span>
-              {t(`facts.${key}`)}
-            </li>
-          ))}
-        </ul>
-        <RouteMap
-          labels={[t("route.check"), t("route.apply"), t("route.analyze"), t("route.decide")]}
-          scale={t("route.scale")}
-          north={t("route.north")}
-          className="mt-auto max-w-xl"
-        />
-      </section>
-      <div className="flex items-start justify-center px-4 py-12 @min-[40rem]:px-6 @min-[64rem]:items-center">
-        <div className="flex w-full max-w-md flex-col gap-6">{children}</div>
+    <main className="mx-auto w-full max-w-7xl px-4 py-6 @min-[40rem]:px-6 @min-[64rem]:py-10">
+      <div className="grid min-h-[calc(100vh-9rem)] overflow-clip rounded-3xl border border-line bg-surface shadow-(--elevation-lg) @min-[64rem]:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <section className="hidden overflow-clip bg-inverse text-fg-on-inverse @min-[64rem]:block">
+          <div className="sticky top-16 flex min-h-[calc(100vh-9rem)] flex-col gap-7 p-12">
+            <p style={rise(0)} className="auth-rise text-sm font-semibold text-fg-highlight">
+              {t("eyebrow")}
+            </p>
+            <div style={rise(1)} className="auth-rise">
+              <AuthGreeting />
+            </div>
+            <p style={rise(2)} className="auth-rise max-w-sm text-fg-on-inverse-muted">
+              {t("roles")}
+            </p>
+            {aside ? (
+              <div style={rise(3)} className="auth-rise">
+                {aside}
+              </div>
+            ) : null}
+            <div style={rise(4)} className="auth-rise mt-auto w-full max-w-[26rem]">
+              <ParticleBridge labels={[t("bridge.azerbaijan"), t("bridge.kyrgyzstan")]} />
+            </div>
+          </div>
+        </section>
+        <div className="flex items-center justify-center px-6 py-10 @min-[40rem]:px-12 @min-[40rem]:py-14 @min-[80rem]:px-20">
+          <div className="flex w-full max-w-md flex-col gap-8">{children}</div>
+        </div>
       </div>
     </main>
   );

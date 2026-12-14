@@ -582,21 +582,12 @@
       "disclaimer": "Answers from the fund's conditions. The history stays only in this tab."
     },
     "auth-shell": {
-      "headline": "A platform where a person makes the project decision",
-      "facts": {
-        "precheck": "Check against fund rules without registration",
-        "status": "Application status and info requests in one place",
-        "decision": "AI prepares a summary, the analyst checks and decides"
-      },
-      "route": {
-        "check": "check",
-        "apply": "apply",
-        "analyze": "analysis",
-        "decide": "decision",
-        "scale": "0          5 km",
-        "north": "N"
-      },
-      "logo": "Azerbaijan-Kyrgyz Development Fund"
+      "eyebrow": "Fund workspace",
+      "roles": "One sign-in for the fund's applicants, analysts, committee and administrators.",
+      "bridge": {
+        "azerbaijan": "Azerbaijan",
+        "kyrgyzstan": "Kyrgyzstan"
+      }
     }
   },
   "features": {
@@ -625,7 +616,9 @@
         "email": "Email",
         "password": "Password",
         "submit": "Sign in",
-        "submitting": "Signing in…"
+        "submitting": "Signing in…",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password"
       },
       "register": {
         "userSection": "User",
@@ -1232,13 +1225,25 @@
       "title": "Sign in",
       "description": "Sign in to submit an application or work with the fund's applications.",
       "noAccount": "No account yet?",
-      "register": "Register a company"
+      "register": "Register a company",
+      "eyebrow": "Your account"
     },
     "register": {
       "title": "Company registration",
       "description": "Create an applicant account to submit an application to the fund. Use fictional data only.",
       "haveAccount": "Already have an account?",
-      "login": "Sign in"
+      "login": "Sign in",
+      "eyebrow": "New company",
+      "needs": {
+        "title": "What you will need",
+        "items": {
+          "inn": "Company tax ID, 14 digits",
+          "region": "Region and registration date",
+          "phone": "Phone in the +996 format",
+          "password": "Password of at least 10 characters",
+          "synthetic": "Made-up data only: this is a prototype"
+        }
+      }
     },
     "applicant-overview": {
       "title": "My applications",
