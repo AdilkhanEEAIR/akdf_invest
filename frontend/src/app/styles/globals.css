@@ -367,6 +367,33 @@ html[data-a11y-motion="off"] .sector-bar-fill {
   animation: none;
 }
 
+.section-done::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  animation: section-done-ring 700ms var(--motion-ease-out) 1 both;
+}
+
+@keyframes section-done-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--data-success) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--data-success) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-done::after {
+    animation: none;
+  }
+}
+
+html[data-a11y-motion="off"] .section-done::after {
+  animation: none;
+}
+
 .auth-rise {
   animation: auth-rise-in 700ms var(--motion-ease-out) both;
 }

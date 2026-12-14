@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { useForm, type FieldPath } from "react-hook-form";
+import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { activeOptions, useRegions } from "@/entities/reference";
 import { registerRequest, roleHomePath, sessionKeys } from "@/entities/session";
 import { isApiError } from "@/shared/api";
@@ -23,6 +23,7 @@ import {
   toRegistrationPayload,
   type RegistrationValues,
 } from "../model/registration-schema";
+import { SectionLegend } from "./section-legend";
 import { legalForms } from "@/entities/organization";
 
 type FieldName = FieldPath<RegistrationValues>;
@@ -135,6 +136,18 @@ export function RegisterForm() {
     },
   });
 
+  const watched = useWatch({ control: form.control });
+  const { errors } = form.formState;
+  const userDone = schema.shape.user.safeParse(watched.user).success && !errors.user;
+  const organizationDone =
+    schema.shape.organization.safeParse(watched.organization).success && !errors.organization;
+  const announcement = [
+    userDone ? t("sectionAnnounce", { title: t("userSection") }) : "",
+    organizationDone ? t("sectionAnnounce", { title: t("organizationSection") }) : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   const activeRegions = activeOptions(regions.data ?? [], locale);
   const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
   const idOf = (name: FieldName) => name.replace(".", "-");
@@ -156,16 +169,16 @@ export function RegisterForm() {
             : undefined
         }
       />
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 flex items-center gap-2.5 text-base font-semibold text-fg">
-          <span
-            aria-hidden="true"
-            className="grid size-6 place-items-center rounded-full bg-brand text-xs text-fg-on-brand"
-          >
-            1
-          </span>
-          {t("userSection")}
-        </legend>
+        <SectionLegend
+          number={1}
+          title={t("userSection")}
+          done={userDone}
+          doneLabel={t("sectionDone")}
+        />
         {userFields.map((field) => (
           <FormField
             key={field.name}
@@ -183,15 +196,12 @@ export function RegisterForm() {
         ))}
       </fieldset>
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 flex items-center gap-2.5 text-base font-semibold text-fg">
-          <span
-            aria-hidden="true"
-            className="grid size-6 place-items-center rounded-full bg-brand text-xs text-fg-on-brand"
-          >
-            2
-          </span>
-          {t("organizationSection")}
-        </legend>
+        <SectionLegend
+          number={2}
+          title={t("organizationSection")}
+          done={organizationDone}
+          doneLabel={t("sectionDone")}
+        />
         <FormField id="organization-legal_form" label={t("legalForm")}>
           <NativeSelect id="organization-legal_form" {...form.register("organization.legal_form")}>
             {legalForms.map((legalForm) => (

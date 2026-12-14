@@ -121,6 +121,28 @@ afterEach(() => {
 });
 
 describe("RegisterForm", () => {
+  it("marks a section complete once its fields are valid", async () => {
+    respond({}, 201);
+    renderForm();
+    await screen.findByRole("option", { name: "Бишкек" });
+
+    expect(screen.queryByText("Заполнено")).toBeNull();
+    fireEvent.change(screen.getByLabelText("ФИО"), { target: { value: "Асель Токтогулова" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "owner@example.test" } });
+    expect(screen.queryByText("Заполнено")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Пароль, не короче 10 символов"), {
+      target: { value: "correct-horse-battery" },
+    });
+
+    expect(await screen.findByText("Заполнено")).toBeTruthy();
+    expect(screen.getByText("Блок «Пользователь» заполнен.")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "owner" } });
+    await waitFor(() => {
+      expect(screen.queryByText("Заполнено")).toBeNull();
+    });
+  });
+
   it("sends the user, the company and the interface locale", async () => {
     respond(
       {

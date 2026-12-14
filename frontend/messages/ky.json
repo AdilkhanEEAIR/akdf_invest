@@ -648,7 +648,9 @@
           "jsc_closed": "ЖАК",
           "cooperative": "Кооператив",
           "other": "Башка"
-        }
+        },
+        "sectionDone": "Толтурулду",
+        "sectionAnnounce": "«{title}» блогу толтурулду."
       }
     },
     "logout": {
