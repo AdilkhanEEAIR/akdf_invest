@@ -159,7 +159,7 @@ export function HomeSteps() {
                 key={step.key}
                 data-shown={shown || undefined}
                 className={cn(
-                  "relative flex min-h-72 flex-col gap-5 overflow-hidden rounded-2xl border-2 bg-surface p-6",
+                  "relative flex min-h-72 flex-col gap-5 overflow-hidden rounded-2xl border-2 bg-surface p-6 pb-20",
                   "transition-[opacity,translate,border-color,box-shadow]",
                   rising ? "duration-[600ms] ease-out" : "duration-150 ease-out",
                   rising && shown && "delay-[900ms]",
@@ -169,7 +169,7 @@ export function HomeSteps() {
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-1 -bottom-8 font-serif text-[6.5rem] leading-none font-semibold text-brand-soft select-none"
+                  className="pointer-events-none absolute right-6 bottom-5 font-serif text-6xl leading-none font-semibold text-brand-soft select-none"
                 >
                   {index + 1}
                 </span>
