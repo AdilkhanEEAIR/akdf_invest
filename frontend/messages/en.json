@@ -571,51 +571,6 @@
         "north": "N"
       },
       "logo": "Azerbaijan-Kyrgyz Development Fund"
-    },
-    "a11y-toolbar": {
-      "title": "Low vision version",
-      "reset": "Reset",
-      "off": "Standard version",
-      "groups": {
-        "size": "Font size",
-        "scheme": "Colour scheme",
-        "spacing": "Spacing",
-        "font": "Font",
-        "images": "Images",
-        "motion": "Animation"
-      },
-      "options": {
-        "size": {
-          "100": "100%",
-          "150": "150%",
-          "200": "200%"
-        },
-        "scheme": {
-          "bw": "Black on white",
-          "wb": "White on black",
-          "blue": "Dark blue on light blue",
-          "beige": "Brown on beige",
-          "green": "Green on dark brown"
-        },
-        "spacing": {
-          "normal": "Normal",
-          "wide": "Wide",
-          "wider": "Wider"
-        },
-        "font": {
-          "sans": "Sans serif",
-          "serif": "Serif"
-        },
-        "images": {
-          "show": "Show",
-          "gray": "Greyscale",
-          "hide": "Hide"
-        },
-        "motion": {
-          "on": "On",
-          "off": "Off"
-        }
-      }
     }
   },
   "features": {
@@ -1145,7 +1100,53 @@
       }
     },
     "a11y-mode": {
-      "enable": "Low vision"
+      "enable": "Low vision",
+      "open": "Low vision settings",
+      "title": "Low vision version",
+      "description": "Changes apply to the whole site at once and are kept in this browser.",
+      "groups": {
+        "size": "Font size",
+        "scheme": "Colour scheme",
+        "spacing": "Spacing",
+        "font": "Font",
+        "images": "Images",
+        "motion": "Animation"
+      },
+      "options": {
+        "size": {
+          "100": "100%",
+          "150": "150%",
+          "200": "200%"
+        },
+        "scheme": {
+          "default": "Standard colours",
+          "bw": "Black on white",
+          "wb": "White on black",
+          "blue": "Dark blue on light blue",
+          "beige": "Brown on beige",
+          "green": "Green on dark brown"
+        },
+        "spacing": {
+          "normal": "Normal",
+          "wide": "Wide",
+          "wider": "Wider"
+        },
+        "font": {
+          "sans": "Sans serif",
+          "serif": "Serif"
+        },
+        "images": {
+          "show": "Show",
+          "gray": "Greyscale",
+          "hide": "Hide"
+        },
+        "motion": {
+          "on": "On",
+          "off": "Off"
+        }
+      },
+      "off": "Standard version",
+      "done": "Done"
     }
   },
   "pages": {

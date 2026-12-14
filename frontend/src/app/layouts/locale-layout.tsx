@@ -15,7 +15,6 @@ import {
   themeAttribute,
 } from "@/shared/lib";
 import { ToastProvider } from "@/shared/ui";
-import { A11yToolbar } from "@/widgets/a11y-toolbar";
 import { AppFooter } from "@/widgets/app-footer";
 import { AssistantWidget } from "@/widgets/assistant-widget";
 import { AppHeader } from "@/widgets/app-header";
@@ -74,7 +73,6 @@ export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutPr
           <QueryProvider>
             <MotionProvider>
               <ToastProvider>
-                <A11yToolbar initial={a11y} />
                 <AppHeader notifications={<NotificationsBell />} />
                 <div id="content" tabIndex={-1} className="flex-1 outline-none">
                   {children}

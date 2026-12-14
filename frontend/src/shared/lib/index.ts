@@ -16,6 +16,7 @@ export {
   a11yDefaults,
   a11yGroups,
   a11yOptions,
+  isA11yActive,
   isA11yScheme,
   withA11yOption,
   applyA11y,

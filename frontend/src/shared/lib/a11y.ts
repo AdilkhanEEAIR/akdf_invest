@@ -3,7 +3,7 @@ import { z } from "zod";
 export const A11Y_COOKIE = "a11y";
 export const a11yOptions = {
   size: ["100", "150", "200"],
-  scheme: ["bw", "wb", "blue", "beige", "green"],
+  scheme: ["default", "bw", "wb", "blue", "beige", "green"],
   spacing: ["normal", "wide", "wider"],
   font: ["sans", "serif"],
   images: ["show", "gray", "hide"],
@@ -23,8 +23,8 @@ export type A11ySettings = z.infer<typeof a11ySchema>;
 export type A11yGroup = keyof A11ySettings;
 
 export const a11yDefaults: A11ySettings = {
-  size: "150",
-  scheme: "bw",
+  size: "100",
+  scheme: "default",
   spacing: "normal",
   font: "sans",
   images: "show",
@@ -71,11 +71,19 @@ export function isA11yScheme(value: string): value is A11ySettings["scheme"] {
   return a11yOptions.scheme.some((scheme) => scheme === value);
 }
 
+export function isA11yActive(settings: A11ySettings | null): boolean {
+  return settings !== null && groups.some((group) => settings[group] !== a11yDefaults[group]);
+}
+
 export function a11yAttributes(settings: A11ySettings | null): Record<string, string> {
   if (!settings) {
     return {};
   }
-  return Object.fromEntries(groups.map((group) => [`data-a11y-${group}`, settings[group]]));
+  return Object.fromEntries(
+    groups
+      .filter((group) => settings[group] !== a11yDefaults[group])
+      .map((group) => [`data-a11y-${group}`, settings[group]]),
+  );
 }
 
 export function readA11yCookie(cookie: string): A11ySettings | null {
@@ -90,14 +98,16 @@ export function applyA11y(
   settings: A11ySettings | null,
   root: HTMLElement = document.documentElement,
 ) {
+  const attributes = a11yAttributes(settings);
   for (const group of groups) {
-    if (settings) {
-      root.setAttribute(`data-a11y-${group}`, settings[group]);
+    const value = attributes[`data-a11y-${group}`];
+    if (value) {
+      root.setAttribute(`data-a11y-${group}`, value);
     } else {
       root.removeAttribute(`data-a11y-${group}`);
     }
   }
-  document.cookie = settings
+  document.cookie = isA11yActive(settings)
     ? `${A11Y_COOKIE}=${encodeURIComponent(JSON.stringify(settings))}; path=/; max-age=${String(YEAR_SECONDS)}; samesite=lax`
     : `${A11Y_COOKIE}=; path=/; max-age=0; samesite=lax`;
 }

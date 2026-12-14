@@ -1,2 +1,2 @@
-export { A11yButton } from "./ui/a11y-button";
+export { A11yMenu } from "./ui/a11y-menu";
 export { useA11ySettings } from "./model/use-a11y-settings";
