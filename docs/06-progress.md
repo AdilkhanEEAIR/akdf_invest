@@ -9,7 +9,7 @@
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 100 | 8 |
-| [План редизайна](05-redesign-plan.md) | 31 | 31 | 0 |
+| [План редизайна](05-redesign-plan.md) | 36 | 36 | 0 |
 
 ## 1. Основной план
 
@@ -159,6 +159,11 @@
 | R5-C6 | `fix(ui): tune motion after audit` | `aeb98f3` | 2026-12-14 | готово |
 | R5-C7 | `fix(ui): meet contrast and keyboard requirements` | `81bd93a` | 2026-12-14 | готово |
 | R5-C8 | `docs: record redesign results` | `5cb30c9` | 2026-12-14 | готово |
+| R6-C1 | `feat(ui): use the fund logo across the site` | `63c3c7c` | 2026-12-14 | готово |
+| R6-C2 | `feat(home): add particle bridge hero` | `0c13d1e` | 2026-12-14 | готово |
+| R6-C3 | `feat(locale-switch): pick the language from a dropdown` | `d65f011` | 2026-12-14 | готово |
+| R6-C4 | `feat(home): add figure cards and rounded call to action` | `c262661` | 2026-12-14 | готово |
+| R6-C5 | `feat(home): animate how it works steps` | `f7805dd` | 2026-12-14 | готово |
 
 ## 3. Коммиты вне таблиц планов
 
@@ -166,6 +171,8 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `a8a1075` | 2026-12-14 | `docs: record second redesign round decisions` |
+| `efe3c0c` | 2026-12-14 | `docs: update progress` |
 | `f40c528` | 2026-12-14 | `docs: add second redesign round and live ai fix to plan` |
 | `74f8cb5` | 2026-12-14 | `docs: update progress` |
 | `ee39462` | 2026-12-14 | `fix(a11y-toolbar): show selected options in every scheme` |
