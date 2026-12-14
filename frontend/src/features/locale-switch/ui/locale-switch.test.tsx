@@ -1,5 +1,5 @@
 import messages from "@messages/ky.json";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import { LocaleSwitch } from "./locale-switch";
@@ -10,21 +10,25 @@ vi.mock(import("next/navigation"), async (importOriginal) => ({
 }));
 
 describe("LocaleSwitch", () => {
-  it("links to every locale and marks the current one", () => {
+  it("shows the current language and links to every locale in the dropdown", async () => {
     render(
       <NextIntlClientProvider locale="ky" messages={messages}>
         <LocaleSwitch />
       </NextIntlClientProvider>,
     );
 
-    const navigation = screen.getByRole("navigation", { name: "Интерфейстин тили" });
-    const links = screen.getAllByRole("link");
+    const trigger = screen.getByRole("button", { name: "Интерфейстин тили: Кыргызча" });
+    expect(trigger.textContent).toContain("ky");
 
-    expect(navigation).toBeTruthy();
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/ru", "/ky", "/en"]);
-    expect(screen.getByRole("link", { name: "Кыргызча" }).getAttribute("aria-current")).toBe(
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    const items = await screen.findAllByRole("menuitem");
+
+    expect(items.map((item) => item.getAttribute("href"))).toEqual(["/ru", "/ky", "/en"]);
+    expect(screen.getByRole("menuitem", { name: "Кыргызча" }).getAttribute("aria-current")).toBe(
       "true",
     );
-    expect(screen.getByRole("link", { name: "Русский" }).getAttribute("aria-current")).toBeNull();
+    expect(
+      screen.getByRole("menuitem", { name: "Русский" }).getAttribute("aria-current"),
+    ).toBeNull();
   });
 });

@@ -29,7 +29,14 @@ export {
 } from "./illustration";
 export { LoadingState } from "./loading-state";
 export { FUND_LOGO_SRC, Logo } from "./logo";
-export { Menu, type MenuItem } from "./menu";
+export {
+  Menu,
+  menuContentClass,
+  menuItemClass,
+  menuItemSelectedClass,
+  menuMotion,
+  type MenuItem,
+} from "./menu";
 export { NativeSelect } from "./native-select";
 export { Pager } from "./pager";
 export { Skeleton } from "./skeleton";

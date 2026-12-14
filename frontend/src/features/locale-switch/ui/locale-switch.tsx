@@ -1,40 +1,75 @@
 "use client";
 
+import { Check, ChevronDown, Globe } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
+import { DropdownMenu } from "radix-ui";
+import { useState } from "react";
 import { Link, routing, usePathname } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
+import {
+  Button,
+  menuContentClass,
+  menuItemClass,
+  menuItemSelectedClass,
+  menuMotion,
+} from "@/shared/ui";
 
 export function LocaleSwitch() {
   const t = useTranslations("features.locale-switch");
-  const currentLocale = useLocale();
+  const active = useLocale();
+  const current = routing.locales.find((locale) => locale === active) ?? routing.defaultLocale;
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
   return (
-    <nav aria-label={t("label")}>
-      <ul className="flex items-center gap-1 text-sm">
-        {routing.locales.map((locale) => {
-          const isCurrent = locale === currentLocale;
-
-          return (
-            <li key={locale}>
-              <Link
-                href={pathname}
-                locale={locale}
-                lang={locale}
-                hrefLang={locale}
-                aria-label={t(`names.${locale}`)}
-                aria-current={isCurrent ? "true" : undefined}
-                className={cn(
-                  "inline-flex min-h-9 items-center rounded-lg px-2 font-semibold text-fg-muted uppercase transition-colors duration-(--duration-fast) hover:bg-brand-subtle hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
-                  isCurrent && "bg-brand-soft text-fg-brand",
-                )}
-              >
-                {locale}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
+      <DropdownMenu.Trigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={t("current", { name: t(`names.${current}`) })}
+          className="gap-1.5 px-2.5 font-semibold uppercase"
+        >
+          <Globe aria-hidden="true" className="size-4" />
+          {current}
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              "size-3.5 transition-transform duration-(--duration-fast) ease-out",
+              open && "rotate-180",
+            )}
+          />
+        </Button>
+      </DropdownMenu.Trigger>
+      <AnimatePresence>
+        {open ? (
+          <DropdownMenu.Portal forceMount>
+            <DropdownMenu.Content forceMount asChild align="end" sideOffset={6}>
+              <motion.div className={cn(menuContentClass, "min-w-40")} {...menuMotion}>
+                {routing.locales.map((locale) => (
+                  <DropdownMenu.Item
+                    key={locale}
+                    asChild
+                    className={cn(menuItemClass, locale === current && menuItemSelectedClass)}
+                  >
+                    <Link
+                      href={pathname}
+                      locale={locale}
+                      lang={locale}
+                      hrefLang={locale}
+                      aria-current={locale === current ? "true" : undefined}
+                    >
+                      <span className="flex-1">{t(`names.${locale}`)}</span>
+                      {locale === current ? <Check aria-hidden="true" /> : null}
+                    </Link>
+                  </DropdownMenu.Item>
+                ))}
+              </motion.div>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        ) : null}
+      </AnimatePresence>
+    </DropdownMenu.Root>
   );
 }

@@ -620,12 +620,12 @@
   },
   "features": {
     "locale-switch": {
-      "label": "Язык интерфейса",
       "names": {
         "ru": "Русский",
         "ky": "Кыргызча",
         "en": "English"
-      }
+      },
+      "current": "Язык интерфейса: {name}"
     },
     "auth": {
       "validation": {
