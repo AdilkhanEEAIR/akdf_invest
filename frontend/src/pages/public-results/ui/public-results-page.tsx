@@ -76,8 +76,8 @@ export function PublicResultsPage() {
                 <h2 id="public-sectors" className="text-lg font-semibold text-fg">
                   {t("bySector")}
                 </h2>
-                <ul className="flex flex-col gap-4">
-                  {portfolio.data.by_sector.map((item) => {
+                <ul className="flex flex-col gap-5">
+                  {portfolio.data.by_sector.map((item, index) => {
                     const sector = (sectors.data ?? []).find((entry) => entry.id === item.id);
                     return (
                       <li key={item.id} className="flex flex-col gap-1.5">
@@ -89,13 +89,13 @@ export function PublicResultsPage() {
                             {t("projectsCount", { count: item.projects })}
                           </span>
                         </div>
-                        <div
-                          aria-hidden="true"
-                          className="h-2 overflow-hidden rounded-full bg-page"
-                        >
+                        <div aria-hidden="true" className="sector-bar-track">
                           <div
-                            className="h-full origin-left rounded-full bg-brand"
-                            style={{ transform: `scaleX(${String(item.projects / maxSector)})` }}
+                            className="sector-bar-fill"
+                            style={{
+                              width: `${String((item.projects / maxSector) * 100)}%`,
+                              animationDelay: `${String(index * 80)}ms`,
+                            }}
                           />
                         </div>
                       </li>
