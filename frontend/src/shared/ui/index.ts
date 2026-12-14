@@ -24,6 +24,7 @@ export {
   NoNotificationsArt,
   NotFoundArt,
   NothingFoundArt,
+  ParticleBridge,
   RouteMap,
 } from "./illustration";
 export { LoadingState } from "./loading-state";

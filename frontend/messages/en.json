@@ -1171,17 +1171,8 @@
           "description": "The analyst prepares a conclusion, a board member makes a reasoned decision."
         }
       },
-      "disclaimer": "A prototype, not an official service of the fund.",
       "signIn": "Sign in",
       "checkProject": "Check a project",
-      "route": {
-        "check": "check",
-        "apply": "apply",
-        "analyze": "analysis",
-        "decide": "decision",
-        "scale": "0          5 km",
-        "north": "N"
-      },
       "figures": {
         "label": "Fund portfolio in figures",
         "projects": "Projects in portfolio",
@@ -1202,6 +1193,10 @@
         "title": "Check your project in a minute",
         "text": "No registration. The result shows which fund conditions the project already meets.",
         "action": "Start the check"
+      },
+      "bridge": {
+        "azerbaijan": "Azerbaijan",
+        "kyrgyzstan": "Kyrgyzstan"
       }
     },
     "login": {

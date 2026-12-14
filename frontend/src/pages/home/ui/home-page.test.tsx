@@ -29,13 +29,12 @@ function renderHome() {
 }
 
 describe("HomePage", () => {
-  it("shows the project name, the steps and the prototype disclaimer", () => {
+  it("shows the project name and the steps", () => {
     fetchMock.mockReturnValue(new Promise<Response>(() => undefined));
     renderHome();
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(messages.pages.home.title);
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
-    expect(screen.getByText("Прототип, не официальный сервис фонда.")).toBeTruthy();
     expect(
       screen.getByRole("link", { name: messages.pages.home.checkProject }).getAttribute("href"),
     ).toBe("/ru/precheck");
