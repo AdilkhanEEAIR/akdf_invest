@@ -219,6 +219,21 @@
         "loan": "Loan",
         "grant": "Grant"
       },
+      "term": {
+        "value": "up to {value, plural, one {# year} other {# years}}",
+        "months": "{value} mo.",
+        "heading": "How long the fund stays",
+        "plan": "If the fund enters in {start}, it leaves the company no later than {end}.",
+        "yearOfTerm": "{year}: year {value} of {total} with the fund",
+        "yearPlain": "Year {value} of {total} with the fund"
+      },
+      "decision": {
+        "value": "up to {value, plural, one {# month} other {# months}}",
+        "heading": "When you get an answer",
+        "submit": "Submitted today, {date}",
+        "result": "Decision by {date}",
+        "dayOfWait": "{date}: day {value} of {total} of waiting"
+      },
       "prohibited": {
         "defense_dual_use": "Defense or dual-use products",
         "gambling": "Gambling and casinos",

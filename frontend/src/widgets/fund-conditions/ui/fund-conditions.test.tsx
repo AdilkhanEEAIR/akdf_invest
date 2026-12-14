@@ -65,6 +65,8 @@ describe("FundConditionsBlock", () => {
   });
 
   it("splits the project cost and recalculates it from the slider", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 14, 10));
     fetchMock.mockResolvedValue(
       Response.json({
         ...conditions,
@@ -84,6 +86,14 @@ describe("FundConditionsBlock", () => {
 
     expect(await screen.findByText("Equity stake")).toBeTruthy();
     expect(screen.getByText("Loan")).toBeTruthy();
+    expect(screen.getByText("up to 7 years")).toBeTruthy();
+    expect(screen.getByText("84 mo.")).toBeTruthy();
+    expect(screen.getByText("up to 2 months")).toBeTruthy();
+    expect(screen.getByText("Submitted today, December 14")).toBeTruthy();
+    expect(screen.getByText("Decision by February 14, 2027")).toBeTruthy();
+    expect(
+      screen.getByText("If the fund enters in 2027, it leaves the company no later than 2034."),
+    ).toBeTruthy();
     expect(screen.getByText("Excluded areas")).toBeTruthy();
     expect(screen.getByText("Gambling and casinos")).toBeTruthy();
     expect((await screen.findAllByText("$490,000")).length).toBeGreaterThan(0);
@@ -96,6 +106,7 @@ describe("FundConditionsBlock", () => {
 
     fireEvent.pointerOver(screen.getByText("Your company"));
     expect(await screen.findByText("your company invests")).toBeTruthy();
+    vi.useRealTimers();
   });
 
   it("offers a retry after an error", async () => {

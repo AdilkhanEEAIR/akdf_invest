@@ -5,6 +5,8 @@ import { useFundConditions, type FundConditions } from "@/entities/fund-profile"
 import { localizedName, useSectors } from "@/entities/reference";
 import { ErrorState, LoadingState } from "@/shared/ui";
 import { DealPanel, type FinancingType } from "./deal-panel";
+import { DecisionCard } from "./decision-card";
+import { TermCard } from "./term-card";
 
 type Condition = FundConditions["conditions"][number];
 type Prohibited = "defense_dual_use" | "gambling" | "forced_or_child_labor" | "political_parties";
@@ -116,9 +118,17 @@ function OtherConditions({ items, data }: { items: Condition[]; data: FundCondit
 
 function ConditionsView({ data }: { data: FundConditions }) {
   const share = amount(data.parameters.max_fund_share_percent);
+  const term = amount(data.parameters.max_investment_term_months);
   const financing = codes(data.parameters.allowed_financing_types).filter(isFinancingType);
   const body = (id: string) => data.conditions.find((condition) => condition.id === id)?.body;
-  const drawn = new Set(share !== null ? ["share", "financing"] : []);
+  const drawn = new Set(["decision"]);
+  if (share !== null) {
+    drawn.add("share");
+    drawn.add("financing");
+  }
+  if (term !== null) {
+    drawn.add("term");
+  }
   const others = data.conditions.filter((condition) => !drawn.has(condition.id));
 
   return (
@@ -132,6 +142,16 @@ function ConditionsView({ data }: { data: FundConditions }) {
           shareNote={body("share")}
         />
       ) : null}
+      <div className="grid gap-4 @min-[48rem]:grid-cols-2">
+        {term !== null ? (
+          <TermCard
+            months={term}
+            decisionMonths={data.decision_deadline_months}
+            note={body("term")}
+          />
+        ) : null}
+        <DecisionCard months={data.decision_deadline_months} note={body("decision")} />
+      </div>
       <OtherConditions items={others} data={data} />
     </div>
   );

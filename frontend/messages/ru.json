@@ -219,6 +219,21 @@
         "loan": "Кредит",
         "grant": "Грант"
       },
+      "term": {
+        "value": "до {value, plural, one {# года} few {# лет} many {# лет} other {# года}}",
+        "months": "{value} мес.",
+        "heading": "Сколько фонд пробудет в проекте",
+        "plan": "Если фонд войдёт в {start} году, он выйдет из капитала не позже {end} года.",
+        "yearOfTerm": "{year}: {value}-й год участия фонда из {total}",
+        "yearPlain": "{value}-й год участия фонда из {total}"
+      },
+      "decision": {
+        "value": "до {value, plural, one {# месяца} few {# месяцев} many {# месяцев} other {# месяца}}",
+        "heading": "Когда будет ответ",
+        "submit": "Подача сегодня, {date}",
+        "result": "Решение не позже {date}",
+        "dayOfWait": "{date}: {value}-й день ожидания из {total}"
+      },
       "prohibited": {
         "defense_dual_use": "Оборонная продукция и товары двойного назначения",
         "gambling": "Азартные игры и казино",
