@@ -1,9 +1,10 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useFundConditions } from "@/entities/fund-profile";
 import { usePublicPortfolio } from "@/entities/portfolio-project";
-import { cn } from "@/shared/lib";
+import { Link } from "@/shared/i18n";
 
 export function HeroFigures() {
   const t = useTranslations("pages.home.figures");
@@ -20,9 +21,14 @@ export function HeroFigures() {
   const currency = conditions.data?.currency ?? "USD";
   const data = portfolio.data;
   const figures = [
-    { key: "projects", value: data ? format.number(data.projects_total) : null },
+    {
+      key: "projects",
+      href: "/results",
+      value: data ? format.number(data.projects_total) : null,
+    },
     {
       key: "invested",
+      href: "/results",
       value: data
         ? format.number(data.invested_amount, {
             style: "currency",
@@ -32,29 +38,35 @@ export function HeroFigures() {
           })
         : null,
     },
-    { key: "jobs", value: data ? format.number(data.planned_jobs) : null },
-    { key: "sectors", value: Array.isArray(priority) ? format.number(priority.length) : null },
+    { key: "jobs", href: "/results", value: data ? format.number(data.planned_jobs) : null },
+    {
+      key: "sectors",
+      href: { pathname: "/", hash: "sectors" },
+      value: Array.isArray(priority) ? format.number(priority.length) : null,
+    },
   ] as const;
 
   return (
-    <dl
-      aria-label={t("label")}
-      className="grid grid-cols-2 gap-y-6 border-t border-fg-on-inverse-muted/30 pt-6 lg:grid-cols-4"
-    >
-      {figures.map((figure, index) => (
-        <div
-          key={figure.key}
-          className={cn(
-            "flex flex-col-reverse gap-1 pr-6",
-            index > 0 && "border-fg-on-inverse-muted/30 lg:border-l lg:pl-7",
-          )}
-        >
-          <dt className="text-sm text-fg-on-inverse-muted">{t(figure.key)}</dt>
-          <dd className="font-serif text-4xl font-semibold text-fg-on-inverse tabular-nums">
-            {figure.value ?? "–"}
-          </dd>
-        </div>
+    <ul aria-label={t("label")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {figures.map((figure) => (
+        <li key={figure.key}>
+          <Link
+            href={figure.href}
+            className="group flex h-full min-h-36 flex-col justify-between gap-6 rounded-2xl border border-fg-on-inverse/15 bg-fg-on-inverse/[0.04] p-5 transition-[background-color,border-color,scale] duration-(--duration-base) ease-out hover:border-fg-on-inverse/30 hover:bg-fg-on-inverse/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-highlight active:scale-[0.99] motion-reduce:active:scale-100"
+          >
+            <span className="flex items-start justify-between gap-3 text-xs font-semibold tracking-[0.08em] text-fg-on-inverse-muted uppercase">
+              {t(figure.key)}
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-4 shrink-0 text-fg-highlight transition-transform duration-(--duration-base) ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+              />
+            </span>
+            <span className="font-serif text-4xl font-semibold text-fg-on-inverse tabular-nums lg:text-5xl">
+              {figure.value ?? "–"}
+            </span>
+          </Link>
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 }

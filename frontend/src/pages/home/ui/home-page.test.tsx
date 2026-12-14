@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomePage } from "./home-page";
@@ -34,7 +34,11 @@ describe("HomePage", () => {
     renderHome();
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(messages.pages.home.title);
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(
+      within(screen.getByRole("list", { name: messages.pages.home.figures.label })).getAllByRole(
+        "link",
+      ),
+    ).toHaveLength(4);
     expect(
       screen.getByRole("link", { name: messages.pages.home.checkProject }).getAttribute("href"),
     ).toBe("/ru/precheck");

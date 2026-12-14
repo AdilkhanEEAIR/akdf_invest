@@ -83,7 +83,7 @@ export function HomeSectors() {
   const active = sectors.data.filter((sector) => sector.is_active);
 
   return (
-    <section aria-labelledby="sectors-title">
+    <section id="sectors" aria-labelledby="sectors-title" className="scroll-mt-24">
       <p className="text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
         {t("overline")}
       </p>

@@ -25,7 +25,7 @@ export function HomePage() {
         <HomeSectors />
       </div>
       <div className="mx-auto w-full max-w-7xl px-4 pb-20 sm:px-6">
-        <section className="flex flex-col items-start gap-6 bg-inverse px-8 py-12 text-fg-on-inverse md:flex-row md:items-center md:justify-between md:px-14">
+        <section className="flex flex-col items-start gap-6 rounded-3xl bg-inverse px-8 py-12 text-fg-on-inverse shadow-md md:flex-row md:items-center md:justify-between md:px-14">
           <div className="flex max-w-2xl flex-col gap-2">
             <h2 className="font-serif text-3xl font-semibold">{t("cta.title")}</h2>
             <p className="text-lg text-fg-on-inverse-muted">{t("cta.text")}</p>

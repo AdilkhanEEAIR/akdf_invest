@@ -23,11 +23,7 @@ export function HomeHero() {
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-              <Button
-                asChild
-                variant="ghost"
-                className="text-fg-on-inverse hover:bg-fg-on-inverse/10 hover:text-fg-on-inverse"
-              >
+              <Button asChild variant="onDarkOutline">
                 <Link href={{ pathname: "/", hash: "how-it-works" }}>{t("howItWorksTitle")}</Link>
               </Button>
             </div>

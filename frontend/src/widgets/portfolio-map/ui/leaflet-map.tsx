@@ -2,7 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import { useLocale, useTranslations } from "next-intl";
-import { CircleMarker, MapContainer, TileLayer, Tooltip } from "react-leaflet";
+import { AttributionControl, CircleMarker, MapContainer, TileLayer, Tooltip } from "react-leaflet";
 import type { MapPoint } from "./types";
 
 const CENTER: [number, number] = [41.4, 74.7];
@@ -23,8 +23,10 @@ export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
       center={CENTER}
       zoom={6}
       scrollWheelZoom={false}
+      attributionControl={false}
       className="portfolio-map h-80 w-full rounded-lg"
     >
+      <AttributionControl prefix={false} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

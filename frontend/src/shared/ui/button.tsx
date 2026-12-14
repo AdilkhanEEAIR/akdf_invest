@@ -18,6 +18,8 @@ const buttonVariants = cva(
         ghost: "hover:bg-brand-subtle hover:text-fg-brand active:bg-brand-soft",
         link: "text-fg-brand underline decoration-transparent underline-offset-4 transition-[text-decoration-color,color] duration-150 hover:decoration-current active:scale-100",
         onDark: "bg-surface text-fg-brand shadow-xs hover:bg-brand-subtle hover:shadow-md",
+        onDarkOutline:
+          "border-[1.5px] border-fg-on-inverse/40 text-fg-on-inverse hover:border-fg-on-inverse/70 hover:bg-fg-on-inverse/10 active:bg-fg-on-inverse/15",
       },
       size: {
         default: "h-11 px-[18px] has-[>svg]:px-4",
