@@ -400,6 +400,7 @@
 |---|---|---|---|---|---|
 | D12-C1 | Токены восстановления, маршруты запроса и сброса, вывод ссылки в лог, выдача ссылки администратором | `BE` `auth`, `admin` | `feat(auth): add password reset flow` | FR-004, FR-120 | Запросить сброс: ссылка в логе. По ней задаётся пароль, старые сессии отозваны. Второй раз ссылка не работает |
 | D12-C2 | Страницы запроса и сброса пароля, страница профиля пользователя, кнопка ссылки восстановления у администратора | `FE` `auth`, `password-forgot`, `password-reset`, `profile`, `profile-edit` | `feat(auth): add password reset and profile pages` | FR-004, FR-006, FR-120 | Пройти восстановление в интерфейсе. Сменить имя, язык и пароль в профиле |
+| D12-C2a | Надёжность живого ИИ по прогону 14 декабря: запас выходных токенов для резюме и извлечения, строгая схема ответа там, где провайдер её поддерживает, разбор ответа Gemini 4, тайм-аут для медленных моделей, порядок моделей в цепочках `llm.toml` | `BE` `ai`, `config` | `fix(ai): make live analysis reliable` | FR-080 | С `LLM_MODE=live` анализ демо-заявки проходит все четыре задачи с первой попытки задачи, резюме не дольше минуты |
 | D12-C3 | Сквозной тест полного пути заявки на заглушке ИИ | `FE` `e2e` | `test(e2e): add full application path scenario` | FR-154 | `pnpm e2e` проходит на чистой базе |
 | D12-C4 | Проверки axe на ключевых экранах и исправление найденного: подписи, фокус, контраст, роли | `FE` `e2e`, затронутые слайсы | `fix(frontend): fix accessibility findings` | NFR-011, NFR-012 | Проверки axe зелёные. Вход, мастер и решение проходятся только с клавиатуры |
 | D12-C5 | Вычитка и дополнение переводов `ky` и `en`, проверка форматов дат и сумм | `FE` `i18n` | `chore(i18n): complete ky and en translations` | FR-152 | На каждом языке пройти главную, мастер и карточку: нет русских строк и ключей вместо текста |
@@ -552,6 +553,7 @@
 | D11-C6 | `feat(assistant-widget): add assistant chat` | [ ] |
 | D12-C1 | `feat(auth): add password reset flow` | [ ] |
 | D12-C2 | `feat(auth): add password reset and profile pages` | [ ] |
+| D12-C2a | `fix(ai): make live analysis reliable` | [ ] |
 | D12-C3 | `test(e2e): add full application path scenario` | [ ] |
 | D12-C4 | `fix(frontend): fix accessibility findings` | [ ] |
 | D12-C5 | `chore(i18n): complete ky and en translations` | [ ] |
