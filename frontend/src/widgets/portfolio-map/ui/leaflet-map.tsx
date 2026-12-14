@@ -22,7 +22,7 @@ export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
     <MapContainer
       center={CENTER}
       zoom={6}
-      scrollWheelZoom={false}
+      scrollWheelZoom
       attributionControl={false}
       className="portfolio-map h-80 w-full rounded-lg"
     >
