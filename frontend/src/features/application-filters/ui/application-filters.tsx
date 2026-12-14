@@ -97,7 +97,7 @@ export function ApplicationFilters({ values, onChange }: ApplicationFiltersProps
           {t("search")}
         </Button>
       </form>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 @min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-5">
         {select("status", statusOptions, t("any"))}
         {select("sector_id", references(sectors.data), t("any"))}
         {select("region_id", references(regions.data), t("any"))}
@@ -121,7 +121,10 @@ export function ApplicationFilters({ values, onChange }: ApplicationFiltersProps
           </ToggleChip>
         ))}
         {applied.length > 0 ? (
-          <ul aria-label={t("applied")} className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <ul
+            aria-label={t("applied")}
+            className="flex flex-wrap items-center gap-2 @min-[40rem]:ml-auto"
+          >
             {applied.map((item) => (
               <li key={item.name}>
                 <span className="inline-flex min-h-9 items-center gap-1 rounded-full bg-brand-soft py-1 pr-1 pl-3 text-sm text-fg-brand">

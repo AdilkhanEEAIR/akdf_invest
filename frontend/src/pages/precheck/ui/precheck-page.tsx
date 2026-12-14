@@ -25,18 +25,18 @@ export function PrecheckPage() {
   const [checks, setChecks] = useState(0);
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+    <main className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-12 @min-[40rem]:px-6 @min-[64rem]:grid-cols-[minmax(0,1fr)_22rem] @min-[64rem]:items-start">
       <div className="flex flex-col gap-6">
         <header className="flex flex-col gap-2">
           <p className="text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
             {t("title")}
           </p>
-          <h1 className="font-serif text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
+          <h1 className="font-serif text-3xl font-semibold tracking-tight text-fg @min-[40rem]:text-4xl">
             {t("title")}
           </h1>
           <p className="max-w-2xl text-lg text-fg-muted">{t("lead")}</p>
         </header>
-        <div className="rounded-xl border-2 border-line-card bg-surface p-6 shadow-sm sm:p-7">
+        <div className="rounded-xl border-2 border-line-card bg-surface p-6 shadow-sm @min-[40rem]:p-7">
           <PrecheckForm
             onResult={(next) => {
               setResult(next);
@@ -45,7 +45,7 @@ export function PrecheckPage() {
           />
         </div>
         {result ? (
-          <div className="flex flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-md sm:p-7">
+          <div className="flex flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-md @min-[40rem]:p-7">
             <RuleResults evaluation={result} animateBars={checks === 1} />
             <p className="text-sm text-fg-muted">{t("notSaved")}</p>
             <Button asChild className="self-start">
@@ -54,7 +54,7 @@ export function PrecheckPage() {
           </div>
         ) : null}
       </div>
-      <aside className="flex flex-col gap-5 bg-inverse p-7 text-fg-on-inverse lg:sticky lg:top-24">
+      <aside className="flex flex-col gap-5 bg-inverse p-7 text-fg-on-inverse @min-[64rem]:sticky @min-[64rem]:top-24">
         <h2 className="text-xs font-semibold tracking-[0.08em] text-fg-highlight uppercase">
           {t("aside.title")}
         </h2>

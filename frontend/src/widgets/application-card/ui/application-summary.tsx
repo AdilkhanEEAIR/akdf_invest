@@ -30,7 +30,7 @@ export function ApplicationSummary({ application }: { application: Application }
 
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs sm:grid-cols-3">
+      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs @min-[40rem]:grid-cols-3">
         {facts.map(([key, value]) => (
           <div key={key} className="flex flex-col-reverse gap-1 bg-surface p-4">
             <dt className="text-sm text-fg-muted">{t(key)}</dt>
@@ -38,7 +38,7 @@ export function ApplicationSummary({ application }: { application: Application }
           </div>
         ))}
       </dl>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 @min-[64rem]:grid-cols-2">
         <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-5">
           <h2 className="text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
             {t("description")}

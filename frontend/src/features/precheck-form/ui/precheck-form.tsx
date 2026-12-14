@@ -95,7 +95,7 @@ export function PrecheckForm({ onResult }: PrecheckFormProps) {
       }}
     >
       <FormError message={precheck.error ? errorMessage(precheck.error) : undefined} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @min-[40rem]:grid-cols-2">
         <FormField id="country_code" label={t("country")}>
           <NativeSelect id="country_code" {...form.register("country_code")}>
             {countryCodes.map((code) => (

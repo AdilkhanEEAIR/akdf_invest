@@ -124,7 +124,7 @@ export function RiskScorePanel({ applicationId, canRecalculate }: RiskScorePanel
         <ScanText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {t("disclaimer")}
       </p>
-      <div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="grid gap-5 @min-[64rem]:grid-cols-[18rem_minmax(0,1fr)]">
         <div
           role="status"
           className="flex flex-col items-center gap-4 self-start rounded-xl border-2 border-line-card bg-surface p-6 text-center shadow-xs"

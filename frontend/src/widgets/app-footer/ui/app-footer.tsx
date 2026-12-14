@@ -10,7 +10,7 @@ export function AppFooter() {
 
   return (
     <footer className="bg-inverse text-fg-on-inverse">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1fr_auto_auto]">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 @min-[40rem]:px-6 @min-[48rem]:grid-cols-[1fr_auto_auto]">
         <div className="flex max-w-md flex-col gap-4">
           <Logo tone="inverse" label={t("logo")} className="h-13" />
           <p className="text-sm text-fg-on-inverse-muted">{t("disclaimer")}</p>

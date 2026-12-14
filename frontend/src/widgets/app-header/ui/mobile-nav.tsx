@@ -20,7 +20,7 @@ export function MobileNav() {
         <Button
           variant="ghost"
           size="icon"
-          className="lg:hidden large:inline-flex!"
+          className="@min-[64rem]:hidden"
           aria-label={t("openMenu")}
         >
           <MenuIcon aria-hidden="true" className="size-5" />

@@ -132,7 +132,7 @@ export function RuleResults({ evaluation, animateBars = false }: RuleResultsProp
               </div>
               <p className="text-sm text-fg">{result.explanation}</p>
               {result.unit === "flags" ? null : (
-                <dl className="grid gap-1 text-sm text-fg-muted sm:grid-cols-2">
+                <dl className="grid gap-1 text-sm text-fg-muted @min-[40rem]:grid-cols-2">
                   <div>
                     <dt className="inline">{t("actual")}: </dt>
                     <dd className="inline font-medium text-fg tabular-nums">

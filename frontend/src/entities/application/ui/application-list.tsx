@@ -20,7 +20,7 @@ export function ApplicationList({ items }: { items: ApplicationListItem[] }) {
   const day = (value: string | null) => (value ? date.format(new Date(value)) : "—");
 
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
+    <ul className="grid gap-4 @min-[48rem]:grid-cols-2">
       {items.map((item) => (
         <li
           key={item.id}

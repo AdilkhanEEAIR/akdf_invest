@@ -136,7 +136,7 @@ function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps)
       <FormField id="title" label={t("fields.title")} error={errorOf("title")}>
         <Input {...fieldA11yProps("title", errorOf("title"))} {...form.register("title")} />
       </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @min-[40rem]:grid-cols-2">
         {select("sector_id", sectors)}
         {select("project_region_id", regions)}
       </div>
@@ -157,7 +157,7 @@ function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps)
           {...form.register("goals")}
         />
       </FormField>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 @min-[40rem]:grid-cols-3">
         <FormField
           id="new_jobs_count"
           label={t("fields.new_jobs_count")}

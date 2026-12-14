@@ -61,7 +61,7 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
             : t("active")
         }
       />
-      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs @min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-4">
         {facts.map(([label, value]) => (
           <div key={label} className="flex flex-col-reverse gap-1 bg-surface p-4">
             <dt className="text-sm text-fg-muted">{label}</dt>

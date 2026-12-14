@@ -153,7 +153,7 @@ function CompanyFields({ organization, regions, mode, onSaved }: CompanyFieldsPr
       }}
     >
       <FormError message={save.error && !fieldErrors ? errorMessage(save.error) : undefined} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @min-[40rem]:grid-cols-2">
         <FormField id="legal_form" label={t("fields.legal_form")}>
           <NativeSelect id="legal_form" {...form.register("legal_form")}>
             {legalForms.map((legalForm) => (

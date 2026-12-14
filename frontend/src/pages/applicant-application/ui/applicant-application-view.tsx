@@ -101,7 +101,7 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
       {decision.data ? <DecisionView decision={decision.data} /> : null}
       {data.status === "draft" ? null : <ApplicantInfoResponse application={data} />}
 
-      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs sm:grid-cols-3">
+      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs @min-[40rem]:grid-cols-3">
         {facts.map((fact) => (
           <div key={fact.label} className="flex flex-col-reverse gap-1 bg-surface p-4">
             <dt className="text-sm text-fg-muted">{fact.label}</dt>

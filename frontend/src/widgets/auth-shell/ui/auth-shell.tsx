@@ -9,8 +9,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
   const t = useTranslations("widgets.auth-shell");
 
   return (
-    <main className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-2">
-      <section className="hidden flex-col gap-8 overflow-hidden bg-inverse px-12 pt-12 text-fg-on-inverse lg:flex">
+    <main className="grid min-h-[calc(100vh-4rem)] @min-[64rem]:grid-cols-2">
+      <section className="hidden flex-col gap-8 overflow-hidden bg-inverse px-12 pt-12 text-fg-on-inverse @min-[64rem]:flex">
         <Logo tone="inverse" label={t("logo")} className="h-13" />
         <p className="max-w-lg font-serif text-4xl leading-tight font-semibold">{t("headline")}</p>
         <ul className="flex flex-col gap-4">
@@ -30,7 +30,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           className="mt-auto max-w-xl"
         />
       </section>
-      <div className="flex items-start justify-center px-4 py-12 sm:px-6 lg:items-center">
+      <div className="flex items-start justify-center px-4 py-12 @min-[40rem]:px-6 @min-[64rem]:items-center">
         <div className="flex w-full max-w-md flex-col gap-6">{children}</div>
       </div>
     </main>

@@ -41,7 +41,7 @@ function QueueRow({ item, sector, now }: { item: ApplicationListItem; sector: st
         <DeadlineBadge dueAt={item.decision_due_at} now={now} />
       </div>
       <p className="text-fg-muted">{item.organization_name ?? "—"}</p>
-      <dl className="grid gap-3 border-t border-line pt-3 sm:grid-cols-4">
+      <dl className="grid gap-3 border-t border-line pt-3 @min-[40rem]:grid-cols-4">
         <div>
           <dt className="text-xs text-fg-muted">{t("amount")}</dt>
           <dd>{item.requested_amount === null ? "—" : money.format(item.requested_amount)}</dd>

@@ -132,9 +132,12 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
   };
 
   return (
-    <form onSubmit={submit} className="grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-      <nav aria-label={t("sectionsNav")} className="lg:sticky lg:top-24">
-        <ul className="flex flex-wrap gap-1 lg:flex-col">
+    <form
+      onSubmit={submit}
+      className="grid items-start gap-6 @min-[64rem]:grid-cols-[13rem_minmax(0,1fr)]"
+    >
+      <nav aria-label={t("sectionsNav")} className="@min-[64rem]:sticky @min-[64rem]:top-24">
+        <ul className="flex flex-wrap gap-1 @min-[64rem]:flex-col">
           {sections.map((section) => (
             <li key={section}>
               <a
@@ -160,8 +163,11 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
             />
           </FormField>
         </div>
-        <fieldset id="profile-parameters" className={cn(card, "grid gap-4 md:grid-cols-3")}>
-          <legend className={cn(legend, "md:col-span-3")}>{t("parametersTitle")}</legend>
+        <fieldset
+          id="profile-parameters"
+          className={cn(card, "grid gap-4 @min-[48rem]:grid-cols-3")}
+        >
+          <legend className={cn(legend, "@min-[48rem]:col-span-3")}>{t("parametersTitle")}</legend>
           {parameterFields.map((field) => (
             <FormField key={field} id={`profile-${field}`} label={t(`fields.${field}`)}>
               <Input
@@ -191,7 +197,7 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
         </fieldset>
         <fieldset id="profile-sectors" className={cn(card, "flex flex-col gap-2")}>
           <legend className={legend}>{t("prioritySectors")}</legend>
-          <div className="grid gap-2 md:grid-cols-3">
+          <div className="grid gap-2 @min-[48rem]:grid-cols-3">
             {(sectors.data ?? []).map((sector) => (
               <label
                 key={sector.code}
@@ -241,7 +247,7 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
                 {t(`languages.${language}`)}
               </h3>
               {texts[language].map((item, index) => (
-                <div key={item.id} className="grid gap-2 md:grid-cols-3">
+                <div key={item.id} className="grid gap-2 @min-[48rem]:grid-cols-3">
                   <Input
                     aria-label={t("conditionTitle", { id: item.id, language })}
                     value={item.title}
@@ -251,7 +257,7 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
                   />
                   <Textarea
                     aria-label={t("conditionBody", { id: item.id, language })}
-                    className="md:col-span-2"
+                    className="@min-[48rem]:col-span-2"
                     value={item.body}
                     onChange={(event) => {
                       setText(language, index, "body", event.target.value);

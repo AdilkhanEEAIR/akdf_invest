@@ -21,18 +21,15 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
       >
         {t("skip")}
       </a>
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 large:h-auto large:flex-wrap large:gap-3 large:py-2">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 @min-[40rem]:px-6 large:h-auto large:flex-wrap large:gap-3 large:py-2">
         <Link
           href="/"
           aria-label={t("home")}
           className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-line-brand"
         >
-          <Logo className="h-10 sm:h-11" />
+          <Logo className="h-10 @min-[40rem]:h-11" />
         </Link>
-        <nav
-          aria-label={t("nav.label")}
-          className="hidden flex-1 justify-center lg:flex large:hidden!"
-        >
+        <nav aria-label={t("nav.label")} className="hidden flex-1 justify-center @min-[64rem]:flex">
           <ul className="flex items-center gap-1">
             {navLinks.map((link) => (
               <li key={link.key}>
@@ -46,7 +43,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 lg:ml-0">
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 @min-[64rem]:ml-0">
           {notifications}
           <A11yMenu />
           <ThemeSwitch />

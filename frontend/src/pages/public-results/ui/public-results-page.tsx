@@ -18,14 +18,14 @@ export function PublicResultsPage() {
   return (
     <main>
       <section className="bg-inverse text-fg-on-inverse">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 pt-14 pb-24 sm:px-6">
-          <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 pt-14 pb-24 @min-[40rem]:px-6">
+          <h1 className="font-serif text-4xl font-semibold tracking-tight @min-[40rem]:text-5xl">
             {t("title")}
           </h1>
           <p className="max-w-2xl text-lg text-fg-on-inverse-muted">{t("hint")}</p>
         </div>
       </section>
-      <div className="mx-auto -mt-14 flex w-full max-w-7xl flex-col gap-8 px-4 pb-20 sm:px-6">
+      <div className="mx-auto -mt-14 flex w-full max-w-7xl flex-col gap-8 px-4 pb-20 @min-[40rem]:px-6">
         {portfolio.isPending ? (
           <div className="rounded-xl bg-surface p-6 shadow-md">
             <LoadingState rows={4} />
@@ -45,7 +45,7 @@ export function PublicResultsPage() {
         ) : null}
         {portfolio.data && portfolio.data.projects_total > 0 ? (
           <>
-            <dl className="grid overflow-hidden rounded-xl border-2 border-line-card bg-surface shadow-md sm:grid-cols-3">
+            <dl className="grid overflow-hidden rounded-xl border-2 border-line-card bg-surface shadow-md @min-[40rem]:grid-cols-3">
               {(
                 [
                   [t("projects"), numbers.format(portfolio.data.projects_total)],
@@ -57,7 +57,8 @@ export function PublicResultsPage() {
                   key={label}
                   className={cn(
                     "flex flex-col-reverse gap-1 p-6",
-                    index > 0 && "border-t border-line sm:border-t-0 sm:border-l",
+                    index > 0 &&
+                      "border-t border-line @min-[40rem]:border-t-0 @min-[40rem]:border-l",
                   )}
                 >
                   <dt className="text-sm text-fg-muted">{label}</dt>
@@ -67,7 +68,7 @@ export function PublicResultsPage() {
                 </div>
               ))}
             </dl>
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+            <div className="grid gap-8 @min-[64rem]:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
               <section
                 aria-labelledby="public-sectors"
                 className="flex flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-sm"

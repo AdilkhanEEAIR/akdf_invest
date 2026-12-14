@@ -40,7 +40,7 @@ function KeyFigures({ data }: { data: FundConditions }) {
   });
 
   return (
-    <dl aria-label={t("label")} className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+    <dl aria-label={t("label")} className="grid gap-x-8 gap-y-6 @min-[40rem]:grid-cols-2">
       {figures.map((figure) => (
         <div key={figure.key} className="flex flex-col-reverse gap-1 border-t border-line pt-4">
           <dt className="text-sm text-fg-muted">{figure.label}</dt>
@@ -60,12 +60,12 @@ export function FundConditionsBlock() {
     <section
       id="fund-conditions"
       aria-labelledby="fund-conditions-title"
-      className="grid scroll-mt-24 gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16"
+      className="grid scroll-mt-24 gap-10 @min-[64rem]:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] @min-[64rem]:gap-16"
     >
       <div className="flex flex-col gap-3">
         <h2
           id="fund-conditions-title"
-          className="font-serif text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
+          className="font-serif text-3xl font-semibold tracking-tight text-fg @min-[40rem]:text-4xl"
         >
           {t("title")}
         </h2>
@@ -88,7 +88,7 @@ export function FundConditionsBlock() {
               {conditions.data.conditions.map((condition) => (
                 <div
                   key={condition.id}
-                  className="grid gap-1 border-t border-line py-5 last:border-b sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:gap-8"
+                  className="grid gap-1 border-t border-line py-5 last:border-b @min-[40rem]:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] @min-[40rem]:gap-8"
                 >
                   <dt className="font-semibold text-fg">{condition.title}</dt>
                   <dd className="text-fg-muted">{condition.body}</dd>

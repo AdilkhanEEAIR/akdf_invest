@@ -21,7 +21,7 @@ export function StepIndicator({ current, disabled, onSelect }: StepIndicatorProp
       <p className="text-sm font-medium text-fg-muted tabular-nums">
         {t("progress", { current: currentIndex + 1, total: activeSteps.length })}
       </p>
-      <ol className="grid gap-x-3 gap-y-4 sm:grid-cols-5">
+      <ol className="grid gap-x-3 gap-y-4 @min-[40rem]:grid-cols-5">
         {activeSteps.map((step, index) => {
           const label = `${String(index + 1)}. ${t(`steps.${step}`)}`;
           const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "next";

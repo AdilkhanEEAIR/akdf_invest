@@ -108,7 +108,7 @@ export function PortfolioDashboard({ projectHref, link, map }: PortfolioDashboar
 
   return (
     <div className="flex flex-col gap-6">
-      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs @min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-4">
         {counters.map(([label, value], index) => (
           <div
             key={label}
@@ -125,7 +125,7 @@ export function PortfolioDashboard({ projectHref, link, map }: PortfolioDashboar
       {map ? (
         <div className="rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs">{map}</div>
       ) : null}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 @min-[64rem]:grid-cols-2">
         <Distribution
           title={t("bySector")}
           items={data.by_sector}

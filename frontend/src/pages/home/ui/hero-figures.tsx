@@ -47,7 +47,7 @@ export function HeroFigures() {
   ] as const;
 
   return (
-    <ul aria-label={t("label")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <ul aria-label={t("label")} className="grid grid-cols-2 gap-3 @min-[64rem]:grid-cols-4">
       {figures.map((figure) => (
         <li key={figure.key}>
           <Link
@@ -61,7 +61,7 @@ export function HeroFigures() {
                 className="size-4 shrink-0 text-fg-highlight transition-transform duration-(--duration-base) ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
               />
             </span>
-            <span className="font-serif text-4xl font-semibold text-fg-on-inverse tabular-nums lg:text-5xl">
+            <span className="font-serif text-4xl font-semibold text-fg-on-inverse tabular-nums @min-[64rem]:text-5xl">
               {figure.value ?? "–"}
             </span>
           </Link>

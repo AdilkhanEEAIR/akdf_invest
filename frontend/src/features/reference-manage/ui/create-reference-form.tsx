@@ -43,9 +43,9 @@ export function CreateReferenceForm({ kind }: { kind: ReferenceKind }) {
   return (
     <form
       onSubmit={submit}
-      className="grid gap-4 rounded-xl border border-dashed border-line-field bg-page p-5 md:grid-cols-3"
+      className="grid gap-4 rounded-xl border border-dashed border-line-field bg-page p-5 @min-[48rem]:grid-cols-3"
     >
-      <h3 className="font-semibold text-fg md:col-span-3">{t(`create.${kind}`)}</h3>
+      <h3 className="font-semibold text-fg @min-[48rem]:col-span-3">{t(`create.${kind}`)}</h3>
       {textFields.map((name) => (
         <FormField key={name} id={`${kind}-${name}`} label={t(`fields.${name}`)}>
           <Input
@@ -72,7 +72,7 @@ export function CreateReferenceForm({ kind }: { kind: ReferenceKind }) {
           />
         </FormField>
       ))}
-      <div className="flex flex-col gap-2 md:col-span-3">
+      <div className="flex flex-col gap-2 @min-[48rem]:col-span-3">
         <FormError message={create.error ? errorMessage(create.error) : undefined} />
         <Button type="submit" className="w-fit" loading={create.isPending}>
           {t("add")}

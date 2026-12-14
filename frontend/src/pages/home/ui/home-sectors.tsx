@@ -89,11 +89,11 @@ export function HomeSectors() {
       </p>
       <h2
         id="sectors-title"
-        className="mt-3 font-serif text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
+        className="mt-3 font-serif text-3xl font-semibold tracking-tight text-fg @min-[40rem]:text-4xl"
       >
         {t("title")}
       </h2>
-      <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">
+      <div className="mt-10 grid gap-10 @min-[48rem]:grid-cols-2 @min-[48rem]:gap-16">
         <SectorList
           title={t("priority")}
           items={active.filter((sector) => sector.is_priority)}

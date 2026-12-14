@@ -51,7 +51,7 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
         {t("back")}
       </Link>
       <ApplicationCardHeader application={data} currentUserId={null} now={now} actions={null} />
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid items-start gap-6 @min-[80rem]:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-8">
           <ApplicationSummary application={data} />
           <section className="flex flex-col gap-3">
@@ -66,7 +66,7 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
           <RiskScorePanel applicationId={data.id} canRecalculate={false} />
           <ReportsPanel applicationId={data.id} canGenerate={false} />
         </div>
-        <aside className="flex flex-col gap-4 xl:sticky xl:top-24">
+        <aside className="flex flex-col gap-4 @min-[80rem]:sticky @min-[80rem]:top-24">
           {decision.data ? <DecisionView decision={decision.data} /> : null}
           {data.status === "committee" ? <DecisionForm application={data} /> : null}
         </aside>

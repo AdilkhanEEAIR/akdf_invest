@@ -54,7 +54,7 @@ export function ApplicationFormData({ application }: { application: Application 
   ];
 
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    <div className="grid gap-4 @min-[80rem]:grid-cols-2">
       {sections.map((section) => (
         <section key={section.title} className="rounded-xl border border-line bg-surface p-5">
           <h2 className="mb-3 text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">

@@ -9,10 +9,10 @@ export function HomeHero() {
 
   return (
     <section className="bg-inverse text-fg-on-inverse">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 pt-14 pb-12 sm:px-6 lg:pt-20">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 pt-14 pb-12 @min-[40rem]:px-6 @min-[64rem]:pt-20">
+        <div className="grid items-center gap-10 @min-[64rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           <div className="flex flex-col items-start gap-6">
-            <h1 className="max-w-xl font-serif text-4xl leading-tight font-semibold text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.15]">
+            <h1 className="max-w-xl font-serif text-4xl leading-tight font-semibold text-balance @min-[40rem]:text-5xl @min-[64rem]:text-[3.5rem] @min-[64rem]:leading-[1.15]">
               {t("title")}
             </h1>
             <p className="max-w-xl text-lg text-fg-on-inverse-muted">{t("lead")}</p>

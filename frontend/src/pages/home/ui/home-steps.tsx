@@ -106,13 +106,13 @@ export function HomeSteps() {
       </p>
       <h2
         id="how-it-works-title"
-        className="mt-3 font-serif text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
+        className="mt-3 font-serif text-3xl font-semibold tracking-tight text-fg @min-[40rem]:text-4xl"
       >
         {t("stepsTitle")}
       </h2>
       <p className="mt-3 max-w-2xl text-lg text-fg-muted">{t("stepsLead")}</p>
       <div ref={frame} data-rising={rising || undefined} className="mt-10">
-        <div aria-hidden="true" className="relative mb-6 hidden lg:block">
+        <div aria-hidden="true" className="relative mb-6 hidden @min-[64rem]:block">
           <div
             className="absolute top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-sunken"
             style={{ left: "calc((100% - 3rem) / 8)", right: "calc((100% - 3rem) / 8)" }}
@@ -149,7 +149,7 @@ export function HomeSteps() {
             })}
           </div>
         </div>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid gap-4 @min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-4">
           {steps.map((step, index) => {
             const shown = index < level;
             const current = animated && rising && index === level - 1;

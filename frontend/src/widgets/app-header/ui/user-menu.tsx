@@ -21,7 +21,7 @@ export function UserMenu() {
           className={buttonVariants({
             variant: "outline",
             size: "sm",
-            className: "hidden md:inline-flex",
+            className: "hidden @min-[48rem]:inline-flex",
           })}
         >
           {t("checkProject")}
@@ -34,7 +34,7 @@ export function UserMenu() {
   }
   return (
     <div className="flex items-center gap-2 text-sm">
-      <span className="hidden text-fg-muted 2xl:inline large:hidden!">
+      <span className="hidden text-fg-muted @min-[96rem]:inline">
         {t("signedInAs", { name: session.user.full_name })}
       </span>
       <LogoutButton />

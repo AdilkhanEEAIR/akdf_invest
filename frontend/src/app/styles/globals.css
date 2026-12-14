@@ -517,10 +517,6 @@ html:is([data-a11y-size="150"], [data-a11y-size="200"]) :is(td, dd, code) {
   overflow-wrap: anywhere;
 }
 
-html:is([data-a11y-size="150"], [data-a11y-size="200"]) .grid {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-
 html:is([data-a11y-size="150"], [data-a11y-size="200"]) .whitespace-nowrap {
   white-space: normal !important;
 }

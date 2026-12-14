@@ -37,7 +37,7 @@ export function ApplicationPipeline({ mine, now }: { mine: boolean; now: Date })
   };
 
   return (
-    <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid items-start gap-4 @min-[48rem]:grid-cols-2 @min-[80rem]:grid-cols-4">
       {pipeline.data.columns.map((column) => (
         <section
           key={column.status}

@@ -135,9 +135,12 @@ export function ExtractionView({ result }: { result: ExtractionResult }) {
         const indicator = result.indicators[name];
         const value = indicator ? formatValue(name, indicator.value, locale, indicator.unit) : null;
         return (
-          <div key={name} className="grid gap-1 border-b pb-3 last:border-b-0 sm:grid-cols-3">
+          <div
+            key={name}
+            className="grid gap-1 border-b pb-3 last:border-b-0 @min-[40rem]:grid-cols-3"
+          >
             <dt className="text-fg-muted">{t(`fields.${name}`)}</dt>
-            <dd className="sm:col-span-2">
+            <dd className="@min-[40rem]:col-span-2">
               {value === null || !indicator ? (
                 <span className="text-fg-muted">{t("notFound")}</span>
               ) : (

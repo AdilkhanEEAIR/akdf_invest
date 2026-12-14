@@ -68,7 +68,7 @@ export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutPr
       data-theme={themeAttribute(theme)}
       {...a11yAttributes(a11y)}
     >
-      <body className="flex min-h-screen flex-col">
+      <body className="@container flex min-h-screen flex-col">
         <NextIntlClientProvider>
           <QueryProvider>
             <MotionProvider>

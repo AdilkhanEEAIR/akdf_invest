@@ -87,7 +87,7 @@ function WizardBody({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col-reverse gap-4 rounded-xl border-2 border-line-card bg-surface p-5 shadow-xs sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col-reverse gap-4 rounded-xl border-2 border-line-card bg-surface p-5 shadow-xs @min-[40rem]:flex-row @min-[40rem]:items-start @min-[40rem]:justify-between">
         <StepIndicator
           current={application.current_step}
           disabled={saver.isPending}

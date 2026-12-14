@@ -197,7 +197,7 @@ export function ReviewStep({ application, onEdit, renderRuleResults }: ReviewSte
               {t("review.edit")}
             </Button>
           </div>
-          <dl className="grid gap-2 text-sm sm:grid-cols-2">
+          <dl className="grid gap-2 text-sm @min-[40rem]:grid-cols-2">
             {section.rows.map((row) => (
               <div key={row.label}>
                 <dt className="text-fg-muted">{row.label}</dt>

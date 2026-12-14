@@ -147,7 +147,7 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
           ))}
         </NativeSelect>
       </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">{moneyFields.map(numberInput)}</div>
+      <div className="grid gap-4 @min-[40rem]:grid-cols-2">{moneyFields.map(numberInput)}</div>
       <p className="text-sm">
         {t("share")}:{" "}
         <span className="font-semibold">{share === null ? "—" : `${percent.format(share)}%`}</span>
@@ -169,7 +169,7 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
           ))}
         </ul>
       ) : null}
-      <div className="grid gap-4 sm:grid-cols-2">{indicatorFields.map(numberInput)}</div>
+      <div className="grid gap-4 @min-[40rem]:grid-cols-2">{indicatorFields.map(numberInput)}</div>
       <FormField
         id="exit_strategy"
         label={t("fields.exit_strategy")}

@@ -69,7 +69,7 @@ export function A11yMenu() {
           className="relative px-2"
         >
           <Glasses aria-hidden="true" className="size-5" />
-          <span className="sr-only 2xl:not-sr-only">{t("enable")}</span>
+          <span className="sr-only @min-[96rem]:not-sr-only">{t("enable")}</span>
           {active ? (
             <span
               aria-hidden="true"
@@ -88,8 +88,16 @@ export function A11yMenu() {
               sideOffset={8}
               collisionPadding={16}
               aria-labelledby="a11y-menu-title"
+              onOpenAutoFocus={(event) => {
+                event.preventDefault();
+                const panel = event.currentTarget;
+                if (panel instanceof HTMLElement) {
+                  panel.focus({ preventScroll: true });
+                }
+              }}
             >
               <motion.div
+                tabIndex={-1}
                 className="z-[1300] flex max-h-[min(80vh,44rem)] w-[min(30rem,calc(100vw-2rem))] origin-(--radix-popover-content-transform-origin) flex-col gap-5 overflow-y-auto rounded-2xl border-2 border-line-card bg-surface p-5 shadow-lg outline-none"
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -125,7 +133,7 @@ export function A11yMenu() {
                         <label
                           key={option}
                           className={cn(
-                            "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 px-3 text-sm font-medium transition-colors duration-(--duration-fast) has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-line-brand",
+                            "relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 px-3 text-sm font-medium transition-colors duration-(--duration-fast) has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-line-brand",
                             settings[group] === option
                               ? "border-line-brand bg-brand-soft text-fg-brand"
                               : "border-line-field text-fg hover:border-line-brand-soft",
