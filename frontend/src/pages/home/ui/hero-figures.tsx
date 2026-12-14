@@ -61,7 +61,7 @@ export function HeroFigures() {
                 className="size-4 shrink-0 text-fg-highlight transition-transform duration-(--duration-base) ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
               />
             </span>
-            <span className="font-serif text-4xl font-semibold text-fg-on-inverse tabular-nums @min-[64rem]:text-5xl">
+            <span className="font-serif text-3xl font-semibold text-fg-on-inverse tabular-nums @min-[30rem]:text-4xl @min-[64rem]:text-5xl">
               {figure.value ?? "–"}
             </span>
           </Link>

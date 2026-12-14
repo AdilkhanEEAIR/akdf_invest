@@ -171,7 +171,9 @@
         "results": "Results"
       },
       "skip": "Skip to content",
-      "home": "Azerbaijan-Kyrgyz Development Fund, home"
+      "home": "Azerbaijan-Kyrgyz Development Fund, home",
+      "theme": "Theme",
+      "language": "Language"
     },
     "cabinet-layout": {
       "navigation": "Cabinet sections",

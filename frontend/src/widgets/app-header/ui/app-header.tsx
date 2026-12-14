@@ -46,8 +46,10 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
         <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 @min-[64rem]:ml-0">
           {notifications}
           <A11yMenu />
-          <ThemeSwitch />
-          <LocaleSwitch />
+          <div className="hidden items-center gap-2 @min-[40rem]:flex">
+            <ThemeSwitch />
+            <LocaleSwitch />
+          </div>
           <UserMenu />
           <MobileNav />
         </div>

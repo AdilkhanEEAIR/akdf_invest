@@ -5,6 +5,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
+import { useCurrentSession } from "@/entities/session";
+import { LocaleSwitch } from "@/features/locale-switch";
+import { LogoutButton } from "@/features/logout";
+import { ThemeSwitch } from "@/features/theme-switch";
 import { Link } from "@/shared/i18n";
 import { duration, ease, exitDuration } from "@/shared/lib";
 import { Button } from "@/shared/ui";
@@ -13,6 +17,7 @@ import { navLinks } from "./nav-links";
 export function MobileNav() {
   const t = useTranslations("widgets.app-header");
   const [open, setOpen] = useState(false);
+  const { data: session } = useCurrentSession();
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -78,6 +83,17 @@ export function MobileNav() {
                     {t("checkProject")}
                   </Link>
                 </Button>
+                <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4 @min-[40rem]:hidden">
+                  <div className="flex items-center justify-between gap-3 text-sm text-fg-muted">
+                    {t("theme")}
+                    <ThemeSwitch />
+                  </div>
+                  <div className="flex items-center justify-between gap-3 text-sm text-fg-muted">
+                    {t("language")}
+                    <LocaleSwitch />
+                  </div>
+                  {session ? <LogoutButton /> : null}
+                </div>
               </motion.nav>
             </Dialog.Content>
           </Dialog.Portal>
