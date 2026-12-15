@@ -18,11 +18,8 @@ export { Label } from "./label";
 export {
   AnalysisPendingArt,
   EmptyListArt,
-  ForbiddenArt,
-  LoadFailedArt,
   NoDocumentsArt,
   NoNotificationsArt,
-  NotFoundArt,
   NothingFoundArt,
   ParticleBridge,
   ApplicationStepArt,

@@ -53,6 +53,7 @@
   --color-fg-warning: var(--text-warning);
   --color-fg-success: var(--text-success);
   --color-fg-danger: var(--text-danger);
+  --color-fg-error-code: var(--text-error-code);
   --color-fg-info: var(--text-info);
 
   --color-line: var(--border-default);
@@ -112,6 +113,7 @@
   --text-warning: #5c420f;
   --text-success: #236a4b;
   --text-danger: #a2360a;
+  --text-error-code: #d92d20;
   --text-info: #4a6587;
 
   --border-default: #e1ddd9;
@@ -192,6 +194,7 @@ html[data-theme="dark"] {
   --text-warning: #f2cf83;
   --text-success: #86d6ab;
   --text-danger: #f7a684;
+  --text-error-code: #f97066;
   --text-info: #a6bedd;
 
   --border-default: #3d3133;
@@ -244,6 +247,7 @@ html[data-theme="dark"] {
     --text-warning: #f2cf83;
     --text-success: #86d6ab;
     --text-danger: #f7a684;
+    --text-error-code: #f97066;
     --text-info: #a6bedd;
 
     --border-default: #3d3133;
@@ -313,6 +317,49 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
 
 .ui-select {
   appearance: none;
+}
+
+.not-found-float {
+  animation: not-found-float 4s var(--motion-ease-in-out) infinite alternate;
+}
+
+.not-found-spin {
+  animation: not-found-spin 14s linear infinite;
+}
+
+.not-found-boost {
+  animation: not-found-spin 3s linear infinite paused;
+}
+
+.not-found-zero:hover .not-found-boost {
+  animation-play-state: running;
+}
+
+@keyframes not-found-float {
+  from {
+    translate: 0 -0.04em;
+  }
+  to {
+    translate: 0 0.04em;
+  }
+}
+
+@keyframes not-found-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-float,
+  .not-found-spin,
+  .not-found-boost {
+    animation: none;
+  }
+}
+
+html[data-a11y-motion="off"] :is(.not-found-float, .not-found-spin, .not-found-boost) {
+  animation: none;
 }
 
 .portfolio-map .leaflet-tooltip.map-tip {
@@ -577,6 +624,7 @@ html[data-a11y-scheme] {
   --text-warning: var(--a11y-fg);
   --text-success: var(--a11y-fg);
   --text-danger: var(--a11y-fg);
+  --text-error-code: var(--a11y-fg);
   --text-info: var(--a11y-fg);
   --border-default: var(--a11y-fg);
   --border-field: var(--a11y-fg);

@@ -58,6 +58,7 @@ describe("ErrorState", () => {
       "Нет связи с сервером. Проверьте подключение",
     );
     expect(screen.getByText("Идентификатор запроса: 0f6c1c5e")).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("Код ошибки 503");
     expect(screen.queryByRole("button")).toBeNull();
   });
 
@@ -77,6 +78,7 @@ describe("ErrorState", () => {
     renderInRussian(<ErrorState error={new Error("render failed")} />);
 
     expect(screen.getByText("Что-то пошло не так")).toBeTruthy();
+    expect(screen.getByText("!")).toBeTruthy();
     expect(screen.queryByText("render failed")).toBeNull();
   });
 
@@ -95,6 +97,7 @@ describe("ForbiddenState", () => {
     renderInRussian(<ForbiddenState action={<button type="button">В кабинет</button>} />);
 
     expect(screen.getByRole("heading", { name: "Нет доступа" })).toBeTruthy();
+    expect(screen.getByText("403")).toBeTruthy();
     expect(screen.getByRole("button", { name: "В кабинет" })).toBeTruthy();
   });
 });

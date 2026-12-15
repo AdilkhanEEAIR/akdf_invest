@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib";
-import { ForbiddenArt } from "./illustration";
 
 interface ForbiddenStateProps {
   action?: ReactNode;
@@ -18,7 +17,12 @@ export function ForbiddenState({ action, className }: ForbiddenStateProps) {
         className,
       )}
     >
-      <ForbiddenArt className="w-48" />
+      <p
+        aria-hidden="true"
+        className="mb-2 font-serif text-8xl leading-none font-semibold text-fg-error-code tabular-nums"
+      >
+        403
+      </p>
       <h1 className="text-2xl font-semibold tracking-tight text-fg">{t("forbiddenTitle")}</h1>
       <p className="max-w-md text-sm text-fg-muted">{t("forbiddenDescription")}</p>
       {action ? <div className="mt-2">{action}</div> : null}
