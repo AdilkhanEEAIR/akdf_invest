@@ -311,6 +311,10 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   }
 }
 
+.ui-select {
+  appearance: none;
+}
+
 .portfolio-map .leaflet-tooltip.map-tip {
   display: flex;
   flex-direction: column;
