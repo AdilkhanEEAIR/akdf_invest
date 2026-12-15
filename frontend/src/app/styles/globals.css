@@ -319,6 +319,45 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   appearance: none;
 }
 
+.assistant-dot {
+  animation: assistant-dot 1.1s ease-in-out infinite;
+}
+
+.assistant-message {
+  animation: assistant-message var(--duration-base) var(--motion-ease-out) both;
+}
+
+@keyframes assistant-message {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes assistant-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-dot,
+  .assistant-message {
+    animation: none;
+  }
+}
+
+html[data-a11y-motion="off"] :is(.assistant-dot, .assistant-message) {
+  animation: none;
+}
+
 .not-found-float {
   animation: not-found-float 4s var(--motion-ease-in-out) infinite alternate;
 }

@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AssistantWidget } from "./assistant-widget";
@@ -8,7 +8,7 @@ import { AssistantWidget } from "./assistant-widget";
 const fetchMock = vi.fn<typeof fetch>();
 const bodies: unknown[] = [];
 let failing = false;
-
+let gate: Promise<void> = Promise.resolve();
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePathname: () => "/ru",
@@ -18,17 +18,17 @@ vi.mock("next/navigation", async (importOriginal) => ({
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((_input, init) => {
-    bodies.push(typeof init?.body === "string" ? JSON.parse(init.body) : null);
-    if (failing) {
-      return Promise.resolve(
-        Response.json(
-          { error: { code: "ai.unavailable", message: "Помощник недоступен", request_id: "r" } },
-          { status: 503 },
-        ),
-      );
+    if (typeof init?.body === "string") {
+      bodies.push(JSON.parse(init.body));
     }
-    return Promise.resolve(
-      Response.json({ answer: "Не более 7 лет.", citations: ["term"], in_scope: true }),
+    const down = failing;
+    return gate.then(() =>
+      down
+        ? Response.json(
+            { error: { code: "ai.unavailable", message: "Помощник недоступен", request_id: "r" } },
+            { status: 503 },
+          )
+        : Response.json({ answer: "Не более 7 лет.", citations: ["term"], in_scope: true }),
     );
   });
 });
@@ -37,11 +37,12 @@ afterEach(() => {
   fetchMock.mockReset();
   bodies.length = 0;
   failing = false;
+  gate = Promise.resolve();
   vi.unstubAllGlobals();
 });
 
 function renderWidget() {
-  render(
+  return render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}
@@ -54,7 +55,7 @@ function renderWidget() {
 
 function ask(text: string) {
   fireEvent.change(screen.getByLabelText("Вопрос помощнику"), { target: { value: text } });
-  fireEvent.click(screen.getByRole("button", { name: /Отправить|Повторить/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Отправить" }));
 }
 
 describe("AssistantWidget", () => {
@@ -78,6 +79,57 @@ describe("AssistantWidget", () => {
     });
   });
 
+  it("sends on Enter, keeps Shift+Enter for a new line and hides the launcher", async () => {
+    renderWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "Задать вопрос" })).toBeNull();
+    });
+    const field = screen.getByLabelText("Вопрос помощнику");
+    fireEvent.change(field, { target: { value: "Какой срок инвестиции?" } });
+    fireEvent.keyDown(field, { key: "Enter", shiftKey: true });
+    expect(bodies).toHaveLength(0);
+    fireEvent.keyDown(field, { key: "Enter" });
+
+    expect(await screen.findByText("Не более 7 лет.")).toBeTruthy();
+    expect(bodies[bodies.length - 1]).toEqual({ message: "Какой срок инвестиции?", history: [] });
+  });
+
+  it("shows the question in the feed and clears the field before the answer", async () => {
+    let open: () => void = () => undefined;
+    gate = new Promise<void>((resolve) => {
+      open = () => {
+        resolve();
+      };
+    });
+    renderWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    const field = screen.getByLabelText<HTMLTextAreaElement>("Вопрос помощнику");
+    fireEvent.change(field, { target: { value: "Как дела?" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+
+    expect(screen.getByText("Как дела?")).toBeTruthy();
+    expect(field.value).toBe("");
+    expect(screen.getByRole("status")).toBeTruthy();
+    open();
+    expect(await screen.findByText("Не более 7 лет.")).toBeTruthy();
+  });
+
+  it("asks a suggested question in one click", async () => {
+    renderWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    fireEvent.click(screen.getByRole("button", { name: "Какие отрасли в приоритете?" }));
+
+    expect(await screen.findByText("Не более 7 лет.")).toBeTruthy();
+    expect(bodies[bodies.length - 1]).toEqual({
+      message: "Какие отрасли в приоритете?",
+      history: [],
+    });
+  });
+
   it("points to the conditions page when the assistant is down", async () => {
     failing = true;
     renderWidget();
@@ -87,6 +139,11 @@ describe("AssistantWidget", () => {
 
     expect(await screen.findByText("Помощник временно недоступен.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Открыть условия фонда" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Повторить" })).toBeTruthy();
+    expect(screen.getByText("Какой срок решения?")).toBeTruthy();
+    failing = false;
+    fireEvent.click(screen.getByRole("button", { name: "Повторить" }));
+
+    expect(await screen.findByText("Не более 7 лет.")).toBeTruthy();
+    expect(bodies[bodies.length - 1]).toEqual({ message: "Какой срок решения?", history: [] });
   });
 });

@@ -579,10 +579,11 @@
       "tooltipProjects": "{count, plural, one {# project} other {# projects}}"
     },
     "assistant-widget": {
-      "title": "Fund conditions assistant",
+      "title": "Fund assistant",
       "open": "Ask a question",
       "close": "Close",
-      "disclaimer": "Answers from the fund's conditions. The history stays only in this tab."
+      "subtitle": "Answers from the fund's conditions",
+      "typing": "Typing…"
     },
     "auth-shell": {
       "eyebrow": "Fund workspace",
@@ -1101,19 +1102,26 @@
       }
     },
     "assistant-chat": {
-      "intro": "Ask about the fund's conditions: share, term, sectors, documents.",
+      "intro": "Hello! I answer questions about the fund's conditions: share, terms, sectors, documents.",
       "roles": {
         "user": "You",
         "assistant": "Assistant"
       },
       "citations": "Conditions: {items}",
-      "thinking": "The assistant is answering…",
+      "thinking": "Thinking…",
       "unavailable": "The assistant is temporarily unavailable.",
       "conditionsLink": "Open the fund conditions",
       "question": "Question to the assistant",
       "placeholder": "For example: what is the maximum investment term?",
       "send": "Send",
-      "retry": "Retry"
+      "retry": "Retry",
+      "privacy": "The history is kept only in this tab.",
+      "hint": "Enter to send, Shift+Enter for a new line",
+      "suggestions": {
+        "share": "What share of a project can the fund take?",
+        "decision": "How long does a decision take?",
+        "sectors": "Which sectors are a priority?"
+      }
     },
     "theme-switch": {
       "label": "Theme: {current}",
