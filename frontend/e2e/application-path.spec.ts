@@ -1,0 +1,173 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import { E2E } from "./environment";
+import { textPdf } from "./pdf";
+
+const run = Date.now().toString().slice(-8);
+const applicant = {
+  email: `applicant.${run}@example.test`,
+  password: "e2e-applicant-password",
+  inn: `990000${run}`,
+};
+const projectTitle = `Сушильный цех ${run}`;
+
+async function open(browser: Browser): Promise<Page> {
+  const context = await browser.newContext({ baseURL: E2E.frontendUrl, locale: "ru-RU" });
+  return context.newPage();
+}
+
+async function signIn(page: Page, email: string, password: string) {
+  await page.goto("/ru/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Пароль", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Войти", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/login/);
+}
+
+async function next(page: Page, name = "Сохранить и продолжить") {
+  await page.getByRole("button", { name }).click();
+}
+
+test("an application goes from registration to the board decision", async ({ browser }) => {
+  const company = await open(browser);
+
+  await test.step("the applicant registers a company", async () => {
+    await company.goto("/ru/register");
+    await company.getByLabel("ФИО").fill("Тестовый Заявитель");
+    await company.getByLabel("Email", { exact: true }).fill(applicant.email);
+    await company.getByLabel("Пароль, не короче 10 символов").fill(applicant.password);
+    await company.getByLabel("Организационно-правовая форма").selectOption("llc");
+    await company.getByLabel("Регион регистрации").selectOption({ index: 1 });
+    await company.getByLabel("Полное наименование").fill("ОсОО «Тест Агро»");
+    await company.getByLabel("ИНН").fill(applicant.inn);
+    await company.getByLabel("Дата регистрации").fill("2019-03-14");
+    await company.getByLabel("Юридический адрес").fill("Бишкек, ул. Тестовая, 1");
+    await company.getByLabel("Руководитель").fill("Тестовый Заявитель");
+    await company.getByLabel("Телефон").fill("+996555000111");
+    await company.getByLabel("Email компании").fill("office@example.test");
+    await company.getByLabel("Число сотрудников").fill("25");
+    await company.getByRole("button", { name: "Зарегистрироваться" }).click();
+    await expect(company).toHaveURL(/\/ru\/applicant$/);
+  });
+
+  let applicationPath = "";
+
+  await test.step("the applicant fills the wizard and submits", async () => {
+    await company.getByRole("button", { name: "Новая заявка" }).first().click();
+    await expect(company).toHaveURL(/\/applicant\/applications\/[\w-]+\/edit/);
+    await next(company);
+
+    await company.getByLabel("Название проекта").fill(projectTitle);
+    await company.getByLabel("Отрасль").selectOption({ label: "Агропромышленный комплекс" });
+    await company.getByLabel("Регион реализации").selectOption({ index: 1 });
+    await company
+      .getByLabel("Описание проекта")
+      .fill(
+        "Цех сушки фруктов и овощей мощностью две тонны в сутки. Сырьё покупаем у фермеров " +
+          "Чуйской долины по долгосрочным договорам, продукцию продаём сетям в Бишкеке и " +
+          "отправляем на экспорт в Казахстан. Оборудование уже выбрано, участок в аренде.",
+      );
+    await company
+      .getByLabel("Цели и ожидаемый результат")
+      .fill("Тридцать рабочих мест, выручка девятьсот тысяч долларов на третий год работы.");
+    await company.getByLabel("Новые рабочие места").fill("30");
+    const start = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    await company.getByLabel("Плановая дата начала").fill(start);
+    await company.getByLabel("Срок реализации, месяцев").fill("12");
+    for (const group of await company.getByRole("radiogroup").all()) {
+      await group.getByLabel("Нет").check();
+    }
+    await next(company);
+
+    await company.getByLabel("Форма финансирования").selectOption("equity");
+    await company.getByLabel("Общая стоимость проекта, USD").fill("1000000");
+    await company.getByLabel("Запрашиваемая сумма, USD").fill("400000");
+    await company.getByLabel("Собственный вклад, USD").fill("500000");
+    await company.getByLabel("Другие источники, USD").fill("100000");
+    await company.getByLabel("Срок инвестиции, месяцев").fill("60");
+    await company.getByLabel("Выручка за последний год, USD").fill("300000");
+    await company.getByLabel("Плановая годовая выручка, USD").fill("900000");
+    await company.getByLabel("Плановая годовая чистая прибыль, USD").fill("150000");
+    await company.getByLabel("Срок окупаемости, месяцев").fill("48");
+    await company.getByLabel("Способ выхода фонда").selectOption("founders_buyback");
+    await next(company);
+
+    for (const [kind, file] of [
+      ["Бизнес-план", "plan.pdf"],
+      ["Финансовая модель", "model.pdf"],
+    ] as const) {
+      await company.getByLabel(`Выбрать файл: ${kind}`).setInputFiles({
+        name: file,
+        mimeType: "application/pdf",
+        buffer: textPdf([`Drying plant ${run}. Total cost 1000000 USD, requested 400000 USD.`]),
+      });
+      await expect(company.getByText(file)).toBeVisible();
+    }
+    await next(company, "Продолжить");
+
+    await company.getByLabel(/Подтверждаю достоверность данных/).check();
+    await company.getByRole("button", { name: "Отправить заявку" }).click();
+    await expect(company.getByText(/Заявка APP-\d+ подана/)).toBeVisible();
+    await company.getByRole("link", { name: "Открыть карточку" }).click();
+    await expect(company).toHaveURL(/\/applicant\/applications\/[\w-]+$/);
+    applicationPath = new URL(company.url()).pathname.replace("/ru/applicant", "");
+  });
+
+  const analyst = await open(browser);
+
+  await test.step("the analyst takes the application and asks a question", async () => {
+    await signIn(analyst, E2E.analystEmail, E2E.staffPassword);
+    await analyst.goto(`/ru/analyst${applicationPath}`);
+    await expect(analyst.getByRole("heading", { name: projectTitle })).toBeVisible();
+    await expect(analyst.getByText("На рассмотрении").first()).toBeVisible({ timeout: 60_000 });
+    await analyst.getByRole("button", { name: "Взять в работу" }).click();
+    await analyst.getByRole("button", { name: "Запросить уточнение" }).click();
+    await analyst.getByLabel("Что нужно уточнить").fill("Пришлите договоры с фермерами.");
+    await analyst.getByRole("button", { name: "Отправить запрос" }).click();
+    await expect(analyst.getByText("Запрошены уточнения").first()).toBeVisible();
+  });
+
+  await test.step("the applicant answers", async () => {
+    await company.reload();
+    await expect(company.getByText("Пришлите договоры с фермерами.").first()).toBeVisible();
+    await company
+      .getByLabel("Ваш ответ")
+      .fill("Договоры с тремя хозяйствами подписаны на пять лет.");
+    await company.getByRole("button", { name: "Отправить ответ" }).click();
+    await expect(company.getByText("На рассмотрении").first()).toBeVisible();
+  });
+
+  await test.step("the analyst writes a conclusion and sends it to the committee", async () => {
+    await analyst.reload();
+    await expect(analyst.getByText("На рассмотрении").first()).toBeVisible();
+    await analyst.getByLabel("Рекомендация").selectOption("approve");
+    await analyst
+      .getByLabel("Вывод")
+      .fill("Проект соответствует правилам фонда, спрос подтверждён договорами с сетями.");
+    await analyst.getByLabel("Сильные стороны").fill("Сырьё по договорам, понятный сбыт.");
+    await analyst.getByLabel("Риски").fill("Сезонность сырья.");
+    await analyst.getByRole("button", { name: "Сохранить заключение" }).click();
+    await expect(analyst.getByText("Заключение сохранено").first()).toBeVisible();
+    await analyst.getByRole("button", { name: "Передать на комитет" }).click();
+    await expect(analyst.getByText("На комитете").first()).toBeVisible();
+  });
+
+  await test.step("a board member approves the application", async () => {
+    const board = await open(browser);
+    await signIn(board, E2E.boardEmail, E2E.staffPassword);
+    await board.goto(`/ru/board${applicationPath}`);
+    await expect(board.getByRole("heading", { name: projectTitle })).toBeVisible();
+    await board.getByLabel("Одобрить").check();
+    await board.getByLabel("Одобренная сумма, USD").fill("400000");
+    await board
+      .getByLabel("Обоснование")
+      .fill("Проект отвечает приоритетам фонда, доля в пределах профиля.");
+    await board.getByRole("button", { name: "Принять решение" }).click();
+    await board.getByRole("button", { name: "Подтвердить" }).click();
+    await expect(board.getByText("Одобрена").first()).toBeVisible();
+  });
+
+  await test.step("the applicant sees the decision", async () => {
+    await company.reload();
+    await expect(company.getByText("Одобрена").first()).toBeVisible();
+  });
+});

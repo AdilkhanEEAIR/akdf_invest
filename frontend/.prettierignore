@@ -1,5 +1,8 @@
 pnpm-lock.yaml
 .next/
+.next-e2e/
+test-results/
+playwright-report/
 out/
 coverage/
 next-env.d.ts

@@ -8,7 +8,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     include: ["**/*.test.{ts,tsx}"],
-    exclude: [...configDefaults.exclude, ".next/**", "e2e/**"],
+    exclude: [...configDefaults.exclude, ".next/**", ".next-e2e/**", "e2e/**"],
     server: {
       deps: {
         inline: ["next-intl"],
