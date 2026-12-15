@@ -7,10 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.core.db import Database
 from app.modules.ai.adapters.stub import StubAdapter, input_hash
-from app.modules.ai.models import LLMCall
+from app.modules.ai.models import LLMCall, LLMProviderState
 from app.modules.ai.public import ChainLink, Gateway, LLMRequest, LLMTask, ModelConfig
 from app.modules.ai.types import (
     AllProvidersFailedError,
+    OutputTruncatedError,
     ProviderResponse,
     ProviderTimeoutError,
     RateLimitedError,
@@ -118,6 +119,24 @@ def test_three_invalid_answers_move_on_to_the_next_provider(
         ("alpha", "invalid_output", 3, 1),
         ("beta", "success", 1, 2),
     ]
+
+
+def test_a_cut_answer_moves_on_at_once_without_a_pause(
+    journal: Database, db_session: Session
+) -> None:
+    cut = ScriptedAdapter("alpha", [OutputTruncatedError("output cut by the token limit")])
+    backup = ScriptedAdapter("beta", [reply('{"answer": "Equity", "score": 3}')])
+
+    result = Gateway(
+        {LLMTask.ASSISTANT: [link(cut), link(backup)]}, journal.session_factory
+    ).complete(REQUEST, Answer)
+
+    assert result.provider == "beta"
+    assert calls(db_session) == [("alpha", "invalid_output", 1, 1), ("beta", "success", 1, 2)]
+    state = db_session.scalars(
+        select(LLMProviderState).where(LLMProviderState.model == "alpha-model")
+    ).one()
+    assert (state.cooldown_until, state.consecutive_failures) == (None, 0)
 
 
 def test_provider_errors_fall_through_and_all_failures_raise(

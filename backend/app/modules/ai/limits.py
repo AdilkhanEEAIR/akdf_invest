@@ -9,6 +9,7 @@ from app.modules.ai.models import LLMProviderState, LLMUsageWindow, WindowKind
 from app.modules.ai.types import (
     LLMRequest,
     ModelConfig,
+    OutputTruncatedError,
     ProviderError,
     ProviderRejectedError,
     ProviderResponse,
@@ -32,6 +33,8 @@ def backoff_seconds(failures: int) -> float:
 
 
 def pause_for(error: ProviderError, failures: int) -> float | None:
+    if isinstance(error, OutputTruncatedError):
+        return None
     if isinstance(error, RateLimitedError):
         return error.retry_after if error.retry_after is not None else backoff_seconds(failures)
     if isinstance(error, ProviderRejectedError):

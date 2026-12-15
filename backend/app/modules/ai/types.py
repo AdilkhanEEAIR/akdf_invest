@@ -1,8 +1,11 @@
 from enum import StrEnum
-from typing import Protocol
+from typing import Literal, Protocol
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
+
+StructuredOutput = Literal["json_schema", "json_object"]
+ReasoningEffort = Literal["none", "low", "medium", "high"]
 
 
 class LLMTask(StrEnum):
@@ -46,6 +49,9 @@ class ModelConfig(BaseModel):
     tokens_per_minute: int | None = None
     tokens_per_day: int | None = None
     usage_group: str | None = None
+    structured_output: StructuredOutput | None = None
+    reasoning_effort: ReasoningEffort | None = None
+    timeout_seconds: float | None = None
 
 
 class ProviderResponse(BaseModel):
@@ -92,6 +98,10 @@ class ProviderUnavailableError(ProviderError):
 
 class ProviderRejectedError(ProviderError):
     outcome = "provider_error"
+
+
+class OutputTruncatedError(ProviderError):
+    outcome = "invalid_output"
 
 
 class AllProvidersFailedError(Exception):

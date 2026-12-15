@@ -34,6 +34,8 @@ model = "gemini-4-hydrogen"
 context_window = 1048576
 requests_per_minute = 5
 requests_per_day = 50
+reasoning_effort = "low"
+timeout_seconds = 90
 
 [[models]]
 provider = "gemini"
@@ -41,6 +43,8 @@ model = "gemini-3.8-flash"
 context_window = 1048576
 requests_per_minute = 5
 requests_per_day = 100
+reasoning_effort = "low"
+timeout_seconds = 90
 
 [[models]]
 provider = "gemini"
@@ -48,6 +52,7 @@ model = "gemini-3.5-flash-lite"
 context_window = 1048576
 requests_per_minute = 15
 requests_per_day = 500
+reasoning_effort = "low"
 
 [[models]]
 provider = "groq"
@@ -57,6 +62,8 @@ requests_per_minute = 30
 requests_per_day = 1000
 tokens_per_minute = 8000
 tokens_per_day = 200000
+structured_output = "json_schema"
+reasoning_effort = "low"
 
 [[models]]
 provider = "groq"
@@ -66,6 +73,8 @@ requests_per_minute = 30
 requests_per_day = 1000
 tokens_per_minute = 8000
 tokens_per_day = 200000
+structured_output = "json_schema"
+reasoning_effort = "low"
 
 [[models]]
 provider = "groq"
@@ -83,6 +92,7 @@ context_window = 1048576
 requests_per_minute = 20
 requests_per_day = 50
 usage_group = "openrouter-free"
+reasoning_effort = "low"
 
 [[models]]
 provider = "openrouter"
@@ -115,16 +125,18 @@ context_window = 256000
 
 [routing]
 extraction = [
+    "groq/openai/gpt-oss-120b",
+    "gemini/gemini-3.5-flash-lite",
     "gemini/gemini-4-hydrogen",
     "gemini/gemini-3.8-flash",
     "openrouter/meta/muse-ember-1.1:free",
-    "openrouter/nvidia/nemotron-3.5-super-vl:free",
 ]
 summary = [
+    "groq/openai/gpt-oss-120b",
+    "gemini/gemini-3.5-flash-lite",
     "gemini/gemini-4-hydrogen",
     "gemini/gemini-3.8-flash",
     "openrouter/meta/muse-ember-1.1:free",
-    "openrouter/nvidia/nemotron-3.5-super-vl:free",
 ]
 classification = [
     "groq/openai/gpt-oss-20b",

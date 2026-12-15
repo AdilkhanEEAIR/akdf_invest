@@ -16,6 +16,7 @@ from app.modules.ai.types import (
     LLMRequest,
     LLMTask,
     ModelConfig,
+    OutputTruncatedError,
     ProviderRejectedError,
     ProviderTimeoutError,
     ProviderUnavailableError,
@@ -117,11 +118,90 @@ def test_timeouts_and_broken_bodies_are_reported() -> None:
         adapter_with(broken).complete(MODEL, REQUEST, SCHEMA)
 
 
+def answer(message: dict[str, object], finish: str = "stop") -> httpx2.MockTransport:
+    return httpx2.MockTransport(
+        lambda _request: httpx2.Response(
+            200, json={"choices": [{"message": message, "finish_reason": finish}]}
+        )
+    )
+
+
+def test_model_settings_choose_the_schema_mode_reasoning_and_timeout() -> None:
+    seen: list[httpx2.Request] = []
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        seen.append(request)
+        return httpx2.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    tuned = MODEL.model_copy(
+        update={
+            "structured_output": "json_schema",
+            "reasoning_effort": "low",
+            "timeout_seconds": 90,
+        }
+    )
+    adapter = adapter_with(httpx2.MockTransport(handle), "json_object")
+    adapter.complete(tuned, REQUEST, SCHEMA)
+    adapter.complete(MODEL, REQUEST, SCHEMA)
+
+    tuned_body, plain_body = (json.loads(request.content) for request in seen)
+    assert tuned_body["response_format"]["type"] == "json_schema"
+    assert tuned_body["reasoning_effort"] == "low"
+    assert seen[0].extensions["timeout"]["read"] == 90
+    assert plain_body["response_format"] == {"type": "json_object"}
+    assert "reasoning_effort" not in plain_body
+
+
+def test_openrouter_sends_reasoning_as_an_object() -> None:
+    seen: list[httpx2.Request] = []
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        seen.append(request)
+        return httpx2.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    adapter = OpenRouterAdapter(
+        "https://example.test/api/v1",
+        "key",
+        client=httpx2.Client(transport=httpx2.MockTransport(handle)),
+    )
+    adapter.complete(MODEL.model_copy(update={"reasoning_effort": "low"}), REQUEST, SCHEMA)
+
+    body = json.loads(seen[0].content)
+    assert body["reasoning"] == {"effort": "low"}
+    assert "reasoning_effort" not in body
+
+
+def test_answers_in_parts_or_fences_are_unwrapped() -> None:
+    parts = answer({"content": [{"type": "text", "text": '{"sector": '}, {"text": '"energy"}'}]})
+    fenced = answer({"content": '```json\n{"sector": "energy"}\n```'})
+
+    assert adapter_with(parts).complete(MODEL, REQUEST, SCHEMA).text == '{"sector": "energy"}'
+    assert adapter_with(fenced).complete(MODEL, REQUEST, SCHEMA).text == '{"sector": "energy"}'
+
+
+def test_cut_and_empty_answers_are_told_apart() -> None:
+    cut = answer({"content": None, "reasoning": "thinking"}, "length")
+    cut_json = answer({"content": '{"sector": "ene'}, "length")
+    empty = answer({"role": "assistant"})
+
+    with pytest.raises(OutputTruncatedError):
+        adapter_with(cut).complete(MODEL, REQUEST, SCHEMA)
+    with pytest.raises(OutputTruncatedError):
+        adapter_with(cut_json).complete(MODEL, REQUEST, SCHEMA)
+    with pytest.raises(ProviderUnavailableError):
+        adapter_with(empty).complete(MODEL, REQUEST, SCHEMA)
+
+
 def test_the_config_file_is_consistent() -> None:
     config = load_llm_config(CONFIG_PATH)
 
     assert set(config.routing) == set(LLMTask)
-    assert config.routing[LLMTask.EXTRACTION][0] == "gemini/gemini-4-hydrogen"
+    assert config.routing[LLMTask.EXTRACTION][0] == "groq/openai/gpt-oss-120b"
+    assert config.routing[LLMTask.SUMMARY] == config.routing[LLMTask.EXTRACTION]
+    assert "openrouter/nvidia/nemotron-3.5-super-vl:free" not in config.routing[LLMTask.SUMMARY]
+    fast = config.model("groq/openai/gpt-oss-120b")
+    assert (fast.structured_output, fast.reasoning_effort) == ("json_schema", "low")
+    assert config.model("gemini/gemini-4-hydrogen").timeout_seconds == 90
     assert not config.providers["mistral"].enabled
     assert not config.providers["cerebras"].enabled
     assert config.model("groq/openai/gpt-oss-20b").tokens_per_minute == 8000
@@ -136,6 +216,7 @@ def test_providers_without_a_key_are_left_out(migrated_database: Database) -> No
 
     assert all(chain == [] for chain in empty.chains.values())
     assert [link.model.model for link in gemini.chains[LLMTask.EXTRACTION]] == [
+        "gemini-3.5-flash-lite",
         "gemini-4-hydrogen",
         "gemini-3.8-flash",
     ]

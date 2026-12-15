@@ -1,10 +1,9 @@
 import tomllib
 from pathlib import Path
-from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from app.modules.ai.types import LLMTask, ModelConfig
+from app.modules.ai.types import LLMTask, ModelConfig, ReasoningEffort, StructuredOutput
 
 
 class ProviderSettings(BaseModel):
@@ -13,7 +12,7 @@ class ProviderSettings(BaseModel):
     base_url: str
     key_env: str
     enabled: bool
-    structured_output: Literal["json_schema", "json_object"] = "json_object"
+    structured_output: StructuredOutput = "json_object"
 
 
 class ModelSettings(BaseModel):
@@ -27,6 +26,9 @@ class ModelSettings(BaseModel):
     tokens_per_minute: int | None = None
     tokens_per_day: int | None = None
     usage_group: str | None = None
+    structured_output: StructuredOutput | None = None
+    reasoning_effort: ReasoningEffort | None = None
+    timeout_seconds: float | None = None
 
     @property
     def reference(self) -> str:

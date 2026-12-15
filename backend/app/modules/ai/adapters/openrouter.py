@@ -6,3 +6,6 @@ class OpenRouterAdapter(OpenAICompatibleAdapter):
 
     def headers(self) -> dict[str, str]:
         return {**super().headers(), "X-Title": "AKDF Invest prototype"}
+
+    def reasoning(self, effort: str) -> dict[str, object]:
+        return {"reasoning": {"effort": effort}}

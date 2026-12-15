@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
 PROMPT_VERSION = "extraction-v1"
-MAX_OUTPUT_TOKENS = 2000
+MAX_OUTPUT_TOKENS = 4000
 
 SYSTEM = "\n".join(
     (
