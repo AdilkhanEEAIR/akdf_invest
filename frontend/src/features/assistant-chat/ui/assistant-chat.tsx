@@ -1,29 +1,48 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { SendHorizontal } from "lucide-react";
+import { FileText, Paperclip, SendHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type SyntheticEvent,
+} from "react";
 import { useFundConditions } from "@/entities/fund-profile";
 import { Link } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
-import { Button, Textarea } from "@/shared/ui";
-import { askAssistant, type ChatTurn } from "../api/assistant-api";
+import { Button, Textarea, useErrorMessage } from "@/shared/ui";
+import {
+  askAssistant,
+  isAllowedFile,
+  MAX_FILE_BYTES,
+  readDocument,
+  type Attachment,
+  type ChatTurn,
+} from "../api/assistant-api";
+import { ContextLine, FileChip } from "./file-chip";
 
 export interface ChatMessage extends ChatTurn {
   citations: string[];
   inScope: boolean;
+  attachment: string | null;
 }
 
 interface AssistantChatProps {
   messages: ChatMessage[];
   onMessages: (messages: ChatMessage[]) => void;
+  document: Attachment | null;
+  onDocument: (document: Attachment | null) => void;
 }
 
 interface Question {
   text: string;
   history: ChatTurn[];
   base: ChatMessage[];
+  document: Attachment | null;
 }
 
 const suggestionKeys = ["share", "decision", "sectors"] as const;
@@ -78,16 +97,21 @@ function AnswerText({ text, muted }: { text: string; muted: boolean }) {
   );
 }
 
-export function AssistantChat({ messages, onMessages }: AssistantChatProps) {
+export function AssistantChat({ messages, onMessages, document, onDocument }: AssistantChatProps) {
   const t = useTranslations("features.assistant-chat");
   const locale = useLocale();
+  const errorMessage = useErrorMessage();
   const conditions = useFundConditions(locale);
   const list = useRef<HTMLOListElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState("");
+  const [ready, setReady] = useState<Attachment | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const ask = useMutation({
     mutationKey: ASSISTANT_MUTATION_KEY,
-    mutationFn: (question: Question) => askAssistant(question.text, question.history, locale),
+    mutationFn: (question: Question) =>
+      askAssistant(question.text, question.history, locale, question.document),
     onSuccess: (answer, question) => {
       onMessages([
         ...question.base,
@@ -96,10 +120,40 @@ export function AssistantChat({ messages, onMessages }: AssistantChatProps) {
           content: answer.answer,
           citations: answer.citations,
           inScope: answer.in_scope,
+          attachment: null,
         },
       ]);
     },
   });
+  const read = useMutation({
+    mutationFn: readDocument,
+    onSuccess: (attachment) => {
+      setReady(attachment);
+    },
+    onError: (error) => {
+      setFileError(errorMessage(error));
+    },
+  });
+
+  const pick = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+    setFileError(null);
+    setReady(null);
+    if (!isAllowedFile(file)) {
+      setFileError(t("file.type"));
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setFileError(t("file.size"));
+      return;
+    }
+    read.mutate(file);
+  };
+
   useEffect(() => {
     field.current?.focus();
   }, []);
@@ -115,20 +169,32 @@ export function AssistantChat({ messages, onMessages }: AssistantChatProps) {
     conditions.data?.conditions.find((condition) => condition.id === id)?.title ?? id;
 
   const send = (value: string) => {
-    const text = value.trim();
-    if (!text || ask.isPending) {
+    const text = value.trim() || (ready ? t("file.defaultQuestion") : "");
+    if (!text || ask.isPending || read.isPending) {
       return;
     }
     const base: ChatMessage[] = [
       ...messages,
-      { role: "user", content: text, citations: [], inScope: true },
+      {
+        role: "user",
+        content: text,
+        citations: [],
+        inScope: true,
+        attachment: ready?.name ?? null,
+      },
     ];
     onMessages(base);
     setDraft("");
+    setFileError(null);
+    if (ready) {
+      onDocument(ready);
+      setReady(null);
+    }
     ask.mutate({
       text,
       history: messages.map(({ role, content }) => ({ role, content })),
       base,
+      document: ready ?? document,
     });
   };
 
@@ -185,6 +251,12 @@ export function AssistantChat({ messages, onMessages }: AssistantChatProps) {
               className="assistant-message max-w-[85%] self-end rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-sm leading-[1.5] break-words whitespace-pre-line text-fg-on-brand"
             >
               <span className="sr-only">{t("roles.user")}: </span>
+              {message.attachment ? (
+                <span className="mb-1 flex items-center gap-1.5 text-xs opacity-85">
+                  <FileText aria-hidden="true" className="size-3.5 shrink-0" />
+                  <span className="truncate">{message.attachment}</span>
+                </span>
+              ) : null}
               {message.content}
             </li>
           ) : (
@@ -248,8 +320,64 @@ export function AssistantChat({ messages, onMessages }: AssistantChatProps) {
           </li>
         ) : null}
       </ol>
-      <form onSubmit={submit} className="border-t border-line px-3 pt-3 pb-2">
+      <form onSubmit={submit} className="flex flex-col gap-2 border-t border-line px-3 pt-3 pb-2">
+        {document && !ready && !read.isPending ? (
+          <ContextLine
+            label={t("file.inContext", { name: document.name })}
+            removeLabel={t("file.removeContext")}
+            onRemove={() => {
+              onDocument(null);
+            }}
+          />
+        ) : null}
+        {read.isPending || ready ? (
+          <FileChip
+            name={ready?.name ?? read.variables?.name ?? ""}
+            detail={
+              ready
+                ? [
+                    t("file.chars", { count: ready.chars }),
+                    ready.truncated ? t("file.truncated") : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                : t("file.reading")
+            }
+            busy={read.isPending}
+            removeLabel={t("file.remove")}
+            onRemove={() => {
+              setReady(null);
+            }}
+          />
+        ) : null}
+        {fileError ? (
+          <p role="alert" className="px-1 text-xs text-fg-danger">
+            {fileError}
+          </p>
+        ) : null}
         <div className="flex items-end gap-2">
+          <input
+            ref={picker}
+            type="file"
+            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            className="hidden"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={pick}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="rounded-xl text-fg-muted"
+            aria-label={t("attach")}
+            disabled={read.isPending}
+            onClick={() => {
+              picker.current?.click();
+            }}
+          >
+            <Paperclip aria-hidden="true" />
+          </Button>
           <Textarea
             ref={field}
             aria-label={t("question")}
@@ -269,12 +397,12 @@ export function AssistantChat({ messages, onMessages }: AssistantChatProps) {
             className="rounded-xl"
             aria-label={t("send")}
             loading={ask.isPending}
-            disabled={draft.trim() === ""}
+            disabled={read.isPending || (draft.trim() === "" && !ready)}
           >
             <SendHorizontal aria-hidden="true" />
           </Button>
         </div>
-        <p className="mt-1.5 px-1 text-[0.6875rem] text-fg-muted">{t("hint")}</p>
+        <p className="px-1 text-[0.6875rem] text-fg-muted">{t("hint")}</p>
       </form>
     </div>
   );

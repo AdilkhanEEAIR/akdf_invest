@@ -5,7 +5,12 @@ import { MessageCircleMore, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { ASSISTANT_MUTATION_KEY, AssistantChat, type ChatMessage } from "@/features/assistant-chat";
+import {
+  ASSISTANT_MUTATION_KEY,
+  AssistantChat,
+  type Attachment,
+  type ChatMessage,
+} from "@/features/assistant-chat";
 import { duration, ease, exitDuration } from "@/shared/lib";
 import { Button } from "@/shared/ui";
 
@@ -13,6 +18,7 @@ export function AssistantWidget() {
   const t = useTranslations("widgets.assistant-widget");
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [document, setDocument] = useState<Attachment | null>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const opened = useRef(false);
   const typing = useIsMutating({ mutationKey: ASSISTANT_MUTATION_KEY }) > 0;
@@ -73,7 +79,12 @@ export function AssistantWidget() {
                 <X aria-hidden="true" className="size-5" />
               </Button>
             </header>
-            <AssistantChat messages={messages} onMessages={setMessages} />
+            <AssistantChat
+              messages={messages}
+              onMessages={setMessages}
+              document={document}
+              onDocument={setDocument}
+            />
           </motion.section>
         ) : (
           <motion.button

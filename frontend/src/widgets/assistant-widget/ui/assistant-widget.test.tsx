@@ -9,6 +9,43 @@ const fetchMock = vi.fn<typeof fetch>();
 const bodies: unknown[] = [];
 let failing = false;
 let gate: Promise<void> = Promise.resolve();
+const uploads: string[] = [];
+
+class FakeUpload {
+  status = 0;
+  statusText = "";
+  responseText = "";
+  withCredentials = false;
+  upload = { onprogress: null };
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  private path = "";
+
+  open(_method: string, path: string) {
+    this.path = path;
+  }
+
+  setRequestHeader() {
+    return undefined;
+  }
+
+  getResponseHeader() {
+    return null;
+  }
+
+  send() {
+    uploads.push(this.path);
+    this.status = 200;
+    this.responseText = JSON.stringify({
+      name: "plan.pdf",
+      text: "Business plan",
+      chars: 120,
+      truncated: false,
+    });
+    this.onload?.();
+  }
+}
+
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePathname: () => "/ru",
@@ -38,6 +75,7 @@ afterEach(() => {
   bodies.length = 0;
   failing = false;
   gate = Promise.resolve();
+  uploads.length = 0;
   vi.unstubAllGlobals();
 });
 
@@ -51,6 +89,14 @@ function renderWidget() {
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
+}
+
+function filePicker(container: HTMLElement): HTMLInputElement {
+  const input = container.querySelector("input[type=file]");
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error("file input is missing");
+  }
+  return input;
 }
 
 function ask(text: string) {
@@ -115,6 +161,40 @@ describe("AssistantWidget", () => {
     expect(screen.getByRole("status")).toBeTruthy();
     open();
     expect(await screen.findByText("Не более 7 лет.")).toBeTruthy();
+  });
+
+  it("reads an attached file and sends its text with the question", async () => {
+    vi.stubGlobal("XMLHttpRequest", FakeUpload);
+    const { container } = renderWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    fireEvent.change(filePicker(container), {
+      target: { files: [new File(["%PDF-1.4"], "plan.pdf", { type: "application/pdf" })] },
+    });
+
+    expect(await screen.findByText("120 знаков")).toBeTruthy();
+    ask("Подходит ли план?");
+    expect(await screen.findByText("Не более 7 лет.")).toBeTruthy();
+    expect(uploads).toEqual(["/api/v1/assistant/document"]);
+    expect(bodies[bodies.length - 1]).toEqual({
+      message: "Подходит ли план?",
+      history: [],
+      document: { name: "plan.pdf", text: "Business plan" },
+    });
+    expect(screen.getByText("В разговоре: plan.pdf")).toBeTruthy();
+  });
+
+  it("keeps a wrong file type in the browser", () => {
+    vi.stubGlobal("XMLHttpRequest", FakeUpload);
+    const { container } = renderWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    fireEvent.change(filePicker(container), {
+      target: { files: [new File(["MZ"], "tool.exe")] },
+    });
+
+    expect(screen.getByRole("alert").textContent).toBe("Подходят только файлы PDF и DOCX");
+    expect(uploads).toEqual([]);
   });
 
   it("asks a suggested question in one click", async () => {

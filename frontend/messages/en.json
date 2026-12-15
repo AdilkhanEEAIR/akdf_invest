@@ -1123,6 +1123,18 @@
         "share": "What share of a project can the fund take?",
         "decision": "How long does a decision take?",
         "sectors": "Which sectors are a priority?"
+      },
+      "attach": "Attach a PDF or DOCX file",
+      "file": {
+        "reading": "Reading the file…",
+        "chars": "{count, number} characters",
+        "truncated": "cut to 8,000 characters",
+        "remove": "Remove the file",
+        "inContext": "In the conversation: {name}",
+        "removeContext": "Remove the file from the conversation",
+        "type": "Only PDF and DOCX files are accepted",
+        "size": "The file is larger than 2 MB: attach a shorter document",
+        "defaultQuestion": "Summarise this file briefly"
       }
     },
     "theme-switch": {
