@@ -171,6 +171,11 @@
 | R6-C20 | Подсказки точек и кнопки масштаба на картах портфеля в стиле сайта (документ 04, раздел 14.8) | `FE` `portfolio-map`, `app/styles` | `feat(portfolio-map): style point tooltips and zoom buttons` | Подсказка тёмная с названием, числом проектов и суммой; точка реагирует на наведение |
 | R6-C21 | Единый выпадающий список на всём сайте: своя стрелка, раскрытый список как меню сайта (документ 04, раздел 8) | `FE` `shared/ui/native-select`, `app/styles` | `feat(ui): style every select like the site menus` | Все 12 списков раскрываются одинаковым списком сайта в любом браузере; формы и тесты работают как раньше |
 | R6-C22 | Крупный красный код вместо картинок во всех ошибках, страница 404 со знаком фонда вместо нуля (документ 04, раздел 14.10) | `FE` `shared/ui` (`error-state`, `forbidden-state`, `illustration`), `pages/not-found`, `app/styles` | `feat(ui): show error codes instead of error art` | Ошибка сервера показывает свой код красным; 404 без карты, знак вращается |
+| R6-C23 | Помощник разговаривает естественно, знает открытые сведения о фонде и сокращение АКФР, работу платформы, считает по условиям, уточняет неясное, отказывает только на посторонние темы; язык по интерфейсу для латиницы; первым в цепочке `gpt-oss-120b` (документ 01, раздел 1.1 и FR-141; документ 02, разделы 9.3 и 11.3) | `BE` `assistant`, `config` | `fix(assistant): talk naturally and know how the platform works` | «Как дела?», «Что такое АКФР?» и «Какие документы нужны?» получают живой ответ; «ghbdtn» из русского интерфейса — ответ по-русски |
+| R6-C24 | Окно помощника: Enter отправляет, лента прокручивается внутри окна, нет второго крестика, значок чата в шапке, сообщения без значков, вопрос сразу в ленте, заметное ожидание ответа, подсказки вопросов (документ 04, раздел 9.1) | `FE` `assistant-chat`, `assistant-widget` | `fix(assistant-chat): send on Enter and keep messages inside the panel` | Много сообщений не ломают окно; Enter отправляет, Shift+Enter переносит строку; вопрос виден в ленте до ответа |
+| R6-C25 | Поля регистрации принимают только допустимые символы, подсказки формата, ошибки после ухода с поля (документ 04, раздел 14.9) | `FE` `features/auth`, `shared/ui/form-field` | `feat(auth): restrict registration inputs to valid characters` | В телефон нельзя ввести буквы, ИНН не длиннее 14 цифр, будущая дата недоступна |
+| R6-C26 | Помощник читает приложенный PDF или DOCX: проверка файла, защита от скриптов, ZIP-бомб и инъекций, лимиты (документ 01, FR-142; документ 02, раздел 9.3) | `BE` `assistant` | `feat(assistant): read attached pdf and docx files` | Файл с макросом или JavaScript отклоняется; длинный текст обрезается до 8 000 знаков |
+| R6-C27 | Скрепка в окне помощника, плашка файла, файл в вопросе и строка «В разговоре» (документ 04, раздел 9.1) | `FE` `assistant-chat` | `feat(assistant-chat): attach a document to a question` | Можно приложить договор и спросить о нём; файл больше 2 МБ не уходит на сервер |
 4. Коммиты выполняются по общему порядку работы: один коммит, проверки, проверка владельцем, команда «коммить».
 
 День R6 идёт раньше D12-C3 и D12-C4 основного плана: сквозной тест и проверки axe делаются на окончательном интерфейсе. D12-C1 и D12-C2 можно делать до R6, их новые экраны сразу получают каркас и стиль текущего интерфейса.
@@ -271,6 +276,11 @@
 | R6-C20 | `feat(portfolio-map): style point tooltips and zoom buttons` | [ ] |
 | R6-C21 | `feat(ui): style every select like the site menus` | [ ] |
 | R6-C22 | `feat(ui): show error codes instead of error art` | [ ] |
+| R6-C23 | `fix(assistant): talk naturally and know how the platform works` | [ ] |
+| R6-C24 | `fix(assistant-chat): send on Enter and keep messages inside the panel` | [ ] |
+| R6-C25 | `feat(auth): restrict registration inputs to valid characters` | [ ] |
+| R6-C26 | `feat(assistant): read attached pdf and docx files` | [ ] |
+| R6-C27 | `feat(assistant-chat): attach a document to a question` | [ ] |
 
 ## 7. Соответствие экранов и коммитов
 
