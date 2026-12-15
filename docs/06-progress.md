@@ -2,14 +2,14 @@
 
 Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md) и [05-redesign-plan.md](05-redesign-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
 
-Обновлено: 2026-12-14.
+Обновлено: 2026-12-15.
 
 ## Сводка
 
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 100 | 8 |
-| [План редизайна](05-redesign-plan.md) | 43 | 43 | 0 |
+| [План редизайна](05-redesign-plan.md) | 50 | 50 | 0 |
 
 ## 1. Основной план
 
@@ -171,6 +171,13 @@
 | R6-C10 | `feat(fund-conditions): animate term and decision cards` | `4f0fb51` | 2026-12-14 | готово |
 | R6-C11 | `feat(home): show sectors with licensed photos` | `d4decf7` | 2026-12-14 | готово |
 | R6-C12 | `feat(ui): use the fund mark as the site icon` | `11f4108` | 2026-12-14 | готово |
+| R6-C13 | `fix(portfolio-map): zoom maps with the mouse wheel` | `633b795` | 2026-12-14 | готово |
+| R6-C14 | `feat(public-results): animate sector bars` | `0991c68` | 2026-12-14 | готово |
+| R6-C15 | `fix(a11y-mode): show the header button as an icon only` | `e22d5a7` | 2026-12-14 | готово |
+| R6-C16 | `fix(portfolio-map): hide the map attribution` | `314ad28` | 2026-12-14 | готово |
+| R6-C17 | `feat(auth): redesign sign-in and sign-up screens` | `4abb3c5` | 2026-12-14 | готово |
+| R6-C18 | `fix(app-header): fit the header on phones` | `bed95bf` | 2026-12-14 | готово |
+| R6-C19 | `feat(auth): mark completed registration sections` | `0912b4a` | 2026-12-14 | готово |
 
 ## 3. Коммиты вне таблиц планов
 
@@ -178,6 +185,8 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `6ca4955` | 2026-12-14 | `docs: record auth redesign, map and header fixes` |
+| `aaea347` | 2026-12-14 | `docs: update progress` |
 | `b0beb2b` | 2026-12-14 | `docs: record the site icon from the fund mark` |
 | `4ec0349` | 2026-12-14 | `docs: update progress` |
 | `e305873` | 2026-12-14 | `docs: record deal panel, sector photos and their licenses` |
