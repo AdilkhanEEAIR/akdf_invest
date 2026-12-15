@@ -2,6 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { CircleMarker, MapContainer, TileLayer, Tooltip } from "react-leaflet";
 import type { MapPoint } from "./types";
 
@@ -16,6 +17,7 @@ export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
   const t = useTranslations("widgets.portfolio-map");
   const locale = useLocale();
   const numbers = new Intl.NumberFormat(locale);
+  const [hovered, setHovered] = useState<string | null>(null);
   const accent =
     getComputedStyle(document.documentElement).getPropertyValue("--bg-accent").trim() || "#7a1f2b";
   return (
@@ -35,11 +37,31 @@ export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
           key={point.id}
           center={[point.latitude, point.longitude]}
           radius={8 + Math.min(point.projects, 10) * 2}
-          pathOptions={{ color: accent, fillColor: accent, fillOpacity: 0.55, weight: 2 }}
+          pathOptions={{
+            color: accent,
+            fillColor: accent,
+            fillOpacity: hovered === point.id ? 0.85 : 0.55,
+            weight: hovered === point.id ? 3 : 2,
+          }}
+          eventHandlers={{
+            mouseover: () => {
+              setHovered(point.id);
+            },
+            mouseout: () => {
+              setHovered(null);
+            },
+          }}
         >
-          <Tooltip>
-            {point.name}: {t("tooltipProjects", { count: point.projects })}
-            {point.invested === null ? "" : `, ${numbers.format(point.invested)} USD`}
+          <Tooltip className="map-tip" direction="top" offset={[0, -6]} opacity={1}>
+            <span className="block font-semibold">{point.name}</span>
+            <span className="block text-fg-on-inverse-muted">
+              {t("tooltipProjects", { count: point.projects })}
+            </span>
+            {point.invested === null ? null : (
+              <span className="block font-semibold text-fg-highlight tabular-nums">
+                {numbers.format(point.invested)} USD
+              </span>
+            )}
           </Tooltip>
         </CircleMarker>
       ))}

@@ -311,6 +311,66 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   }
 }
 
+.portfolio-map .leaflet-tooltip.map-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background-color: var(--bg-inverse);
+  color: var(--text-on-inverse);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: var(--elevation-lg);
+}
+
+.portfolio-map .leaflet-tooltip-top.map-tip::before {
+  border-top-color: var(--bg-inverse);
+}
+
+.portfolio-map .leaflet-tooltip-bottom.map-tip::before {
+  border-bottom-color: var(--bg-inverse);
+}
+
+.portfolio-map .leaflet-tooltip-left.map-tip::before {
+  border-left-color: var(--bg-inverse);
+}
+
+.portfolio-map .leaflet-tooltip-right.map-tip::before {
+  border-right-color: var(--bg-inverse);
+}
+
+.portfolio-map .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: 0.75rem;
+  box-shadow: var(--elevation-md);
+}
+
+.portfolio-map .leaflet-bar a {
+  width: 2.25rem;
+  height: 2.25rem;
+  line-height: 2.25rem;
+  border-bottom-color: var(--border-default);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 500;
+  transition: background-color var(--duration-fast) var(--motion-ease-out);
+}
+
+.portfolio-map .leaflet-bar a:hover {
+  background-color: var(--bg-accent-subtle);
+  color: var(--text-accent);
+}
+
+.portfolio-map .leaflet-bar a.leaflet-disabled {
+  background-color: var(--bg-sunken);
+  color: var(--text-secondary);
+}
+
 .portfolio-map .leaflet-tile-pane {
   filter: grayscale(1) contrast(0.95);
 }
