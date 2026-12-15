@@ -48,27 +48,32 @@ class AssistantAnswer(BaseModel):
     citations: list[str] = Field(default_factory=list, max_length=6)
 
 
-def language_of(text: str) -> Locale:
+REFUSAL_LIMIT = 400
+
+
+def language_of(text: str, interface: Locale) -> Locale:
     if KYRGYZ_LETTERS.search(text):
         return "ky"
     if CYRILLIC.search(text):
         return "ru"
-    return "en"
+    return interface
 
 
-def chat(session: Session, gateway: LLMGateway, data: ChatRequest) -> ChatAnswer:
-    language = language_of(data.message)
+def chat(session: Session, gateway: LLMGateway, data: ChatRequest, interface: Locale) -> ChatAnswer:
+    language = language_of(data.message, interface)
     conditions = active_profile_texts(session, language)
+    user = prompt.build_user(
+        [(item.id, item.title, item.body) for item in conditions],
+        [(item.role, item.content) for item in data.history],
+        data.message,
+    )
     request = LLMRequest(
         task=LLMTask.ASSISTANT,
         prompt_version=prompt.PROMPT_VERSION,
-        system=prompt.SYSTEM,
-        user=prompt.build_user(
-            [(item.id, item.title, item.body) for item in conditions],
-            [(item.role, item.content) for item in data.history],
-            data.message,
-        ),
+        system=prompt.system_for(language),
+        user=user,
         max_output_tokens=prompt.MAX_OUTPUT_TOKENS,
+        temperature=prompt.TEMPERATURE,
         use_cache=False,
     )
     try:
@@ -77,6 +82,11 @@ def chat(session: Session, gateway: LLMGateway, data: ChatRequest) -> ChatAnswer
         raise AppError("ai.unavailable", 503) from error
     known = {item.id for item in conditions}
     citations = [key for key in dict.fromkeys(result.data.citations) if key in known]
-    if not result.data.in_scope or not result.data.answer.strip():
+    answer = result.data.answer.strip()
+    if not result.data.in_scope:
+        fits = 0 < len(answer) <= REFUSAL_LIMIT and (language == "en" or CYRILLIC.search(answer))
+        refusal = answer if fits else REFUSALS[language]
+        return ChatAnswer(answer=refusal, citations=[], in_scope=False)
+    if not answer:
         return ChatAnswer(answer=REFUSALS[language], citations=[], in_scope=False)
-    return ChatAnswer(answer=result.data.answer.strip(), citations=citations, in_scope=True)
+    return ChatAnswer(answer=answer, citations=citations, in_scope=True)

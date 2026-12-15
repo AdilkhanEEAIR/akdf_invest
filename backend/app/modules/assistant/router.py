@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.core.db import get_session
+from app.core.i18n.translator import negotiate_locale
 from app.core.rate_limit import ASSISTANT_DAY_RULE, ASSISTANT_MINUTE_RULE, rate_limited
 from app.modules.ai.public import LLMGateway
 from app.modules.assistant.service import ChatAnswer, ChatRequest, chat
@@ -28,5 +29,7 @@ Gateway = Annotated[LLMGateway, Depends(get_gateway)]
         Depends(rate_limited(ASSISTANT_DAY_RULE)),
     ],
 )
-def assistant_chat(data: ChatRequest, session: DbSession, gateway: Gateway) -> ChatAnswer:
-    return chat(session, gateway, data)
+def assistant_chat(
+    data: ChatRequest, request: Request, session: DbSession, gateway: Gateway
+) -> ChatAnswer:
+    return chat(session, gateway, data, negotiate_locale(request.headers.get("accept-language")))

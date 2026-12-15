@@ -166,6 +166,8 @@ def test_all_keys_fill_the_chains_in_routing_order(migrated_database: Database) 
         ("gemini", "gemini-3.5-flash-lite"),
         ("openrouter", "google/gemma-4-31b-it:free"),
     ]
+    assistant = [link.model.model for link in gateway.chains[LLMTask.ASSISTANT]]
+    assert assistant[:2] == ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
     used = {link.adapter.name for links in gateway.chains.values() for link in links}
     assert "cerebras" not in used
     assert "mistral" not in used

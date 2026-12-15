@@ -43,12 +43,19 @@ def test_the_stub_answers_the_demo_question_with_a_citation(client: TestClient) 
     assert "7 лет" in body["answer"]
 
 
-def test_off_topic_questions_get_the_template_refusal(client: TestClient, app: FastAPI) -> None:
+def test_off_topic_questions_get_a_short_refusal(client: TestClient, app: FastAPI) -> None:
     weather = client.post(URL, json={"message": "Какая завтра погода в Бишкеке?"}, headers=CLIENT)
-    use(app, Fixed('{"in_scope": false, "answer": "Хорошая", "citations": ["term"]}'))
+    use(app, Fixed('{"in_scope": false, "answer": "", "citations": ["term"]}'))
     kyrgyz = client.post(
         URL, json={"message": "Эртең күн кандай болот, айтыңызчы?"}, headers=CLIENT
     )
+    polite = "Я помогаю только с условиями фонда. Спросите, например, о сроке инвестиции."
+    use(app, Fixed(f'{{"in_scope": false, "answer": "{polite}", "citations": ["term"]}}'))
+    worded = client.post(URL, json={"message": "Как сварить плов?"}, headers=CLIENT)
+    use(app, Fixed(f'{{"in_scope": false, "answer": "{"x" * 401}", "citations": []}}'))
+    rambling = client.post(URL, json={"message": "Расскажи анекдот"}, headers=CLIENT)
+    use(app, Fixed('{"in_scope": false, "answer": "I only help with the fund.", "citations": []}'))
+    english = client.post(URL, json={"message": "Как сварить плов?"}, headers=CLIENT)
 
     assert weather.json() == {
         "answer": "Я отвечаю только на вопросы об условиях фонда и подаче заявки. "
@@ -57,6 +64,32 @@ def test_off_topic_questions_get_the_template_refusal(client: TestClient, app: F
         "in_scope": False,
     }
     assert kyrgyz.json()["answer"].startswith("Мен фонддун шарттары")
+    assert worded.json() == {"answer": polite, "citations": [], "in_scope": False}
+    assert rambling.json()["answer"].startswith("Я отвечаю только")
+    assert english.json()["answer"].startswith("Я отвечаю только")
+
+
+def test_greetings_get_an_answer_and_latin_follows_the_interface(
+    client: TestClient, app: FastAPI
+) -> None:
+    adapter = Fixed(
+        '{"in_scope": true, "answer": "Здравствуйте! Спросите о доле фонда.", "citations": []}'
+    )
+    use(app, adapter)
+
+    response = client.post(
+        URL, json={"message": "ghbdtn"}, headers={**CLIENT, "Accept-Language": "ru"}
+    )
+
+    assert response.json() == {
+        "answer": "Здравствуйте! Спросите о доле фонда.",
+        "citations": [],
+        "in_scope": True,
+    }
+    assert "[share] Доля фонда:" in adapter.requests[0].user
+    assert adapter.requests[0].system.endswith("Write the answer in Russian.")
+    assert "АКФР" in adapter.requests[0].system
+    assert adapter.requests[0].temperature == 0.4
 
 
 def test_the_prompt_uses_the_conditions_and_unknown_citations_are_dropped(
@@ -76,7 +109,7 @@ def test_the_prompt_uses_the_conditions_and_unknown_citations_are_dropped(
                 {"role": "assistant", "content": "Hi, ask about the fund."},
             ],
         },
-        headers=CLIENT,
+        headers={**CLIENT, "Accept-Language": "en"},
     )
 
     assert response.json() == {

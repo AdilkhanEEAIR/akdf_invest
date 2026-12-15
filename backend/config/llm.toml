@@ -139,6 +139,7 @@ comparison = [
     "openrouter/google/gemma-4-31b-it:free",
 ]
 assistant = [
+    "groq/openai/gpt-oss-120b",
     "groq/openai/gpt-oss-20b",
     "groq/qwen/qwen3.8-27b",
     "gemini/gemini-3.5-flash-lite",
