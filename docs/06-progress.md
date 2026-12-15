@@ -9,7 +9,7 @@
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 100 | 8 |
-| [План редизайна](05-redesign-plan.md) | 50 | 50 | 0 |
+| [План редизайна](05-redesign-plan.md) | 53 | 53 | 0 |
 
 ## 1. Основной план
 
@@ -178,6 +178,9 @@
 | R6-C17 | `feat(auth): redesign sign-in and sign-up screens` | `4abb3c5` | 2026-12-14 | готово |
 | R6-C18 | `fix(app-header): fit the header on phones` | `bed95bf` | 2026-12-14 | готово |
 | R6-C19 | `feat(auth): mark completed registration sections` | `0912b4a` | 2026-12-14 | готово |
+| R6-C20 | `feat(portfolio-map): style point tooltips and zoom buttons` | `d1ebae2` | 2026-12-15 | готово |
+| R6-C21 | `feat(ui): style every select like the site menus` | `b94dcde` | 2026-12-15 | готово |
+| R6-C22 | `feat(ui): show error codes instead of error art` | `86215e1` | 2026-12-15 | готово |
 
 ## 3. Коммиты вне таблиц планов
 
@@ -185,6 +188,8 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `d794d75` | 2026-12-15 | `docs: record styled selects, map tips and error codes` |
+| `db09110` | 2026-12-15 | `docs: update progress` |
 | `6ca4955` | 2026-12-14 | `docs: record auth redesign, map and header fixes` |
 | `aaea347` | 2026-12-14 | `docs: update progress` |
 | `b0beb2b` | 2026-12-14 | `docs: record the site icon from the fund mark` |
