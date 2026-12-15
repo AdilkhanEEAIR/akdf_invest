@@ -652,7 +652,9 @@
           "other": "Other"
         },
         "sectionDone": "Complete",
-        "sectionAnnounce": "The “{title}” section is complete."
+        "sectionAnnounce": "The “{title}” section is complete.",
+        "phoneHint": "+996 and 9 more digits, for example +996555123456",
+        "innHint": "Exactly 14 digits"
       }
     },
     "logout": {

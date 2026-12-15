@@ -121,6 +121,21 @@ afterEach(() => {
 });
 
 describe("RegisterForm", () => {
+  it("keeps letters out of the phone and cuts the tax id", async () => {
+    respond({}, 201);
+    renderForm();
+    await screen.findByRole("option", { name: "Бишкек" });
+
+    const phone = screen.getByLabelText<HTMLInputElement>("Телефон");
+    const inn = screen.getByLabelText<HTMLInputElement>("ИНН");
+    fireEvent.change(phone, { target: { value: "+996тпаа555abc123456789" } });
+    fireEvent.change(inn, { target: { value: "2131232456789087654356" } });
+
+    expect(phone.value).toBe("+996555123456");
+    expect(inn.value).toBe("21312324567890");
+    expect(screen.getByText("Ровно 14 цифр")).toBeTruthy();
+  });
+
   it("marks a section complete once its fields are valid", async () => {
     respond({}, 201);
     renderForm();

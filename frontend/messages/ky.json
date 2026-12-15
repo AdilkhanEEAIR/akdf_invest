@@ -652,7 +652,9 @@
           "other": "Башка"
         },
         "sectionDone": "Толтурулду",
-        "sectionAnnounce": "«{title}» блогу толтурулду."
+        "sectionAnnounce": "«{title}» блогу толтурулду.",
+        "phoneHint": "+996 жана дагы 9 сан, мисалы +996555123456",
+        "innHint": "Так 14 сан"
       }
     },
     "logout": {

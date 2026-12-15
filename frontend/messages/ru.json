@@ -652,7 +652,9 @@
           "other": "Другое"
         },
         "sectionDone": "Заполнено",
-        "sectionAnnounce": "Блок «{title}» заполнен."
+        "sectionAnnounce": "Блок «{title}» заполнен.",
+        "phoneHint": "+996 и ещё 9 цифр, например +996555123456",
+        "innHint": "Ровно 14 цифр"
       }
     },
     "logout": {

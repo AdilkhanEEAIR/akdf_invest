@@ -16,4 +16,5 @@ export {
   type OrganizationMessage,
   type OrganizationUpdatePayload,
 } from "./model/fields-schema";
+export { INN_LENGTH, PHONE_PREFIX, digitsInput, phoneInput } from "./model/input-filters";
 export { legalForms, organizationSchema, type Organization } from "./model/schema";

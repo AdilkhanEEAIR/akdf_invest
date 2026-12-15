@@ -4,8 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
@@ -18,6 +17,7 @@ import {
 import { useRouter } from "@/shared/i18n";
 import { Button, FormError, FormField, Input, fieldA11yProps, useErrorMessage } from "@/shared/ui";
 import { EMAIL_PATTERN } from "../model/validation";
+import { PasswordInput } from "./password-input";
 
 export function LoginForm() {
   const t = useTranslations("features.auth.login");
@@ -28,7 +28,6 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const requestedPath = safeNextPath(searchParams?.get("next"));
   const { data: currentSession } = useCurrentSession();
-  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     if (currentSession) {
@@ -80,28 +79,12 @@ export function LoginForm() {
         />
       </FormField>
       <FormField id="password" label={t("password")} error={errors.password?.message}>
-        <div className="relative">
-          <Input
-            type={shown ? "text" : "password"}
-            autoComplete="current-password"
-            className="h-12 rounded-xl pr-12"
-            {...fieldA11yProps("password", errors.password?.message)}
-            {...form.register("password")}
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={shown ? t("hidePassword") : t("showPassword")}
-            aria-pressed={shown}
-            className="absolute top-1/2 right-1.5 -translate-y-1/2 text-fg-muted"
-            onClick={() => {
-              setShown((value) => !value);
-            }}
-          >
-            {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-          </Button>
-        </div>
+        <PasswordInput
+          autoComplete="current-password"
+          className="h-12 rounded-xl"
+          {...fieldA11yProps("password", errors.password?.message)}
+          {...form.register("password")}
+        />
       </FormField>
       <Button type="submit" size="lg" className="mt-1 w-full rounded-xl" loading={login.isPending}>
         {t("submit")}

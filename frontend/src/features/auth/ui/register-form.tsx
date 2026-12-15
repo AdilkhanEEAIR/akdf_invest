@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { activeOptions, useRegions } from "@/entities/reference";
 import { registerRequest, roleHomePath, sessionKeys } from "@/entities/session";
@@ -24,7 +24,8 @@ import {
   type RegistrationValues,
 } from "../model/registration-schema";
 import { SectionLegend } from "./section-legend";
-import { legalForms } from "@/entities/organization";
+import { INN_LENGTH, digitsInput, legalForms, phoneInput } from "@/entities/organization";
+import { PasswordInput } from "./password-input";
 
 type FieldName = FieldPath<RegistrationValues>;
 
@@ -77,6 +78,33 @@ function isFieldName(name: string): name is FieldName {
   return fieldNames.includes(name);
 }
 
+const filters: Partial<Record<FieldName, (value: string) => string>> = {
+  "organization.contact_phone": phoneInput,
+  "organization.inn": (value) => digitsInput(value, INN_LENGTH),
+};
+
+const inputModes: Partial<Record<FieldName, "tel" | "numeric">> = {
+  "organization.contact_phone": "tel",
+  "organization.inn": "numeric",
+};
+
+const BLOCKED_NUMBER_KEYS = new Set(["e", "E", "+", "-", ".", ","]);
+
+function subscribe() {
+  return () => undefined;
+}
+
+function localToday() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${String(now.getFullYear())}-${month}-${day}`;
+}
+
+function serverToday() {
+  return "";
+}
+
 export function RegisterForm() {
   const t = useTranslations("features.auth.register");
   const tValidation = useTranslations("features.auth.validation");
@@ -88,7 +116,9 @@ export function RegisterForm() {
   const [fieldErrorsFromServer, setFieldErrorsFromServer] = useState(false);
 
   const schema = useMemo(() => createRegistrationSchema((key) => tValidation(key)), [tValidation]);
+  const today = useSyncExternalStore(subscribe, localToday, serverToday);
   const form = useForm<RegistrationValues>({
+    mode: "onTouched",
     resolver: zodResolver(schema),
     defaultValues: {
       user: { full_name: "", email: "", password: "" },
@@ -151,6 +181,24 @@ export function RegisterForm() {
   const activeRegions = activeOptions(regions.data ?? [], locale);
   const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
   const idOf = (name: FieldName) => name.replace(".", "-");
+  const hints: Partial<Record<FieldName, string>> = {
+    "organization.contact_phone": t("phoneHint"),
+    "organization.inn": t("innHint"),
+  };
+  const registerField = (name: FieldName) => {
+    const registration = form.register(name);
+    const filter = filters[name];
+    if (!filter) {
+      return registration;
+    }
+    return {
+      ...registration,
+      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+        event.target.value = filter(event.target.value);
+        return registration.onChange(event);
+      },
+    };
+  };
 
   return (
     <form
@@ -186,12 +234,20 @@ export function RegisterForm() {
             label={t(field.label)}
             error={errorOf(field.name)}
           >
-            <Input
-              type={field.type}
-              autoComplete={field.autoComplete}
-              {...fieldA11yProps(idOf(field.name), errorOf(field.name))}
-              {...form.register(field.name)}
-            />
+            {field.type === "password" ? (
+              <PasswordInput
+                autoComplete={field.autoComplete}
+                {...fieldA11yProps(idOf(field.name), errorOf(field.name))}
+                {...form.register(field.name)}
+              />
+            ) : (
+              <Input
+                type={field.type}
+                autoComplete={field.autoComplete}
+                {...fieldA11yProps(idOf(field.name), errorOf(field.name))}
+                {...form.register(field.name)}
+              />
+            )}
           </FormField>
         ))}
       </fieldset>
@@ -235,12 +291,15 @@ export function RegisterForm() {
             id={idOf(field.name)}
             label={t(field.label)}
             error={errorOf(field.name)}
+            hint={hints[field.name]}
           >
             <Input
               type={field.type}
               autoComplete={field.autoComplete}
-              {...fieldA11yProps(idOf(field.name), errorOf(field.name))}
-              {...form.register(field.name)}
+              inputMode={inputModes[field.name]}
+              max={field.type === "date" && today ? today : undefined}
+              {...fieldA11yProps(idOf(field.name), errorOf(field.name), Boolean(hints[field.name]))}
+              {...registerField(field.name)}
             />
           </FormField>
         ))}
@@ -252,6 +311,12 @@ export function RegisterForm() {
           <Input
             type="number"
             min={0}
+            inputMode="numeric"
+            onKeyDown={(event) => {
+              if (BLOCKED_NUMBER_KEYS.has(event.key)) {
+                event.preventDefault();
+              }
+            }}
             {...fieldA11yProps(
               "organization-employees_count",
               errorOf("organization.employees_count"),
