@@ -21,6 +21,10 @@ AUTH_RULE = RateLimitRule(group="auth", limit=10, window_seconds=60)
 PRECHECK_RULE = RateLimitRule(group="precheck", limit=30, window_seconds=60)
 ASSISTANT_MINUTE_RULE = RateLimitRule(group="assistant-minute", limit=10, window_seconds=60)
 ASSISTANT_DAY_RULE = RateLimitRule(group="assistant-day", limit=100, window_seconds=86_400)
+ASSISTANT_FILE_MINUTE_RULE = RateLimitRule(
+    group="assistant-file-minute", limit=5, window_seconds=60
+)
+ASSISTANT_FILE_DAY_RULE = RateLimitRule(group="assistant-file-day", limit=30, window_seconds=86_400)
 
 
 class RateLimiter:

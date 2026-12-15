@@ -8,6 +8,7 @@ from app.core.errors import AppError
 from app.core.i18n.translator import Locale
 from app.modules.ai.public import AllProvidersFailedError, LLMGateway, LLMRequest, LLMTask
 from app.modules.assistant import prompt
+from app.modules.assistant.attachment import MAX_TEXT_CHARS, clean_name, clean_text, clip
 from app.modules.rules.public import active_profile_texts
 
 KYRGYZ_LETTERS = re.compile("[ңөүҢӨҮ]")
@@ -29,11 +30,19 @@ class HistoryItem(BaseModel):
     content: str = Field(min_length=1, max_length=1000)
 
 
+class AttachedDocument(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=255)
+    text: str = Field(min_length=1, max_length=MAX_TEXT_CHARS + 500)
+
+
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     message: str = Field(min_length=1, max_length=500)
     history: list[HistoryItem] = Field(default_factory=list, max_length=6)
+    document: AttachedDocument | None = None
 
 
 class ChatAnswer(BaseModel):
@@ -67,6 +76,10 @@ def chat(session: Session, gateway: LLMGateway, data: ChatRequest, interface: Lo
         [(item.role, item.content) for item in data.history],
         data.message,
     )
+    if data.document is not None:
+        text, truncated = clip(clean_text(data.document.text))
+        if text:
+            user += prompt.document_block(clean_name(data.document.name), text, truncated=truncated)
     request = LLMRequest(
         task=LLMTask.ASSISTANT,
         prompt_version=prompt.PROMPT_VERSION,

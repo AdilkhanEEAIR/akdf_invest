@@ -44,5 +44,9 @@
   "errors.risk.input_missing": "The application lacks data for the risk score",
   "errors.risk.model_integrity": "The risk model file failed the checksum check",
   "errors.report.not_ready": "The file is not ready yet",
-  "errors.ai.unavailable": "The assistant is temporarily unavailable. Open the fund conditions page or try again later"
+  "errors.ai.unavailable": "The assistant is temporarily unavailable. Open the fund conditions page or try again later",
+  "errors.assistant.file_unsafe": "The file was not accepted: it contains macros, scripts, automatic actions, embedded objects, attachments or encryption",
+  "errors.assistant.file_unreadable": "The file could not be read: it is damaged or saved in an unsupported form",
+  "errors.assistant.file_no_text": "The file has no text: it looks like a scan without a text layer",
+  "errors.assistant.file_too_many_pages": "The file has more than 20 pages: attach a shorter document"
 }
