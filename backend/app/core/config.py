@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     refresh_token_ttl_days: int = 14
     cookie_secure: bool = True
     allowed_origins: str = "http://localhost:3000,http://localhost:8000"
+    frontend_url: str = "http://localhost:3000"
     rate_limit_enabled: bool = True
     demo_user_password: SecretStr | None = None
     storage_dir: Path = Path("./var/storage")

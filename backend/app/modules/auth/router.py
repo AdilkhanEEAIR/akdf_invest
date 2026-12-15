@@ -8,7 +8,13 @@ from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
 from app.core.rate_limit import AUTH_RULE, rate_limited
 from app.modules.auth.deps import ACCESS_COOKIE, REFRESH_COOKIE, CurrentUser
-from app.modules.auth.schemas import AuthSession, RegistrationRequest
+from app.modules.auth.password_reset import request_reset, reset_password
+from app.modules.auth.schemas import (
+    AuthSession,
+    PasswordForgot,
+    PasswordReset,
+    RegistrationRequest,
+)
 from app.modules.auth.service import AuthService
 from app.modules.organizations.public import OrganizationRead, get_organization
 from app.modules.users.public import UserRead
@@ -117,3 +123,23 @@ def logout(request: Request, session: DbSession, settings: AppSettings) -> Respo
 def me(user: CurrentUser, session: DbSession) -> AuthUserResponse:
     organization = get_organization(session, user.organization_id) if user.organization_id else None
     return AuthUserResponse(user=user, organization=organization)
+
+
+@router.post(
+    "/password/forgot",
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(rate_limited(AUTH_RULE))],
+)
+def forgot_password(payload: PasswordForgot, session: DbSession, settings: AppSettings) -> Response:
+    request_reset(session, settings, payload.email)
+    return Response(status_code=status.HTTP_202_ACCEPTED)
+
+
+@router.post(
+    "/password/reset",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(rate_limited(AUTH_RULE))],
+)
+def reset_forgotten_password(payload: PasswordReset, session: DbSession) -> Response:
+    reset_password(session, payload.token, payload.new_password)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

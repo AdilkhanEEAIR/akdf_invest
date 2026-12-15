@@ -12,7 +12,9 @@ from app.modules.ai import public as ai
 from app.modules.audit import public as audit_public
 from app.modules.auth.public import (
     AuthService,
+    ResetLink,
     StaffUserCreate,
+    issue_reset_link,
     require_roles,
     revoke_user_sessions,
 )
@@ -98,6 +100,21 @@ def change_user(
         _log(session, admin, audit_public.AuditEvent("user.enabled", "user", user_id))
     session.commit()
     return after
+
+
+@router.post("/users/{user_id}/reset-link")
+def create_reset_link(
+    user_id: UUID, admin: Admin, session: DbSession, settings: AppSettings
+) -> ResetLink:
+    if user_id == admin.id:
+        raise AppError("auth.forbidden", 403)
+    user = users.get_user(session, user_id)
+    if user is None:
+        raise AppError("resource.not_found", 404)
+    link = issue_reset_link(session, settings, user)
+    _log(session, admin, audit_public.AuditEvent("user.reset_link_issued", "user", user_id))
+    session.commit()
+    return link
 
 
 @router.get("/fund-profile")

@@ -1,5 +1,6 @@
 from app.modules.auth.account_router import router as account_router
 from app.modules.auth.deps import CurrentUser, get_current_user, require_roles, verify_csrf
+from app.modules.auth.password_reset import ResetLink, issue_reset_link
 from app.modules.auth.router import router
 from app.modules.auth.schemas import AuthSession, RegistrationRequest, StaffUserCreate
 from app.modules.auth.service import AuthService, revoke_user_sessions
@@ -9,9 +10,11 @@ __all__ = [
     "AuthSession",
     "CurrentUser",
     "RegistrationRequest",
+    "ResetLink",
     "StaffUserCreate",
     "account_router",
     "get_current_user",
+    "issue_reset_link",
     "require_roles",
     "revoke_user_sessions",
     "router",
