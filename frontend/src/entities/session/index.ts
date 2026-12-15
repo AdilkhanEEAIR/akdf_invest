@@ -1,15 +1,22 @@
 export {
+  changePasswordRequest,
   fetchCurrentSession,
+  forgotPasswordRequest,
   loginRequest,
   logoutRequest,
   registerRequest,
+  resetPasswordRequest,
   sessionKeys,
+  updateProfileRequest,
   useCurrentSession,
+  type ProfileChanges,
 } from "./api/session-api";
 export { safeNextPath } from "./model/next-path";
+export { PASSWORD_MIN_LENGTH } from "./model/password";
 export { roleHomePath } from "./model/role-home";
 export {
   authUserResponseSchema,
+  sessionUserSchema,
   userRoles,
   type AuthUserResponse,
   type LoginPayload,

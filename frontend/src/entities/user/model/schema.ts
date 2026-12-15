@@ -22,3 +22,10 @@ export const userPageSchema = z.object({
 export type ManagedUser = z.infer<typeof managedUserSchema>;
 export type StaffRole = (typeof staffRoles)[number];
 export type UserPage = z.infer<typeof userPageSchema>;
+
+export const resetLinkSchema = z.object({
+  reset_url: z.string(),
+  expires_at: z.string(),
+});
+
+export type ResetLink = z.infer<typeof resetLinkSchema>;

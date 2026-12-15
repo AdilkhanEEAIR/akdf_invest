@@ -2,10 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { apiRequest, isApiError } from "@/shared/api";
 import {
+  sessionUserSchema,
   authUserResponseSchema,
   type AuthUserResponse,
   type LoginPayload,
   type RegistrationPayload,
+  type SessionUser,
 } from "../model/schema";
 
 export const sessionKeys = {
@@ -42,6 +44,42 @@ export function registerRequest(payload: RegistrationPayload): Promise<AuthUserR
 
 export function logoutRequest(): Promise<undefined> {
   return apiRequest("/auth/logout", { method: "POST", schema: z.undefined() });
+}
+
+export function forgotPasswordRequest(email: string): Promise<undefined> {
+  return apiRequest("/auth/password/forgot", {
+    method: "POST",
+    body: { email },
+    schema: z.undefined(),
+  });
+}
+
+export function resetPasswordRequest(token: string, newPassword: string): Promise<undefined> {
+  return apiRequest("/auth/password/reset", {
+    method: "POST",
+    body: { token, new_password: newPassword },
+    schema: z.undefined(),
+  });
+}
+
+export interface ProfileChanges {
+  full_name?: string;
+  locale?: SessionUser["locale"];
+}
+
+export function updateProfileRequest(changes: ProfileChanges): Promise<SessionUser> {
+  return apiRequest("/users/me", { method: "PATCH", body: changes, schema: sessionUserSchema });
+}
+
+export function changePasswordRequest(
+  currentPassword: string,
+  newPassword: string,
+): Promise<undefined> {
+  return apiRequest("/users/me/password", {
+    method: "POST",
+    body: { current_password: currentPassword, new_password: newPassword },
+    schema: z.undefined(),
+  });
 }
 
 export function useCurrentSession() {

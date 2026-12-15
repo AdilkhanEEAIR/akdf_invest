@@ -10,6 +10,7 @@ import {
   type UserChange,
 } from "@/entities/user";
 import { Button, FormError, NativeSelect, useErrorMessage } from "@/shared/ui";
+import { ResetLinkButton } from "./reset-link";
 
 interface UserActionsProps {
   user: ManagedUser;
@@ -64,6 +65,7 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
         {user.is_active ? t("disable") : t("enable")}
       </Button>
       <FormError message={change.error ? errorMessage(change.error) : undefined} />
+      {user.is_active ? <ResetLinkButton userId={user.id} name={user.full_name} /> : null}
     </div>
   );
 }

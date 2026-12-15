@@ -8,4 +8,5 @@ export {
   AnalystLayout,
   ApplicantLayout,
   BoardLayout,
+  ProfileLayout,
 } from "./layouts/cabinet-layouts";

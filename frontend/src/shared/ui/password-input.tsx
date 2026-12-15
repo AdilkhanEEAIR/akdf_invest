@@ -4,10 +4,11 @@ import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ComponentProps } from "react";
 import { cn } from "@/shared/lib";
-import { Button, Input } from "@/shared/ui";
+import { Button } from "./button";
+import { Input } from "./input";
 
 export function PasswordInput({ className, ...props }: Omit<ComponentProps<"input">, "type">) {
-  const t = useTranslations("features.auth.login");
+  const t = useTranslations("shared.password-input");
   const [shown, setShown] = useState(false);
 
   return (
@@ -17,7 +18,7 @@ export function PasswordInput({ className, ...props }: Omit<ComponentProps<"inpu
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={shown ? t("hidePassword") : t("showPassword")}
+        aria-label={shown ? t("hide") : t("show")}
         aria-pressed={shown}
         className="absolute top-1/2 right-1.5 -translate-y-1/2 text-fg-muted"
         onClick={() => {

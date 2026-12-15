@@ -9,7 +9,7 @@ import { CabinetMobileNav } from "./cabinet-mobile-nav";
 import { CabinetSidebar } from "./cabinet-sidebar";
 
 interface CabinetLayoutProps {
-  role: UserRole;
+  role: UserRole | "any";
   locale: Locale;
   children: ReactNode;
 }
@@ -20,7 +20,7 @@ export async function CabinetLayout({ role, locale, children }: CabinetLayoutPro
     return redirect({ href: "/login", locale });
   }
 
-  if (session.user.role !== role) {
+  if (role !== "any" && session.user.role !== role) {
     const t = await getTranslations({ locale, namespace: "shared.states" });
     return (
       <main className="mx-auto w-full max-w-2xl px-4 py-16">
@@ -38,14 +38,16 @@ export async function CabinetLayout({ role, locale, children }: CabinetLayoutPro
     );
   }
 
+  const cabinet = session.user.role;
+
   return (
     <div className="flex min-h-[calc(100vh-4rem)]">
       <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-66 shrink-0 overflow-y-auto bg-inverse px-4 py-6 @min-[64rem]:block">
-        <CabinetSidebar role={role} />
+        <CabinetSidebar role={cabinet} />
       </aside>
       <main className="min-w-0 flex-1 px-4 py-6 @min-[40rem]:px-8 @min-[64rem]:py-8">
         <div className="mb-4 @min-[64rem]:hidden">
-          <CabinetMobileNav role={role} />
+          <CabinetMobileNav role={cabinet} />
         </div>
         <div className="mx-auto w-full max-w-6xl">{children}</div>
       </main>

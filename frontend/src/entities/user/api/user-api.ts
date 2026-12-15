@@ -2,8 +2,10 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/shared/api";
 import {
   managedUserSchema,
+  resetLinkSchema,
   userPageSchema,
   type ManagedUser,
+  type ResetLink,
   type StaffRole,
   type UserPage,
 } from "../model/schema";
@@ -57,4 +59,8 @@ export function useUsers(filters: UserFilters) {
     queryFn: () => fetchUsers(filters),
     placeholderData: keepPreviousData,
   });
+}
+
+export function createResetLink(id: string): Promise<ResetLink> {
+  return apiRequest(`/admin/users/${id}/reset-link`, { method: "POST", schema: resetLinkSchema });
 }

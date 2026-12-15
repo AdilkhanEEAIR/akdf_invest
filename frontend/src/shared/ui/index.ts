@@ -14,6 +14,7 @@ export { ErrorState } from "./error-state";
 export { ForbiddenState } from "./forbidden-state";
 export { FormError, FormField, fieldA11yProps, type FieldA11yProps } from "./form-field";
 export { Input } from "./input";
+export { PasswordInput } from "./password-input";
 export { Label } from "./label";
 export {
   AnalysisPendingArt,

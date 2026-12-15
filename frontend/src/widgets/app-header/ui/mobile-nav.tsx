@@ -92,6 +92,17 @@ export function MobileNav() {
                     {t("language")}
                     <LocaleSwitch />
                   </div>
+                  {session ? (
+                    <Link
+                      href="/profile"
+                      className="rounded-lg px-3 py-2.5 text-sm font-medium text-fg transition-colors duration-(--duration-fast) hover:bg-brand-subtle hover:text-fg-brand"
+                      onClick={() => {
+                        setOpen(false);
+                      }}
+                    >
+                      {t("profile")}
+                    </Link>
+                  ) : null}
                   {session ? <LogoutButton /> : null}
                 </div>
               </motion.nav>

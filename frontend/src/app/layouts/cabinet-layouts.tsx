@@ -10,7 +10,7 @@ interface RoleLayoutProps {
   params: Promise<{ locale: string }>;
 }
 
-function roleLayout(role: UserRole) {
+function roleLayout(role: UserRole | "any") {
   return async function RoleLayout({ children, params }: RoleLayoutProps) {
     const { locale } = await params;
     if (!hasLocale(routing.locales, locale)) {
@@ -28,3 +28,4 @@ export const ApplicantLayout = roleLayout("applicant");
 export const AnalystLayout = roleLayout("analyst");
 export const BoardLayout = roleLayout("board");
 export const AdminLayout = roleLayout("admin");
+export const ProfileLayout = roleLayout("any");

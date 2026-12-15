@@ -60,6 +60,10 @@
       "answerSent": "Answer sent to the analyst",
       "sentToCommittee": "Application sent to the committee",
       "withdrawn": "Application withdrawn"
+    },
+    "password-input": {
+      "show": "Show password",
+      "hide": "Hide password"
     }
   },
   "entities": {
@@ -174,7 +178,8 @@
       "skip": "Skip to content",
       "home": "Azerbaijan-Kyrgyz Development Fund, home",
       "theme": "Theme",
-      "language": "Language"
+      "language": "Language",
+      "profile": "Profile"
     },
     "cabinet-layout": {
       "navigation": "Cabinet sections",
@@ -195,7 +200,8 @@
         "adminFundProfile": "Fund profile",
         "adminAi": "AI providers",
         "adminAudit": "Audit log",
-        "portfolio": "Portfolio"
+        "portfolio": "Portfolio",
+        "profile": "Profile"
       },
       "close": "Close menu"
     },
@@ -621,8 +627,7 @@
         "password": "Password",
         "submit": "Sign in",
         "submitting": "Signing in…",
-        "showPassword": "Show password",
-        "hidePassword": "Hide password"
+        "forgot": "Forgot your password?"
       },
       "register": {
         "userSection": "User",
@@ -655,6 +660,26 @@
         "sectionAnnounce": "The “{title}” section is complete.",
         "phoneHint": "+996 and 9 more digits, for example +996555123456",
         "innHint": "Exactly 14 digits"
+      },
+      "forgot": {
+        "email": "Email",
+        "submit": "Get a link",
+        "sentTitle": "If this email exists, the link is ready",
+        "sentText": "The prototype does not send emails. A fund administrator hands out reset links, and in development mode the link appears in the server log. The link is valid for 30 minutes."
+      },
+      "reset": {
+        "password": "New password",
+        "repeat": "Repeat the password",
+        "hint": "At least 10 characters",
+        "tooShort": "The password must be at least 10 characters",
+        "mismatch": "The passwords do not match",
+        "submit": "Save the password",
+        "doneTitle": "Password changed",
+        "doneText": "All previous sessions are closed. Sign in with the new password.",
+        "signIn": "Sign in",
+        "invalidTitle": "This link does not work",
+        "invalidText": "The link is wrong, already used or older than 30 minutes. Request a new one.",
+        "requestNew": "Request a new link"
       }
     },
     "logout": {
@@ -1013,7 +1038,12 @@
         "analyst": "Analyst",
         "board": "Board member",
         "admin": "Administrator"
-      }
+      },
+      "resetLink": "Reset link",
+      "resetLinkFor": "Reset link for {name}",
+      "copy": "Copy",
+      "copied": "Copied",
+      "resetLinkExpires": "Valid until {time}. Pass it to the user."
     },
     "reference-manage": {
       "save": "Save",
@@ -1193,6 +1223,22 @@
       },
       "off": "Standard version",
       "done": "Done"
+    },
+    "profile-edit": {
+      "fullName": "Full name",
+      "locale": "Interface language",
+      "save": "Save",
+      "saved": "Saved",
+      "nameRequired": "Enter your name",
+      "current": "Current password",
+      "new": "New password",
+      "repeat": "Repeat the new password",
+      "hint": "At least 10 characters",
+      "currentRequired": "Enter the current password",
+      "tooShort": "The password must be at least 10 characters",
+      "mismatch": "The passwords do not match",
+      "changePassword": "Change password",
+      "passwordChanged": "Password changed, other sessions are closed"
     }
   },
   "pages": {
@@ -1531,6 +1577,31 @@
       "text": "This page does not exist or has moved. Check the address or go back to the home page.",
       "home": "Home page",
       "precheck": "Check a project"
+    },
+    "password-forgot": {
+      "eyebrow": "Account recovery",
+      "title": "Forgot your password?",
+      "description": "Enter the account email and we will prepare a link for a new password.",
+      "back": "Back to sign in"
+    },
+    "password-reset": {
+      "eyebrow": "Account recovery",
+      "title": "New password",
+      "description": "Choose a new password. Saving it closes all previous sessions."
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "Your account name, interface language and password.",
+      "account": "Name and language",
+      "accountHint": "How fund staff see you and which language the cabinet opens in.",
+      "password": "Password",
+      "passwordHint": "Changing it needs the current password. Other devices will be signed out.",
+      "roles": {
+        "applicant": "Applicant",
+        "analyst": "Analyst",
+        "board": "Board member",
+        "admin": "Administrator"
+      }
     }
   }
 }

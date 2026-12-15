@@ -1,0 +1,54 @@
+import messages from "@messages/ru.json";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ResetLinkButton } from "./reset-link";
+
+const fetchMock = vi.fn<typeof fetch>();
+const urls: string[] = [];
+const link = "http://localhost:3000/ru/password/reset?token=abc";
+
+function urlOf(input: RequestInfo | URL): string {
+  if (typeof input === "string") {
+    return input;
+  }
+  return input instanceof URL ? input.href : input.url;
+}
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", fetchMock);
+  fetchMock.mockImplementation((input) => {
+    urls.push(urlOf(input));
+    return Promise.resolve(
+      Response.json({ reset_url: link, expires_at: "2026-12-15T12:30:00+00:00" }),
+    );
+  });
+});
+
+afterEach(() => {
+  fetchMock.mockReset();
+  urls.length = 0;
+  vi.unstubAllGlobals();
+});
+
+describe("ResetLinkButton", () => {
+  it("shows the issued link with its expiry", async () => {
+    render(
+      <NextIntlClientProvider locale="ru" messages={messages} timeZone="UTC">
+        <QueryClientProvider client={new QueryClient()}>
+          <ResetLinkButton userId="u2" name="Бакыт" />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Ссылка восстановления для Бакыт" }));
+
+    const field = await screen.findByRole<HTMLInputElement>("textbox", {
+      name: "Ссылка восстановления для Бакыт",
+    });
+    expect(field.value).toBe(link);
+    expect(screen.getByText("Действует до 12:30. Передайте её пользователю.")).toBeTruthy();
+    expect(urls).toEqual(["/api/v1/admin/users/u2/reset-link"]);
+  });
+});

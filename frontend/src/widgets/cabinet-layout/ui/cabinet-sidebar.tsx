@@ -11,6 +11,7 @@ import {
   List,
   Scale,
   SlidersHorizontal,
+  UserRound,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -25,19 +26,24 @@ interface NavItem {
   icon: LucideIcon;
 }
 
+const profileItem: NavItem = { href: "/profile", label: "profile", icon: UserRound };
+
 const navigation: Record<UserRole, readonly NavItem[]> = {
   applicant: [
     { href: "/applicant", label: "applicantOverview", icon: LayoutDashboard },
     { href: "/applicant/company", label: "applicantCompany", icon: Building2 },
+    profileItem,
   ],
   analyst: [
     { href: "/analyst/pipeline", label: "analystPipeline", icon: Kanban },
     { href: "/analyst/applications", label: "analystApplications", icon: List },
     { href: "/analyst/portfolio", label: "portfolio", icon: Briefcase },
+    profileItem,
   ],
   board: [
     { href: "/board/queue", label: "boardQueue", icon: Scale },
     { href: "/board/portfolio", label: "portfolio", icon: Briefcase },
+    profileItem,
   ],
   admin: [
     { href: "/admin/users", label: "adminUsers", icon: Users },
@@ -45,6 +51,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/admin/fund-profile", label: "adminFundProfile", icon: SlidersHorizontal },
     { href: "/admin/ai", label: "adminAi", icon: Cpu },
     { href: "/admin/audit", label: "adminAudit", icon: History },
+    profileItem,
   ],
 };
 
@@ -59,7 +66,8 @@ type ItemLabel =
   | "adminReferences"
   | "adminFundProfile"
   | "adminAi"
-  | "adminAudit";
+  | "adminAudit"
+  | "profile";
 
 function isItemLabel(value: string): value is ItemLabel {
   return [
@@ -74,6 +82,7 @@ function isItemLabel(value: string): value is ItemLabel {
     "adminFundProfile",
     "adminAi",
     "adminAudit",
+    "profile",
   ].includes(value);
 }
 

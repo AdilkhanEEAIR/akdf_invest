@@ -1,5 +1,6 @@
 "use client";
 
+import { UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCurrentSession } from "@/entities/session";
 import { LogoutButton } from "@/features/logout";
@@ -32,6 +33,13 @@ export function UserMenu() {
       <span className="hidden text-fg-muted @min-[96rem]:inline">
         {t("signedInAs", { name: session.user.full_name })}
       </span>
+      <Link
+        href="/profile"
+        aria-label={t("profile")}
+        className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+      >
+        <UserRound aria-hidden="true" className="size-5" />
+      </Link>
       <LogoutButton />
     </div>
   );

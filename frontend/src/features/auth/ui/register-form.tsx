@@ -15,6 +15,7 @@ import {
   FormField,
   Input,
   NativeSelect,
+  PasswordInput,
   fieldA11yProps,
   useErrorMessage,
 } from "@/shared/ui";
@@ -25,7 +26,6 @@ import {
 } from "../model/registration-schema";
 import { SectionLegend } from "./section-legend";
 import { INN_LENGTH, digitsInput, legalForms, phoneInput } from "@/entities/organization";
-import { PasswordInput } from "./password-input";
 
 type FieldName = FieldPath<RegistrationValues>;
 

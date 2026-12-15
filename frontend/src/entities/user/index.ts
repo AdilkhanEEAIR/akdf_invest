@@ -1,5 +1,6 @@
 export {
   changeUser,
+  createResetLink,
   createStaffUser,
   fetchUsers,
   userKeys,
@@ -12,6 +13,7 @@ export {
   managedUserSchema,
   staffRoles,
   type ManagedUser,
+  type ResetLink,
   type StaffRole,
   type UserPage,
 } from "./model/schema";

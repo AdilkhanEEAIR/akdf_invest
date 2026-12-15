@@ -27,14 +27,30 @@ interface FormFieldProps {
   label: string;
   error?: string | undefined;
   hint?: string | undefined;
+  labelAction?: ReactNode;
   className?: string;
   children: ReactNode;
 }
 
-export function FormField({ id, label, error, hint, className, children }: FormFieldProps) {
+export function FormField({
+  id,
+  label,
+  error,
+  hint,
+  labelAction,
+  className,
+  children,
+}: FormFieldProps) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <Label htmlFor={id}>{label}</Label>
+      {labelAction ? (
+        <div className="flex items-baseline justify-between gap-3">
+          <Label htmlFor={id}>{label}</Label>
+          {labelAction}
+        </div>
+      ) : (
+        <Label htmlFor={id}>{label}</Label>
+      )}
       {children}
       {hint ? (
         <p id={`${id}-hint`} className="-mt-0.5 text-xs text-fg-muted">

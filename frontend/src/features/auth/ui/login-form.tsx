@@ -14,10 +14,17 @@ import {
   sessionKeys,
   useCurrentSession,
 } from "@/entities/session";
-import { useRouter } from "@/shared/i18n";
-import { Button, FormError, FormField, Input, fieldA11yProps, useErrorMessage } from "@/shared/ui";
+import { Link, useRouter } from "@/shared/i18n";
+import {
+  Button,
+  FormError,
+  FormField,
+  Input,
+  PasswordInput,
+  fieldA11yProps,
+  useErrorMessage,
+} from "@/shared/ui";
 import { EMAIL_PATTERN } from "../model/validation";
-import { PasswordInput } from "./password-input";
 
 export function LoginForm() {
   const t = useTranslations("features.auth.login");
@@ -78,7 +85,19 @@ export function LoginForm() {
           {...form.register("email")}
         />
       </FormField>
-      <FormField id="password" label={t("password")} error={errors.password?.message}>
+      <FormField
+        id="password"
+        label={t("password")}
+        error={errors.password?.message}
+        labelAction={
+          <Link
+            href="/password/forgot"
+            className="text-sm font-medium text-fg-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+          >
+            {t("forgot")}
+          </Link>
+        }
+      >
         <PasswordInput
           autoComplete="current-password"
           className="h-12 rounded-xl"
