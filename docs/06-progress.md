@@ -8,7 +8,7 @@
 
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
-| [Основной план](03-delivery-plan.md) | 108 | 102 | 6 |
+| [Основной план](03-delivery-plan.md) | 108 | 104 | 4 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 
 ## 1. Основной план
@@ -117,8 +117,8 @@
 | D11-C6 | `feat(assistant-widget): add assistant chat` | `df502f2` | 2026-12-13 | готово |
 | D12-C1 | `feat(auth): add password reset flow` | `fc2a934` | 2026-12-15 | готово |
 | D12-C2 | `feat(auth): add password reset and profile pages` | `8f4aafa` | 2026-12-15 | готово |
-| D12-C2a | `fix(ai): make live analysis reliable` | | | не начато |
-| D12-C3 | `test(e2e): add full application path scenario` | | | не начато |
+| D12-C2a | `fix(ai): make live analysis reliable` | `1be4459` | 2026-12-15 | готово |
+| D12-C3 | `test(e2e): add full application path scenario` | `d01369c` | 2026-12-15 | готово |
 | D12-C4 | `fix(frontend): fix accessibility findings` | | | не начато |
 | D12-C5 | `chore(i18n): complete ky and en translations` | | | не начато |
 | D12-C6 | `docs(repo): add setup guide and demo script` | | | не начато |
@@ -193,6 +193,8 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `5d5df81` | 2026-12-15 | `docs: record live ai fixes and the e2e scenario` |
+| `afd2e9f` | 2026-12-15 | `docs: update progress` |
 | `69cbb8c` | 2026-12-15 | `docs: record password reset flow and profile page` |
 | `3db5110` | 2026-12-15 | `docs: update progress` |
 | `3cb3d2b` | 2026-12-15 | `docs: record assistant upgrade, file attachments and input rules` |
