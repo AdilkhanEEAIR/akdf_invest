@@ -25,6 +25,7 @@ const profile = {
     parameters: {
       max_fund_share_percent: 49,
       max_investment_term_months: 84,
+      min_investment_amount: 200_000,
       priority_sector_codes: ["energy"],
     },
     rules: [
@@ -96,6 +97,10 @@ describe("AdminFundProfileView", () => {
 
     const limit = await screen.findByLabelText("Предел доли фонда, %");
     fireEvent.change(limit, { target: { value: "40" } });
+    expect(screen.queryByLabelText("Наибольшая сумма инвестиции")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Наименьшая сумма инвестиции"), {
+      target: { value: "250000" },
+    });
     fireEvent.click(await screen.findByLabelText("Энергетика"));
     fireEvent.click(screen.getByLabelText("Правило R-003 включено"));
     fireEvent.change(screen.getByLabelText("Текст пункта share (ru)"), {
@@ -110,6 +115,7 @@ describe("AdminFundProfileView", () => {
     expect(body.config.parameters).toEqual({
       max_fund_share_percent: 40,
       max_investment_term_months: 84,
+      min_investment_amount: 250_000,
       priority_sector_codes: [],
     });
     expect(body.config.rules[0]?.enabled).toBe(false);

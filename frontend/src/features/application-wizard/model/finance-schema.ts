@@ -125,11 +125,11 @@ export function toFinanceChanges(values: FinanceValues): StepChanges {
   return { ...fields, exit_strategy_note: note || null };
 }
 
-export function fundSharePercent(requested: number, total: number): number | null {
-  if (!Number.isFinite(requested) || !Number.isFinite(total) || total <= 0 || requested < 0) {
+export function sharePercent(part: number, total: number): number | null {
+  if (!Number.isFinite(part) || !Number.isFinite(total) || total <= 0 || part < 0) {
     return null;
   }
-  return Math.round((requested / total) * 10_000) / 100;
+  return Math.round((part / total) * 10_000) / 100;
 }
 
 export function financeAutosaveChanges(

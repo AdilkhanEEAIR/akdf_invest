@@ -5,14 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { exitStrategies, financingTypes, type Application } from "@/entities/application";
-import { useFundConditions } from "@/entities/fund-profile";
+import { numberParameter, useFundConditions } from "@/entities/fund-profile";
 import { isApiError } from "@/shared/api";
 import { cn, numberFormat } from "@/shared/lib";
 import { Button, FormField, Input, NativeSelect, Textarea, fieldA11yProps } from "@/shared/ui";
 import {
   createFinanceSchema,
   financeAutosaveChanges,
-  fundSharePercent,
+  sharePercent,
   toFinanceChanges,
   toFinanceDefaults,
   type FinanceValues,
@@ -69,22 +69,25 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
     collect: (values) => financeAutosaveChanges(values, application, schema),
   });
   const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
-  const [financingType, requested, total, term, exitStrategy] = useWatch({
+  const [financingType, requested, own, total, term, exitStrategy] = useWatch({
     control: form.control,
     name: [
       "financing_type",
       "requested_amount",
+      "own_contribution",
       "total_project_cost",
       "investment_term_months",
       "exit_strategy",
     ],
   });
-  const share = fundSharePercent(requested, total);
+  const share = sharePercent(requested, total);
+  const ownShare = sharePercent(own, total);
   const hints = conditions.data
     ? ruleHints(
         {
           financing_type: financingType,
           requested_amount: requested,
+          own_contribution: own,
           total_project_cost: total,
           investment_term_months: term,
         },
@@ -95,6 +98,24 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+  const whole = numberFormat(locale, { maximumFractionDigits: 2 });
+  const parameters = conditions.data?.parameters;
+  const minAmount = numberParameter(parameters, "min_investment_amount");
+  const maxAmount = numberParameter(parameters, "max_investment_amount");
+  const minOwn = numberParameter(parameters, "min_own_contribution_percent");
+  const fieldHints: Partial<Record<FieldName, string>> = {
+    ...(minAmount !== null && maxAmount !== null
+      ? {
+          requested_amount: t("limits.requested_amount", {
+            min: whole.format(minAmount),
+            max: whole.format(maxAmount),
+          }),
+        }
+      : {}),
+    ...(minOwn !== null
+      ? { own_contribution: t("limits.own_contribution", { value: whole.format(minOwn) }) }
+      : {}),
+  };
 
   const submit = (values: FinanceValues) => {
     saver
@@ -109,11 +130,17 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
   };
 
   const numberInput = (name: (typeof moneyFields)[number] | (typeof indicatorFields)[number]) => (
-    <FormField key={name} id={name} label={t(`fields.${name}`)} error={errorOf(name)}>
+    <FormField
+      key={name}
+      id={name}
+      label={t(`fields.${name}`)}
+      error={errorOf(name)}
+      hint={fieldHints[name]}
+    >
       <Input
         type="number"
         inputMode="numeric"
-        {...fieldA11yProps(name, errorOf(name))}
+        {...fieldA11yProps(name, errorOf(name), name in fieldHints)}
         {...form.register(name, { valueAsNumber: true })}
       />
     </FormField>
@@ -123,9 +150,10 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
     if (hint.code === "R-002") {
       return t(hint.passed ? "hints.R-002.pass" : "hints.R-002.fail");
     }
+    const isShare = hint.code === "R-003" || hint.code === "R-009";
     const values = {
-      actual: hint.code === "R-003" ? percent.format(Number(hint.actual)) : String(hint.actual),
-      limit: String(hint.limit),
+      actual: (isShare ? percent : whole).format(Number(hint.actual)),
+      limit: whole.format(Number(hint.limit)),
     };
     return t(hint.passed ? `hints.${hint.code}.pass` : `hints.${hint.code}.fail`, values);
   };
@@ -151,6 +179,13 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
       <p className="text-sm">
         {t("share")}:{" "}
         <span className="font-semibold">{share === null ? "—" : `${percent.format(share)}%`}</span>
+        <span aria-hidden="true" className="mx-2 text-fg-muted">
+          ·
+        </span>
+        {t("ownShare")}:{" "}
+        <span className="font-semibold">
+          {ownShare === null ? "—" : `${percent.format(ownShare)}%`}
+        </span>
       </p>
       {hints.length > 0 ? (
         <ul aria-label={t("hintsTitle")} className="flex flex-col gap-2">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createFinanceSchema, fundSharePercent, toFinanceChanges } from "./finance-schema";
+import { createFinanceSchema, sharePercent, toFinanceChanges } from "./finance-schema";
 import { ruleHints } from "./rule-hints";
 
 const schema = createFinanceSchema((key) => key);
@@ -58,9 +58,9 @@ describe("finance step schema", () => {
 
 describe("fund share and rule hints", () => {
   it("rounds the share to two decimals and ignores empty input", () => {
-    expect(fundSharePercent(1, 3)).toBe(33.33);
-    expect(fundSharePercent(Number.NaN, 100)).toBeNull();
-    expect(fundSharePercent(10, 0)).toBeNull();
+    expect(sharePercent(1, 3)).toBe(33.33);
+    expect(sharePercent(Number.NaN, 100)).toBeNull();
+    expect(sharePercent(10, 0)).toBeNull();
   });
 
   it("warns about a 55% share, a loan and a long term", () => {
@@ -68,6 +68,7 @@ describe("fund share and rule hints", () => {
       {
         financing_type: "loan",
         requested_amount: 550_000,
+        own_contribution: 450_000,
         total_project_cost: 1_000_000,
         investment_term_months: 96,
       },
@@ -86,6 +87,7 @@ describe("fund share and rule hints", () => {
       {
         financing_type: "equity",
         requested_amount: 490_000,
+        own_contribution: Number.NaN,
         total_project_cost: 1_000_000,
         investment_term_months: Number.NaN,
       },
@@ -95,6 +97,38 @@ describe("fund share and rule hints", () => {
     expect(hints.map((hint) => [hint.code, hint.passed])).toEqual([
       ["R-002", true],
       ["R-003", true],
+    ]);
+  });
+
+  it("checks the amount limits and the own contribution against the profile", () => {
+    const limits = {
+      min_investment_amount: 200_000,
+      max_investment_amount: 20_000_000,
+      min_own_contribution_percent: 51,
+    };
+    const input = {
+      financing_type: "equity",
+      requested_amount: 199_999,
+      own_contribution: 509_990,
+      total_project_cost: 1_000_000,
+      investment_term_months: 60,
+    };
+    const passed = (changes: object) =>
+      ruleHints({ ...input, ...changes }, limits).map((hint) => [hint.code, hint.passed]);
+
+    expect(passed({})).toEqual([
+      ["R-007", false],
+      ["R-008", true],
+      ["R-009", false],
+    ]);
+    expect(passed({ requested_amount: 200_000, own_contribution: 510_000 })).toEqual([
+      ["R-007", true],
+      ["R-008", true],
+      ["R-009", true],
+    ]);
+    expect(passed({ requested_amount: 20_000_001, own_contribution: Number.NaN })).toEqual([
+      ["R-007", true],
+      ["R-008", false],
     ]);
   });
 });

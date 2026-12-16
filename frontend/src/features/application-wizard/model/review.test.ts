@@ -44,11 +44,13 @@ describe("review helpers", () => {
       sector_id: "s1",
       financing_type: "equity",
       total_project_cost: 1_000_000,
+      own_contribution: 600_000,
       requested_amount: 400_000,
       investment_term_months: 60,
       has_prohibited_activity: true,
     });
     expect(precheckPayload({ ...base, investment_term_months: null }, "KG")).toBeNull();
+    expect(precheckPayload({ ...base, own_contribution: null }, "KG")).toBeNull();
   });
 
   it("names the steps that still have problems", () => {

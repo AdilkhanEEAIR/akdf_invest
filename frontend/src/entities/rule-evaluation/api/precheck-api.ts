@@ -6,6 +6,7 @@ export interface PrecheckPayload {
   sector_id: string;
   financing_type: string;
   total_project_cost: number;
+  own_contribution: number;
   requested_amount: number;
   investment_term_months: number;
   has_prohibited_activity: boolean;

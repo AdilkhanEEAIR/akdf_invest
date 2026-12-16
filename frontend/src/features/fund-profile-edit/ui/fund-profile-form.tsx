@@ -31,10 +31,17 @@ const numberFields = [
   "comparison_tolerance_percent",
   "portfolio_signal_threshold_percent",
 ] as const;
-const parameterFields = ["max_fund_share_percent", "max_investment_term_months"] as const;
+const parameterFields = [
+  "max_fund_share_percent",
+  "max_investment_term_months",
+  "min_own_contribution_percent",
+  "min_investment_amount",
+  "max_investment_amount",
+] as const;
 const languages: TextLanguage[] = ["ru", "ky", "en"];
 
 type NumberField = (typeof numberFields)[number];
+type ParameterField = (typeof parameterFields)[number];
 
 function numberOf(value: string): number {
   return value.trim() === "" ? Number.NaN : Number(value);
@@ -45,9 +52,15 @@ function priorityOf(config: ProfileConfig): string[] {
   return Array.isArray(value) ? value : [];
 }
 
-function parameterOf(config: ProfileConfig, name: string): string {
-  const value = config.parameters[name];
-  return typeof value === "number" ? String(value) : "";
+function parametersOf(config: ProfileConfig): Partial<Record<ParameterField, string>> {
+  const present: Partial<Record<ParameterField, string>> = {};
+  for (const name of parameterFields) {
+    const value = config.parameters[name];
+    if (typeof value === "number") {
+      present[name] = String(value);
+    }
+  }
+  return present;
 }
 
 const sections = ["general", "parameters", "sectors", "rules", "texts"] as const;
@@ -73,10 +86,7 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
     comparison_tolerance_percent: String(profile.config.comparison_tolerance_percent),
     portfolio_signal_threshold_percent: String(profile.config.portfolio_signal_threshold_percent),
   });
-  const [parameters, setParameters] = useState({
-    max_fund_share_percent: parameterOf(profile.config, "max_fund_share_percent"),
-    max_investment_term_months: parameterOf(profile.config, "max_investment_term_months"),
-  });
+  const [parameters, setParameters] = useState(parametersOf(profile.config));
   const [priority, setPriority] = useState(priorityOf(profile.config));
   const [enabled, setEnabled] = useState(
     Object.fromEntries(profile.config.rules.map((rule) => [rule.code, rule.enabled])),
@@ -96,8 +106,9 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
           portfolio_signal_threshold_percent: numberOf(numbers.portfolio_signal_threshold_percent),
           parameters: {
             ...profile.config.parameters,
-            max_fund_share_percent: numberOf(parameters.max_fund_share_percent),
-            max_investment_term_months: numberOf(parameters.max_investment_term_months),
+            ...Object.fromEntries(
+              Object.entries(parameters).map(([field, value]) => [field, numberOf(value)]),
+            ),
             priority_sector_codes: priority,
           },
           rules: profile.config.rules.map((rule) => ({
@@ -114,6 +125,8 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
       void queryClient.invalidateQueries({ queryKey: fundProfileKeys.conditions(locale) });
     },
   });
+
+  const shownParameters = parameterFields.filter((field) => field in parameters);
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -171,13 +184,13 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
           className={cn(card, "grid gap-4 @min-[48rem]:grid-cols-3")}
         >
           <legend className={cn(legend, "@min-[48rem]:col-span-3")}>{t("parametersTitle")}</legend>
-          {parameterFields.map((field) => (
+          {shownParameters.map((field) => (
             <FormField key={field} id={`profile-${field}`} label={t(`fields.${field}`)}>
               <Input
                 id={`profile-${field}`}
                 type="number"
                 step="any"
-                value={parameters[field]}
+                value={parameters[field] ?? ""}
                 onChange={(event) => {
                   setParameters({ ...parameters, [field]: event.target.value });
                 }}

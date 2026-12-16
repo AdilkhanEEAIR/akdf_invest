@@ -8,6 +8,7 @@ const valid = {
   sector_id: "sector-1",
   financing_type: "equity",
   total_project_cost: 1_000_000,
+  own_contribution: 600_000,
   requested_amount: 400_000,
   investment_term_months: 60,
   has_prohibited_activity: false,
@@ -39,6 +40,7 @@ describe("createPrecheckSchema", () => {
       errorsOf({
         ...valid,
         total_project_cost: 500,
+        own_contribution: 0,
         requested_amount: 100,
         investment_term_months: 241,
       }),
@@ -52,5 +54,12 @@ describe("createPrecheckSchema", () => {
     expect(errorsOf({ ...valid, requested_amount: 1_000_001 })).toEqual({
       requested_amount: "greaterThanTotal",
     });
+  });
+
+  it("does not let the sources exceed the total cost", () => {
+    expect(errorsOf({ ...valid, own_contribution: 600_001 })).toEqual({
+      own_contribution: "sourcesOverTotal",
+    });
+    expect(errorsOf({ ...valid, own_contribution: 500_000 })).toEqual({});
   });
 });

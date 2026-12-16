@@ -14,7 +14,7 @@ import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { precheckRequest, type EvaluationResult } from "@/entities/rule-evaluation";
 import { isApiError } from "@/shared/api";
 import { Button, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
-import { fundSharePercent } from "../model/finance-schema";
+import { sharePercent } from "../model/finance-schema";
 import { precheckPayload, stepsWithProblems } from "../model/review";
 import type { ActiveStep } from "../model/steps";
 import { dateTimeFormat, numberFormat } from "@/shared/lib";
@@ -85,7 +85,7 @@ export function ReviewStep({ application, onEdit, renderRuleResults }: ReviewSte
   };
   const flags = application.prohibited_flags;
   const marked = prohibitedFlagNames.filter((name) => flags?.[name]);
-  const share = fundSharePercent(
+  const share = sharePercent(
     application.requested_amount ?? Number.NaN,
     application.total_project_cost ?? Number.NaN,
   );

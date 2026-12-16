@@ -22,11 +22,19 @@ export function precheckPayload(
     sector_id: sector,
     financing_type: financing,
     total_project_cost: total,
+    own_contribution: own,
     requested_amount: requested,
     investment_term_months: term,
     prohibited_flags: flags,
   } = application;
-  if (!sector || !financing || total === null || requested === null || term === null) {
+  if (
+    !sector ||
+    !financing ||
+    total === null ||
+    own === null ||
+    requested === null ||
+    term === null
+  ) {
     return null;
   }
   return {
@@ -34,6 +42,7 @@ export function precheckPayload(
     sector_id: sector,
     financing_type: financing,
     total_project_cost: total,
+    own_contribution: own,
     requested_amount: requested,
     investment_term_months: term,
     has_prohibited_activity: Object.values(flags ?? {}).some(Boolean),

@@ -81,8 +81,8 @@ test("an application goes from registration to the board decision", async ({ bro
     await company.getByLabel("Форма финансирования").selectOption("equity");
     await company.getByLabel("Общая стоимость проекта, USD").fill("1000000");
     await company.getByLabel("Запрашиваемая сумма, USD").fill("400000");
-    await company.getByLabel("Собственный вклад, USD").fill("500000");
-    await company.getByLabel("Другие источники, USD").fill("100000");
+    await company.getByLabel("Собственный вклад, USD").fill("550000");
+    await company.getByLabel("Другие источники, USD").fill("50000");
     await company.getByLabel("Срок инвестиции, месяцев").fill("60");
     await company.getByLabel("Выручка за последний год, USD").fill("300000");
     await company.getByLabel("Плановая годовая выручка, USD").fill("900000");

@@ -1,7 +1,7 @@
-import type { FundConditions } from "@/entities/fund-profile";
-import { fundSharePercent } from "./finance-schema";
+import { numberParameter, type FundConditions } from "@/entities/fund-profile";
+import { sharePercent } from "./finance-schema";
 
-export type RuleHintCode = "R-002" | "R-003" | "R-004";
+export type RuleHintCode = "R-002" | "R-003" | "R-004" | "R-007" | "R-008" | "R-009";
 
 export interface RuleHint {
   code: RuleHintCode;
@@ -13,13 +13,9 @@ export interface RuleHint {
 export interface HintInput {
   financing_type: string;
   requested_amount: number;
+  own_contribution: number;
   total_project_cost: number;
   investment_term_months: number;
-}
-
-function numberParameter(parameters: FundConditions["parameters"], name: string): number | null {
-  const value = parameters[name];
-  return typeof value === "number" ? value : null;
 }
 
 export function ruleHints(input: HintInput, parameters: FundConditions["parameters"]): RuleHint[] {
@@ -34,7 +30,7 @@ export function ruleHints(input: HintInput, parameters: FundConditions["paramete
     });
   }
   const maxShare = numberParameter(parameters, "max_fund_share_percent");
-  const share = fundSharePercent(input.requested_amount, input.total_project_cost);
+  const share = sharePercent(input.requested_amount, input.total_project_cost);
   if (maxShare !== null && share !== null) {
     hints.push({ code: "R-003", passed: share <= maxShare, actual: share, limit: maxShare });
   }
@@ -45,6 +41,36 @@ export function ruleHints(input: HintInput, parameters: FundConditions["paramete
       passed: input.investment_term_months <= maxTerm,
       actual: input.investment_term_months,
       limit: maxTerm,
+    });
+  }
+  if (Number.isFinite(input.requested_amount)) {
+    const minimum = numberParameter(parameters, "min_investment_amount");
+    const maximum = numberParameter(parameters, "max_investment_amount");
+    if (minimum !== null) {
+      hints.push({
+        code: "R-007",
+        passed: input.requested_amount >= minimum,
+        actual: input.requested_amount,
+        limit: minimum,
+      });
+    }
+    if (maximum !== null) {
+      hints.push({
+        code: "R-008",
+        passed: input.requested_amount <= maximum,
+        actual: input.requested_amount,
+        limit: maximum,
+      });
+    }
+  }
+  const minOwn = numberParameter(parameters, "min_own_contribution_percent");
+  const ownShare = sharePercent(input.own_contribution, input.total_project_cost);
+  if (minOwn !== null && ownShare !== null) {
+    hints.push({
+      code: "R-009",
+      passed: input.own_contribution * 100 >= input.total_project_cost * minOwn,
+      actual: ownShare,
+      limit: minOwn,
     });
   }
   return hints;

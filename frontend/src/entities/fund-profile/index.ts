@@ -10,6 +10,7 @@ export {
 } from "./api/fund-profile-api";
 export {
   adminProfileSchema,
+  numberParameter,
   type AdminProfile,
   type FundCondition,
   type FundConditions,

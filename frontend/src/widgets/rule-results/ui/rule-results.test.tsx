@@ -40,7 +40,7 @@ const evaluation: EvaluationResult = {
   ],
 };
 
-function renderResults() {
+function renderResults(shown: EvaluationResult = evaluation) {
   const queryClient = new QueryClient();
   queryClient.setQueryData(referenceKeys.sectors, [
     {
@@ -56,7 +56,7 @@ function renderResults() {
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider client={queryClient}>
-        <RuleResults evaluation={evaluation} />
+        <RuleResults evaluation={shown} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
@@ -84,5 +84,21 @@ describe("RuleResults", () => {
     const sectorItem = within(sector ?? document.body);
     expect(sectorItem.getByText("Замечание").getAttribute("data-status")).toBe("warning");
     expect(sectorItem.getByText("Энергетика")).toBeTruthy();
+  });
+
+  it("counts a long list of sectors instead of naming every one", () => {
+    const threshold = [
+      "energy",
+      "trade",
+      "tourism",
+      "textile",
+      "transport",
+      "gas_industry",
+      "other",
+    ];
+    const sector = evaluation.results.filter((result) => result.code === "R-006");
+    renderResults({ ...evaluation, results: sector.map((result) => ({ ...result, threshold })) });
+
+    expect(screen.getByText("7 отраслей из списка фонда")).toBeTruthy();
   });
 });

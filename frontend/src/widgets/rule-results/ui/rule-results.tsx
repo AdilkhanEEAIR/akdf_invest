@@ -7,7 +7,18 @@ import { localizedName, useSectors } from "@/entities/reference";
 import { cn, countryName, isCountryCode, numberFormat } from "@/shared/lib";
 import { ThresholdBar } from "./rule-bars";
 
-const ruleNames = ["R-001", "R-002", "R-003", "R-004", "R-005", "R-006"] as const;
+const ruleNames = [
+  "R-001",
+  "R-002",
+  "R-003",
+  "R-004",
+  "R-005",
+  "R-006",
+  "R-007",
+  "R-008",
+  "R-009",
+] as const;
+const LONG_LIST = 6;
 const codeNames = ["equity", "loan", "grant"] as const;
 
 function isOneOf<T extends string>(values: readonly T[], value: string): value is T {
@@ -77,6 +88,9 @@ export function RuleResults({ evaluation, animateBars = false }: RuleResultsProp
       return "—";
     }
     if (Array.isArray(value)) {
+      if (value.length > LONG_LIST && value.some((code) => sectorNames.has(code))) {
+        return t("sectorList", { count: value.length });
+      }
       return value.map(codeLabel).join(", ");
     }
     if (typeof value === "string") {

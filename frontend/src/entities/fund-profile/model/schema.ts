@@ -18,6 +18,14 @@ export const fundConditionsSchema = z.object({
 export type FundCondition = z.infer<typeof fundConditionSchema>;
 export type FundConditions = z.infer<typeof fundConditionsSchema>;
 
+export function numberParameter(
+  parameters: FundConditions["parameters"] | undefined,
+  name: string,
+): number | null {
+  const value = parameters?.[name];
+  return typeof value === "number" ? value : null;
+}
+
 const textItemSchema = z.object({ id: z.string(), title: z.string(), body: z.string() });
 
 export const ruleDefinitionSchema = z.object({

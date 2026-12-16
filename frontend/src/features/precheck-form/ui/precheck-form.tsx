@@ -5,11 +5,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { useForm, type FieldPath } from "react-hook-form";
+import { useForm, useWatch, type FieldPath } from "react-hook-form";
+import { numberParameter, useFundConditions } from "@/entities/fund-profile";
 import { precheckRequest, type EvaluationResult } from "@/entities/rule-evaluation";
 import { activeOptions, useSectors } from "@/entities/reference";
 import { isApiError } from "@/shared/api";
-import { countryName } from "@/shared/lib";
+import { countryName, numberFormat } from "@/shared/lib";
 import {
   Button,
   FormError,
@@ -31,6 +32,7 @@ type FieldName = FieldPath<PrecheckValues>;
 
 const numberFields = [
   { name: "total_project_cost", label: "totalProjectCost", min: 1000 },
+  { name: "own_contribution", label: "ownContribution", min: 0 },
   { name: "requested_amount", label: "requestedAmount", min: 1 },
   { name: "investment_term_months", label: "investmentTermMonths", min: 1 },
 ] as const;
@@ -56,6 +58,7 @@ export function PrecheckForm({ onResult }: PrecheckFormProps) {
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const sectors = useSectors();
+  const conditions = useFundConditions(locale);
 
   const schema = useMemo(() => createPrecheckSchema((key) => t(`validation.${key}`)), [t]);
   const form = useForm<PrecheckValues>({
@@ -82,6 +85,37 @@ export function PrecheckForm({ onResult }: PrecheckFormProps) {
   });
 
   const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
+  const [own, total] = useWatch({
+    control: form.control,
+    name: ["own_contribution", "total_project_cost"],
+  });
+  const number = numberFormat(locale, { maximumFractionDigits: 2 });
+  const parameters = conditions.data?.parameters;
+  const minAmount = numberParameter(parameters, "min_investment_amount");
+  const maxAmount = numberParameter(parameters, "max_investment_amount");
+  const minOwn = numberParameter(parameters, "min_own_contribution_percent");
+  const ownShare = own >= 0 && total > 0 ? (own / total) * 100 : null;
+  const hints: Partial<Record<FieldName, string>> = {
+    ...(minAmount !== null && maxAmount !== null
+      ? {
+          requested_amount: t("hints.requestedAmount", {
+            min: number.format(minAmount),
+            max: number.format(maxAmount),
+          }),
+        }
+      : {}),
+    ...(minOwn !== null
+      ? {
+          own_contribution:
+            ownShare === null
+              ? t("hints.ownContribution", { limit: number.format(minOwn) })
+              : t(own * 100 >= total * minOwn ? "hints.ownSharePassed" : "hints.ownShare", {
+                  share: number.format(Math.floor(ownShare * 100) / 100),
+                  limit: number.format(minOwn),
+                }),
+        }
+      : {}),
+  };
   const activeSectors = activeOptions(sectors.data ?? [], locale);
 
   return (
@@ -134,12 +168,13 @@ export function PrecheckForm({ onResult }: PrecheckFormProps) {
             id={field.name}
             label={t(field.label)}
             error={errorOf(field.name)}
+            hint={hints[field.name]}
           >
             <Input
               type="number"
               inputMode="numeric"
               min={field.min}
-              {...fieldA11yProps(field.name, errorOf(field.name))}
+              {...fieldA11yProps(field.name, errorOf(field.name), field.name in hints)}
               {...form.register(field.name, { valueAsNumber: true })}
             />
           </FormField>

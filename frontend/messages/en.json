@@ -265,13 +265,17 @@
       },
       "actual": "Actual",
       "threshold": "Condition",
+      "sectorList": "{count} sectors from the fund list",
       "rules": {
         "R-001": "Country of registration",
         "R-002": "Financing type",
         "R-003": "Fund share",
         "R-004": "Investment term",
         "R-005": "Prohibited activities",
-        "R-006": "Priority sector"
+        "R-006": "Priority sector",
+        "R-007": "Minimum amount",
+        "R-008": "Maximum amount",
+        "R-009": "Own contribution"
       },
       "codes": {
         "equity": "equity participation",
@@ -698,8 +702,15 @@
         "grant": "Grant"
       },
       "totalProjectCost": "Total project cost, USD",
+      "ownContribution": "Own contribution, USD",
       "requestedAmount": "Requested amount, USD",
       "investmentTermMonths": "Investment term, months",
+      "hints": {
+        "requestedAmount": "From {min} to {max}",
+        "ownContribution": "At least {limit}% of the project cost",
+        "ownShare": "This is {share}% of the cost, at least {limit}% is needed",
+        "ownSharePassed": "This is {share}% of the cost, the {limit}% condition is met"
+      },
       "prohibitedActivity": "The project involves defense or dual-use products, gambling, forced or child labor, or political parties",
       "submit": "Check",
       "submitting": "Checking…",
@@ -709,6 +720,7 @@
         "minCost": "At least 1,000",
         "range": "The value is out of range",
         "greaterThanTotal": "Must not exceed the total project cost",
+        "sourcesOverTotal": "Together with the requested amount it exceeds the project cost",
         "unknown": "Value not found, choose another one"
       }
     },
@@ -829,6 +841,11 @@
         },
         "choose": "Choose from the list",
         "share": "Fund share",
+        "ownShare": "Own contribution",
+        "limits": {
+          "requested_amount": "From {min} to {max}",
+          "own_contribution": "At least {value}% of the project cost"
+        },
         "hintsTitle": "Fund rule hints",
         "hints": {
           "R-002": {
@@ -842,6 +859,18 @@
           "R-004": {
             "pass": "Term of {actual} months is within {limit} months",
             "fail": "Term of {actual} months exceeds the {limit} month limit: the rule will not be met"
+          },
+          "R-007": {
+            "pass": "The amount of {actual} USD is not below the minimum of {limit} USD",
+            "fail": "The amount of {actual} USD is below the minimum of {limit} USD: the rule will not be met"
+          },
+          "R-008": {
+            "pass": "The amount of {actual} USD does not exceed the maximum of {limit} USD",
+            "fail": "The amount of {actual} USD exceeds the maximum of {limit} USD: the rule will not be met"
+          },
+          "R-009": {
+            "pass": "Own contribution of {actual}% meets the required {limit}%",
+            "fail": "Own contribution of {actual}% is below the required {limit}%: the rule will not be met"
           }
         },
         "next": "Save and continue",
@@ -1077,6 +1106,9 @@
       "fields": {
         "max_fund_share_percent": "Fund share limit, %",
         "max_investment_term_months": "Investment term limit, months",
+        "min_own_contribution_percent": "Own contribution at least, %",
+        "min_investment_amount": "Minimum investment amount",
+        "max_investment_amount": "Maximum investment amount",
         "decision_deadline_months": "Decision deadline, months",
         "deadline_warning_days": "Warn about the deadline, days before",
         "comparison_tolerance_percent": "Document comparison tolerance, %",
@@ -1373,8 +1405,8 @@
           "text": "The company is registered in an allowed country and asks for equity participation."
         },
         "limits": {
-          "title": "Share and term",
-          "text": "Fund share and investment term within the fund profile limits."
+          "title": "Amounts, shares and term",
+          "text": "Requested amount, fund share, own contribution and term within the fund profile limits."
         },
         "prohibited": {
           "title": "Prohibited activities",

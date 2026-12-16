@@ -71,6 +71,9 @@ beforeEach(() => {
         allowed_financing_types: ["equity"],
         max_fund_share_percent: 49,
         max_investment_term_months: 84,
+        min_investment_amount: 200_000,
+        max_investment_amount: 20_000_000,
+        min_own_contribution_percent: 51,
       },
       conditions: [],
     }),
@@ -95,6 +98,19 @@ describe("FinanceStep", () => {
 
     expect(await screen.findByText(/Доля фонда 55,00% превышает предел 49%/)).toBeTruthy();
     expect(screen.getByText("55,00%")).toBeTruthy();
+  });
+
+  it("shows the limits of the profile and warns about a small own contribution", async () => {
+    renderStep();
+
+    expect(await screen.findByText(/^От 200.000 до 20.000.000$/)).toBeTruthy();
+    expect(screen.getByText("Не меньше 51% стоимости проекта")).toBeTruthy();
+    fill("Общая стоимость проекта, USD", "1000000");
+    fill("Запрашиваемая сумма, USD", "150000");
+    fill("Собственный вклад, USD", "500000");
+
+    expect(await screen.findByText(/Сумма 150.000 USD меньше минимума 200.000 USD/)).toBeTruthy();
+    expect(screen.getByText(/Собственный вклад 50,00% меньше требуемых 51%/)).toBeTruthy();
   });
 
   it("does not move on when the sources do not add up", async () => {
