@@ -1,25 +1,38 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { Bar, BarChart, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { numberFormat } from "@/shared/lib";
 
 interface ChartRow {
   label: string;
   contribution: number;
 }
 
+const ROW_HEIGHT = 40;
+const AXIS_HEIGHT = 48;
+
 export function ContributionChart({ rows }: { rows: ChartRow[] }) {
+  const ticks = numberFormat(useLocale(), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
   const data = rows.map((row) => ({
     label: row.label,
     raises: Math.max(row.contribution, 0),
     lowers: Math.min(row.contribution, 0),
   }));
   return (
-    <div aria-hidden="true" className="h-80 w-full">
+    <div
+      aria-hidden="true"
+      className="w-full"
+      style={{ height: rows.length * ROW_HEIGHT + AXIS_HEIGHT }}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" stackOffset="sign" margin={{ left: 16, right: 16 }}>
           <XAxis
             type="number"
-            tickFormatter={(value: number) => value.toFixed(2)}
+            tickFormatter={(value: number) => ticks.format(value)}
             tick={{ fontSize: 12, fill: "var(--text-secondary)" }}
             stroke="var(--border-default)"
           />
@@ -27,6 +40,7 @@ export function ContributionChart({ rows }: { rows: ChartRow[] }) {
             type="category"
             dataKey="label"
             width={190}
+            interval={0}
             tick={{ fontSize: 12, fill: "var(--text-primary)" }}
             stroke="var(--border-default)"
           />
