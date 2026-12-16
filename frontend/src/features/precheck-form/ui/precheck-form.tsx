@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 import { precheckRequest, type EvaluationResult } from "@/entities/rule-evaluation";
-import { localizedName, useSectors } from "@/entities/reference";
+import { activeOptions, useSectors } from "@/entities/reference";
 import { isApiError } from "@/shared/api";
 import { countryName } from "@/shared/lib";
 import {
@@ -82,7 +82,7 @@ export function PrecheckForm({ onResult }: PrecheckFormProps) {
   });
 
   const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
-  const activeSectors = (sectors.data ?? []).filter((sector) => sector.is_active);
+  const activeSectors = activeOptions(sectors.data ?? [], locale);
 
   return (
     <form
@@ -114,7 +114,7 @@ export function PrecheckForm({ onResult }: PrecheckFormProps) {
             <option value="">{t("chooseSector")}</option>
             {activeSectors.map((sector) => (
               <option key={sector.id} value={sector.id}>
-                {localizedName(sector, locale)}
+                {sector.name}
               </option>
             ))}
           </NativeSelect>

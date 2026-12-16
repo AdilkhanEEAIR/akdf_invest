@@ -62,6 +62,9 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const sectors = useSectors();
+  const sortedSectors = (sectors.data ?? [])
+    .map((sector) => ({ code: sector.code, name: localizedName(sector, locale) }))
+    .sort((first, second) => first.name.localeCompare(second.name, locale));
   const [version, setVersion] = useState(profile.version);
   const [name, setName] = useState(profile.name);
   const [numbers, setNumbers] = useState<Record<NumberField, string>>({
@@ -198,7 +201,7 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
         <fieldset id="profile-sectors" className={cn(card, "flex flex-col gap-2")}>
           <legend className={legend}>{t("prioritySectors")}</legend>
           <div className="grid gap-2 @min-[48rem]:grid-cols-3">
-            {(sectors.data ?? []).map((sector) => (
+            {sortedSectors.map((sector) => (
               <label
                 key={sector.code}
                 className="flex min-h-11 items-center gap-3 rounded-lg border border-line px-3 text-sm text-fg transition-colors duration-(--duration-fast) hover:border-line-brand-soft has-checked:border-line-brand has-checked:bg-brand-subtle"
@@ -215,7 +218,7 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
                     );
                   }}
                 />
-                {localizedName(sector, locale)}
+                {sector.name}
               </label>
             ))}
           </div>
