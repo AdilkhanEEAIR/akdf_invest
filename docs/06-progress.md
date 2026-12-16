@@ -1,6 +1,6 @@
 # AKDF Invest: отметки выполнения
 
-Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md) и [05-redesign-plan.md](05-redesign-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
+Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md), [05-redesign-plan.md](05-redesign-plan.md) и [07-process-plan.md](07-process-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
 
 Обновлено: 2026-12-16.
 
@@ -10,6 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
+| [План развития процесса](07-process-plan.md) | 40 | 0 | 40 |
 
 ## 1. Основной план
 
@@ -187,7 +188,52 @@
 | R6-C26 | `feat(assistant): read attached pdf and docx files` | `df556aa` | 2026-12-15 | готово |
 | R6-C27 | `feat(assistant-chat): attach a document to a question` | `50e80e9` | 2026-12-15 | готово |
 
-## 3. Коммиты вне таблиц планов
+## 3. План развития процесса
+
+| ID | Сообщение коммита | Коммит | Дата | Статус |
+|---|---|---|---|---|
+| P1-C1 | `docs: align fund rules with the published conditions` | | | не начато |
+| P1-C2 | `feat(rules): check investment amount and own contribution` | | | не начато |
+| P1-C3 | `feat(rules): extend sectors to the published list` | | | не начато |
+| P1-C4 | `feat(precheck-form): ask for own contribution` | | | не начато |
+| P1-C5 | `feat(fund-conditions): show amount limits and own share` | | | не начато |
+| P1-C6 | `fix(seed): match demo data with the new rules` | | | не начато |
+| P1-C7 | `docs: describe review stages and deadlines` | | | не начато |
+| P1-C8 | `feat(rules): add review route and working calendar` | | | не начато |
+| P2-C1 | `feat(applications): track review stages` | | | не начато |
+| P2-C2 | `feat(applications): expose stages and overdue alerts` | | | не начато |
+| P2-C3 | `feat(application-card): show the review path` | | | не начато |
+| P2-C4 | `feat(application-pipeline): group by review stage` | | | не начато |
+| P2-C5 | `feat(fund-profile-edit): edit review route` | | | не начато |
+| P2-C6 | `feat(seed): spread demo applications over stages` | | | не начато |
+| P2-C7 | `docs: describe the document checklist` | | | не начато |
+| P2-C8 | `feat(documents): add document checklist` | | | не начато |
+| P3-C1 | `feat(documents): accept or return each document` | | | не начато |
+| P3-C2 | `feat(document-review): review documents one by one` | | | не начато |
+| P3-C3 | `feat(document-upload): upload into checklist items` | | | не начато |
+| P3-C4 | `feat(reference-manage): edit document requirements` | | | не начато |
+| P3-C5 | `docs: describe board voting and protocol` | | | не начато |
+| P3-C6 | `feat(applications): decide by board voting` | | | не начато |
+| P3-C7 | `feat(applications): return an application for rework` | | | не начато |
+| P3-C8 | `feat(reports): generate the board protocol` | | | не начато |
+| P4-C1 | `feat(board-vote): add voting screen` | | | не начато |
+| P4-C2 | `feat(seed): add board members and open votes` | | | не начато |
+| P4-C3 | `feat(decision-queue): show votes waiting for me` | | | не начато |
+| P4-C4 | `docs: describe the management overview` | | | не начато |
+| P4-C5 | `feat(applications): add management overview` | | | не начато |
+| P4-C6 | `feat(management-overview): add overview page` | | | не начато |
+| P4-C7 | `feat(reports): export the overview to Excel` | | | не начато |
+| P4-C8 | `docs: describe plan completeness and model checks` | | | не начато |
+| P5-C1 | `feat(documents): check the financial model file` | | | не начато |
+| P5-C2 | `feat(ai): read the model and run stress cases` | | | не начато |
+| P5-C3 | `feat(ai): check business plan completeness` | | | не начато |
+| P5-C4 | `feat(ai-analysis-panel): show model and plan checks` | | | не начато |
+| P5-C5 | `feat(seed): add demo models for the new checks` | | | не начато |
+| P5-C6 | `test(e2e): cover stages, checklist and voting` | | | не начато |
+| P5-C7 | `fix(frontend): fix accessibility of process screens` | | | не начато |
+| P5-C8 | `docs(repo): update the demo script` | | | не начато |
+
+## 4. Коммиты вне таблиц планов
 
 Исправления, найденные при проверке, и документы, которые не стоят отдельной строкой в таблицах планов. Новые сверху.
 
