@@ -51,4 +51,40 @@ describe("HomePage", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(messages.pages.home.title);
   });
+
+  it("shows sectors without a photo as plain tiles", async () => {
+    const sector = (code: string, name: string, priority: boolean) => ({
+      id: code,
+      code,
+      name_ru: name,
+      name_ky: name,
+      name_en: name,
+      is_active: true,
+      is_priority: priority,
+    });
+    fetchMock.mockImplementation((input) => {
+      const url = input instanceof Request ? input.url : input.toString();
+      return url.includes("/references/sectors")
+        ? Promise.resolve(
+            Response.json({
+              items: [
+                sector("energy", "Энергетика", true),
+                sector("transport", "Транспорт", true),
+                sector("healthcare", "Здравоохранение", true),
+                sector("other", "Другое", false),
+              ],
+            }),
+          )
+        : new Promise<Response>(() => undefined);
+    });
+    renderHome();
+
+    const plain = (await screen.findByText("Транспорт")).closest("ul");
+    expect(plain?.querySelector("img")).toBeNull();
+    expect([...(plain?.children ?? [])].map((item) => item.textContent)).toEqual([
+      "Здравоохранение",
+      "Транспорт",
+    ]);
+    expect(screen.getByText("Энергетика").closest("li")?.querySelector("img")).toBeTruthy();
+  });
 });

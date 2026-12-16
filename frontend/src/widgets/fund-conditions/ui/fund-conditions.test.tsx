@@ -73,6 +73,8 @@ describe("FundConditionsBlock", () => {
         parameters: {
           max_fund_share_percent: 49,
           max_investment_term_months: 84,
+          min_investment_amount: 200_000,
+          max_investment_amount: 20_000_000,
           allowed_financing_types: ["equity"],
           prohibited_activity_codes: ["gambling"],
         },
@@ -99,6 +101,8 @@ describe("FundConditionsBlock", () => {
     expect((await screen.findAllByText("$490,000")).length).toBeGreaterThan(0);
 
     const slider = screen.getByRole("slider", { name: "Your project cost" });
+    expect(slider.getAttribute("aria-valuemin")).toBe("450000");
+    expect(screen.getByText("The fund invests from $200K to $20M in one project")).toBeTruthy();
     fireEvent.keyDown(slider, { key: "ArrowRight" });
 
     expect(await screen.findByText("$1,050,000")).toBeTruthy();

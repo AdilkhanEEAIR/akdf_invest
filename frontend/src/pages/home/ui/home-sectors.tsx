@@ -31,6 +31,15 @@ function PriorityTile({ sector }: { sector: Sector }) {
   );
 }
 
+function PlainTile({ sector }: { sector: Sector }) {
+  const locale = useLocale();
+  return (
+    <li className="flex min-h-18 items-center rounded-xl bg-inverse px-4 py-3 font-medium text-fg-on-inverse">
+      {localizedName(sector, locale)}
+    </li>
+  );
+}
+
 function OtherTile({ sector }: { sector: Sector }) {
   const locale = useLocale();
   const photo = sectorPhotos[sector.code];
@@ -56,8 +65,15 @@ function OtherTile({ sector }: { sector: Sector }) {
   );
 }
 
+function byName(sectors: Sector[], locale: string): Sector[] {
+  return sectors.toSorted((first, second) =>
+    localizedName(first, locale).localeCompare(localizedName(second, locale), locale),
+  );
+}
+
 export function HomeSectors() {
   const t = useTranslations("pages.home.sectors");
+  const locale = useLocale();
   const sectors = useSectors();
 
   if (!sectors.data) {
@@ -65,6 +81,11 @@ export function HomeSectors() {
   }
   const active = sectors.data.filter((sector) => sector.is_active);
   const priority = active.filter((sector) => sector.is_priority);
+  const pictured = priority.filter((sector) => sectorPhotos[sector.code] !== undefined);
+  const plain = byName(
+    priority.filter((sector) => sectorPhotos[sector.code] === undefined),
+    locale,
+  );
   const other = active.filter((sector) => !sector.is_priority);
 
   return (
@@ -85,10 +106,17 @@ export function HomeSectors() {
         <div className="flex flex-col gap-4">
           <h3 className="font-semibold text-fg">{t("priority")}</h3>
           <ul className="grid gap-3 @min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-3">
-            {priority.map((sector) => (
+            {pictured.map((sector) => (
               <PriorityTile key={sector.id} sector={sector} />
             ))}
           </ul>
+          {plain.length > 0 ? (
+            <ul className="grid grid-cols-1 gap-3 @min-[24rem]:grid-cols-2 @min-[64rem]:grid-cols-5">
+              {plain.map((sector) => (
+                <PlainTile key={sector.id} sector={sector} />
+              ))}
+            </ul>
+          ) : null}
         </div>
         {other.length > 0 ? (
           <div className="flex flex-col gap-4">

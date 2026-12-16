@@ -11,7 +11,7 @@ import { INTRO_EASE, useIntro } from "./use-intro";
 export type FinancingType = "equity" | "loan" | "grant";
 type Party = "fund" | "company";
 
-const MIN_COST = 100_000;
+const LOWEST_COST = 100_000;
 const MAX_COST = 5_000_000;
 const COST_STEP = 50_000;
 const START_COST = 1_000_000;
@@ -29,6 +29,12 @@ const TICKS = Array.from({ length: 40 }, (_, index) => {
     y2: CENTER + outer * Math.sin(angle),
   };
 });
+
+function costRange(share: number, minAmount: number | null): { min: number; max: number } {
+  const entry = minAmount !== null && share > 0 ? (minAmount * 100) / share : LOWEST_COST;
+  const min = Math.ceil(entry / COST_STEP) * COST_STEP;
+  return { min, max: Math.max(MAX_COST, min * 2) };
+}
 
 function Arc({
   party,
@@ -136,12 +142,16 @@ function PartyLabel({
 export function DealPanel({
   share,
   currency,
+  minAmount,
+  maxAmount,
   financing,
   financingNote,
   shareNote,
 }: {
   share: number;
   currency: string;
+  minAmount: number | null;
+  maxAmount: number | null;
   financing: FinancingType[];
   financingNote?: string | undefined;
   shareNote?: string | undefined;
@@ -150,7 +160,9 @@ export function DealPanel({
   const tf = useTranslations("widgets.fund-conditions.financing");
   const locale = useLocale();
   const { ref, play, still } = useIntro<HTMLDivElement>();
-  const [cost, setCost] = useState(START_COST);
+  const range = costRange(share, minAmount);
+  const [chosen, setChosen] = useState(START_COST);
+  const cost = Math.min(Math.max(chosen, range.min), range.max);
   const [focus, setFocus] = useState<Party | null>(null);
   const money = useMemo(() => {
     const formatter = numberFormat(locale, {
@@ -171,11 +183,12 @@ export function DealPanel({
     [locale, currency],
   );
 
-  const fundPart = Math.min(Math.max(share, 0), 100) / 100;
-  const companyPart = 1 - fundPart;
-  const fund = Math.round(cost * fundPart);
+  const limit = Math.min(Math.max(share, 0), 100) / 100;
+  const fund = Math.round(Math.min(cost * limit, maxAmount ?? Number.POSITIVE_INFINITY));
   const company = cost - fund;
-  const companyShare = Math.round(companyPart * 1000) / 10;
+  const fundPart = fund / cost;
+  const companyPart = 1 - fundPart;
+  const companyShare = Math.round((1 - limit) * 1000) / 10;
   const shown = focus ?? "fund";
   const terms = [
     ...financing.map((type) => ({ type, allowed: true })),
@@ -195,14 +208,14 @@ export function DealPanel({
             {money(cost)}
           </p>
           <Slider.Root
-            min={MIN_COST}
-            max={MAX_COST}
+            min={range.min}
+            max={range.max}
             step={COST_STEP}
             value={[cost]}
             onValueChange={(values) => {
               const next = values[0];
               if (next !== undefined) {
-                setCost(next);
+                setChosen(next);
               }
             }}
             className="relative mt-2 flex h-8 w-full touch-none items-center select-none"
@@ -217,9 +230,14 @@ export function DealPanel({
             />
           </Slider.Root>
           <div className="flex justify-between text-xs text-fg-on-inverse-muted tabular-nums">
-            <span>{compact.format(MIN_COST)}</span>
-            <span>{compact.format(MAX_COST)}</span>
+            <span>{compact.format(range.min)}</span>
+            <span>{compact.format(range.max)}</span>
           </div>
+          {minAmount !== null && maxAmount !== null ? (
+            <p className="text-sm">
+              {t("limits", { min: compact.format(minAmount), max: compact.format(maxAmount) })}
+            </p>
+          ) : null}
         </div>
         <dl className="flex flex-col gap-2.5">
           {terms.map((term) => (

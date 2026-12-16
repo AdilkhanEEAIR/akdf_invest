@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useFundConditions, type FundConditions } from "@/entities/fund-profile";
+import { numberParameter, useFundConditions, type FundConditions } from "@/entities/fund-profile";
 import { localizedName, useSectors } from "@/entities/reference";
 import { ErrorState, LoadingState } from "@/shared/ui";
 import { DealPanel, type FinancingType } from "./deal-panel";
@@ -26,10 +26,6 @@ function isProhibited(value: string): value is Prohibited {
 
 function codes(value: string[] | number | undefined): string[] {
   return Array.isArray(value) ? value : [];
-}
-
-function amount(value: string[] | number | undefined): number | null {
-  return typeof value === "number" ? value : null;
 }
 
 function SectorTags({ sectorCodes, fallback }: { sectorCodes: string[]; fallback: string }) {
@@ -117,8 +113,8 @@ function OtherConditions({ items, data }: { items: Condition[]; data: FundCondit
 }
 
 function ConditionsView({ data }: { data: FundConditions }) {
-  const share = amount(data.parameters.max_fund_share_percent);
-  const term = amount(data.parameters.max_investment_term_months);
+  const share = numberParameter(data.parameters, "max_fund_share_percent");
+  const term = numberParameter(data.parameters, "max_investment_term_months");
   const financing = codes(data.parameters.allowed_financing_types).filter(isFinancingType);
   const body = (id: string) => data.conditions.find((condition) => condition.id === id)?.body;
   const drawn = new Set(["decision"]);
@@ -137,6 +133,8 @@ function ConditionsView({ data }: { data: FundConditions }) {
         <DealPanel
           share={share}
           currency={data.currency}
+          minAmount={numberParameter(data.parameters, "min_investment_amount")}
+          maxAmount={numberParameter(data.parameters, "max_investment_amount")}
           financing={financing}
           financingNote={body("financing")}
           shareNote={body("share")}
