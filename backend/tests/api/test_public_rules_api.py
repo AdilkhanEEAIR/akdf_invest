@@ -35,16 +35,10 @@ def precheck(client: TestClient, lang: str = "ru", **overrides: Any) -> Any:
 def test_sectors_mark_the_priority_ones(client: TestClient) -> None:
     items = client.get("/api/v1/references/sectors").json()["items"]
 
-    priority = {item["code"] for item in items if item["is_priority"]}
-    assert len(items) == 10
-    assert priority == {
-        "agro_industry",
-        "energy",
-        "horticulture",
-        "textile",
-        "tourism",
-        "manufacturing",
-    }
+    plain = {item["code"] for item in items if not item["is_priority"]}
+    assert len(items) == 20
+    assert plain == {"other"}
+    assert all(item["name_ru"] and item["name_ky"] and item["name_en"] for item in items)
     assert next(item for item in items if item["code"] == "tourism")["name_ky"] == "Туризм"
 
 
@@ -103,9 +97,11 @@ def test_precheck_requires_the_own_contribution(client: TestClient) -> None:
 def test_precheck_marks_prohibited_activity_and_non_priority_sector(client: TestClient) -> None:
     prohibited = precheck(client, has_prohibited_activity=True).json()
     trade = precheck(client, sector_id=sector_id(client, "trade")).json()
+    other = precheck(client, sector_id=sector_id(client, "other")).json()
 
     assert prohibited["overall"] == "not_eligible"
-    assert trade["overall"] == "eligible_with_warnings"
+    assert trade["overall"] == "eligible"
+    assert other["overall"] == "eligible_with_warnings"
 
 
 def test_precheck_rejects_an_unknown_sector(client: TestClient) -> None:

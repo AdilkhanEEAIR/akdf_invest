@@ -1,0 +1,123 @@
+{
+  "new": [
+    {
+      "code": "water_supply",
+      "name_ru": "Водоснабжение",
+      "name_ky": "Суу менен камсыздоо",
+      "name_en": "Water supply"
+    },
+    {
+      "code": "healthcare",
+      "name_ru": "Здравоохранение",
+      "name_ky": "Саламаттык сактоо",
+      "name_en": "Healthcare"
+    },
+    {
+      "code": "automotive",
+      "name_ru": "Автомобильная промышленность",
+      "name_ky": "Автомобиль өнөр жайы",
+      "name_en": "Automotive industry"
+    },
+    {
+      "code": "science_technology",
+      "name_ru": "Наука, исследования и технологии",
+      "name_ky": "Илим, изилдөө жана технологиялар",
+      "name_en": "Science, research and technology"
+    },
+    {
+      "code": "gas_industry",
+      "name_ru": "Газовая промышленность",
+      "name_ky": "Газ өнөр жайы",
+      "name_en": "Gas industry"
+    },
+    {
+      "code": "chemicals",
+      "name_ru": "Химия и нефтехимия",
+      "name_ky": "Химия жана нефтехимия",
+      "name_en": "Chemicals and petrochemicals"
+    },
+    {
+      "code": "mining_metallurgy",
+      "name_ru": "Горнодобывающая и металлургическая промышленность",
+      "name_ky": "Тоо-кен жана металлургия өнөр жайы",
+      "name_en": "Mining and metallurgy"
+    },
+    {
+      "code": "transport",
+      "name_ru": "Транспорт",
+      "name_ky": "Транспорт",
+      "name_en": "Transport"
+    },
+    {
+      "code": "entrepreneurship",
+      "name_ru": "Развитие предпринимательства",
+      "name_ky": "Ишкердикти өнүктүрүү",
+      "name_en": "Entrepreneurship development"
+    },
+    {
+      "code": "infrastructure",
+      "name_ru": "Инфраструктура",
+      "name_ky": "Инфраструктура",
+      "name_en": "Infrastructure"
+    }
+  ],
+  "renamed": [
+    {
+      "old": {
+        "code": "textile",
+        "name_ru": "Текстильная промышленность",
+        "name_ky": "Текстиль өнөр жайы",
+        "name_en": "Textile industry"
+      },
+      "new": {
+        "code": "textile",
+        "name_ru": "Швейная и текстильная промышленность",
+        "name_ky": "Тигүү жана текстиль өнөр жайы",
+        "name_en": "Garment and textile industry"
+      }
+    },
+    {
+      "old": {
+        "code": "construction",
+        "name_ru": "Строительство",
+        "name_ky": "Курулуш",
+        "name_en": "Construction"
+      },
+      "new": {
+        "code": "construction",
+        "name_ru": "Жилищное строительство",
+        "name_ky": "Турак жай курулушу",
+        "name_en": "Housing construction"
+      }
+    },
+    {
+      "old": {
+        "code": "it_services",
+        "name_ru": "ИТ-услуги",
+        "name_ky": "IT кызматтары",
+        "name_en": "IT services"
+      },
+      "new": {
+        "code": "it_services",
+        "name_ru": "Информационные технологии",
+        "name_ky": "Маалыматтык технологиялар",
+        "name_en": "Information technology"
+      }
+    }
+  ],
+  "priority_sector_codes": [
+    "trade",
+    "construction",
+    "it_services",
+    "water_supply",
+    "healthcare",
+    "automotive",
+    "science_technology",
+    "gas_industry",
+    "chemicals",
+    "mining_metallurgy",
+    "transport",
+    "entrepreneurship",
+    "infrastructure"
+  ]
+}

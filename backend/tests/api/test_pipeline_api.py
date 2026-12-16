@@ -18,7 +18,7 @@ def three_applications(applicant: TestClient, db_session: Session) -> dict[str, 
     return {
         "clean": submitted(applicant, db_session, title="Сушка фруктов"),
         "trade": submitted(
-            applicant, db_session, title="Оптовый склад", sector_id=sector_id(db_session, "trade")
+            applicant, db_session, title="Оптовый склад", sector_id=sector_id(db_session, "other")
         ),
         "share": submitted(
             applicant,
@@ -48,7 +48,7 @@ def test_filters_by_rule_result_sector_and_search(
 
     assert ids(listed(analyst, rule_overall="not_eligible")) == {apps["share"]}
     assert ids(listed(analyst, rule_overall="eligible_with_warnings")) == {apps["trade"]}
-    assert ids(listed(analyst, sector_id=str(sector_id(db_session, "trade")))) == {apps["trade"]}
+    assert ids(listed(analyst, sector_id=str(sector_id(db_session, "other")))) == {apps["trade"]}
     assert ids(listed(analyst, q="склад")) == {apps["trade"]}
     assert ids(listed(analyst, q="ала-тоо")) == set(apps.values())
     number = applicant.get(f"/api/v1/applications/{apps['clean']}").json()["number"]

@@ -108,3 +108,29 @@ def test_investment_limits_keep_what_the_administrator_changed(tmp_path: Path) -
     assert "min_investment_amount" not in after["parameters"]
     assert restored_version == version
     assert restored["rules"] == before["rules"]
+
+
+def test_published_sectors_keep_names_changed_by_the_administrator(tmp_path: Path) -> None:
+    database_url = f"sqlite:///{tmp_path / 'sectors.db'}"
+    config = alembic_config(database_url)
+    command.upgrade(config, "0023")
+    engine = create_engine(database_url)
+    with engine.begin() as connection:
+        connection.execute(text("UPDATE sectors SET name_ru = 'Ткани' WHERE code = 'textile'"))
+
+    def names() -> dict[str, str]:
+        with engine.connect() as connection:
+            rows = connection.execute(text("SELECT code, name_ru FROM sectors")).all()
+        return {row.code: row.name_ru for row in rows}
+
+    before = names()
+    command.upgrade(config, "0024")
+    after = names()
+    command.downgrade(config, "0023")
+    restored = names()
+    engine.dispose()
+
+    assert len(after) == 20
+    assert after["textile"] == "Ткани"
+    assert after["construction"] == "Жилищное строительство"
+    assert restored == before

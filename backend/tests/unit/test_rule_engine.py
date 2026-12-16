@@ -132,7 +132,7 @@ def test_clean_application_is_eligible() -> None:
 
 
 def test_non_priority_sector_is_only_a_warning() -> None:
-    result = evaluate(default_config(), eligible_input(sector_code="trade"), "ru")
+    result = evaluate(default_config(), eligible_input(sector_code="other"), "ru")
 
     assert result.overall == "eligible_with_warnings"
     warning = next(rule for rule in result.results if rule.code == "R-006")
@@ -219,7 +219,7 @@ def test_disabled_rules_are_skipped_and_unknown_codes_use_generic_text() -> None
 
 
 def test_evaluation_is_deterministic() -> None:
-    data = eligible_input(requested_amount=550_000, sector_code="trade")
+    data = eligible_input(requested_amount=550_000, sector_code="other")
 
     assert evaluate(default_config(), data, "ru") == evaluate(default_config(), data, "ru")
 

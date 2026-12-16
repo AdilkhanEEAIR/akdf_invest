@@ -8,20 +8,28 @@ import numpy as np
 from app.modules.scoring.features import FeatureInput, Features, build_features
 
 SECTOR_SHARES = {
-    "agro_industry": 0.18,
-    "energy": 0.12,
-    "horticulture": 0.10,
-    "textile": 0.08,
-    "tourism": 0.12,
-    "manufacturing": 0.12,
-    "trade": 0.10,
-    "construction": 0.08,
-    "it_services": 0.06,
-    "other": 0.04,
+    "agro_industry": 0.14,
+    "energy": 0.09,
+    "horticulture": 0.07,
+    "textile": 0.06,
+    "tourism": 0.09,
+    "manufacturing": 0.09,
+    "trade": 0.07,
+    "construction": 0.07,
+    "it_services": 0.05,
+    "healthcare": 0.04,
+    "transport": 0.04,
+    "water_supply": 0.03,
+    "infrastructure": 0.03,
+    "mining_metallurgy": 0.03,
+    "chemicals": 0.02,
+    "automotive": 0.02,
+    "entrepreneurship": 0.02,
+    "gas_industry": 0.01,
+    "science_technology": 0.01,
+    "other": 0.02,
 }
-PRIORITY_SECTORS = frozenset(
-    {"agro_industry", "energy", "horticulture", "textile", "tourism", "manufacturing"}
-)
+PRIORITY_SECTORS = frozenset(SECTOR_SHARES) - {"other"}
 RISK_WEIGHTS = {
     "fund_share": 6.0,
     "payback_to_term_ratio": 1.6,

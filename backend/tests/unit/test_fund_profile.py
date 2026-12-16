@@ -12,9 +12,8 @@ from app.modules.organizations.models import Organization
 from app.modules.organizations.public import OrganizationCreate, create_organization
 from app.modules.rules.public import FundProfileConfig, RulesText
 from app.modules.rules.repository import ReferenceRepository
+from app.modules.scoring.dataset import PRIORITY_SECTORS
 from tests.unit.test_user_services import organization_fields
-
-PRIORITY = {"agro_industry", "energy", "horticulture", "textile", "tourism", "manufacturing"}
 
 
 def active_config(session: Session) -> dict[str, Any]:
@@ -37,11 +36,13 @@ def test_migration_loads_the_default_profile_and_references(db_session: Session)
     assert config.parameters["min_own_contribution_percent"] == 51
     priority = config.parameters["priority_sector_codes"]
     assert isinstance(priority, list)
-    assert set(priority) == PRIORITY
+    assert len(priority) == 19
+    assert set(priority) == PRIORITY_SECTORS
+    assert {sector.code for sector in repository.sectors()} - set(priority) == {"other"}
     assert [rule.code for rule in config.rules] == [f"R-00{index}" for index in range(1, 10)]
     text = RulesText.model_validate(profile.rules_text)
     assert len(text.ru) == len(text.ky) == len(text.en) == 6
-    assert len(repository.sectors()) == 10
+    assert len(repository.sectors()) == 20
     assert len(repository.regions()) == 9
 
 
