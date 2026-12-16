@@ -8,7 +8,7 @@
 
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
-| [Основной план](03-delivery-plan.md) | 108 | 106 | 2 |
+| [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 
 ## 1. Основной план
@@ -121,8 +121,8 @@
 | D12-C3 | `test(e2e): add full application path scenario` | `d01369c` | 2026-12-15 | готово |
 | D12-C4 | `fix(frontend): fix accessibility findings` | `92e3c7d` | 2026-12-16 | готово |
 | D12-C5 | `chore(i18n): complete ky and en translations` | `6432a96` | 2026-12-16 | готово |
-| D12-C6 | `docs(repo): add setup guide and demo script` | | | не начато |
-| D12-C7 | `fix(<область>): <что исправлено>` | | | не начато |
+| D12-C6 | `docs(repo): add setup guide and demo script` | `b5fbf2a` | 2026-12-16 | готово |
+| D12-C7 | `fix(<область>): <что исправлено>` | `dd16241`, `166b076`, `c3230e1`, `27adbba`, `b9eb026`, `946a8b2` | 2026-12-16 | готово |
 
 ## 2. План редизайна
 
@@ -193,6 +193,14 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `946a8b2` | 2026-12-16 | `fix(frontend): refresh a submitted application until it is checked` |
+| `b9eb026` | 2026-12-16 | `fix(seed): give each demo project its own description` |
+| `27adbba` | 2026-12-16 | `fix(frontend): sort sectors by name in precheck and fund profile` |
+| `c3230e1` | 2026-12-16 | `fix(rules): keep country codes out of the R-001 explanation` |
+| `166b076` | 2026-12-16 | `fix(reports): format the company registration date` |
+| `dd16241` | 2026-12-16 | `fix(risk-score-panel): label every feature and localize axis numbers` |
+| `85bfca1` | 2026-12-16 | `docs: record final pass fixes and setup order` |
+| `253f581` | 2026-12-16 | `docs: update progress` |
 | `c638702` | 2026-12-16 | `docs: record accessibility checks and kyrgyz formats` |
 | `3956efd` | 2026-12-15 | `docs: update progress` |
 | `5d5df81` | 2026-12-15 | `docs: record live ai fixes and the e2e scenario` |
