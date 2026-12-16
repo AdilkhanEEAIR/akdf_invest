@@ -7,6 +7,7 @@ import { localizedName, useSectors } from "@/entities/reference";
 import { OverallBadge } from "@/entities/rule-evaluation";
 import { Link } from "@/shared/i18n";
 import { Button } from "@/shared/ui";
+import { numberFormat } from "@/shared/lib";
 
 interface ApplicationTableProps {
   items: ApplicationListItem[];
@@ -28,7 +29,7 @@ export function ApplicationTable({
   const t = useTranslations("widgets.application-table");
   const locale = useLocale();
   const sectors = useSectors();
-  const money = new Intl.NumberFormat(locale, {
+  const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,

@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { usePublicPortfolio } from "@/entities/portfolio-project";
 import { localizedName, useSectors } from "@/entities/reference";
-import { cn } from "@/shared/lib";
+import { cn, numberFormat } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 import { PortfolioMap } from "@/widgets/portfolio-map";
 
@@ -12,7 +12,7 @@ export function PublicResultsPage() {
   const locale = useLocale();
   const portfolio = usePublicPortfolio();
   const sectors = useSectors();
-  const numbers = new Intl.NumberFormat(locale);
+  const numbers = numberFormat(locale);
   const maxSector = Math.max(1, ...(portfolio.data?.by_sector ?? []).map((item) => item.projects));
 
   return (

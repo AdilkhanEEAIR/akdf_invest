@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { cn } from "@/shared/lib";
+import { cn, dateTimeFormat } from "@/shared/lib";
 import { ConditionCard } from "./condition-card";
 import { addMonths, dayDiff, useToday } from "./dates";
 import { INTRO_EASE, useIntro } from "./use-intro";
@@ -48,9 +48,9 @@ function Calendar({
   onHover: (offset: number | null) => void;
 }) {
   const locale = useLocale();
-  const monthName = useMemo(() => new Intl.DateTimeFormat(locale, { month: "long" }), [locale]);
+  const monthName = useMemo(() => dateTimeFormat(locale, { month: "long" }), [locale]);
   const weekdays = useMemo(() => {
-    const format = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
+    const format = dateTimeFormat(locale, { weekday: "narrow" });
     return Array.from({ length: 7 }, (_, index) => format.format(new Date(2024, 0, 1 + index)));
   }, [locale]);
   const span =
@@ -145,8 +145,8 @@ export function DecisionCard({ months, note }: { months: number; note?: string |
   const [hovered, setHovered] = useState<number | null>(null);
   const deadline = today ? addMonths(today, months) : null;
   const total = today && deadline ? dayDiff(today, deadline) : 0;
-  const shortDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" });
-  const fullDate = new Intl.DateTimeFormat(locale, {
+  const shortDate = dateTimeFormat(locale, { day: "numeric", month: "long" });
+  const fullDate = dateTimeFormat(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",

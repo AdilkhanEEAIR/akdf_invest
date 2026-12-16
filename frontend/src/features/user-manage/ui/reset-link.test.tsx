@@ -8,6 +8,7 @@ import { ResetLinkButton } from "./reset-link";
 const fetchMock = vi.fn<typeof fetch>();
 const urls: string[] = [];
 const link = "http://localhost:3000/ru/password/reset?token=abc";
+const expiresAt = "2026-12-15T12:30:00+00:00";
 
 function urlOf(input: RequestInfo | URL): string {
   if (typeof input === "string") {
@@ -20,9 +21,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((input) => {
     urls.push(urlOf(input));
-    return Promise.resolve(
-      Response.json({ reset_url: link, expires_at: "2026-12-15T12:30:00+00:00" }),
-    );
+    return Promise.resolve(Response.json({ reset_url: link, expires_at: expiresAt }));
   });
 });
 
@@ -48,7 +47,10 @@ describe("ResetLinkButton", () => {
       name: "Ссылка восстановления для Бакыт",
     });
     expect(field.value).toBe(link);
-    expect(screen.getByText("Действует до 12:30. Передайте её пользователю.")).toBeTruthy();
+    const time = new Intl.DateTimeFormat("ru", { hour: "2-digit", minute: "2-digit" }).format(
+      new Date(expiresAt),
+    );
+    expect(screen.getByText(`Действует до ${time}. Передайте её пользователю.`)).toBeTruthy();
     expect(urls).toEqual(["/api/v1/admin/users/u2/reset-link"]);
   });
 });

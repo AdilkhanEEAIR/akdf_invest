@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge, useApplicationHistory } from "@/entities/application";
 import { ErrorState, LoadingState } from "@/shared/ui";
+import { dateTimeFormat } from "@/shared/lib";
 
 const actorRoles = ["system", "applicant", "analyst", "board", "admin"] as const;
 
@@ -14,7 +15,7 @@ export function StatusTimeline({ applicationId }: { applicationId: string }) {
   const t = useTranslations("widgets.status-timeline");
   const locale = useLocale();
   const history = useApplicationHistory(applicationId);
-  const time = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const time = dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   const actorLabel = (role: string) =>
     isActorRole(role) ? t(`actors.${role}`) : t("actors.system");
 

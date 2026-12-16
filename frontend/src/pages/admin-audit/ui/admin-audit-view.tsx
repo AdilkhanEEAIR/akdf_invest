@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useAudit, type AuditFilters } from "@/entities/audit-entry";
 import { EmptyState, ErrorState, Input, LoadingState, PageHeader, Pager } from "@/shared/ui";
+import { dateTimeFormat } from "@/shared/lib";
 
 const START: AuditFilters = { action: "", entity_type: "", date_from: "", date_to: "", page: 1 };
 const textFilters = ["action", "entity_type"] as const;
@@ -16,7 +17,7 @@ export function AdminAuditView() {
   const locale = useLocale();
   const [filters, setFilters] = useState(START);
   const audit = useAudit(filters);
-  const dates = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "medium" });
+  const dates = dateTimeFormat(locale, { dateStyle: "short", timeStyle: "medium" });
   const pages = audit.data ? Math.max(Math.ceil(audit.data.total / audit.data.page_size), 1) : 1;
 
   return (

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Slider } from "radix-ui";
 import { useMemo, useState } from "react";
-import { cn } from "@/shared/lib";
+import { cn, numberFormat } from "@/shared/lib";
 import { CountUp } from "./count-up";
 import { INTRO_EASE, useIntro } from "./use-intro";
 
@@ -153,7 +153,7 @@ export function DealPanel({
   const [cost, setCost] = useState(START_COST);
   const [focus, setFocus] = useState<Party | null>(null);
   const money = useMemo(() => {
-    const formatter = new Intl.NumberFormat(locale, {
+    const formatter = numberFormat(locale, {
       style: "currency",
       currency,
       maximumFractionDigits: 0,
@@ -162,7 +162,7 @@ export function DealPanel({
   }, [locale, currency]);
   const compact = useMemo(
     () =>
-      new Intl.NumberFormat(locale, {
+      numberFormat(locale, {
         style: "currency",
         currency,
         notation: "compact",

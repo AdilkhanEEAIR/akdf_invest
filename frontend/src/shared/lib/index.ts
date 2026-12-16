@@ -1,5 +1,6 @@
 export { cn } from "./cn";
 export { countryName, isCountryCode } from "./country-name";
+export { dateTimeFormat, numberFormat, type DateFormatter, type NumberFormatter } from "./intl";
 export { duration, ease, exitDuration } from "./motion";
 export {
   applyTheme,

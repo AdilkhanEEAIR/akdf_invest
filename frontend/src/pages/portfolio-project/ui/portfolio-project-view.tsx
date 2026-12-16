@@ -8,6 +8,7 @@ import { ExitForm } from "@/features/portfolio-exit";
 import { MetricsEditor } from "@/features/portfolio-metrics-edit";
 import { Link } from "@/shared/i18n";
 import { ErrorState, LoadingState, PageHeader } from "@/shared/ui";
+import { numberFormat } from "@/shared/lib";
 
 export function PortfolioProjectView({ projectId }: { projectId: string }) {
   const t = useTranslations("pages.portfolio-project");
@@ -15,7 +16,7 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
   const project = useProject(projectId);
   const sectors = useSectors();
   const regions = useRegions();
-  const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const numbers = numberFormat(locale, { maximumFractionDigits: 1 });
 
   if (project.isPending) {
     return <LoadingState rows={6} />;

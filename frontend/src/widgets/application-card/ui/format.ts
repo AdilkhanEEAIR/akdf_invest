@@ -1,11 +1,13 @@
+import { dateTimeFormat, numberFormat } from "@/shared/lib";
+
 export function formatters(locale: string) {
-  const money = new Intl.NumberFormat(locale, {
+  const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
   });
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
+  const number = numberFormat(locale, { maximumFractionDigits: 2 });
+  const date = dateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   return {
     money: (value: number | null) => (value === null ? "—" : money.format(value)),
     number: (value: number | null) => (value === null ? "—" : number.format(value)),

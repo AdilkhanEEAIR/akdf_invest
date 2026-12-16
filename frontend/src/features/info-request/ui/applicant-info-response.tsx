@@ -7,6 +7,7 @@ import type { Application } from "@/entities/application";
 import { InfoRequestList, respondToInfoRequest, useInfoRequests } from "@/entities/info-request";
 import { Button, FormError, FormField, Textarea, useErrorMessage, useToast } from "@/shared/ui";
 import { refreshAfterInfoRequest } from "../model/refresh";
+import { dateTimeFormat } from "@/shared/lib";
 
 export function ApplicantInfoResponse({ application }: { application: Application }) {
   const t = useTranslations("features.info-request");
@@ -27,7 +28,7 @@ export function ApplicantInfoResponse({ application }: { application: Applicatio
       refreshAfterInfoRequest(queryClient, application.id);
     },
   });
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
+  const date = dateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const closed = requests.data?.filter((request) => request.status !== "open") ?? [];
 
   return (

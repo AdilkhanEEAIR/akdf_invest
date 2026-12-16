@@ -4,7 +4,7 @@ import { Check, Minus, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { EvaluationResult, RuleResult, RuleValue } from "@/entities/rule-evaluation";
 import { localizedName, useSectors } from "@/entities/reference";
-import { cn, countryName, isCountryCode } from "@/shared/lib";
+import { cn, countryName, isCountryCode, numberFormat } from "@/shared/lib";
 import { ThresholdBar } from "./rule-bars";
 
 const ruleNames = ["R-001", "R-002", "R-003", "R-004", "R-005", "R-006"] as const;
@@ -82,7 +82,7 @@ export function RuleResults({ evaluation, animateBars = false }: RuleResultsProp
     if (typeof value === "string") {
       return codeLabel(value);
     }
-    const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+    const number = numberFormat(locale, { maximumFractionDigits: 2 }).format(value);
     return unit === "percent" ? `${number}%` : number;
   };
 

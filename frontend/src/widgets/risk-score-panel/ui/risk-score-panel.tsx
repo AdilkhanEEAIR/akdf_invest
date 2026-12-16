@@ -11,7 +11,7 @@ import {
   type RiskBand,
 } from "@/entities/risk-score";
 import { RecalculateRiskButton } from "@/features/risk-score-recalculate";
-import { cn } from "@/shared/lib";
+import { cn, numberFormat } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 import { ContributionChart } from "./contribution-chart";
 import { RiskGauge } from "./risk-gauge";
@@ -53,7 +53,7 @@ export function RiskScorePanel({ applicationId, canRecalculate }: RiskScorePanel
   const score = useRiskScore(applicationId);
   const model = useRiskModel();
   const sectors = useSectors();
-  const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const numbers = numberFormat(locale, { maximumFractionDigits: 2 });
 
   if (score.isPending || model.isPending) {
     return <LoadingState rows={6} />;

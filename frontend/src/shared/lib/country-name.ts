@@ -1,5 +1,12 @@
 const overrides: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   KG: { ru: "Кыргызстан", ky: "Кыргызстан", en: "Kyrgyzstan" },
+  AZ: { ky: "Азербайжан" },
+  KZ: { ky: "Казакстан" },
+  UZ: { ky: "Өзбекстан" },
+  TJ: { ky: "Тажикстан" },
+  RU: { ky: "Россия" },
+  TR: { ky: "Түркия" },
+  CN: { ky: "Кытай" },
 };
 
 const COUNTRY_CODE = /^[A-Z]{2}$/;

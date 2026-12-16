@@ -11,7 +11,7 @@ import {
   type CallFilters,
   type ProviderStatus,
 } from "@/entities/llm-provider";
-import { cn } from "@/shared/lib";
+import { cn, dateTimeFormat } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState, NativeSelect, Pager } from "@/shared/ui";
 
 const START: CallFilters = { provider: "", task: "", outcome: "", page: 1 };
@@ -73,7 +73,7 @@ export function AdminAiView() {
   const [filters, setFilters] = useState(START);
   const calls = useCalls(filters);
   const [now] = useState(() => Date.now());
-  const dates = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "medium" });
+  const dates = dateTimeFormat(locale, { dateStyle: "short", timeStyle: "medium" });
   const providerNames = [...new Set((providers.data?.items ?? []).map((item) => item.provider))];
   const pages = calls.data ? Math.max(Math.ceil(calls.data.total / calls.data.page_size), 1) : 1;
 

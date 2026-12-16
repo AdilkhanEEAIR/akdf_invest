@@ -7,7 +7,7 @@ import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { exitStrategies, financingTypes, type Application } from "@/entities/application";
 import { useFundConditions } from "@/entities/fund-profile";
 import { isApiError } from "@/shared/api";
-import { cn } from "@/shared/lib";
+import { cn, numberFormat } from "@/shared/lib";
 import { Button, FormField, Input, NativeSelect, Textarea, fieldA11yProps } from "@/shared/ui";
 import {
   createFinanceSchema,
@@ -91,7 +91,7 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
         conditions.data.parameters,
       )
     : [];
-  const percent = new Intl.NumberFormat(locale, {
+  const percent = numberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });

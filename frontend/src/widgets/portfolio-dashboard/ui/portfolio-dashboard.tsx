@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useProjects, useSummary, type Breakdown } from "@/entities/portfolio-project";
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
-import { cn, duration, ease } from "@/shared/lib";
+import { cn, duration, ease, numberFormat } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 
 interface PortfolioDashboardProps {
@@ -67,7 +67,7 @@ export function PortfolioDashboard({ projectHref, link, map }: PortfolioDashboar
   const projects = useProjects();
   const sectors = useSectors();
   const regions = useRegions();
-  const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const numbers = numberFormat(locale, { maximumFractionDigits: 1 });
   const money = (value: number) => `${numbers.format(value)} USD`;
   const sectorName = (id: string) => {
     const sector = (sectors.data ?? []).find((item) => item.id === id);

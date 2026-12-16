@@ -6,6 +6,7 @@ import { Link } from "@/shared/i18n";
 import { UpdatedMark } from "@/shared/ui";
 import type { ApplicationListItem } from "../model/schema";
 import { StatusBadge } from "./status-badge";
+import { dateTimeFormat } from "@/shared/lib";
 
 export function applicationHref(item: Pick<ApplicationListItem, "id" | "status">): string {
   return item.status === "draft"
@@ -16,7 +17,7 @@ export function applicationHref(item: Pick<ApplicationListItem, "id" | "status">
 export function ApplicationList({ items }: { items: ApplicationListItem[] }) {
   const t = useTranslations("entities.application.list");
   const locale = useLocale();
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const date = dateTimeFormat(locale, { dateStyle: "medium" });
   const day = (value: string | null) => (value ? date.format(new Date(value)) : "—");
 
   return (

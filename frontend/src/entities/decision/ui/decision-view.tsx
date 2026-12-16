@@ -2,18 +2,18 @@
 
 import { CircleCheck, CircleX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { cn } from "@/shared/lib";
+import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
 import type { Decision } from "../model/schema";
 
 export function DecisionView({ decision }: { decision: Decision }) {
   const t = useTranslations("entities.decision");
   const locale = useLocale();
-  const money = new Intl.NumberFormat(locale, {
+  const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
   });
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
+  const date = dateTimeFormat(locale, { dateStyle: "long" });
   const approved = decision.outcome === "approved";
 
   return (

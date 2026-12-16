@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatSize } from "@/entities/document";
 import { reportDownloadUrl, useReports, type Report } from "@/entities/report";
 import { GenerateReportButtons } from "@/features/report-generate";
-import { cn } from "@/shared/lib";
+import { cn, dateTimeFormat } from "@/shared/lib";
 import { buttonVariants, EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 
 const statusStyles: Record<Report["status"], string> = {
@@ -23,7 +23,7 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
   const t = useTranslations("widgets.reports-panel");
   const locale = useLocale();
   const reports = useReports(applicationId);
-  const dates = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const dates = dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
   return (
     <section aria-labelledby="reports-title" className="flex flex-col gap-4">

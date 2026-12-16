@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { DeadlineBadge, type ApplicationListItem } from "@/entities/application";
 import { OverallBadge } from "@/entities/rule-evaluation";
 import { Link } from "@/shared/i18n";
+import { numberFormat } from "@/shared/lib";
 
 interface PipelineCardProps {
   item: ApplicationListItem;
@@ -14,7 +15,7 @@ interface PipelineCardProps {
 export function PipelineCard({ item, sectorName, now }: PipelineCardProps) {
   const t = useTranslations("widgets.application-pipeline");
   const locale = useLocale();
-  const money = new Intl.NumberFormat(locale, {
+  const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,

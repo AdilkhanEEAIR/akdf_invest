@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { cn } from "@/shared/lib";
+import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
 import { downloadUrl } from "../api/document-api";
 import type { Document } from "../model/schema";
 
@@ -18,7 +18,7 @@ function extensionOf(filename: string): string {
 }
 
 export function formatSize(bytes: number, locale: string): string {
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const number = numberFormat(locale, { maximumFractionDigits: 1 });
   return bytes >= 1024 * 1024
     ? `${number.format(bytes / (1024 * 1024))} MB`
     : `${number.format(Math.max(1, Math.round(bytes / 1024)))} KB`;
@@ -33,7 +33,7 @@ interface DocumentListProps {
 export function DocumentList({ documents, showKind = true, action }: DocumentListProps) {
   const t = useTranslations("entities.document");
   const locale = useLocale();
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const date = dateTimeFormat(locale, { dateStyle: "medium" });
 
   return (
     <ul className="flex flex-col gap-2">

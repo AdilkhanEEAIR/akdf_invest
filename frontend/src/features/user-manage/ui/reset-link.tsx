@@ -2,14 +2,15 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { Check, Copy, KeyRound } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { createResetLink } from "@/entities/user";
+import { dateTimeFormat } from "@/shared/lib";
 import { Button, FormError, Input, useErrorMessage } from "@/shared/ui";
 
 export function ResetLinkButton({ userId, name }: { userId: string; name: string }) {
   const t = useTranslations("features.user-manage");
-  const format = useFormatter();
+  const locale = useLocale();
   const errorMessage = useErrorMessage();
   const [copied, setCopied] = useState(false);
   const issue = useMutation({
@@ -65,10 +66,9 @@ export function ResetLinkButton({ userId, name }: { userId: string; name: string
           </div>
           <p className="text-xs text-fg-muted">
             {t("resetLinkExpires", {
-              time: format.dateTime(new Date(link.expires_at), {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
+              time: dateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(
+                new Date(link.expires_at),
+              ),
             })}
           </p>
         </div>

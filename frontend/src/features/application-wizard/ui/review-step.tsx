@@ -17,6 +17,7 @@ import { Button, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
 import { fundSharePercent } from "../model/finance-schema";
 import { precheckPayload, stepsWithProblems } from "../model/review";
 import type { ActiveStep } from "../model/steps";
+import { dateTimeFormat, numberFormat } from "@/shared/lib";
 
 interface ReviewStepProps {
   application: Application;
@@ -58,13 +59,13 @@ export function ReviewStep({ application, onEdit, renderRuleResults }: ReviewSte
     return <LoadingState rows={6} />;
   }
 
-  const money = new Intl.NumberFormat(locale, {
+  const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
   });
-  const number = new Intl.NumberFormat(locale);
-  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
+  const number = numberFormat(locale);
+  const dateFormat = dateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const day = (value: string | null) =>
     value === null ? empty : dateFormat.format(new Date(`${value}T00:00:00Z`));
   const empty = t("review.empty");

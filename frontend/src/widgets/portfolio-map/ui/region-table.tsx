@@ -2,11 +2,12 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { MapPoint } from "./types";
+import { numberFormat } from "@/shared/lib";
 
 export function RegionTable({ points }: { points: MapPoint[] }) {
   const t = useTranslations("widgets.portfolio-map");
   const locale = useLocale();
-  const numbers = new Intl.NumberFormat(locale);
+  const numbers = numberFormat(locale);
   const withAmount = points.some((point) => point.invested !== null);
   return (
     <div className="overflow-x-auto rounded-xl border border-line">

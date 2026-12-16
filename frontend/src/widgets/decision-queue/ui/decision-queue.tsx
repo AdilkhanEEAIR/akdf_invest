@@ -8,7 +8,7 @@ import { useConclusion } from "@/entities/conclusion";
 import { localizedName, useSectors } from "@/entities/reference";
 import { OverallBadge } from "@/entities/rule-evaluation";
 import { Link } from "@/shared/i18n";
-import { cn } from "@/shared/lib";
+import { cn, numberFormat } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 
 const QUEUE_QUERY = { status: "committee", sort: "decision_due_at", page_size: 50 };
@@ -23,7 +23,7 @@ function Recommendation({ applicationId }: { applicationId: string }) {
 function QueueRow({ item, sector, now }: { item: ApplicationListItem; sector: string; now: Date }) {
   const t = useTranslations("widgets.decision-queue");
   const locale = useLocale();
-  const money = new Intl.NumberFormat(locale, {
+  const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,

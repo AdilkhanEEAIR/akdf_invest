@@ -13,7 +13,7 @@ import {
 } from "react";
 import { useFundConditions } from "@/entities/fund-profile";
 import { Link } from "@/shared/i18n";
-import { cn } from "@/shared/lib";
+import { cn, numberFormat } from "@/shared/lib";
 import { Button, Textarea, useErrorMessage } from "@/shared/ui";
 import {
   askAssistant,
@@ -336,7 +336,7 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
             detail={
               ready
                 ? [
-                    t("file.chars", { count: ready.chars }),
+                    t("file.chars", { count: numberFormat(locale).format(ready.chars) }),
                     ready.truncated ? t("file.truncated") : null,
                   ]
                     .filter(Boolean)

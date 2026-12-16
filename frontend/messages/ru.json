@@ -582,7 +582,9 @@
       "region": "Регион",
       "projects": "Проекты",
       "invested": "Инвестировано",
-      "tooltipProjects": "{count, plural, one {# проект} few {# проекта} other {# проектов}}"
+      "tooltipProjects": "{count, plural, one {# проект} few {# проекта} other {# проектов}}",
+      "zoomIn": "Приблизить",
+      "zoomOut": "Отдалить"
     },
     "assistant-widget": {
       "title": "Помощник фонда",
@@ -1157,7 +1159,7 @@
       "attach": "Приложить файл PDF или DOCX",
       "file": {
         "reading": "Читаю файл…",
-        "chars": "{count, number} знаков",
+        "chars": "{count} знаков",
         "truncated": "обрезано до 8 000 знаков",
         "remove": "Убрать файл",
         "inContext": "В разговоре: {name}",

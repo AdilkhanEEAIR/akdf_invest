@@ -2,11 +2,12 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { InfoRequest } from "../model/schema";
+import { dateTimeFormat } from "@/shared/lib";
 
 export function InfoRequestList({ requests }: { requests: InfoRequest[] }) {
   const t = useTranslations("entities.info-request");
   const locale = useLocale();
-  const time = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const time = dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
   return (
     <ul className="flex flex-col gap-3">

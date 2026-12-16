@@ -16,7 +16,7 @@ import {
 } from "@/entities/notification";
 import { useCurrentSession } from "@/entities/session";
 import { useRouter } from "@/shared/i18n";
-import { cn, duration, ease, exitDuration } from "@/shared/lib";
+import { cn, duration, ease, exitDuration, dateTimeFormat } from "@/shared/lib";
 import { Button, NoNotificationsArt } from "@/shared/ui";
 import { notificationHref } from "../lib/link";
 
@@ -47,7 +47,7 @@ export function NotificationsBell() {
   };
   const readOne = useMutation({ mutationFn: markNotificationRead, onSuccess: refresh });
   const readAll = useMutation({ mutationFn: markAllNotificationsRead, onSuccess: refresh });
-  const time = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" });
+  const time = dateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" });
 
   if (!user) {
     return null;

@@ -14,6 +14,7 @@ import { Link } from "@/shared/i18n";
 import { Button, ErrorState, LoadingState, PageHeader, UpdatedMark } from "@/shared/ui";
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
+import { dateTimeFormat, numberFormat } from "@/shared/lib";
 
 export function ApplicantApplicationView({ applicationId }: { applicationId: string }) {
   const t = useTranslations("pages.applicant-application");
@@ -40,8 +41,8 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
     );
   }
   const data = application.data;
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
-  const money = new Intl.NumberFormat(locale, {
+  const date = dateTimeFormat(locale, { dateStyle: "long" });
+  const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,

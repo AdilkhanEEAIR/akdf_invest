@@ -582,7 +582,9 @@
       "region": "Аймак",
       "projects": "Долбоорлор",
       "invested": "Инвестицияланды",
-      "tooltipProjects": "{count} долбоор"
+      "tooltipProjects": "{count} долбоор",
+      "zoomIn": "Жакындатуу",
+      "zoomOut": "Алыстатуу"
     },
     "assistant-widget": {
       "title": "Фонддун жардамчысы",
@@ -1124,7 +1126,7 @@
     "portfolio-exit": {
       "title": "Чыгууну белгилөө",
       "date": "Чыгуу күнү",
-      "note": "Комментарий",
+      "note": "Түшүндүрмө",
       "submit": "Чыгууну белгилөө",
       "confirm": {
         "title": "«{title}» долбоорунан чыгууну бекитесизби?",
@@ -1157,7 +1159,7 @@
       "attach": "PDF же DOCX файл тиркөө",
       "file": {
         "reading": "Файл окулууда…",
-        "chars": "{count, number} белги",
+        "chars": "{count} белги",
         "truncated": "8 000 белгиге чейин кыскартылды",
         "remove": "Файлды алып салуу",
         "inContext": "Сүйлөшүүдө: {name}",
@@ -1501,11 +1503,11 @@
         "task": "Тапшырма",
         "model": "Модель",
         "outcome": "Натыйжа",
-        "position": "Звено",
+        "position": "Чынжырдагы орду",
         "tokens": "Токендер кирүү / чыгуу",
         "duration": "Узактыгы"
       },
-      "position": "{position}-звено, {attempt}-аракет",
+      "position": "чынжырда {position}-орун, {attempt}-аракет",
       "duration": "{ms} мс",
       "previous": "Артка",
       "next": "Алдыга",

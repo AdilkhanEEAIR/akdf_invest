@@ -2,10 +2,11 @@
 
 import { useLocale } from "next-intl";
 import type { Comment } from "../model/schema";
+import { dateTimeFormat } from "@/shared/lib";
 
 export function CommentList({ comments }: { comments: Comment[] }) {
   const locale = useLocale();
-  const time = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const time = dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
   return (
     <ul className="flex flex-col gap-3">

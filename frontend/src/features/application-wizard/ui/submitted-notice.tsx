@@ -5,11 +5,12 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Application } from "@/entities/application";
 import { Link } from "@/shared/i18n";
 import { Button } from "@/shared/ui";
+import { dateTimeFormat } from "@/shared/lib";
 
 export function SubmittedNotice({ application }: { application: Application }) {
   const t = useTranslations("features.application-wizard.submitted");
   const locale = useLocale();
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
+  const date = dateTimeFormat(locale, { dateStyle: "long" });
 
   return (
     <section

@@ -1,14 +1,14 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useFundConditions } from "@/entities/fund-profile";
 import { usePublicPortfolio } from "@/entities/portfolio-project";
 import { Link } from "@/shared/i18n";
+import { numberFormat } from "@/shared/lib";
 
 export function HeroFigures() {
   const t = useTranslations("pages.home.figures");
-  const format = useFormatter();
   const locale = useLocale();
   const portfolio = usePublicPortfolio();
   const conditions = useFundConditions(locale);
@@ -20,29 +20,29 @@ export function HeroFigures() {
   const priority = conditions.data?.parameters.priority_sector_codes;
   const currency = conditions.data?.currency ?? "USD";
   const data = portfolio.data;
+  const count = numberFormat(locale);
+  const money = numberFormat(locale, {
+    style: "currency",
+    currency,
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
   const figures = [
     {
       key: "projects",
       href: "/results",
-      value: data ? format.number(data.projects_total) : null,
+      value: data ? count.format(data.projects_total) : null,
     },
     {
       key: "invested",
       href: "/results",
-      value: data
-        ? format.number(data.invested_amount, {
-            style: "currency",
-            currency,
-            notation: "compact",
-            maximumFractionDigits: 1,
-          })
-        : null,
+      value: data ? money.format(data.invested_amount) : null,
     },
-    { key: "jobs", href: "/results", value: data ? format.number(data.planned_jobs) : null },
+    { key: "jobs", href: "/results", value: data ? count.format(data.planned_jobs) : null },
     {
       key: "sectors",
       href: { pathname: "/", hash: "sectors" },
-      value: Array.isArray(priority) ? format.number(priority.length) : null,
+      value: Array.isArray(priority) ? count.format(priority.length) : null,
     },
   ] as const;
 

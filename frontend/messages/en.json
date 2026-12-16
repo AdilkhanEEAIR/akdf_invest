@@ -582,7 +582,9 @@
       "region": "Region",
       "projects": "Projects",
       "invested": "Invested",
-      "tooltipProjects": "{count, plural, one {# project} other {# projects}}"
+      "tooltipProjects": "{count, plural, one {# project} other {# projects}}",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out"
     },
     "assistant-widget": {
       "title": "Fund assistant",
@@ -1157,7 +1159,7 @@
       "attach": "Attach a PDF or DOCX file",
       "file": {
         "reading": "Reading the file…",
-        "chars": "{count, number} characters",
+        "chars": "{count} characters",
         "truncated": "cut to 8,000 characters",
         "remove": "Remove the file",
         "inContext": "In the conversation: {name}",

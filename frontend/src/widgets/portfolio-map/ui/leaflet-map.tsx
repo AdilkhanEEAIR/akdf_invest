@@ -3,8 +3,9 @@
 import "leaflet/dist/leaflet.css";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { CircleMarker, MapContainer, TileLayer, Tooltip } from "react-leaflet";
+import { CircleMarker, MapContainer, TileLayer, Tooltip, ZoomControl } from "react-leaflet";
 import type { MapPoint } from "./types";
+import { numberFormat } from "@/shared/lib";
 
 const CENTER: [number, number] = [41.4, 74.7];
 
@@ -16,7 +17,7 @@ interface LeafletMapProps {
 export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
   const t = useTranslations("widgets.portfolio-map");
   const locale = useLocale();
-  const numbers = new Intl.NumberFormat(locale);
+  const numbers = numberFormat(locale);
   const [hovered, setHovered] = useState<string | null>(null);
   const accent =
     getComputedStyle(document.documentElement).getPropertyValue("--bg-accent").trim() || "#7a1f2b";
@@ -25,6 +26,7 @@ export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
       center={CENTER}
       zoom={6}
       scrollWheelZoom
+      zoomControl={false}
       attributionControl={false}
       className="portfolio-map h-80 w-full rounded-lg"
     >
@@ -32,6 +34,7 @@ export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         eventHandlers={{ tileerror: onTilesFailed }}
       />
+      <ZoomControl zoomInTitle={t("zoomIn")} zoomOutTitle={t("zoomOut")} />
       {points.map((point) => (
         <CircleMarker
           key={point.id}

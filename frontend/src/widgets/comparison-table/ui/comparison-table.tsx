@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ComparisonRow } from "@/entities/ai-analysis";
 import { localizedName, useSectors } from "@/entities/reference";
-import { cn } from "@/shared/lib";
+import { cn, numberFormat } from "@/shared/lib";
 
 const moneyFields = new Set(["requested_amount", "total_project_cost", "projected_annual_revenue"]);
 const fields = [
@@ -37,7 +37,7 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
   const t = useTranslations("widgets.comparison-table");
   const locale = useLocale();
   const sectors = useSectors();
-  const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const numbers = numberFormat(locale, { maximumFractionDigits: 2 });
 
   const format = (row: ComparisonRow, value: ComparisonRow["form_value"], fromForm: boolean) => {
     if (value === null) {
