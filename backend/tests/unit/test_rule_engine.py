@@ -114,6 +114,17 @@ def test_explanations_follow_the_locale(locale: Locale, text: str) -> None:
     assert term.explanation == text
 
 
+@pytest.mark.parametrize("locale", ["ru", "ky", "en"])
+@pytest.mark.parametrize("country", ["KG", "AZ"])
+def test_the_country_rule_explains_without_country_codes(locale: Locale, country: str) -> None:
+    result = evaluate(default_config(), eligible_input(country_code=country), locale)
+
+    rule = next(rule for rule in result.results if rule.code == "R-001")
+    assert rule.actual == country
+    assert country not in rule.explanation
+    assert "KG" not in rule.explanation
+
+
 def test_missing_data_is_not_applicable_and_does_not_fail() -> None:
     result = evaluate(default_config(), RuleInput(country_code="KG"), "ru")
 
