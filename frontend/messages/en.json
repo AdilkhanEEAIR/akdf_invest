@@ -607,7 +607,7 @@
         "ky": "Кыргызча",
         "en": "English"
       },
-      "current": "Interface language: {name}"
+      "current": "{code}, interface language: {name}"
     },
     "auth": {
       "validation": {
@@ -1176,7 +1176,6 @@
       }
     },
     "a11y-mode": {
-      "enable": "Low vision",
       "open": "Low vision settings",
       "title": "Low vision version",
       "description": "Changes apply to the whole site at once and are kept in this browser.",

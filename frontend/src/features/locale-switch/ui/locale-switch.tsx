@@ -28,7 +28,7 @@ export function LocaleSwitch() {
         <Button
           variant="ghost"
           size="sm"
-          aria-label={t("current", { name: t(`names.${current}`) })}
+          aria-label={t("current", { code: current.toUpperCase(), name: t(`names.${current}`) })}
           className="gap-1.5 px-2.5 font-semibold uppercase"
         >
           <Globe aria-hidden="true" className="size-4" />

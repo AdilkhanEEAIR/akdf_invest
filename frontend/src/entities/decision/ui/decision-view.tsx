@@ -35,7 +35,7 @@ export function DecisionView({ decision }: { decision: Decision }) {
         )}
         {t(`outcomes.${decision.outcome}`)}
       </h2>
-      <p className="text-xs opacity-80">{date.format(new Date(decision.created_at))}</p>
+      <p className="text-xs">{date.format(new Date(decision.created_at))}</p>
       {approved && decision.approved_amount !== null ? (
         <p>
           {t("terms", {

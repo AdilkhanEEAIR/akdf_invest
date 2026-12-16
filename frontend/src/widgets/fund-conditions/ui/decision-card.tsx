@@ -93,7 +93,7 @@ function Calendar({
                     key={day.key}
                     className={cn(
                       "relative grid aspect-square place-items-center rounded-md",
-                      inside ? "cursor-default" : "text-fg-muted/50",
+                      inside ? "cursor-default" : "text-fg-muted",
                       hovered === day.offset && inside && "ring-1 ring-line-brand",
                     )}
                     onPointerEnter={() => {

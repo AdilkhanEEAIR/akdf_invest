@@ -24,6 +24,7 @@ run(["alembic", "upgrade", "head"]);
 for (const [role, email] of [
   ["analyst", env.E2E_ANALYST_EMAIL],
   ["board", env.E2E_BOARD_EMAIL],
+  ["admin", env.E2E_ADMIN_EMAIL],
 ]) {
   run(
     [

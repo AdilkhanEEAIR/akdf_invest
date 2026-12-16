@@ -6,4 +6,5 @@ export const E2E = {
   staffPassword: "e2e-staff-password-1",
   analystEmail: "analyst.e2e@example.test",
   boardEmail: "board.e2e@example.test",
+  adminEmail: "admin.e2e@example.test",
 } as const;

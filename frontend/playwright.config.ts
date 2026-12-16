@@ -37,6 +37,7 @@ export default defineConfig({
         E2E_STAFF_PASSWORD: E2E.staffPassword,
         E2E_ANALYST_EMAIL: E2E.analystEmail,
         E2E_BOARD_EMAIL: E2E.boardEmail,
+        E2E_ADMIN_EMAIL: E2E.adminEmail,
       },
     },
     {

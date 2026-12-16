@@ -69,7 +69,6 @@ export function A11yMenu() {
           className="relative px-2"
         >
           <Glasses aria-hidden="true" className="size-5" />
-          <span className="sr-only">{t("enable")}</span>
           {active ? (
             <span
               aria-hidden="true"

@@ -143,10 +143,10 @@ function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps)
       <FormField id="description" label={t("fields.description")} error={errorOf("description")}>
         <Textarea
           rows={6}
-          {...fieldA11yProps("description", errorOf("description"))}
+          {...fieldA11yProps("description", errorOf("description"), true)}
           {...form.register("description")}
         />
-        <p className="text-xs text-fg-muted">
+        <p id="description-hint" className="text-xs text-fg-muted">
           {t("descriptionCount", { count: description.trim().length, min: DESCRIPTION_MIN })}
         </p>
       </FormField>
@@ -205,6 +205,8 @@ function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps)
               key={flag}
               role="radiogroup"
               aria-labelledby={`${flag}-label`}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${flag}-error` : undefined}
               className="flex flex-col gap-1"
             >
               <p id={`${flag}-label`} className="text-sm">
@@ -218,7 +220,11 @@ function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps)
                   </label>
                 ))}
               </div>
-              {error ? <p className="text-sm text-fg-danger">{error}</p> : null}
+              {error ? (
+                <p id={`${flag}-error`} className="text-sm text-fg-danger">
+                  {error}
+                </p>
+              ) : null}
             </div>
           );
         })}

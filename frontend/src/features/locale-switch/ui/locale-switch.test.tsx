@@ -17,7 +17,7 @@ describe("LocaleSwitch", () => {
       </NextIntlClientProvider>,
     );
 
-    const trigger = screen.getByRole("button", { name: "Интерфейстин тили: Кыргызча" });
+    const trigger = screen.getByRole("button", { name: "KY, интерфейстин тили: Кыргызча" });
     expect(trigger.textContent).toContain("ky");
 
     fireEvent.keyDown(trigger, { key: "Enter" });
