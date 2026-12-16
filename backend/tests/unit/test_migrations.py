@@ -1,4 +1,6 @@
+import json
 from pathlib import Path
+from typing import Any
 
 from alembic import command
 from alembic.script import ScriptDirectory
@@ -61,3 +63,48 @@ def test_companies_without_a_region_get_bishkek(tmp_path: Path) -> None:
         if column["name"] == "region_id"
     )["nullable"]
     engine.dispose()
+
+
+def test_investment_limits_keep_what_the_administrator_changed(tmp_path: Path) -> None:
+    database_url = f"sqlite:///{tmp_path / 'limits.db'}"
+    config = alembic_config(database_url)
+    command.upgrade(config, "0022")
+    engine = create_engine(database_url)
+    own_rule = {
+        "code": "R-007",
+        "kind": "number_max",
+        "severity": "warning",
+        "inputs": ["investment_term_months"],
+        "parameter": "long_term_months",
+        "enabled": True,
+    }
+
+    def read() -> tuple[int, dict[str, Any]]:
+        with engine.connect() as connection:
+            version, raw = connection.execute(
+                text("SELECT version, config FROM fund_profiles WHERE code = 'default'")
+            ).one()
+        return version, json.loads(raw)
+
+    version, before = read()
+    before["parameters"] |= {"max_investment_amount": 5_000_000, "long_term_months": 70}
+    before["rules"].append(own_rule)
+    with engine.begin() as connection:
+        connection.execute(
+            text("UPDATE fund_profiles SET config = :config"), {"config": json.dumps(before)}
+        )
+
+    command.upgrade(config, "0023")
+    upgraded_version, after = read()
+    command.downgrade(config, "0022")
+    restored_version, restored = read()
+    engine.dispose()
+
+    assert upgraded_version == version + 1
+    assert [rule["code"] for rule in after["rules"]][-3:] == ["R-007", "R-008", "R-009"]
+    assert next(rule for rule in after["rules"] if rule["code"] == "R-007") == own_rule
+    assert after["parameters"]["max_investment_amount"] == 5_000_000
+    assert after["parameters"]["min_own_contribution_percent"] == 51
+    assert "min_investment_amount" not in after["parameters"]
+    assert restored_version == version
+    assert restored["rules"] == before["rules"]

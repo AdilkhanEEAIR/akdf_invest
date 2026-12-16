@@ -55,6 +55,7 @@ class PrecheckRequest(BaseModel):
     sector_id: str
     financing_type: Literal["equity", "loan", "grant"]
     total_project_cost: int = Field(ge=1_000, le=MAX_AMOUNT)
+    own_contribution: int = Field(ge=0, le=MAX_AMOUNT)
     requested_amount: int = Field(gt=0, le=MAX_AMOUNT)
     investment_term_months: int = Field(ge=1, le=240)
     has_prohibited_activity: bool
@@ -131,6 +132,7 @@ def precheck(session: Session, request: PrecheckRequest, locale: Locale) -> Eval
         country_code=request.country_code,
         financing_type=request.financing_type,
         requested_amount=request.requested_amount,
+        own_contribution=request.own_contribution,
         total_project_cost=request.total_project_cost,
         investment_term_months=request.investment_term_months,
         prohibited_flags=dict.fromkeys(codes, request.has_prohibited_activity),

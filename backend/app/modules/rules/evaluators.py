@@ -22,11 +22,25 @@ def value_in_list(value: str | None, allowed: list[str]) -> Outcome:
     return Outcome(status="pass" if value in allowed else "fail", actual=value)
 
 
-def ratio_max_percent(numerator: int | None, denominator: int | None, limit: float) -> Outcome:
+def _share(numerator: int | None, denominator: int | None) -> Fraction | None:
     if numerator is None or denominator is None or denominator <= 0 or numerator < 0:
+        return None
+    return Fraction(numerator * 100, denominator)
+
+
+def ratio_max_percent(numerator: int | None, denominator: int | None, limit: float) -> Outcome:
+    share = _share(numerator, denominator)
+    if share is None:
         return NOT_APPLICABLE
-    share = Fraction(numerator * 100, denominator)
     status: RuleStatus = "pass" if share <= Fraction(str(limit)) else "fail"
+    return Outcome(status=status, actual=round(float(share), 2))
+
+
+def ratio_min_percent(numerator: int | None, denominator: int | None, limit: float) -> Outcome:
+    share = _share(numerator, denominator)
+    if share is None:
+        return NOT_APPLICABLE
+    status: RuleStatus = "pass" if share >= Fraction(str(limit)) else "fail"
     return Outcome(status=status, actual=round(float(share), 2))
 
 
@@ -34,6 +48,12 @@ def number_max(value: int | None, limit: float) -> Outcome:
     if value is None:
         return NOT_APPLICABLE
     return Outcome(status="pass" if value <= limit else "fail", actual=float(value))
+
+
+def number_min(value: int | None, limit: float) -> Outcome:
+    if value is None:
+        return NOT_APPLICABLE
+    return Outcome(status="pass" if value >= limit else "fail", actual=float(value))
 
 
 def no_flags_set(flags: Mapping[str, bool] | None, codes: list[str]) -> Outcome:

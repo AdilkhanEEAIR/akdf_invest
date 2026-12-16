@@ -1,0 +1,33 @@
+{
+  "parameters": {
+    "min_investment_amount": 200000,
+    "max_investment_amount": 20000000,
+    "min_own_contribution_percent": 51
+  },
+  "rules": [
+    {
+      "code": "R-007",
+      "kind": "number_min",
+      "severity": "blocking",
+      "inputs": ["requested_amount"],
+      "parameter": "min_investment_amount",
+      "enabled": true
+    },
+    {
+      "code": "R-008",
+      "kind": "number_max",
+      "severity": "blocking",
+      "inputs": ["requested_amount"],
+      "parameter": "max_investment_amount",
+      "enabled": true
+    },
+    {
+      "code": "R-009",
+      "kind": "ratio_min_percent",
+      "severity": "blocking",
+      "inputs": ["own_contribution", "total_project_cost"],
+      "parameter": "min_own_contribution_percent",
+      "enabled": true
+    }
+  ]
+}

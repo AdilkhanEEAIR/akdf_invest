@@ -2,13 +2,27 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-RuleKind = Literal["value_in_list", "ratio_max_percent", "number_max", "no_flags_set"]
+RuleKind = Literal[
+    "value_in_list",
+    "ratio_max_percent",
+    "ratio_min_percent",
+    "number_max",
+    "number_min",
+    "no_flags_set",
+]
 DocumentKind = Literal[
     "business_plan", "financial_model", "registration_certificate", "charter", "other"
 ]
 
 LIST_PARAMETER_KINDS = frozenset({"value_in_list", "no_flags_set"})
-INPUT_COUNT = {"value_in_list": 1, "ratio_max_percent": 2, "number_max": 1, "no_flags_set": 1}
+INPUT_COUNT = {
+    "value_in_list": 1,
+    "ratio_max_percent": 2,
+    "ratio_min_percent": 2,
+    "number_max": 1,
+    "number_min": 1,
+    "no_flags_set": 1,
+}
 
 
 class RuleDefinition(BaseModel):

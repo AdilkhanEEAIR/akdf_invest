@@ -263,6 +263,7 @@ def _rule_input(session: Session, application: Application) -> RuleInput:
         country_code=country if isinstance(country, str) else None,
         financing_type=application.financing_type,
         requested_amount=application.requested_amount,
+        own_contribution=application.own_contribution,
         total_project_cost=application.total_project_cost,
         investment_term_months=application.investment_term_months,
         prohibited_flags=application.prohibited_flags,

@@ -32,10 +32,13 @@ def test_migration_loads_the_default_profile_and_references(db_session: Session)
     config = FundProfileConfig.model_validate(profile.config)
     assert config.parameters["max_fund_share_percent"] == 49
     assert config.parameters["max_investment_term_months"] == 84
+    assert config.parameters["min_investment_amount"] == 200_000
+    assert config.parameters["max_investment_amount"] == 20_000_000
+    assert config.parameters["min_own_contribution_percent"] == 51
     priority = config.parameters["priority_sector_codes"]
     assert isinstance(priority, list)
     assert set(priority) == PRIORITY
-    assert [rule.code for rule in config.rules] == [f"R-00{index}" for index in range(1, 7)]
+    assert [rule.code for rule in config.rules] == [f"R-00{index}" for index in range(1, 10)]
     text = RulesText.model_validate(profile.rules_text)
     assert len(text.ru) == len(text.ky) == len(text.en) == 6
     assert len(repository.sectors()) == 10

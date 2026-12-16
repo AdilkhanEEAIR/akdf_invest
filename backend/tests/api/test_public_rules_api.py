@@ -21,6 +21,7 @@ def precheck(client: TestClient, lang: str = "ru", **overrides: Any) -> Any:
         "financing_type": "equity",
         "total_project_cost": 1_000_000,
         "requested_amount": 400_000,
+        "own_contribution": 600_000,
         "investment_term_months": 60,
         "has_prohibited_activity": False,
     }
@@ -72,7 +73,7 @@ def test_eligible_precheck(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json()["overall"] == "eligible"
-    assert len(response.json()["results"]) == 6
+    assert len(response.json()["results"]) == 9
 
 
 def test_precheck_explains_a_too_large_share(client: TestClient) -> None:
@@ -81,6 +82,22 @@ def test_precheck_explains_a_too_large_share(client: TestClient) -> None:
     share = next(item for item in result["results"] if item["code"] == "R-003")
     assert result["overall"] == "not_eligible"
     assert share["explanation"] == "Fund share of 60% exceeds the 49% limit of the project cost"
+
+
+def test_precheck_rejects_a_small_amount_and_a_small_own_contribution(client: TestClient) -> None:
+    small = precheck(client, requested_amount=150_000).json()
+    half = precheck(client, own_contribution=500_000).json()
+
+    assert small["overall"] == half["overall"] == "not_eligible"
+    assert [item["code"] for item in small["results"] if item["status"] == "fail"] == ["R-007"]
+    assert [item["code"] for item in half["results"] if item["status"] == "fail"] == ["R-009"]
+
+
+def test_precheck_requires_the_own_contribution(client: TestClient) -> None:
+    response = precheck(client, own_contribution=None)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "own_contribution"
 
 
 def test_precheck_marks_prohibited_activity_and_non_priority_sector(client: TestClient) -> None:
