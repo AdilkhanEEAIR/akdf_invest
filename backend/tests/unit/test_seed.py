@@ -80,3 +80,21 @@ def test_submitted_demo_applications_have_documents(
         db_session.scalars(select(Document).where(Document.application_id == draft.id)).all() == []
     )
     assert b"520,000 USD" in storage.read(plan.storage_key)
+
+
+def test_every_demo_project_has_its_own_story(db_session: Session, settings: Settings) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+
+    applications = db_session.scalars(select(Application)).all()
+    descriptions = [application.description or "" for application in applications]
+    goals = [application.goals or "" for application in applications]
+    assert len(set(descriptions)) == len(applications) == 12
+    assert len(set(goals)) == 12
+    assert all(len(text) >= 200 for text in descriptions)
+    assert all(len(text) >= 50 for text in goals)
+    assert not [text for text in descriptions if "синтетический проект" in text]
