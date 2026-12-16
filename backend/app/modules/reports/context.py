@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy.orm import Session
@@ -35,6 +35,15 @@ def _snapshot(snapshot: dict[str, object] | None, key: str) -> object:
 
 def _date(value: datetime | None) -> object:
     return value.date() if value else None
+
+
+def _calendar_date(value: object) -> object:
+    if not isinstance(value, str):
+        return value
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return value
 
 
 def _share(requested: int | None, total: int | None) -> float | None:
@@ -139,7 +148,7 @@ def build_context(session: Session, request: ReportRequest, labels: LabelSet) ->
         "company": {
             "legal_name": _snapshot(snapshot, "legal_name"),
             "inn": _snapshot(snapshot, "inn"),
-            "registration_date": _snapshot(snapshot, "registration_date"),
+            "registration_date": _calendar_date(_snapshot(snapshot, "registration_date")),
             "region": region_name(
                 session, UUID(company_region) if isinstance(company_region, str) else None, locale
             ),

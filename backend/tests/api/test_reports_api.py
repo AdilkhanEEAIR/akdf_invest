@@ -60,6 +60,7 @@ def test_an_excel_export_is_generated_and_downloaded(
     assert values["Запрашиваемая сумма, USD"] == 400_000
     assert values["Стоимость проекта, USD"] == 1_000_000
     assert values["Доля фонда, %"] == 40.0
+    assert values["Дата регистрации"] == "14.03.2019"
     assert application["A1"].value.startswith("Прототип. Синтетические данные.")
     rules = workbook["Rules"]
     assert rules["B1"].value == "подходит под условия"
@@ -140,6 +141,8 @@ def test_a_memorandum_fills_every_marker(
     assert "Инвестиционный меморандум" in texts
     assert "400\u00a0000" in joined
     assert "R-006" in joined
+    assert "14.03.2019" in texts
+    assert "2019-03-14" not in joined
     assert "одобрить" in texts
     assert texts.count("нет данных") >= 3
 
