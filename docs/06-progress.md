@@ -2,13 +2,13 @@
 
 Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md) и [05-redesign-plan.md](05-redesign-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
 
-Обновлено: 2026-12-15.
+Обновлено: 2026-12-16.
 
 ## Сводка
 
 | План | Всего коммитов | Готово | Осталось |
 |---|---|---|---|
-| [Основной план](03-delivery-plan.md) | 108 | 104 | 4 |
+| [Основной план](03-delivery-plan.md) | 108 | 106 | 2 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 
 ## 1. Основной план
@@ -119,8 +119,8 @@
 | D12-C2 | `feat(auth): add password reset and profile pages` | `8f4aafa` | 2026-12-15 | готово |
 | D12-C2a | `fix(ai): make live analysis reliable` | `1be4459` | 2026-12-15 | готово |
 | D12-C3 | `test(e2e): add full application path scenario` | `d01369c` | 2026-12-15 | готово |
-| D12-C4 | `fix(frontend): fix accessibility findings` | | | не начато |
-| D12-C5 | `chore(i18n): complete ky and en translations` | | | не начато |
+| D12-C4 | `fix(frontend): fix accessibility findings` | `92e3c7d` | 2026-12-16 | готово |
+| D12-C5 | `chore(i18n): complete ky and en translations` | `6432a96` | 2026-12-16 | готово |
 | D12-C6 | `docs(repo): add setup guide and demo script` | | | не начато |
 | D12-C7 | `fix(<область>): <что исправлено>` | | | не начато |
 
@@ -193,6 +193,8 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `c638702` | 2026-12-16 | `docs: record accessibility checks and kyrgyz formats` |
+| `3956efd` | 2026-12-15 | `docs: update progress` |
 | `5d5df81` | 2026-12-15 | `docs: record live ai fixes and the e2e scenario` |
 | `afd2e9f` | 2026-12-15 | `docs: update progress` |
 | `69cbb8c` | 2026-12-15 | `docs: record password reset flow and profile page` |
