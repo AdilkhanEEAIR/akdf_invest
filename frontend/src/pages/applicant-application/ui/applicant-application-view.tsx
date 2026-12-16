@@ -20,7 +20,11 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
   const t = useTranslations("pages.applicant-application");
   const locale = useLocale();
   const application = useApplication(applicationId);
-  const evaluation = useLatestEvaluation(applicationId, locale);
+  const evaluation = useLatestEvaluation(
+    applicationId,
+    locale,
+    application.data?.status === "submitted" || application.data?.status === "in_review",
+  );
   const sectors = useSectors();
   const documents = useDocuments(applicationId);
   const decided =

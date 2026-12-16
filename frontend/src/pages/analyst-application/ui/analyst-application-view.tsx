@@ -51,7 +51,11 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
   const pathname = usePathname();
   const session = useCurrentSession();
   const application = useApplication(applicationId);
-  const evaluation = useLatestEvaluation(applicationId, locale);
+  const evaluation = useLatestEvaluation(
+    applicationId,
+    locale,
+    application.data?.status === "submitted" || application.data?.status === "in_review",
+  );
   const comments = useComments(applicationId);
   const documents = useDocuments(applicationId);
   const [now] = useState(() => new Date());

@@ -19,7 +19,11 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
   const t = useTranslations("pages.board-application");
   const locale = useLocale();
   const application = useApplication(applicationId);
-  const evaluation = useLatestEvaluation(applicationId, locale);
+  const evaluation = useLatestEvaluation(
+    applicationId,
+    locale,
+    application.data?.status === "submitted" || application.data?.status === "in_review",
+  );
   const conclusion = useConclusion(applicationId);
   const decided =
     application.data?.status === "approved" || application.data?.status === "rejected";

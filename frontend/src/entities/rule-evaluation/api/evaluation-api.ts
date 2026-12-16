@@ -24,10 +24,14 @@ export async function fetchLatestEvaluation(
   }
 }
 
-export function useLatestEvaluation(applicationId: string, locale: string) {
+export const EVALUATION_REFRESH_MS = 3000;
+
+export function useLatestEvaluation(applicationId: string, locale: string, awaited = false) {
   return useQuery({
     queryKey: ruleEvaluationKeys.latest(applicationId, locale),
     queryFn: () => fetchLatestEvaluation(applicationId, locale),
+    refetchInterval: (query) =>
+      awaited && query.state.data === null ? EVALUATION_REFRESH_MS : false,
   });
 }
 

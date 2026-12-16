@@ -32,8 +32,15 @@ export function updateApplication(
   });
 }
 
+export const APPLICATION_REFRESH_MS = 3000;
+
 export function useApplication(id: string) {
-  return useQuery({ queryKey: applicationKeys.detail(id), queryFn: () => fetchApplication(id) });
+  return useQuery({
+    queryKey: applicationKeys.detail(id),
+    queryFn: () => fetchApplication(id),
+    refetchInterval: (query) =>
+      query.state.data?.status === "submitted" ? APPLICATION_REFRESH_MS : false,
+  });
 }
 
 export function submitApplication(id: string, consentAccepted: boolean): Promise<Application> {
