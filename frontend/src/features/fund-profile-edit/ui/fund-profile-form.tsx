@@ -16,6 +16,7 @@ import {
 import { localizedName, useSectors } from "@/entities/reference";
 import {
   Button,
+  ConfirmDialog,
   FormError,
   FormField,
   Input,
@@ -23,21 +24,15 @@ import {
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
-import { cn } from "@/shared/lib";
+import { cn, numberFormat } from "@/shared/lib";
+import {
+  numberFields,
+  parameterFields,
+  profileChanges,
+  type ProfileChange,
+  type ProfileState,
+} from "../model/profile-changes";
 
-const numberFields = [
-  "decision_deadline_months",
-  "deadline_warning_days",
-  "comparison_tolerance_percent",
-  "portfolio_signal_threshold_percent",
-] as const;
-const parameterFields = [
-  "max_fund_share_percent",
-  "max_investment_term_months",
-  "min_own_contribution_percent",
-  "min_investment_amount",
-  "max_investment_amount",
-] as const;
 const languages: TextLanguage[] = ["ru", "ky", "en"];
 
 type NumberField = (typeof numberFields)[number];
@@ -93,31 +88,33 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
   );
   const [texts, setTexts] = useState<RulesText>(profile.rules_text);
 
+  const [confirming, setConfirming] = useState(false);
+  const tConfirm = useTranslations("shared.confirm");
+  const draft: ProfileState = {
+    name,
+    config: {
+      ...profile.config,
+      decision_deadline_months: numberOf(numbers.decision_deadline_months),
+      deadline_warning_days: numberOf(numbers.deadline_warning_days),
+      comparison_tolerance_percent: numberOf(numbers.comparison_tolerance_percent),
+      portfolio_signal_threshold_percent: numberOf(numbers.portfolio_signal_threshold_percent),
+      parameters: {
+        ...profile.config.parameters,
+        ...Object.fromEntries(
+          Object.entries(parameters).map(([field, value]) => [field, numberOf(value)]),
+        ),
+        priority_sector_codes: priority,
+      },
+      rules: profile.config.rules.map((rule) => ({
+        ...rule,
+        enabled: enabled[rule.code] ?? rule.enabled,
+      })),
+    },
+    rules_text: texts,
+  };
+
   const save = useMutation({
-    mutationFn: () =>
-      saveAdminProfile({
-        version,
-        name,
-        config: {
-          ...profile.config,
-          decision_deadline_months: numberOf(numbers.decision_deadline_months),
-          deadline_warning_days: numberOf(numbers.deadline_warning_days),
-          comparison_tolerance_percent: numberOf(numbers.comparison_tolerance_percent),
-          portfolio_signal_threshold_percent: numberOf(numbers.portfolio_signal_threshold_percent),
-          parameters: {
-            ...profile.config.parameters,
-            ...Object.fromEntries(
-              Object.entries(parameters).map(([field, value]) => [field, numberOf(value)]),
-            ),
-            priority_sector_codes: priority,
-          },
-          rules: profile.config.rules.map((rule) => ({
-            ...rule,
-            enabled: enabled[rule.code] ?? rule.enabled,
-          })),
-        },
-        rules_text: texts,
-      }),
+    mutationFn: () => saveAdminProfile({ version, ...draft }),
     onSuccess: (saved) => {
       toast.show({ title: tToast("saved"), tone: "success" });
       setVersion(saved.version);
@@ -130,8 +127,42 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    save.mutate();
+    setConfirming(true);
   };
+  const baseline = save.data ?? profile;
+  const sectorName = (code: string) =>
+    sortedSectors.find((sector) => sector.code === code)?.name ?? code;
+  const number = numberFormat(locale, { maximumFractionDigits: 2 });
+  const shown = (value: number | null) =>
+    value === null || Number.isNaN(value) ? "—" : number.format(value);
+  const describe = (change: ProfileChange): string => {
+    switch (change.kind) {
+      case "name":
+        return t("confirm.value", { label: t("name"), from: change.from, to: change.to });
+      case "value":
+        return t("confirm.value", {
+          label: t(`fields.${change.field}`),
+          from: shown(change.from),
+          to: shown(change.to),
+        });
+      case "sectors":
+        return [
+          change.added.length > 0
+            ? t("confirm.sectorsAdded", { names: change.added.map(sectorName).join(", ") })
+            : null,
+          change.removed.length > 0
+            ? t("confirm.sectorsRemoved", { names: change.removed.map(sectorName).join(", ") })
+            : null,
+        ]
+          .filter((line) => line !== null)
+          .join(" ");
+      case "rule":
+        return t(change.enabled ? "confirm.ruleOn" : "confirm.ruleOff", { code: change.code });
+      case "texts":
+        return t("confirm.texts", { count: change.count });
+    }
+  };
+  const changes = confirming ? profileChanges(baseline, draft) : [];
 
   const setText = (
     language: TextLanguage,
@@ -284,6 +315,32 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
             </div>
           ))}
         </fieldset>
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title={t("confirm.title")}
+          description={t("confirm.description")}
+          confirmLabel={t("confirm.action")}
+          cancelLabel={tConfirm("cancel")}
+          onConfirm={() => {
+            setConfirming(false);
+            save.mutate();
+          }}
+        >
+          {changes.length > 0 ? (
+            <ul className="flex max-h-64 flex-col gap-1.5 overflow-y-auto rounded-xl bg-sunken p-3 text-sm text-fg">
+              {changes.map((change) => (
+                <li
+                  key={`${change.kind}-${"field" in change ? change.field : "code" in change ? change.code : ""}`}
+                >
+                  {describe(change)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-xl bg-sunken p-3 text-sm text-fg-muted">{t("confirm.nothing")}</p>
+          )}
+        </ConfirmDialog>
         <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-xl border-2 border-line-card bg-surface p-4 shadow-lg">
           <Button type="submit" loading={save.isPending}>
             {t("save", { version })}

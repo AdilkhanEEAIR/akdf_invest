@@ -100,6 +100,9 @@ describe("AdminUsersView", () => {
 
     const analyst = within(screen.getByText("Аналитик Один").closest("tr") ?? document.body);
     fireEvent.click(analyst.getByRole("button", { name: "Заблокировать" }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Заблокировать" }),
+    );
     await waitFor(() => {
       expect(analyst.getByText("Заблокирован")).toBeTruthy();
     });

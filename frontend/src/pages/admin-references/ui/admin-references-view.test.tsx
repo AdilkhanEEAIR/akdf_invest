@@ -72,6 +72,9 @@ describe("AdminReferencesView", () => {
     const toggle = energy.getByRole("switch", { name: "Действует: energy" });
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(toggle);
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Отключить" }),
+    );
 
     await waitFor(() => {
       expect(

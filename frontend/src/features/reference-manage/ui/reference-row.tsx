@@ -1,15 +1,16 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
+  localizedName,
   referenceKeys,
   updateReference,
   type ReferenceKind,
   type ReferenceUpdate,
 } from "@/entities/reference";
-import { Button, FormError, Input, Switch, useErrorMessage } from "@/shared/ui";
+import { Button, ConfirmDialog, FormError, Input, Switch, useErrorMessage } from "@/shared/ui";
 
 interface ReferenceItem {
   id: string;
@@ -24,6 +25,9 @@ const languages = ["name_ru", "name_ky", "name_en"] as const;
 
 export function ReferenceRow({ kind, item }: { kind: ReferenceKind; item: ReferenceItem }) {
   const t = useTranslations("features.reference-manage");
+  const tConfirm = useTranslations("shared.confirm");
+  const locale = useLocale();
+  const [confirmingOff, setConfirmingOff] = useState(false);
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [names, setNames] = useState({
@@ -61,7 +65,24 @@ export function ReferenceRow({ kind, item }: { kind: ReferenceKind; item: Refere
           disabled={update.isPending}
           label={t("activeOf", { code: item.code })}
           onCheckedChange={(checked) => {
-            update.mutate({ is_active: checked });
+            if (checked) {
+              update.mutate({ is_active: true });
+            } else {
+              setConfirmingOff(true);
+            }
+          }}
+        />
+        <ConfirmDialog
+          open={confirmingOff}
+          onOpenChange={setConfirmingOff}
+          tone="danger"
+          title={t(`disableConfirm.title.${kind}`, { name: localizedName(item, locale) })}
+          description={t("disableConfirm.description")}
+          confirmLabel={t("disable")}
+          cancelLabel={tConfirm("cancel")}
+          onConfirm={() => {
+            setConfirmingOff(false);
+            update.mutate({ is_active: false });
           }}
         />
       </td>

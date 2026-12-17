@@ -1117,7 +1117,25 @@
       "resetLinkFor": "Reset link for {name}",
       "copy": "Copy",
       "copied": "Copied",
-      "resetLinkExpires": "Valid until {time}. Pass it to the user."
+      "resetLinkExpires": "Valid until {time}. Pass it to the user.",
+      "disableConfirm": {
+        "title": "Block {name}?",
+        "description": "The user will not be able to sign in, and their open sessions end at once. You can unblock them at any time."
+      },
+      "enableConfirm": {
+        "title": "Unblock {name}?",
+        "description": "The user will be able to sign in with their password again."
+      },
+      "roleConfirm": {
+        "title": "Change the role of {name} to “{role}”?",
+        "description": "The user loses access to the “{role}” workspace and lands in the workspace of the new role the next time they open a page.",
+        "action": "Change role"
+      },
+      "resetConfirm": {
+        "title": "Issue a reset link for {name}?",
+        "description": "The user's earlier unused links stop working. The new one is valid for 30 minutes.",
+        "action": "Issue link"
+      }
     },
     "reference-manage": {
       "save": "Save",
@@ -1141,7 +1159,14 @@
         "name_ky": "Name of {code} in Kyrgyz",
         "name_en": "Name of {code} in English"
       },
-      "activeOf": "Active: {code}"
+      "activeOf": "Active: {code}",
+      "disableConfirm": {
+        "title": {
+          "sectors": "Turn off the sector “{name}”?",
+          "regions": "Turn off the region “{name}”?"
+        },
+        "description": "The value disappears from the choice lists. Applications and projects that already use it keep it. You can turn it back on at any time."
+      }
     },
     "fund-profile-edit": {
       "name": "Profile name",
@@ -1177,6 +1202,18 @@
         "sectors": "Sectors",
         "rules": "Rules",
         "texts": "Condition texts"
+      },
+      "confirm": {
+        "title": "Save the fund profile?",
+        "description": "New prechecks and checks of submitted applications will follow these conditions. Results already saved are not recalculated.",
+        "action": "Save",
+        "nothing": "Nothing has changed, the same version of the conditions is saved.",
+        "value": "{label}: {from} → {to}",
+        "sectorsAdded": "Added to priority: {names}.",
+        "sectorsRemoved": "Removed from priority: {names}.",
+        "ruleOn": "Rule {code} turned on",
+        "ruleOff": "Rule {code} turned off",
+        "texts": "Condition text items changed: {count}"
       }
     },
     "portfolio-metrics-edit": {

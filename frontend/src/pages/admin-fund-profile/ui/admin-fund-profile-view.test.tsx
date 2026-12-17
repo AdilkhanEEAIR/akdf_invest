@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminFundProfileView } from "./admin-fund-profile-view";
@@ -107,6 +107,13 @@ describe("AdminFundProfileView", () => {
       target: { value: "Доля фонда не больше 40%." },
     });
     fireEvent.click(screen.getByRole("button", { name: "Сохранить (текущая версия 3)" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Сохранить профиль фонда?" });
+    expect(within(dialog).getByText("Предел доли фонда, %: 49 → 40")).toBeTruthy();
+    expect(within(dialog).getByText("Наименьшая сумма инвестиции: 200 000 → 250 000")).toBeTruthy();
+    expect(within(dialog).getByText("Убраны из приоритетных: Энергетика.")).toBeTruthy();
+    expect(within(dialog).getByText("Правило R-003 выключено")).toBeTruthy();
+    expect(within(dialog).getByText("Изменено пунктов текста условий: 1")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
 
     expect(await screen.findByText("Профиль сохранён, версия 4")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Сохранить (текущая версия 4)" })).toBeTruthy();

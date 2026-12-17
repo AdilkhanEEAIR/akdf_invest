@@ -18,6 +18,7 @@ interface ConfirmButtonProps {
   className?: string;
   disabled?: boolean;
   details?: ReactNode;
+  ariaLabel?: string;
 }
 
 export function ConfirmButton({
@@ -33,6 +34,7 @@ export function ConfirmButton({
   className,
   disabled = false,
   details,
+  ariaLabel,
 }: ConfirmButtonProps) {
   const t = useTranslations("shared.confirm");
   const [open, setOpen] = useState(false);
@@ -45,6 +47,7 @@ export function ConfirmButton({
         size={size}
         className={className}
         disabled={disabled || pending}
+        aria-label={ariaLabel}
         onClick={() => {
           setOpen(true);
         }}

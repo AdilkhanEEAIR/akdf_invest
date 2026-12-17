@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { createResetLink } from "@/entities/user";
 import { dateTimeFormat } from "@/shared/lib";
-import { Button, FormError, Input, useErrorMessage } from "@/shared/ui";
+import { Button, ConfirmButton, FormError, Input, useErrorMessage } from "@/shared/ui";
 
 export function ResetLinkButton({ userId, name }: { userId: string; name: string }) {
   const t = useTranslations("features.user-manage");
@@ -23,20 +23,22 @@ export function ResetLinkButton({ userId, name }: { userId: string; name: string
 
   return (
     <div className="flex w-full flex-col gap-2">
-      <Button
-        type="button"
+      <ConfirmButton
         variant="ghost"
         size="sm"
         className="self-start"
-        loading={issue.isPending}
-        aria-label={t("resetLinkFor", { name })}
-        onClick={() => {
+        ariaLabel={t("resetLinkFor", { name })}
+        pending={issue.isPending}
+        title={t("resetConfirm.title", { name })}
+        description={t("resetConfirm.description")}
+        confirmLabel={t("resetConfirm.action")}
+        onConfirm={() => {
           issue.mutate();
         }}
       >
         <KeyRound aria-hidden="true" />
         {t("resetLink")}
-      </Button>
+      </ConfirmButton>
       <FormError message={issue.error ? errorMessage(issue.error) : undefined} />
       {link ? (
         <div className="flex flex-col gap-1.5 rounded-xl bg-sunken p-3">
