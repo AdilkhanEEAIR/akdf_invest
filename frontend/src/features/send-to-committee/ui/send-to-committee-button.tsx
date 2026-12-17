@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { applicationKeys, sendToCommittee, type Application } from "@/entities/application";
 import { isApiError } from "@/shared/api";
-import { Button, FormError, useErrorMessage, useToast } from "@/shared/ui";
+import { ConfirmButton, FormError, useErrorMessage, useToast } from "@/shared/ui";
 
 const conditionKeys = ["conclusion", "rule_evaluation", "open_info_request"] as const;
 
@@ -37,16 +37,18 @@ export function SendToCommitteeButton({ application }: { application: Applicatio
 
   return (
     <div className="flex flex-col gap-1">
-      <Button
-        type="button"
+      <ConfirmButton
         variant="secondary"
-        disabled={sending.isPending}
-        onClick={() => {
+        pending={sending.isPending}
+        title={t("confirm.title", { number: application.number ?? "" })}
+        description={t("confirm.description")}
+        confirmLabel={t("confirm.action")}
+        onConfirm={() => {
           sending.mutate();
         }}
       >
         {t("send")}
-      </Button>
+      </ConfirmButton>
       <FormError
         message={
           missing.length > 0

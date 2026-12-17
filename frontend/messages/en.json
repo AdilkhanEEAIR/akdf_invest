@@ -64,6 +64,9 @@
     "password-input": {
       "show": "Show password",
       "hide": "Hide password"
+    },
+    "confirm": {
+      "cancel": "Cancel"
     }
   },
   "entities": {
@@ -943,7 +946,7 @@
       "reason": "Reason for withdrawal, if you wish",
       "confirm": "Withdraw",
       "withdrawing": "Withdrawing…",
-      "cancel": "Cancel"
+      "confirmTitle": "Withdraw application {number}?"
     },
     "application-filters": {
       "fields": {
@@ -971,11 +974,21 @@
       "remove": "Remove filter: {label}"
     },
     "application-assign": {
-      "take": "Take into work"
+      "take": "Take into work",
+      "confirm": {
+        "title": "Take over another analyst's application?",
+        "description": "Another analyst is working on this application now. After you confirm it moves to you and they stop getting notifications about it.",
+        "action": "Take over"
+      }
     },
     "rule-evaluation-rerun": {
       "rerun": "Rerun the rule check",
-      "running": "Checking…"
+      "running": "Checking…",
+      "confirm": {
+        "title": "Check the application again?",
+        "description": "The rules run against the current fund profile and the new result replaces the one on the card. The previous one stays in the check history.",
+        "action": "Check"
+      }
     },
     "comment-add": {
       "label": "Internal comment, the applicant cannot see it",
@@ -993,7 +1006,12 @@
       "questionTitle": "The fund asks for a clarification",
       "dueBy": "Answer by {date}",
       "answerLabel": "Your answer",
-      "sendAnswer": "Send the answer"
+      "sendAnswer": "Send the answer",
+      "cancelConfirm": {
+        "title": "Cancel the information request?",
+        "description": "The applicant will be notified that the request is cancelled. If they have started answering, the answer will not be saved.",
+        "action": "Cancel request"
+      }
     },
     "conclusion-edit": {
       "title": "Analyst conclusion",
@@ -1010,6 +1028,11 @@
         "conclusion": "Save the conclusion first.",
         "rule_evaluation": "There is no rule check result.",
         "open_info_request": "A clarification request is still open."
+      },
+      "confirm": {
+        "title": "Send application {number} to the committee?",
+        "description": "The board members will receive it for a decision. The conclusion cannot be changed after that.",
+        "action": "Send"
       }
     },
     "decision-make": {
@@ -1044,12 +1067,22 @@
       "choose": "Choose a file: {kind}",
       "dropAction": "Choose a file",
       "dropHint": "or drag it here",
-      "dropRelease": "release to upload"
+      "dropRelease": "release to upload",
+      "deleteConfirm": {
+        "title": "Delete “{name}”?",
+        "description": "The file is deleted for good. To bring it back, upload the file again.",
+        "action": "Delete"
+      }
     },
     "ai-analysis-run": {
       "runAll": "Run analysis again",
       "retry": "Retry",
-      "starting": "Starting…"
+      "starting": "Starting…",
+      "confirm": {
+        "title": "Rerun the AI analysis?",
+        "description": "All four kinds of analysis run again and replace the previous results. This uses the free limits of the AI models.",
+        "action": "Rerun"
+      }
     },
     "risk-score-recalculate": {
       "recalculate": "Recalculate score",

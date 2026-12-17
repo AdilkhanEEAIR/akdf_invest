@@ -110,6 +110,9 @@ describe("DocumentUploader", () => {
       target: { files: [new File(["%PDF-1.4"], "Устав.pdf", { type: "application/pdf" })] },
     });
     fireEvent.click(screen.getByRole("button", { name: "Удалить" }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Удалить" }),
+    );
 
     await waitFor(() => {
       expect(uploaded).toEqual(["charter:Устав.pdf"]);

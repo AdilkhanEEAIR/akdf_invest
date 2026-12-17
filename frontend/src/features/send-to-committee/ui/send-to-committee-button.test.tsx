@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Application } from "@/entities/application";
@@ -75,6 +75,9 @@ describe("SendToCommitteeButton", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Передать на комитет" }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Передать" }),
+    );
 
     expect((await screen.findByRole("alert")).textContent).toBe("Сначала сохраните заключение.");
   });

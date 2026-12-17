@@ -1,4 +1,5 @@
 export { Button, buttonVariants } from "./button";
+export { ConfirmButton } from "./confirm-button";
 export { ConfirmDialog } from "./confirm-dialog";
 export {
   Card,

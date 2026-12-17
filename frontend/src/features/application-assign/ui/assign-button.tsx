@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { applicationKeys, assignApplication, type Application } from "@/entities/application";
-import { Button, FormError, useErrorMessage } from "@/shared/ui";
+import { Button, ConfirmButton, FormError, useErrorMessage } from "@/shared/ui";
 
 const ASSIGNABLE = new Set(["in_review", "info_requested"]);
 
@@ -30,15 +30,29 @@ export function AssignButton({
   }
   return (
     <div className="flex flex-col gap-1">
-      <Button
-        type="button"
-        disabled={assignment.isPending}
-        onClick={() => {
-          assignment.mutate();
-        }}
-      >
-        {t("take")}
-      </Button>
+      {application.assigned_analyst_id ? (
+        <ConfirmButton
+          pending={assignment.isPending}
+          title={t("confirm.title")}
+          description={t("confirm.description")}
+          confirmLabel={t("confirm.action")}
+          onConfirm={() => {
+            assignment.mutate();
+          }}
+        >
+          {t("take")}
+        </ConfirmButton>
+      ) : (
+        <Button
+          type="button"
+          disabled={assignment.isPending}
+          onClick={() => {
+            assignment.mutate();
+          }}
+        >
+          {t("take")}
+        </Button>
+      )}
       <FormError message={assignment.error ? errorMessage(assignment.error) : undefined} />
     </div>
   );

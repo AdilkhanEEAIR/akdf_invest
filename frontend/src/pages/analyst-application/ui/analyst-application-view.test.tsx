@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnalystApplicationView } from "./analyst-application-view";
@@ -180,6 +180,9 @@ describe("AnalystApplicationView", () => {
 
     expect(await screen.findByText("Доля фонда 40% не превышает предел 49%")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Перезапустить проверку" }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Проверить" }),
+    );
 
     expect(await screen.findByText("Проект не подходит под условия фонда")).toBeTruthy();
   });

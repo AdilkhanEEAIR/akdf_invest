@@ -12,6 +12,7 @@ import {
 } from "@/entities/info-request";
 import {
   Button,
+  ConfirmButton,
   FormError,
   FormField,
   Input,
@@ -67,18 +68,20 @@ export function AnalystInfoRequest({ application }: { application: Application }
             <span className="font-medium">{t("open")}: </span>
             {pending.message}
           </p>
-          <Button
-            type="button"
+          <ConfirmButton
             variant="outline"
             size="sm"
             className="self-start"
-            disabled={cancellation.isPending}
-            onClick={() => {
+            pending={cancellation.isPending}
+            title={t("cancelConfirm.title")}
+            description={t("cancelConfirm.description")}
+            confirmLabel={t("cancelConfirm.action")}
+            onConfirm={() => {
               cancellation.mutate(pending.id);
             }}
           >
             {t("cancel")}
-          </Button>
+          </ConfirmButton>
         </div>
       ) : null}
       {!pending && application.status === "in_review" && !open ? (

@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { applicationKeys } from "@/entities/application";
 import { rerunEvaluation, ruleEvaluationKeys } from "@/entities/rule-evaluation";
-import { Button, FormError, useErrorMessage } from "@/shared/ui";
+import { ConfirmButton, FormError, useErrorMessage } from "@/shared/ui";
 
 export function RerunRulesButton({ applicationId }: { applicationId: string }) {
   const t = useTranslations("features.rule-evaluation-rerun");
@@ -21,16 +21,18 @@ export function RerunRulesButton({ applicationId }: { applicationId: string }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <Button
-        type="button"
+      <ConfirmButton
         variant="outline"
-        disabled={rerun.isPending}
-        onClick={() => {
+        pending={rerun.isPending}
+        title={t("confirm.title")}
+        description={t("confirm.description")}
+        confirmLabel={t("confirm.action")}
+        onConfirm={() => {
           rerun.mutate();
         }}
       >
         {rerun.isPending ? t("running") : t("rerun")}
-      </Button>
+      </ConfirmButton>
       <FormError message={rerun.error ? errorMessage(rerun.error) : undefined} />
     </div>
   );

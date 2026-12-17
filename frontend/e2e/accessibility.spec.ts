@@ -312,6 +312,10 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await expect(page.getByText("Заключение сохранено").first()).toBeVisible();
     await expectAccessible(page, "analyst card with conclusion");
     await page.getByRole("button", { name: "Передать на комитет" }).click();
+    const confirm = page.getByRole("alertdialog", { name: /на комитет\?$/ });
+    await expect(confirm.getByRole("button", { name: "Отмена" })).toBeFocused();
+    await expectAccessible(page, "send to committee confirmation");
+    await confirm.getByRole("button", { name: "Передать" }).click();
     await expect(page.getByText("На комитете").first()).toBeVisible();
 
     await page.goto(`/ru/analyst${applicationPath}/compare`);

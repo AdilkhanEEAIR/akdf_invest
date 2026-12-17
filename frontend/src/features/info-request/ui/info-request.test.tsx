@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -121,6 +121,11 @@ describe("AnalystInfoRequest", () => {
     renderWith(<AnalystInfoRequest application={{ ...application, status: "info_requested" }} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Отменить запрос" }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Отменить запрос",
+      }),
+    );
 
     await waitFor(() => {
       expect(fetchMock.mock.calls.some(([input]) => urlOf(input).endsWith("/r1/cancel"))).toBe(

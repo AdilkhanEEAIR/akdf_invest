@@ -148,6 +148,9 @@ test("an application goes from registration to the board decision", async ({ bro
     await analyst.getByRole("button", { name: "Сохранить заключение" }).click();
     await expect(analyst.getByText("Заключение сохранено").first()).toBeVisible();
     await analyst.getByRole("button", { name: "Передать на комитет" }).click();
+    const confirm = analyst.getByRole("alertdialog", { name: /на комитет\?$/ });
+    await expect(confirm.getByRole("button", { name: "Отмена" })).toBeFocused();
+    await confirm.getByRole("button", { name: "Передать" }).click();
     await expect(analyst.getByText("На комитете").first()).toBeVisible();
   });
 

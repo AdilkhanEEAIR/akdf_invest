@@ -15,7 +15,7 @@ import {
   type Document,
   type DocumentKind,
 } from "@/entities/document";
-import { Button, ErrorState, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
+import { ConfirmButton, ErrorState, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
 import { cn } from "@/shared/lib";
 
 interface DocumentUploaderProps {
@@ -103,17 +103,20 @@ function KindSlot({ applicationId, kind, required, documents }: KindSlotProps) {
           documents={documents}
           showKind={false}
           action={(document) => (
-            <Button
-              type="button"
+            <ConfirmButton
               variant="ghost"
               size="sm"
-              disabled={removal.isPending}
-              onClick={() => {
+              tone="danger"
+              pending={removal.isPending}
+              title={t("deleteConfirm.title", { name: document.original_filename })}
+              description={t("deleteConfirm.description")}
+              confirmLabel={t("deleteConfirm.action")}
+              onConfirm={() => {
                 removal.mutate(document.id);
               }}
             >
               {t("delete")}
-            </Button>
+            </ConfirmButton>
           )}
         />
       ) : null}
