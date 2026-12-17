@@ -62,6 +62,17 @@ def test_full_review_ends_with_an_approval(
     assert again.status_code == 409
 
 
+def test_missing_conclusion_is_empty_not_an_error(
+    applicant: TestClient, analyst: TestClient, db_session: Session
+) -> None:
+    application_id = submitted(applicant, db_session)
+
+    response = analyst.get(url(application_id, "/conclusion"))
+
+    assert response.status_code == 200
+    assert response.json() is None
+
+
 def test_committee_needs_a_conclusion_and_no_open_request(
     applicant: TestClient, analyst: TestClient, db_session: Session
 ) -> None:

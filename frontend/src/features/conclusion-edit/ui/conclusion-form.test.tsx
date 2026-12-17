@@ -77,14 +77,7 @@ afterEach(() => {
 describe("ConclusionEditor", () => {
   it("asks for conditions when approving with conditions and saves", async () => {
     fetchMock.mockImplementation((_input, init) =>
-      Promise.resolve(
-        init?.method === "PUT"
-          ? Response.json(saved)
-          : Response.json(
-              { error: { code: "resource.not_found", message: "not found", details: [] } },
-              { status: 404 },
-            ),
-      ),
+      Promise.resolve(init?.method === "PUT" ? Response.json(saved) : Response.json(null)),
     );
     renderEditor("in_review");
 

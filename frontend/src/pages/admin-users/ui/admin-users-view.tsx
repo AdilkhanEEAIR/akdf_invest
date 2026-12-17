@@ -92,7 +92,7 @@ export function AdminUsersView() {
         </NativeSelect>
         <NativeSelect
           aria-label={t("activeFilter")}
-          className="w-44"
+          className="w-52"
           value={filters.is_active}
           onChange={(event) => {
             setFilters({ ...filters, is_active: event.target.value, page: 1 });
@@ -114,7 +114,7 @@ export function AdminUsersView() {
       ) : null}
       {users.data?.items.length === 0 ? <EmptyState title={t("empty")} /> : null}
       {users.data && users.data.items.length > 0 ? (
-        <div className="overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
+        <div className="relative overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">{t("title")}</caption>
             <thead className="bg-sunken text-xs tracking-wide text-fg-muted uppercase">

@@ -64,7 +64,7 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
   };
 
   return (
-    <div className="overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
+    <div className="relative overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
       <table className="w-full min-w-[56rem] text-left text-sm">
         <caption className="sr-only">{t("caption")}</caption>
         <thead className="bg-sunken text-xs tracking-wide text-fg-muted uppercase">

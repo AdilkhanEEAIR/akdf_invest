@@ -117,7 +117,7 @@ export function AdminAiView() {
           />
         ) : null}
         {providers.data ? (
-          <div className="overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
+          <div className="relative overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
             <table className="w-full min-w-[60rem] text-left text-sm">
               <caption className="sr-only">{t("title")}</caption>
               <thead className="bg-sunken text-xs tracking-wide text-fg-muted uppercase">
@@ -203,7 +203,7 @@ export function AdminAiView() {
         </div>
         {calls.data?.items.length === 0 ? <EmptyState title={t("noCalls")} /> : null}
         {calls.data && calls.data.items.length > 0 ? (
-          <div className="overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
+          <div className="relative overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
             <table className="w-full min-w-[60rem] text-left text-sm">
               <caption className="sr-only">{t("callsTitle")}</caption>
               <thead className="bg-sunken text-xs tracking-wide text-fg-muted uppercase">

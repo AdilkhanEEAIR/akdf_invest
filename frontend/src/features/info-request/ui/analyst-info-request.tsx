@@ -55,6 +55,12 @@ export function AnalystInfoRequest({ application }: { application: Application }
     onSuccess: refresh,
   });
   const error = creation.error ?? cancellation.error;
+  const canAsk = !pending && application.status === "in_review";
+  const hasRequests = (requests.data?.length ?? 0) > 0;
+
+  if (!pending && !canAsk && !open && !hasRequests && !error) {
+    return null;
+  }
 
   return (
     <section aria-labelledby="info-requests-title" className="flex flex-col gap-3">
@@ -84,7 +90,7 @@ export function AnalystInfoRequest({ application }: { application: Application }
           </ConfirmButton>
         </div>
       ) : null}
-      {!pending && application.status === "in_review" && !open ? (
+      {canAsk && !open ? (
         <Button
           type="button"
           variant="outline"

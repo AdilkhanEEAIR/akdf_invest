@@ -1,22 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiRequest, isApiError } from "@/shared/api";
+import { apiRequest } from "@/shared/api";
 import { conclusionSchema, type Conclusion, type ConclusionPayload } from "../model/schema";
 
 export const conclusionKeys = {
   detail: (applicationId: string) => ["conclusion", applicationId] as const,
 };
 
-export async function fetchConclusion(applicationId: string): Promise<Conclusion | null> {
-  try {
-    return await apiRequest(`/applications/${applicationId}/conclusion`, {
-      schema: conclusionSchema,
-    });
-  } catch (error) {
-    if (isApiError(error) && error.status === 404) {
-      return null;
-    }
-    throw error;
-  }
+export function fetchConclusion(applicationId: string): Promise<Conclusion | null> {
+  return apiRequest(`/applications/${applicationId}/conclusion`, {
+    schema: conclusionSchema.nullable(),
+  });
 }
 
 export function saveConclusion(

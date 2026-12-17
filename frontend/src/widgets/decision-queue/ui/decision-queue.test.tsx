@@ -129,6 +129,30 @@ describe("DecisionQueue", () => {
     ).toBeTruthy();
   });
 
+  it("hides the group title when there is nothing urgent", async () => {
+    serve([
+      {
+        id: "l2",
+        number: "APP-000012",
+        title: "Плановая",
+        status: "committee",
+        organization_name: "ОсОО «Тест»",
+        sector_id: null,
+        requested_amount: 100_000,
+        assigned_analyst_id: null,
+        assigned_analyst_name: null,
+        rule_overall: "eligible",
+        submitted_at: "2026-11-20T10:00:00Z",
+        decision_due_at: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+        created_at: "2026-11-20T09:00:00Z",
+      },
+    ]);
+    renderQueue();
+
+    const rest = await screen.findByRole("region", { name: "Остальные" });
+    expect(within(rest).getByRole("heading", { name: "Остальные" }).className).toContain("sr-only");
+  });
+
   it("says when nothing awaits a decision", async () => {
     serve([]);
     renderQueue();

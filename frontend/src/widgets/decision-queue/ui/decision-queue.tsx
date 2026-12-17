@@ -102,6 +102,7 @@ export function DecisionQueue() {
     { id: "urgent", items: queue.data.items.filter(isUrgent) },
     { id: "later", items: queue.data.items.filter((item) => !isUrgent(item)) },
   ] as const;
+  const bothGroups = groups.every((group) => group.items.length > 0);
 
   return (
     <div className="flex flex-col gap-8">
@@ -121,6 +122,7 @@ export function DecisionQueue() {
               className={cn(
                 "flex items-center gap-2 text-sm font-semibold",
                 group.id === "urgent" ? "text-fg-warning" : "text-fg-muted",
+                group.id === "later" && !bothGroups && "sr-only",
               )}
             >
               {group.id === "urgent" ? <Clock aria-hidden="true" className="size-4" /> : null}

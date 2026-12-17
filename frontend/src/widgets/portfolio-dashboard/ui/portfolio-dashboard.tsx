@@ -31,13 +31,13 @@ function Distribution({
   const t = useTranslations("widgets.portfolio-dashboard");
   const top = Math.max(...items.map((item) => item.invested_amount), 1);
   return (
-    <section className="flex flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs">
+    <section className="flex min-w-0 flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs">
       <h3 className="text-lg font-semibold text-fg">{title}</h3>
       <ul className="flex flex-col gap-4">
         {items.map((item) => (
           <li key={item.id} className="flex flex-col gap-1.5 text-sm">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-fg">{name(item.id)}</span>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+              <span className="min-w-0 text-fg">{name(item.id)}</span>
               <span className="text-right whitespace-nowrap text-fg-muted tabular-nums">
                 {t("projectsShort", { count: item.projects })} · {money(item.invested_amount)}
               </span>
@@ -143,7 +143,7 @@ export function PortfolioDashboard({ projectHref, link, map }: PortfolioDashboar
         <h3 id="portfolio-projects" className="text-lg font-semibold text-fg">
           {t("list")}
         </h3>
-        <div className="overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
+        <div className="relative overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
           <table className="w-full min-w-[48rem] text-left text-sm">
             <caption className="sr-only">{t("list")}</caption>
             <thead className="bg-sunken text-xs tracking-wide text-fg-muted uppercase">

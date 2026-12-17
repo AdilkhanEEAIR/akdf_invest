@@ -95,6 +95,18 @@ afterEach(() => {
 });
 
 describe("AnalystInfoRequest", () => {
+  it("shows nothing for a decided application without requests", async () => {
+    serve([], null);
+    renderWith(<AnalystInfoRequest application={{ ...application, status: "approved" }} />);
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("heading", { name: "Запросы уточнений" })).toBeNull();
+    });
+  });
+
   it("asks the applicant a question with a deadline", async () => {
     serve([], request({}));
     renderWith(<AnalystInfoRequest application={application} />);

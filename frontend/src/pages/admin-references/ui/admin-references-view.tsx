@@ -26,7 +26,7 @@ function ReferenceSection({ kind }: { kind: ReferenceKind }) {
         />
       ) : null}
       {query.data ? (
-        <div className="overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
+        <div className="relative overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
           <table className="w-full min-w-[52rem] text-left text-sm">
             <caption className="sr-only">{t(`sections.${kind}`)}</caption>
             <thead className="bg-sunken text-xs tracking-wide text-fg-muted uppercase">

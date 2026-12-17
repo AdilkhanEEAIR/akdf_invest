@@ -10,7 +10,7 @@ export function RegionTable({ points }: { points: MapPoint[] }) {
   const numbers = numberFormat(locale);
   const withAmount = points.some((point) => point.invested !== null);
   return (
-    <div className="overflow-x-auto rounded-xl border border-line">
+    <div className="relative overflow-x-auto rounded-xl border border-line">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">{t("tableCaption")}</caption>
         <thead className="bg-sunken text-fg-muted">

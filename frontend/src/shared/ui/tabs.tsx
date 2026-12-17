@@ -43,6 +43,18 @@ export function Tabs<T extends string>({ label, tabs, value, onChange }: TabsPro
 
   useLayoutEffect(() => {
     measure();
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]');
+    if (!list || !active) {
+      return;
+    }
+    const start = active.offsetLeft - 8;
+    const end = active.offsetLeft + active.offsetWidth + 8;
+    if (start < list.scrollLeft) {
+      list.scrollLeft = start;
+    } else if (end > list.scrollLeft + list.clientWidth) {
+      list.scrollLeft = end - list.clientWidth;
+    }
   }, [measure, value, tabs]);
 
   useLayoutEffect(() => {
@@ -62,7 +74,7 @@ export function Tabs<T extends string>({ label, tabs, value, onChange }: TabsPro
       ref={listRef}
       role="tablist"
       aria-label={label}
-      className="relative flex flex-wrap gap-x-6 border-b border-line"
+      className="relative -mx-1 flex gap-x-5 overflow-x-auto border-b border-line px-1 pt-1 [scrollbar-width:thin]"
     >
       {tabs.map((tab) => (
         <button
@@ -73,7 +85,7 @@ export function Tabs<T extends string>({ label, tabs, value, onChange }: TabsPro
           aria-selected={tab.id === value}
           aria-controls={`panel-${tab.id}`}
           className={cn(
-            "-mb-px rounded-t-md px-1 py-3 text-sm transition-colors duration-(--duration-fast) ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
+            "-mb-px shrink-0 rounded-t-md px-1 py-3 text-sm whitespace-nowrap transition-colors duration-(--duration-fast) ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
             tab.id === value ? "font-medium text-fg-brand" : "text-fg-muted hover:text-fg",
           )}
           onClick={(event) => {

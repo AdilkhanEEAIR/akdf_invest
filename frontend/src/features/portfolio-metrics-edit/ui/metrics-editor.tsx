@@ -87,7 +87,7 @@ export function MetricsEditor({ project }: { project: ProjectDetail }) {
       <h2 id="metrics-title" className="text-2xl font-semibold tracking-tight text-fg">
         {t("title")}
       </h2>
-      <div className="overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
+      <div className="relative overflow-x-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
         <table className="w-full min-w-[48rem] text-left text-sm">
           <caption className="sr-only">{t("title")}</caption>
           <thead className="bg-sunken text-xs tracking-wide text-fg-muted uppercase">

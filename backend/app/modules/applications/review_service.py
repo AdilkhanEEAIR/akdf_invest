@@ -78,12 +78,9 @@ def add_comment(
     return _comment_read(session, comment)
 
 
-def get_conclusion(session: Session, user: UserRead, application_id: UUID) -> Conclusion:
+def get_conclusion(session: Session, user: UserRead, application_id: UUID) -> Conclusion | None:
     application = _staff_application(session, user, application_id)
-    conclusion = ReviewRepository(session).conclusion(application.id)
-    if conclusion is None:
-        raise AppError("resource.not_found", 404)
-    return conclusion
+    return ReviewRepository(session).conclusion(application.id)
 
 
 def write_conclusion(

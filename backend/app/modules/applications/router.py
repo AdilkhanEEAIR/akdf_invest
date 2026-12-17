@@ -204,9 +204,11 @@ def add_comment(
 
 
 @router.get("/{application_id}/conclusion")
-def read_conclusion(application_id: UUID, user: CurrentUser, session: DbSession) -> ConclusionRead:
+def read_conclusion(
+    application_id: UUID, user: CurrentUser, session: DbSession
+) -> ConclusionRead | None:
     conclusion = review_service.get_conclusion(session, user, application_id)
-    return ConclusionRead.model_validate(conclusion)
+    return None if conclusion is None else ConclusionRead.model_validate(conclusion)
 
 
 @router.put("/{application_id}/conclusion")
