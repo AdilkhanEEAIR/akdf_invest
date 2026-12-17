@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 58 | 13 | 45 |
+| [План развития процесса](07-process-plan.md) | 58 | 14 | 44 |
 
 ## 1. Основной план
 
@@ -205,7 +205,7 @@
 | P1-C3 | `feat(rules): extend sectors to the published list` | `ee60cd0` | 2026-12-16 | готово |
 | P1-C4 | `feat(precheck-form): ask for own contribution` | `d84c1a4` | 2026-12-16 | готово |
 | P1-C5 | `feat(fund-conditions): show amount limits and own share` | `838df3b` | 2026-12-16 | готово |
-| P1-C6 | `fix(seed): match demo data with the new rules` | | | не начато |
+| P1-C6 | `fix(seed): match demo data with the new rules` | `a99e1bc` | 2026-12-17 | готово |
 | P1-C7 | `docs: describe review stages and deadlines` | | | не начато |
 | P1-C8 | `feat(rules): add review route and working calendar` | | | не начато |
 | P2-C1 | `feat(applications): track review stages` | | | не начато |
