@@ -2,7 +2,7 @@
 
 Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md), [05-redesign-plan.md](05-redesign-plan.md) и [07-process-plan.md](07-process-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
 
-Обновлено: 2026-12-16.
+Обновлено: 2026-12-17.
 
 ## Сводка
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 40 | 0 | 40 |
+| [План развития процесса](07-process-plan.md) | 58 | 5 | 53 |
 
 ## 1. Основной план
 
@@ -192,11 +192,19 @@
 
 | ID | Сообщение коммита | Коммит | Дата | Статус |
 |---|---|---|---|---|
-| P1-C1 | `docs: align fund rules with the published conditions` | | | не начато |
-| P1-C2 | `feat(rules): check investment amount and own contribution` | | | не начато |
-| P1-C3 | `feat(rules): extend sectors to the published list` | | | не начато |
-| P1-C4 | `feat(precheck-form): ask for own contribution` | | | не начато |
-| P1-C5 | `feat(fund-conditions): show amount limits and own share` | | | не начато |
+| F-C1 | `docs: describe sign-out, header and confirmations` | | | не начато |
+| F-C2 | `fix(session): reset cached data on sign-out and sign-in` | | | не начато |
+| F-C3 | `feat(app-header): show the user name and role` | | | не начато |
+| F-C4 | `feat(logout): tell the user they signed out` | | | не начато |
+| F-C5 | `feat(application-card): confirm risky review actions` | | | не начато |
+| F-C6 | `feat(user-manage): confirm risky admin actions` | | | не начато |
+| F-C7 | `fix(frontend): fix layout bugs found in the cabinets` | | | не начато |
+| F-C8 | `test(e2e): cover sign-out and a second role` | | | не начато |
+| P1-C1 | `docs: align fund rules with the published conditions` | `13728d6` | 2026-12-16 | готово |
+| P1-C2 | `feat(rules): check investment amount and own contribution` | `36506b3` | 2026-12-16 | готово |
+| P1-C3 | `feat(rules): extend sectors to the published list` | `ee60cd0` | 2026-12-16 | готово |
+| P1-C4 | `feat(precheck-form): ask for own contribution` | `d84c1a4` | 2026-12-16 | готово |
+| P1-C5 | `feat(fund-conditions): show amount limits and own share` | `838df3b` | 2026-12-16 | готово |
 | P1-C6 | `fix(seed): match demo data with the new rules` | | | не начато |
 | P1-C7 | `docs: describe review stages and deadlines` | | | не начато |
 | P1-C8 | `feat(rules): add review route and working calendar` | | | не начато |
@@ -232,6 +240,16 @@
 | P5-C6 | `test(e2e): cover stages, checklist and voting` | | | не начато |
 | P5-C7 | `fix(frontend): fix accessibility of process screens` | | | не начато |
 | P5-C8 | `docs(repo): update the demo script` | | | не начато |
+| K-C1 | `docs: add cabinet redesign spec` | | | не начато |
+| K-C2 | `feat(cabinet-layout): rebuild the cabinet shell` | | | не начато |
+| K-C3 | `feat(applicant-overview): redesign the applicant cabinet` | | | не начато |
+| K-C4 | `feat(application-wizard): redesign the application wizard` | | | не начато |
+| K-C5 | `feat(application-pipeline): redesign the analyst board` | | | не начато |
+| K-C6 | `feat(application-card): redesign the analyst card` | | | не начато |
+| K-C7 | `feat(decision-queue): redesign the board cabinet` | | | не начато |
+| K-C8 | `feat(admin): redesign the admin cabinet` | | | не начато |
+| K-C9 | `feat(portfolio-dashboard): redesign the portfolio` | | | не начато |
+| K-C10 | `fix(frontend): check cabinets in both themes` | | | не начато |
 
 ## 4. Коммиты вне таблиц планов
 
