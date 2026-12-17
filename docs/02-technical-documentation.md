@@ -169,6 +169,13 @@ flowchart LR
 - **Альтернативы.** Unsplash и Pexels: красивые снимки, но поиск только через ключ API или вручную, и почти нет сюжетов Кыргызстана. Генерация изображений: вымышленные места и признаки ИИ, которых владелец просит избегать. Фотостоки за плату: не подходят прототипу.
 - **Последствия.** Около двух мегабайт картинок в репозитории. Восемь снимков под CC BY и CC BY-SA требуют подписи автора и лицензии там, где снимок показан; без подписи можно показывать только снимки CC0 и общественного достояния. Пока подписи на сайте нет, прототип эти лицензии не соблюдает. До публичного запуска (день 13 документа 03) нужно вернуть подписи в любом разумном месте, например на отдельной странице со ссылкой из подвала, или заменить эти восемь снимков на CC0. Изменённые снимки CC BY-SA распространяются под той же лицензией. Новая отрасль в справочнике без фотографии показывается плиткой фирменного цвета.
 
+### ADR-017. Этапы рассмотрения внутри статусов
+
+- **Контекст.** Фонд рассматривает заявку в несколько этапов, у каждого свой срок и ответственный. В прототипе между подачей и решением два рабочих статуса, `in_review` и `committee`, и один общий срок: два месяца от подачи. У другого фонда этапов может быть больше или меньше. Настоящие названия, формы и сроки фонда в открытый репозиторий не переносятся (решение V-4 документа 07), поэтому маршрут должен настраиваться данными.
+- **Решение.** Статусы заявки не умножаются. Этапы хранятся отдельной таблицей `review_stages`: запись этапа заявки с началом, сроком, паузой и итогом. Маршрут задаётся профилем фонда: поле `review_route` перечисляет этапы по порядку с кодом, названиями на трёх языках, статусом (`in_review` или `committee`) и сроком в рабочих днях; поле `holidays` хранит нерабочие дни, `utc_offset_hours` часовой пояс фонда. При подаче маршрут копируется в заявку, поэтому правка профиля не меняет путь уже поданных заявок. Автомат раздела 8 получает одно новое условие у T06: текущий этап последний этап рассмотрения. Рабочие дни считают две функции `core/workdays.py`. Маршрут по умолчанию вымышлен, он записан в разделе 9.3 документа 01.
+- **Альтернативы.** Отдельный статус на каждый этап: каждое изменение маршрута требует новых переходов, миграции данных и правки интерфейса, другой фонд не настраивается без кода. Этапы только в интерфейсе: нет сроков, истории и уведомлений. Пакеты рабочих календарей и `zoneinfo` с базой `tzdata` для Windows: новые зависимости ради выходных и одного часового пояса, а праздники Кыргызстана всё равно нужно вести вручную.
+- **Последствия.** Новая таблица и снимок маршрута в `applications`. Доска аналитика показывает колонки этапов. Общий двухмесячный срок остаётся и паузой не сдвигается (Q-02 документа 01), пауза сдвигает только срок этапа. Сдвиг часового пояса хранится числом и не учитывает перевод часов; в Кыргызстане перехода на летнее время нет. Нерабочие дни администратор вносит сам на каждый год.
+
 ## 3. Структура репозитория
 
 ```text
@@ -839,6 +846,7 @@ erDiagram
 | `decision_due_at` | UtcDateTime | NULL до подачи |
 | `decided_at` | UtcDateTime | NULL до решения |
 | `withdrawal_reason` | Text | NULL |
+| `review_route` | JSON | NULL до подачи. Снимок `review_route` профиля на момент подачи (с P2-C1 плана 07) |
 | `updated_at` | UtcDateTime | NOT NULL |
 
 Поля проекта и финансов допускают NULL, потому что черновик сохраняется неполным. Обязательность проверяется при подаче. Индексы: по `status`, по `organization_id`, по `assigned_analyst_id`, по `decision_due_at`, по `sector_id`, уникальные по `seq` и `number`.
@@ -871,6 +879,25 @@ erDiagram
 | `responded_by_id` | Uuid | FK `users.id`, NULL |
 | `responded_at` | UtcDateTime | NULL |
 | `updated_at` | UtcDateTime | NOT NULL |
+
+**`review_stages`** (с P2-C1 плана 07, решение ADR-017)
+
+| Поле | Тип | Ограничения |
+|---|---|---|
+| `application_id` | Uuid | FK `applications.id`, NOT NULL |
+| `position` | Integer | NOT NULL, порядковый номер записи, уникален в заявке. Возврат на этап создаёт новую запись |
+| `stage_code` | String(30) | NOT NULL, код этапа из снимка маршрута заявки |
+| `started_at` | UtcDateTime | NOT NULL |
+| `due_at` | UtcDateTime | NOT NULL, начало плюс рабочие дни этапа и накопленная пауза |
+| `finished_at` | UtcDateTime | NULL, пока этап открыт |
+| `paused_at` | UtcDateTime | NULL, задан, пока открыт запрос уточнений |
+| `paused_working_days` | Integer | NOT NULL, по умолчанию 0 |
+| `outcome` | String(10) | NULL, CHECK: `passed`, `returned`, `closed` |
+| `note` | Text | NULL, причина возврата или комментарий |
+| `started_by_id` | Uuid | FK `users.id`, NULL для системы |
+| `finished_by_id` | Uuid | FK `users.id`, NULL |
+
+Уникальность (`application_id`, `position`). Открытым бывает только один этап заявки: у остальных `finished_at` задан.
 
 **`comments`**
 
@@ -1312,7 +1339,7 @@ stateDiagram-v2
 | T03 | `prescreening` | `in_review` | system | `rule_evaluation_saved` | Событие `PrescreeningCompleted` | внутри задачи |
 | T04 | `in_review` | `info_requested` | analyst | `no_open_info_request`, текст не пустой | Создание `info_requests` | `POST .../info-requests` |
 | T05 | `info_requested` | `in_review` | applicant своей организации или analyst | Ответ не пустой либо отмена | Обновление `info_requests` | `POST .../respond`, `POST .../cancel` |
-| T06 | `in_review` | `committee` | analyst | `conclusion_exists`, `rule_evaluation_exists`, `no_open_info_request` | нет | `POST .../send-to-committee` |
+| T06 | `in_review` | `committee` | analyst | `conclusion_exists`, `rule_evaluation_exists`, `no_open_info_request`, `review_stages_passed` (с P2-C1 плана 07) | Открытие этапа комитета (с P2-C1) | `POST .../send-to-committee` |
 | T07 | `committee` | `approved` | board | `rationale_long_enough`, `approved_terms_valid` | Создание `decisions`, `decided_at`, событие `ApplicationApproved` | `POST .../decision` |
 | T08 | `committee` | `rejected` | board | `rationale_long_enough` | Создание `decisions`, `decided_at` | `POST .../decision` |
 | T09 | `draft`, `submitted`, `prescreening`, `in_review`, `info_requested`, `committee` | `withdrawn` | applicant своей организации | нет | `withdrawal_reason`, отмена открытого запроса, событие `ApplicationWithdrawn` | `POST .../withdraw` |
@@ -1337,6 +1364,8 @@ stateDiagram-v2
 | `application.rejected` | T08 | Заявителю, назначенному аналитику |
 | `application.withdrawn` | T09 | Назначенному аналитику, членам правления, если заявка была в `committee` |
 | `application.deadline_approaching` | Задача `deadline.check` | Назначенному аналитику |
+| `application.stage_due_soon` | Задача `deadline.check`, за 2 рабочих дня до срока этапа (с P2-C2 плана 07) | Назначенному аналитику, на этапе комитета всем членам правления |
+| `application.stage_overdue` | Задача `deadline.check`, срок этапа прошёл (с P2-C2 плана 07) | Те же адресаты. Этап на паузе не считается просроченным |
 
 ## 9. Аутентификация и авторизация
 
@@ -1708,6 +1737,14 @@ sequenceDiagram
   "required_document_kinds": ["business_plan", "financial_model"],
   "comparison_tolerance_percent": 5,
   "portfolio_signal_threshold_percent": 20,
+  "utc_offset_hours": 6,
+  "holidays": ["2027-01-01", "2027-03-08"],
+  "review_route": [
+    { "code": "screening", "names": { "ru": "Первичный отбор", "ky": "Алгачкы тандоо", "en": "Screening" }, "status": "in_review", "working_days": 5 },
+    { "code": "concept", "names": { "ru": "Концепция", "ky": "Концепция", "en": "Concept" }, "status": "in_review", "working_days": 10 },
+    { "code": "appraisal", "names": { "ru": "Экспертиза", "ky": "Экспертиза", "en": "Appraisal" }, "status": "in_review", "working_days": 20 },
+    { "code": "committee", "names": { "ru": "Комитет", "ky": "Комитет", "en": "Committee" }, "status": "committee", "working_days": 5 }
+  ],
   "parameters": {
     "allowed_country_codes": ["KG"],
     "allowed_financing_types": ["equity"],
@@ -1745,6 +1782,10 @@ sequenceDiagram
 Каждому виду соответствует одна чистая функция в `rules/evaluators.py`. Новый фонд с теми же видами проверок настраивается только данными. Новый вид проверки требует новой функции и записи в этом разделе.
 
 Профиль проверяется схемой Pydantic при сохранении: неизвестный `kind`, отсутствующий `parameter`, неверный тип значения или дублирующийся `code` отклоняются.
+
+**Маршрут рассмотрения и рабочий календарь** (с P1-C8 плана 07, решение ADR-017). Схема `ReviewStageConfig` в `rules/schemas.py` описывает этап: `code` (латиница, цифры и подчёркивание, до 30 знаков), `names` на трёх языках, `status` (`in_review` или `committee`), `working_days` от 1 до 60. Профиль с маршрутом отклоняется, если коды повторяются, нет ни одного этапа `in_review`, этапов `committee` не ровно один или он не последний. `holidays` — список дат без повторов, `utc_offset_hours` — целое число от −12 до 14. Профиль без этих полей получает маршрут по умолчанию из раздела 9.3 документа 01, пустой список нерабочих дней и сдвиг 6 часов (Бишкек).
+
+Рабочие дни считает `core/workdays.py`: `add_working_days(start, days, holidays, utc_offset_hours)` возвращает конец последнего рабочего дня срока, `working_days_between(start, end, holidays, utc_offset_hours)` — число рабочих дней между моментами. Момент сначала переводится в дату фонда по сдвигу: подача в 20:00 UTC в Бишкеке уже следующий день. День подачи в срок не входит. Суббота, воскресенье и даты из `holidays` пропускаются. Функции чистые, без обращения к базе и часам системы.
 
 Отношения считаются точно, через `Fraction`, поэтому ровно 49% и ровно 51% проходят.
 
