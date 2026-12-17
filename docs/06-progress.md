@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 58 | 10 | 48 |
+| [План развития процесса](07-process-plan.md) | 58 | 11 | 47 |
 
 ## 1. Основной план
 
@@ -197,7 +197,7 @@
 | F-C3 | `feat(app-header): show the user name and role` | `6bd2457` | 2026-12-17 | готово |
 | F-C4 | `feat(logout): tell the user they signed out` | `9b52d8c` | 2026-12-17 | готово |
 | F-C5 | `feat(application-card): confirm risky review actions` | `60a3df3` | 2026-12-17 | готово |
-| F-C6 | `feat(user-manage): confirm risky admin actions` | | | не начато |
+| F-C6 | `feat(user-manage): confirm risky admin actions` | `1d9eed4` | 2026-12-17 | готово |
 | F-C7 | `fix(frontend): fix layout bugs found in the cabinets` | | | не начато |
 | F-C8 | `test(e2e): cover sign-out and a second role` | | | не начато |
 | P1-C1 | `docs: align fund rules with the published conditions` | `13728d6` | 2026-12-16 | готово |
