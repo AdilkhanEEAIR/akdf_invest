@@ -79,6 +79,48 @@ describe("ToastProvider", () => {
     expect(region.getAttribute("aria-live")).toBe("polite");
     expect(screen.getByText("Заявка отправлена")).toBeTruthy();
 
+    expect(screen.getByRole("status").getAttribute("data-tone")).toBe("success");
+    expect(screen.getByRole("status").querySelector("time")?.getAttribute("datetime")).toMatch(
+      /^\d{4}-\d{2}-\d{2}T/,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByText("Заявка отправлена")).toBeNull();
+    });
+  });
+
+  it("keeps the notification while the pointer is on it", async () => {
+    render(
+      <NextIntlClientProvider locale="ru" messages={messages}>
+        <ToastProvider durationMs={30}>
+          <ToastButton />
+        </ToastProvider>
+      </NextIntlClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Отправить" }));
+    fireEvent.pointerEnter(screen.getByRole("status"));
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    expect(screen.getByText("Заявка отправлена")).toBeTruthy();
+
+    fireEvent.pointerLeave(screen.getByRole("status"));
+    await waitFor(() => {
+      expect(screen.queryByText("Заявка отправлена")).toBeNull();
+    });
+  });
+
+  it("closes from the cross button", async () => {
+    render(
+      <NextIntlClientProvider locale="ru" messages={messages}>
+        <ToastProvider>
+          <ToastButton />
+        </ToastProvider>
+      </NextIntlClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Отправить" }));
+    fireEvent.click(screen.getByRole("button", { name: messages.shared.toast.close }));
+
     await waitFor(() => {
       expect(screen.queryByText("Заявка отправлена")).toBeNull();
     });

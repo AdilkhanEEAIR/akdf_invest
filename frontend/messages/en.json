@@ -690,7 +690,11 @@
       }
     },
     "logout": {
-      "submit": "Sign out"
+      "submit": "Sign out",
+      "done": "You signed out",
+      "doneHint": "Sign in again to continue.",
+      "offline": "You signed out on this device",
+      "offlineHint": "The server did not respond. Check your internet connection."
     },
     "precheck-form": {
       "country": "Company country of registration",

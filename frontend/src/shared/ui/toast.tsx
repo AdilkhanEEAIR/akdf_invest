@@ -1,7 +1,8 @@
 "use client";
 
+import { CircleCheck, Info, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   createContext,
   useCallback,
@@ -12,7 +13,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { cn, duration, ease, exitDuration } from "@/shared/lib";
+import { cn, dateTimeFormat, duration, ease, exitDuration } from "@/shared/lib";
 
 type ToastTone = "success" | "info" | "danger";
 
@@ -20,11 +21,13 @@ interface ToastInput {
   title: string;
   description?: string;
   tone?: ToastTone;
+  icon?: LucideIcon;
 }
 
 interface ToastEntry extends ToastInput {
   id: number;
   tone: ToastTone;
+  shownAt: Date;
 }
 
 interface ToastApi {
@@ -35,11 +38,111 @@ const ToastContext = createContext<ToastApi | null>(null);
 
 export const TOAST_DURATION_MS = 4000;
 
-const toneClasses: Record<ToastTone, string> = {
-  success: "bg-success-soft text-fg-success",
-  info: "bg-info-soft text-fg-info",
-  danger: "bg-danger-soft text-fg-danger",
+const tones: Record<ToastTone, { icon: LucideIcon; bar: string }> = {
+  success: { icon: CircleCheck, bar: "bg-fg-on-inverse-success" },
+  info: { icon: Info, bar: "bg-highlight" },
+  danger: { icon: TriangleAlert, bar: "bg-fg-on-inverse-danger" },
 };
+
+function ToastItem({
+  toast,
+  durationMs,
+  onDismiss,
+}: {
+  toast: ToastEntry;
+  durationMs: number;
+  onDismiss: (id: number) => void;
+}) {
+  const t = useTranslations("shared.toast");
+  const locale = useLocale();
+  const time = dateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(toast.shownAt);
+  const remaining = useRef(durationMs);
+  const startedAt = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tone = tones[toast.tone];
+  const Icon = toast.icon ?? tone.icon;
+
+  const pause = useCallback(() => {
+    if (timer.current === null) {
+      return;
+    }
+    clearTimeout(timer.current);
+    timer.current = null;
+    remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt.current));
+  }, []);
+
+  const resume = useCallback(() => {
+    if (timer.current !== null) {
+      return;
+    }
+    startedAt.current = Date.now();
+    timer.current = setTimeout(() => {
+      onDismiss(toast.id);
+    }, remaining.current);
+  }, [onDismiss, toast.id]);
+
+  useEffect(() => {
+    resume();
+    return pause;
+  }, [pause, resume]);
+
+  return (
+    <motion.div
+      data-slot="toast"
+      data-tone={toast.tone}
+      role={toast.tone === "danger" ? "alert" : "status"}
+      className="toast pointer-events-auto grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3.5 rounded-[14px] border border-line-card bg-inverse pt-3.5 pr-2.5 pb-3 pl-3.5 text-fg-on-inverse shadow-lg ring-1 ring-fg-on-inverse/10"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: 16, transition: { duration: exitDuration(duration.medium) } }}
+      transition={{ duration: duration.medium, ease: ease.out }}
+      onPointerEnter={pause}
+      onPointerLeave={resume}
+      onFocus={pause}
+      onBlur={resume}
+    >
+      <span
+        aria-hidden="true"
+        className="row-span-2 grid size-9 place-items-center rounded-[10px] bg-fg-on-inverse/10 text-fg-on-inverse"
+      >
+        <Icon strokeWidth={1.75} className="size-[1.125rem]" />
+      </span>
+      <div className="flex min-w-0 items-baseline justify-between gap-3 pt-0.5">
+        <p className="min-w-0 font-serif text-[1.0625rem] leading-snug font-semibold">
+          {toast.title}
+        </p>
+        <time
+          dateTime={toast.shownAt.toISOString()}
+          className="shrink-0 text-xs text-fg-on-inverse-muted/80 tabular-nums"
+        >
+          {time}
+        </time>
+      </div>
+      <button
+        type="button"
+        aria-label={t("close")}
+        className="-mt-1 row-span-2 grid size-8 place-items-center rounded-md text-fg-on-inverse-muted transition-colors duration-(--duration-fast) hover:bg-fg-on-inverse/10 hover:text-fg-on-inverse focus-visible:outline-2 focus-visible:outline-fg-highlight"
+        onClick={() => {
+          onDismiss(toast.id);
+        }}
+      >
+        <X aria-hidden="true" className="size-4" />
+      </button>
+      <p className="col-start-2 mt-0.5 min-h-0 text-sm leading-snug text-fg-on-inverse-muted empty:hidden">
+        {toast.description}
+      </p>
+      <span
+        aria-hidden="true"
+        className="toast-track col-span-3 mt-3 block h-[3px] overflow-hidden rounded-full bg-fg-on-inverse/12"
+      >
+        <span
+          style={{ animationDuration: `${String(durationMs)}ms` }}
+          className={cn("toast-countdown block h-full rounded-full", tone.bar)}
+        />
+      </span>
+    </motion.div>
+  );
+}
 
 export function ToastProvider({
   children,
@@ -48,39 +151,18 @@ export function ToastProvider({
   const t = useTranslations("shared.toast");
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const nextId = useRef(1);
-  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
   const dismiss = useCallback((id: number) => {
-    const timer = timers.current.get(id);
-    if (timer) {
-      clearTimeout(timer);
-      timers.current.delete(id);
-    }
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
-  const show = useCallback(
-    (toast: ToastInput) => {
-      const id = nextId.current;
-      nextId.current += 1;
-      setToasts((current) => [...current, { ...toast, id, tone: toast.tone ?? "success" }]);
-      timers.current.set(
-        id,
-        setTimeout(() => {
-          dismiss(id);
-        }, durationMs),
-      );
-    },
-    [dismiss, durationMs],
-  );
-
-  useEffect(() => {
-    const active = timers.current;
-    return () => {
-      for (const timer of active.values()) {
-        clearTimeout(timer);
-      }
-    };
+  const show = useCallback((toast: ToastInput) => {
+    const id = nextId.current;
+    nextId.current += 1;
+    setToasts((current) => [
+      ...current,
+      { ...toast, id, tone: toast.tone ?? "success", shownAt: new Date() },
+    ]);
   }, []);
 
   const api = useMemo(() => ({ show }), [show]);
@@ -91,41 +173,11 @@ export function ToastProvider({
       <section
         aria-label={t("region")}
         aria-live="polite"
-        className="pointer-events-none fixed right-4 bottom-24 z-[1250] flex w-[min(24rem,calc(100%-2rem))] flex-col gap-2"
+        className="pointer-events-none fixed right-4 bottom-24 z-[1250] flex w-[min(26rem,calc(100%-2rem))] flex-col gap-2"
       >
         <AnimatePresence initial={false}>
           {toasts.map((toast) => (
-            <motion.div
-              key={toast.id}
-              data-slot="toast"
-              data-tone={toast.tone}
-              className="pointer-events-auto flex items-start gap-3 rounded-xl border-2 border-line-card bg-surface p-4 shadow-lg"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, x: 16, transition: { duration: exitDuration(duration.medium) } }}
-              transition={{ duration: duration.medium, ease: ease.out }}
-            >
-              <span
-                aria-hidden="true"
-                className={cn("mt-1 size-2.5 shrink-0 rounded-full", toneClasses[toast.tone])}
-              />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <p className="text-sm font-semibold text-fg">{toast.title}</p>
-                {toast.description ? (
-                  <p className="text-sm text-fg-muted">{toast.description}</p>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                aria-label={t("close")}
-                className="-m-1 rounded-md p-1 text-fg-muted transition-colors duration-(--duration-fast) hover:bg-brand-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-line-brand"
-                onClick={() => {
-                  dismiss(toast.id);
-                }}
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            </motion.div>
+            <ToastItem key={toast.id} toast={toast} durationMs={durationMs} onDismiss={dismiss} />
           ))}
         </AnimatePresence>
       </section>

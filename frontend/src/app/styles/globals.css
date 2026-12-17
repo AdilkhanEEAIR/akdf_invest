@@ -48,6 +48,8 @@
   --color-fg-on-brand: var(--text-on-accent);
   --color-fg-on-inverse: var(--text-on-inverse);
   --color-fg-on-inverse-muted: var(--text-on-inverse-muted);
+  --color-fg-on-inverse-success: var(--text-on-inverse-success);
+  --color-fg-on-inverse-danger: var(--text-on-inverse-danger);
   --color-fg-highlight: var(--text-highlight);
   --color-fg-on-highlight: var(--text-on-highlight);
   --color-fg-warning: var(--text-warning);
@@ -108,6 +110,8 @@
   --text-on-accent: #ffffff;
   --text-on-inverse: #ffffff;
   --text-on-inverse-muted: #f6e6e8;
+  --text-on-inverse-success: #8fd3a8;
+  --text-on-inverse-danger: #ffa47e;
   --text-highlight: #e3b04b;
   --text-on-highlight: #3f0f18;
   --text-warning: #5c420f;
@@ -578,6 +582,34 @@ html[data-a11y-motion="off"] .auth-rise {
   }
 }
 
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-countdown {
+  transform-origin: left;
+  animation: toast-countdown 4s linear forwards;
+}
+
+.toast:is(:hover, :focus-within) .toast-countdown {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-track {
+    display: none;
+  }
+}
+
+html[data-a11y-motion="off"] .toast-track {
+  display: none;
+}
+
 @keyframes updated-flash {
   from {
     background-color: var(--bg-warning);
@@ -658,6 +690,8 @@ html[data-a11y-scheme] {
   --text-on-accent: var(--a11y-bg);
   --text-on-inverse: var(--a11y-fg);
   --text-on-inverse-muted: var(--a11y-fg);
+  --text-on-inverse-success: var(--a11y-fg);
+  --text-on-inverse-danger: var(--a11y-fg);
   --text-highlight: var(--a11y-fg);
   --text-on-highlight: var(--a11y-bg);
   --text-warning: var(--a11y-fg);
