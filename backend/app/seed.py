@@ -134,7 +134,7 @@ COMPANIES = (
         "Ош, ул. Демонстрационная, 3",
         (
             DemoApplication("Швейное производство", "textile", "info_requested", days_ago=18),
-            DemoApplication("Оптовый склад", "trade", "review", days_ago=10),
+            DemoApplication("Оптовый склад", "other", "review", days_ago=10),
         ),
     ),
     DemoCompany(

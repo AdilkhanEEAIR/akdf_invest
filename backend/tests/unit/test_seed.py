@@ -9,6 +9,7 @@ from app.modules.applications.models import Application, Decision, InfoRequest
 from app.modules.auth.public import AuthService
 from app.modules.documents.models import Document
 from app.modules.organizations.models import Organization
+from app.modules.rules.models import RuleEvaluation
 from app.modules.users.models import Notification, User
 from app.seed import seed
 
@@ -98,3 +99,29 @@ def test_every_demo_project_has_its_own_story(db_session: Session, settings: Set
     assert all(len(text) >= 200 for text in descriptions)
     assert all(len(text) >= 50 for text in goals)
     assert not [text for text in descriptions if "синтетический проект" in text]
+
+
+def test_demo_applications_pass_the_new_rules_except_the_intended_refusal(
+    db_session: Session, settings: Settings
+) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+
+    latest: dict[str | None, RuleEvaluation] = {}
+    rows = db_session.execute(
+        select(Application.title, RuleEvaluation)
+        .join(RuleEvaluation, RuleEvaluation.application_id == Application.id)
+        .order_by(RuleEvaluation.created_at)
+    )
+    for title, evaluation in rows:
+        latest[title] = evaluation
+    overall = {title: evaluation.overall for title, evaluation in latest.items()}
+
+    assert overall.pop("Солнечная станция") == "not_eligible"
+    assert overall.pop("Оптовый склад") == "eligible_with_warnings"
+    assert set(overall.values()) == {"eligible"}
+    assert len(overall) == 9

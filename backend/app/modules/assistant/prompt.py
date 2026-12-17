@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from app.core.i18n.translator import Locale
 
-PROMPT_VERSION = "assistant-v5"
+PROMPT_VERSION = "assistant-v6"
 MAX_OUTPUT_TOKENS = 900
 TEMPERATURE = 0.4
 
@@ -70,7 +70,8 @@ SYSTEM = "\n".join(
         "  an internship at the fund. It is not the official service of the fund.",
         "  Figures on its results page are synthetic.",
         "- Anyone can run a preliminary check without registering: country of registration,",
-        "  sector, total project cost, requested amount, term and financing type.",
+        "  sector, financing type, total project cost, own contribution, requested amount",
+        "  and term.",
         "  The result shows every fund rule with an explanation.",
         "- To apply, a person registers themselves and the company: tax id (ИНН) of 14 digits,",
         "  region, registration date, phone in the +996 format.",
@@ -85,7 +86,8 @@ SYSTEM = "\n".join(
         "- Statuses: Draft, Submitted, Automatic check, In review, Clarifications requested,",
         "  At committee, Approved, Rejected, Withdrawn.",
         "- The applicant can withdraw the application before the decision.",
-        "- Country, financing form, fund share, term and prohibited activities are blocking rules.",
+        "- Country, financing form, fund share, investment amount limits, own contribution,",
+        "  term and prohibited activities are blocking rules.",
         "  A failed blocking rule does not stop the application automatically: the analyst",
         "  recommends rejection and the board decides.",
         "- The priority sector rule is only a warning: a project from another sector,",

@@ -41,7 +41,7 @@ def test_migration_loads_the_default_profile_and_references(db_session: Session)
     assert {sector.code for sector in repository.sectors()} - set(priority) == {"other"}
     assert [rule.code for rule in config.rules] == [f"R-00{index}" for index in range(1, 10)]
     text = RulesText.model_validate(profile.rules_text)
-    assert len(text.ru) == len(text.ky) == len(text.en) == 6
+    assert len(text.ru) == len(text.ky) == len(text.en) == 8
     assert len(repository.sectors()) == 20
     assert len(repository.regions()) == 9
 

@@ -1,0 +1,57 @@
+{
+  "after": "share",
+  "added": {
+    "ru": [
+      {
+        "id": "amount",
+        "title": "Сумма инвестиции",
+        "body": "Фонд вкладывает в один проект от 200 000 до 20 000 000 долларов США."
+      },
+      {
+        "id": "contribution",
+        "title": "Собственный вклад",
+        "body": "Собственный вклад компании составляет не меньше 51% общей стоимости проекта."
+      }
+    ],
+    "ky": [
+      {
+        "id": "amount",
+        "title": "Инвестициянын суммасы",
+        "body": "Фонд бир долбоорго 200 000ден 20 000 000 АКШ долларына чейин салат."
+      },
+      {
+        "id": "contribution",
+        "title": "Өз салымы",
+        "body": "Компаниянын өз салымы долбоордун жалпы наркынын 51% кем эмес."
+      }
+    ],
+    "en": [
+      {
+        "id": "amount",
+        "title": "Investment amount",
+        "body": "The fund invests from 200,000 to 20,000,000 US dollars in one project."
+      },
+      {
+        "id": "contribution",
+        "title": "Own contribution",
+        "body": "The company's own contribution is at least 51% of the total project cost."
+      }
+    ]
+  },
+  "replaced": {
+    "sectors": {
+      "ru": {
+        "old": "Агропромышленный комплекс, энергетика, садоводство, текстильная промышленность, туризм, обрабатывающее производство.",
+        "new": "Агропромышленный комплекс; энергетика; садоводство; швейная и текстильная промышленность; туризм; обрабатывающее производство; торговля; жилищное строительство; информационные технологии; водоснабжение; здравоохранение; автомобильная промышленность; наука, исследования и технологии; газовая промышленность; химия и нефтехимия; горнодобывающая и металлургическая промышленность; транспорт; развитие предпринимательства; инфраструктура. Проект из другой отрасли тоже может подать заявку, проверка покажет предупреждение."
+      },
+      "ky": {
+        "old": "Агроөнөр жай комплекси, энергетика, багбанчылык, текстиль өнөр жайы, туризм, иштетүү өндүрүшү.",
+        "new": "Агроөнөр жай комплекси; энергетика; багбанчылык; тигүү жана текстиль өнөр жайы; туризм; иштетүү өндүрүшү; соода; турак жай курулушу; маалыматтык технологиялар; суу менен камсыздоо; саламаттык сактоо; автомобиль өнөр жайы; илим, изилдөө жана технологиялар; газ өнөр жайы; химия жана нефтехимия; тоо-кен жана металлургия өнөр жайы; транспорт; ишкердикти өнүктүрүү; инфраструктура. Башка тармактагы долбоор да өтүнмө бере алат, текшерүү эскертүү көрсөтөт."
+      },
+      "en": {
+        "old": "Agro-industry, energy, horticulture, textile industry, tourism, manufacturing.",
+        "new": "Agro-industry; energy; horticulture; garment and textile industry; tourism; manufacturing; trade; housing construction; information technology; water supply; healthcare; automotive industry; science, research and technology; gas industry; chemicals and petrochemicals; mining and metallurgy; transport; entrepreneurship development; infrastructure. A project from another sector can still apply, the check will show a warning."
+      }
+    }
+  }
+}

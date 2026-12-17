@@ -43,6 +43,18 @@ def test_the_stub_answers_the_demo_question_with_a_citation(client: TestClient) 
     assert "7 лет" in body["answer"]
 
 
+def test_the_minimum_amount_comes_from_the_fund_conditions(client: TestClient) -> None:
+    response = client.post(
+        URL, json={"message": "Какая минимальная сумма инвестиции?", "history": []}, headers=CLIENT
+    )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["citations"] == ["amount", "contribution"]
+    assert "200\u00a0000" in body["answer"]
+    assert "51%" in body["answer"]
+
+
 def test_off_topic_questions_get_a_short_refusal(client: TestClient, app: FastAPI) -> None:
     weather = client.post(URL, json={"message": "Какая завтра погода в Бишкеке?"}, headers=CLIENT)
     use(app, Fixed('{"in_scope": false, "answer": "", "citations": ["term"]}'))
@@ -119,6 +131,8 @@ def test_the_prompt_uses_the_conditions_and_unknown_citations_are_dropped(
     }
     user = adapter.requests[0].user
     assert "[share] Fund share:" in user
+    assert "[amount] Investment amount: The fund invests from 200,000" in user
+    assert "[contribution] Own contribution:" in user
     assert "assistant: Hi, ask about the fund." in user
     assert adapter.requests[0].use_cache is False
 

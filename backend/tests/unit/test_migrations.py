@@ -134,3 +134,42 @@ def test_published_sectors_keep_names_changed_by_the_administrator(tmp_path: Pat
     assert after["textile"] == "Ткани"
     assert after["construction"] == "Жилищное строительство"
     assert restored == before
+
+
+def test_conditions_text_keeps_items_changed_by_the_administrator(tmp_path: Path) -> None:
+    database_url = f"sqlite:///{tmp_path / 'texts.db'}"
+    config = alembic_config(database_url)
+    command.upgrade(config, "0024")
+    engine = create_engine(database_url)
+
+    def read() -> tuple[int, dict[str, Any]]:
+        with engine.connect() as connection:
+            version, raw = connection.execute(
+                text("SELECT version, rules_text FROM fund_profiles WHERE code = 'default'")
+            ).one()
+        return version, json.loads(raw)
+
+    version, before = read()
+    before["en"] = [
+        {**item, "body": "Our own list."} if item["id"] == "sectors" else item
+        for item in before["en"]
+    ]
+    with engine.begin() as connection:
+        connection.execute(
+            text("UPDATE fund_profiles SET rules_text = :texts"), {"texts": json.dumps(before)}
+        )
+
+    command.upgrade(config, "0025")
+    upgraded_version, after = read()
+    command.downgrade(config, "0024")
+    restored_version, restored = read()
+    engine.dispose()
+
+    ru_ids = [item["id"] for item in after["ru"]]
+    assert upgraded_version == version + 1
+    assert ru_ids[:4] == ["financing", "share", "amount", "contribution"]
+    assert "200\u00a0000" in next(item["body"] for item in after["ru"] if item["id"] == "amount")
+    assert "транспорт" in next(item["body"] for item in after["ru"] if item["id"] == "sectors")
+    assert next(item["body"] for item in after["en"] if item["id"] == "sectors") == "Our own list."
+    assert restored_version == version
+    assert restored == before
