@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 58 | 6 | 52 |
+| [План развития процесса](07-process-plan.md) | 58 | 8 | 50 |
 
 ## 1. Основной план
 
@@ -192,8 +192,8 @@
 
 | ID | Сообщение коммита | Коммит | Дата | Статус |
 |---|---|---|---|---|
-| F-C1 | `docs: describe sign-out, header and confirmations` | | | не начато |
-| F-C2 | `fix(session): reset cached data on sign-out and sign-in` | | | не начато |
+| F-C1 | `docs: describe sign-out, header and confirmations` | `269016d` | 2026-12-17 | готово |
+| F-C2 | `fix(session): reset cached data on sign-out and sign-in` | `06c0c3c` | 2026-12-17 | готово |
 | F-C3 | `feat(app-header): show the user name and role` | | | не начато |
 | F-C4 | `feat(logout): tell the user they signed out` | `9b52d8c` | 2026-12-17 | готово |
 | F-C5 | `feat(application-card): confirm risky review actions` | | | не начато |
