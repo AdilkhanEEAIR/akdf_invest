@@ -419,6 +419,7 @@ export default AnalystPipelinePage;
 - Запросы TanStack Query повторяются до двух раз только при `network.unavailable` и статусах 5xx. Ответы 4xx не повторяются.
 - При ответе 401 (с дня 3, вместе с сессией) клиент один раз вызывает `POST /auth/refresh` и повторяет запрос. При повторном 401 сессия очищается и выполняется переход на вход.
 - Серверное состояние хранится только в TanStack Query. Ключи запросов объявлены в `entities/<slice>/api/keys.ts`. После изменяющего запроса обновляются связанные ключи.
+- Смена пользователя: выход, вход и регистрация вызывают `replaceSession` из `entities/session`. Функция удаляет все запросы, кроме сессии (`removeQueries`), и записывает новую сессию или `null` (`setQueryData`). `queryClient.clear()` не используется: он удаляет и запись сессии, на которую подписана шапка, и шапка продолжает показывать прежнего пользователя до перезагрузки страницы. Перед переходом после выхода фокус снимается с кнопки «Выйти», чтобы рамка фокуса не оставалась на соседнем элементе.
 - Ответ сервера проверяется схемой Zod в `entities/<slice>/model/schema.ts`. Типы сущностей выводятся из схем, вручную не дублируются.
 - Состояние интерфейса (открытая вкладка, фильтры, страница списка) хранится в параметрах адреса. Глобального хранилища состояния нет.
 - Ход фоновой задачи отслеживается опросом `GET /jobs/{id}` раз в 2 секунды до итогового статуса.
@@ -1190,7 +1191,7 @@ erDiagram
 | POST | `/applications/{id}/info-requests/{request_id}/cancel` | analyst | | `InfoRequest` | `application.invalid_transition` |
 | GET | `/applications/{id}/comments` | analyst, board, admin | | `{items: [Comment]}` | |
 | POST | `/applications/{id}/comments` | analyst, board | `{body}` | 201 `Comment` | |
-| GET | `/applications/{id}/conclusion` | analyst, board, admin | | `Conclusion` или 404 | `resource.not_found` |
+| GET | `/applications/{id}/conclusion` | analyst, board, admin | | `Conclusion` или `null`, если заключения ещё нет (с F-C7 плана 07, до него 404) | `resource.not_found` для недоступной заявки |
 | PUT | `/applications/{id}/conclusion` | analyst | `{recommendation, summary, strengths?, risks?, conditions?}` | `Conclusion` | `application.invalid_transition` |
 | POST | `/applications/{id}/send-to-committee` | analyst | | `Application` | `application.incomplete`, `application.invalid_transition` |
 | GET | `/applications/{id}/decision` | applicant свои, analyst, board, admin | | `Decision` или 404 | `resource.not_found` |
