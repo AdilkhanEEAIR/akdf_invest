@@ -50,6 +50,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function openMenu(name: RegExp) {
+  fireEvent.keyDown(screen.getByRole("button", { name }), { key: "Enter" });
+}
+
 describe("UserMenu", () => {
   it("offers to sign in without a session", () => {
     renderMenu(null);
@@ -57,22 +61,19 @@ describe("UserMenu", () => {
     expect(screen.getByRole("link", { name: "Войти" }).getAttribute("href")).toBe("/ru/login");
   });
 
-  it("shows the user and signs out to the login page", async () => {
+  it("shows the name and the role and signs out from the menu", async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
     renderMenu({
-      user: {
-        id: "u1",
-        email: "owner@example.test",
-        full_name: "Асель",
-        role: "applicant",
-        organization_id: "o1",
-        locale: "ru",
-        is_active: true,
-      },
+      user: { ...analyst.user, id: "u1", full_name: "Асель", role: "applicant" },
+      organization: { id: "o1", legal_name: "ОсОО «Ала-Тоо Агро»", inn: "01234567890123" },
     });
 
-    expect(screen.getByText("Вы вошли как Асель")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Выйти" }));
+    expect(screen.getByText("Асель")).toBeTruthy();
+    expect(screen.getByText("Заявитель · ОсОО «Ала-Тоо Агро»")).toBeTruthy();
+    openMenu(/^Асель/);
+    expect(await screen.findByRole("menuitem", { name: "Профиль" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Мой кабинет" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Выйти" }));
 
     await waitFor(() => {
       expect(replace).toHaveBeenCalledWith("/ru/login");
@@ -85,10 +86,12 @@ describe("UserMenu", () => {
     const queryClient = renderMenu(analyst);
     queryClient.setQueryData(["applications", "list"], { items: ["чужая заявка"] });
 
-    fireEvent.click(screen.getByRole("button", { name: "Выйти" }));
+    expect(screen.getByText("Аналитик")).toBeTruthy();
+    openMenu(/^Айбек Аналитиков/);
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Выйти" }));
 
     expect(await screen.findByRole("link", { name: "Войти" })).toBeTruthy();
-    expect(screen.queryByText("Вы вошли как Айбек Аналитиков")).toBeNull();
+    expect(screen.queryByText("Айбек Аналитиков")).toBeNull();
     expect(queryClient.getQueryData(["applications", "list"])).toBeUndefined();
   });
 
@@ -96,10 +99,11 @@ describe("UserMenu", () => {
     const queryClient = renderMenu(analyst);
 
     replaceSession(queryClient, {
-      user: { ...analyst.user, id: "u3", full_name: "Асель", role: "applicant" },
+      user: { ...analyst.user, id: "u3", full_name: "Асель", role: "board" },
     });
 
-    expect(await screen.findByText("Вы вошли как Асель")).toBeTruthy();
-    expect(screen.queryByText("Вы вошли как Айбек Аналитиков")).toBeNull();
+    expect(await screen.findByText("Асель")).toBeTruthy();
+    expect(screen.getByText("Член правления")).toBeTruthy();
+    expect(screen.queryByText("Айбек Аналитиков")).toBeNull();
   });
 });

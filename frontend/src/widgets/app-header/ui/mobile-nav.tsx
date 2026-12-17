@@ -5,14 +5,23 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
-import { useCurrentSession } from "@/entities/session";
+import { roleHomePath, useCurrentSession } from "@/entities/session";
 import { LocaleSwitch } from "@/features/locale-switch";
 import { LogoutButton } from "@/features/logout";
 import { ThemeSwitch } from "@/features/theme-switch";
 import { Link } from "@/shared/i18n";
 import { duration, ease, exitDuration } from "@/shared/lib";
-import { Button } from "@/shared/ui";
+import { Avatar, Button } from "@/shared/ui";
 import { navLinks } from "./nav-links";
+import { useUserCaption } from "./user-menu";
+
+function MobileCaption({
+  session,
+}: {
+  session: NonNullable<ReturnType<typeof useCurrentSession>["data"]>;
+}) {
+  return <span className="text-xs break-words text-fg-muted">{useUserCaption(session)}</span>;
+}
 
 export function MobileNav() {
   const t = useTranslations("widgets.app-header");
@@ -61,6 +70,28 @@ export function MobileNav() {
                     </Button>
                   </Dialog.Close>
                 </div>
+                {session ? (
+                  <div className="mb-3 flex flex-col gap-1 rounded-xl bg-sunken p-3 @min-[40rem]:hidden">
+                    <div className="flex items-center gap-3">
+                      <Avatar name={session.user.full_name} />
+                      <div className="flex min-w-0 flex-col leading-tight">
+                        <span className="truncate text-sm font-semibold text-fg">
+                          {session.user.full_name}
+                        </span>
+                        <MobileCaption session={session} />
+                      </div>
+                    </div>
+                    <Link
+                      href={roleHomePath(session.user.role)}
+                      className="mt-2 rounded-lg px-2 py-2 text-sm font-medium text-fg-brand transition-colors duration-(--duration-fast) hover:bg-brand-subtle"
+                      onClick={() => {
+                        setOpen(false);
+                      }}
+                    >
+                      {t("myCabinet")}
+                    </Link>
+                  </div>
+                ) : null}
                 {navLinks.map((link) => (
                   <Link
                     key={link.key}
@@ -103,7 +134,13 @@ export function MobileNav() {
                       {t("profile")}
                     </Link>
                   ) : null}
-                  {session ? <LogoutButton /> : null}
+                  {session ? (
+                    <LogoutButton
+                      onStart={() => {
+                        setOpen(false);
+                      }}
+                    />
+                  ) : null}
                 </div>
               </motion.nav>
             </Dialog.Content>

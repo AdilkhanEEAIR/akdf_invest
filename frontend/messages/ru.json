@@ -165,7 +165,6 @@
     },
     "app-header": {
       "signIn": "Войти",
-      "signedInAs": "Вы вошли как {name}",
       "checkProject": "Проверить проект",
       "openMenu": "Открыть меню",
       "closeMenu": "Закрыть меню",
@@ -179,7 +178,14 @@
       "home": "Азербайджано-Кыргызский фонд развития, главная",
       "theme": "Тема",
       "language": "Язык",
-      "profile": "Профиль"
+      "profile": "Профиль",
+      "roles": {
+        "applicant": "Заявитель",
+        "analyst": "Аналитик",
+        "board": "Член правления",
+        "admin": "Администратор"
+      },
+      "myCabinet": "Мой кабинет"
     },
     "cabinet-layout": {
       "navigation": "Разделы кабинета",
@@ -200,8 +206,7 @@
         "adminFundProfile": "Профиль фонда",
         "adminAi": "ИИ-провайдеры",
         "adminAudit": "Журнал действий",
-        "portfolio": "Портфель",
-        "profile": "Профиль"
+        "portfolio": "Портфель"
       },
       "close": "Закрыть меню"
     },

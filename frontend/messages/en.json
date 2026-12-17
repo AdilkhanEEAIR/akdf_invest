@@ -165,7 +165,6 @@
     },
     "app-header": {
       "signIn": "Sign in",
-      "signedInAs": "Signed in as {name}",
       "checkProject": "Check a project",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
@@ -179,7 +178,14 @@
       "home": "Azerbaijan-Kyrgyz Development Fund, home",
       "theme": "Theme",
       "language": "Language",
-      "profile": "Profile"
+      "profile": "Profile",
+      "roles": {
+        "applicant": "Applicant",
+        "analyst": "Analyst",
+        "board": "Board member",
+        "admin": "Administrator"
+      },
+      "myCabinet": "My workspace"
     },
     "cabinet-layout": {
       "navigation": "Cabinet sections",
@@ -200,8 +206,7 @@
         "adminFundProfile": "Fund profile",
         "adminAi": "AI providers",
         "adminAudit": "Audit log",
-        "portfolio": "Portfolio",
-        "profile": "Profile"
+        "portfolio": "Portfolio"
       },
       "close": "Close menu"
     },
