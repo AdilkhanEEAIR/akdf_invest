@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOut, WifiOff } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { logoutRequest, sessionKeys } from "@/entities/session";
+import { logoutRequest, replaceSession } from "@/entities/session";
 import { useRouter } from "@/shared/i18n";
 import { Button, useToast } from "@/shared/ui";
 
@@ -16,8 +16,10 @@ export function LogoutButton() {
   const logout = useMutation({
     mutationFn: logoutRequest,
     onSettled: (_data, error) => {
-      queryClient.clear();
-      queryClient.setQueryData(sessionKeys.current(), null);
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      replaceSession(queryClient, null);
       toast.show(
         error
           ? { title: t("offline"), description: t("offlineHint"), tone: "danger", icon: WifiOff }

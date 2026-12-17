@@ -9,9 +9,9 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
   loginRequest,
+  replaceSession,
   roleHomePath,
   safeNextPath,
-  sessionKeys,
   useCurrentSession,
 } from "@/entities/session";
 import { Link, useRouter } from "@/shared/i18n";
@@ -60,7 +60,7 @@ export function LoginForm() {
   const login = useMutation({
     mutationFn: loginRequest,
     onSuccess: (session) => {
-      queryClient.setQueryData(sessionKeys.current(), session);
+      replaceSession(queryClient, session);
       router.push(requestedPath ?? roleHomePath(session.user.role));
     },
   });

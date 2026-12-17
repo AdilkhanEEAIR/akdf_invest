@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { activeOptions, useRegions } from "@/entities/reference";
-import { registerRequest, roleHomePath, sessionKeys } from "@/entities/session";
+import { registerRequest, replaceSession, roleHomePath } from "@/entities/session";
 import { isApiError } from "@/shared/api";
 import { useRouter } from "@/shared/i18n";
 import {
@@ -149,7 +149,7 @@ export function RegisterForm() {
     mutationFn: (values: RegistrationValues) =>
       registerRequest(toRegistrationPayload(values, locale)),
     onSuccess: (session) => {
-      queryClient.setQueryData(sessionKeys.current(), session);
+      replaceSession(queryClient, session);
       router.push(roleHomePath(session.user.role));
     },
     onError: (error) => {

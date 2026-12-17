@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sessionKeys, type AuthUserResponse } from "@/entities/session";
+import { replaceSession, sessionKeys, type AuthUserResponse } from "@/entities/session";
 import { UserMenu } from "./user-menu";
 
 const replace = vi.fn();
@@ -15,6 +15,18 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => ({ push: vi.fn(), replace, prefetch: vi.fn() }),
 }));
 
+const analyst: AuthUserResponse = {
+  user: {
+    id: "u2",
+    email: "analyst1@example.test",
+    full_name: "Айбек Аналитиков",
+    role: "analyst",
+    organization_id: null,
+    locale: "ru",
+    is_active: true,
+  },
+};
+
 function renderMenu(session: AuthUserResponse | null) {
   const queryClient = new QueryClient();
   queryClient.setQueryData(sessionKeys.current(), session);
@@ -25,6 +37,7 @@ function renderMenu(session: AuthUserResponse | null) {
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
+  return queryClient;
 }
 
 beforeEach(() => {
@@ -65,5 +78,28 @@ describe("UserMenu", () => {
       expect(replace).toHaveBeenCalledWith("/ru/login");
     });
     expect(fetchMock.mock.calls.map(([url]) => url)).toContain("/api/v1/auth/logout");
+  });
+
+  it("forgets the previous user right after sign-out", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    const queryClient = renderMenu(analyst);
+    queryClient.setQueryData(["applications", "list"], { items: ["чужая заявка"] });
+
+    fireEvent.click(screen.getByRole("button", { name: "Выйти" }));
+
+    expect(await screen.findByRole("link", { name: "Войти" })).toBeTruthy();
+    expect(screen.queryByText("Вы вошли как Айбек Аналитиков")).toBeNull();
+    expect(queryClient.getQueryData(["applications", "list"])).toBeUndefined();
+  });
+
+  it("shows the new user after signing in as someone else", async () => {
+    const queryClient = renderMenu(analyst);
+
+    replaceSession(queryClient, {
+      user: { ...analyst.user, id: "u3", full_name: "Асель", role: "applicant" },
+    });
+
+    expect(await screen.findByText("Вы вошли как Асель")).toBeTruthy();
+    expect(screen.queryByText("Вы вошли как Айбек Аналитиков")).toBeNull();
   });
 });

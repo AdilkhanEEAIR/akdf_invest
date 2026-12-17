@@ -5,6 +5,7 @@ export {
   loginRequest,
   logoutRequest,
   registerRequest,
+  replaceSession,
   resetPasswordRequest,
   sessionKeys,
   updateProfileRequest,
