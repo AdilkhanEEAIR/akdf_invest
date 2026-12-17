@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 58 | 12 | 46 |
+| [План развития процесса](07-process-plan.md) | 58 | 13 | 45 |
 
 ## 1. Основной план
 
@@ -199,7 +199,7 @@
 | F-C5 | `feat(application-card): confirm risky review actions` | `60a3df3` | 2026-12-17 | готово |
 | F-C6 | `feat(user-manage): confirm risky admin actions` | `1d9eed4` | 2026-12-17 | готово |
 | F-C7 | `fix(frontend): fix layout bugs found in the cabinets` | `90ab765` | 2026-12-17 | готово |
-| F-C8 | `test(e2e): cover sign-out and a second role` | | | не начато |
+| F-C8 | `test(e2e): cover sign-out and a second role` | `bc9b482` | 2026-12-17 | готово |
 | P1-C1 | `docs: align fund rules with the published conditions` | `13728d6` | 2026-12-16 | готово |
 | P1-C2 | `feat(rules): check investment amount and own contribution` | `36506b3` | 2026-12-16 | готово |
 | P1-C3 | `feat(rules): extend sectors to the published list` | `ee60cd0` | 2026-12-16 | готово |
