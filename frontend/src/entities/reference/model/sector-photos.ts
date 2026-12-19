@@ -40,6 +40,46 @@ export const sectorPhotos: Record<string, SectorPhoto> = {
     src: "/images/sectors/trade.jpg",
     focus: "50% 50%",
   },
+  water_supply: {
+    src: "/images/sectors/water_supply.jpg",
+    focus: "50% 50%",
+  },
+  healthcare: {
+    src: "/images/sectors/healthcare.jpg",
+    focus: "50% 50%",
+  },
+  automotive: {
+    src: "/images/sectors/automotive.jpg",
+    focus: "50% 50%",
+  },
+  science_technology: {
+    src: "/images/sectors/science_technology.jpg",
+    focus: "50% 50%",
+  },
+  gas_industry: {
+    src: "/images/sectors/gas_industry.jpg",
+    focus: "50% 50%",
+  },
+  chemicals: {
+    src: "/images/sectors/chemicals.jpg",
+    focus: "50% 50%",
+  },
+  mining_metallurgy: {
+    src: "/images/sectors/mining_metallurgy.jpg",
+    focus: "50% 50%",
+  },
+  transport: {
+    src: "/images/sectors/transport.jpg",
+    focus: "50% 50%",
+  },
+  entrepreneurship: {
+    src: "/images/sectors/entrepreneurship.jpg",
+    focus: "50% 50%",
+  },
+  infrastructure: {
+    src: "/images/sectors/infrastructure.jpg",
+    focus: "50% 50%",
+  },
   other: {
     src: "/images/sectors/other.jpg",
     focus: "72% 35%",

@@ -52,7 +52,7 @@ describe("HomePage", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(messages.pages.home.title);
   });
 
-  it("shows sectors without a photo as plain tiles", async () => {
+  it("shows priority sectors as equal tiles with Other last", async () => {
     const sector = (code: string, name: string, priority: boolean) => ({
       id: code,
       code,
@@ -70,8 +70,10 @@ describe("HomePage", () => {
               items: [
                 sector("energy", "Энергетика", true),
                 sector("transport", "Транспорт", true),
+                sector("space_tourism", "Космический туризм", true),
                 sector("healthcare", "Здравоохранение", true),
                 sector("other", "Другое", false),
+                sector("mining", "Добыча", false),
               ],
             }),
           )
@@ -79,12 +81,17 @@ describe("HomePage", () => {
     });
     renderHome();
 
-    const plain = (await screen.findByText("Транспорт")).closest("ul");
-    expect(plain?.querySelector("img")).toBeNull();
-    expect([...(plain?.children ?? [])].map((item) => item.textContent)).toEqual([
+    const tiles = (await screen.findByText("Транспорт")).closest("ul");
+    expect([...(tiles?.children ?? [])].map((item) => item.textContent)).toEqual([
       "Здравоохранение",
+      "Космический туризм",
       "Транспорт",
+      "Энергетика",
+      "Другое",
     ]);
-    expect(screen.getByText("Энергетика").closest("li")?.querySelector("img")).toBeTruthy();
+    expect(screen.getByText("Транспорт").closest("li")?.querySelector("img")).toBeTruthy();
+    expect(screen.getByText("Космический туризм").closest("li")?.querySelector("img")).toBeNull();
+    expect(screen.getByText("Другое").closest("li")?.querySelector("img")).toBeTruthy();
+    expect(screen.queryByText("Добыча")).toBeNull();
   });
 });
