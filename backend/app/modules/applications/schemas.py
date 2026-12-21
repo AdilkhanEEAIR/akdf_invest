@@ -54,6 +54,50 @@ class ApplicationUpdate(BaseModel):
     exit_strategy_note: str | None = Field(default=None, max_length=1000)
 
 
+class CurrentStage(BaseModel):
+    code: str | None = None
+    name: str
+    position: int
+    total: int
+    due_at: datetime | None = None
+    is_overdue: bool | None = None
+    is_paused: bool | None = None
+
+
+class RouteStage(BaseModel):
+    code: str
+    name: str
+    status: str
+    working_days: int
+
+
+class StageRecord(BaseModel):
+    position: int
+    code: str
+    name: str
+    started_at: datetime
+    due_at: datetime
+    finished_at: datetime | None
+    paused_at: datetime | None
+    paused_working_days: int
+    outcome: str | None
+    note: str | None
+    is_overdue: bool
+
+
+class StagesRead(BaseModel):
+    route: list[RouteStage]
+    items: list[StageRecord]
+    current: CurrentStage | None
+
+
+class StageAction(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    version: int
+    note: str | None = Field(default=None, max_length=2000)
+
+
 class ApplicationRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -95,6 +139,7 @@ class ApplicationRead(BaseModel):
     withdrawal_reason: str | None
     created_at: datetime
     updated_at: datetime
+    current_stage: CurrentStage | None = None
 
 
 class ApplicationListItem(BaseModel):
@@ -115,6 +160,7 @@ class ApplicationListItem(BaseModel):
     submitted_at: datetime | None
     decision_due_at: datetime | None
     created_at: datetime
+    current_stage: CurrentStage | None = None
 
 
 class StatusHistoryEntry(BaseModel):

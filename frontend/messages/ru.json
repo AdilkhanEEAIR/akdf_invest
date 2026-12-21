@@ -393,7 +393,9 @@
         "approved": "Заявка {number} одобрена",
         "rejected": "Заявка {number} отклонена",
         "withdrawn": "Заявка {number} отозвана",
-        "deadline_approaching": "Срок решения по заявке {number} подходит"
+        "deadline_approaching": "Срок решения по заявке {number} подходит",
+        "stage_due_soon": "Срок этапа по заявке {number} подходит",
+        "stage_overdue": "Срок этапа по заявке {number} прошёл"
       }
     },
     "decision-queue": {

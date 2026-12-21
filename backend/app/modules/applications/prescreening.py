@@ -7,14 +7,17 @@ from sqlalchemy.orm import Session
 
 from app.core import clock, events
 from app.core.jobs.public import Job, JobRegistry, PermanentJobError
-from app.modules.applications.models import Application, ApplicationStatus
+from app.core.workdays import working_days_between
+from app.modules.applications.models import Application, ApplicationStatus, ReviewStage
 from app.modules.applications.notifications import notify_event
 from app.modules.applications.prescreening_queue import DEADLINE_CHECK, PRESCREENING_RUN
 from app.modules.applications.service import evaluate_application
+from app.modules.applications.stages import current_stage
 from app.modules.applications.state_machine import SYSTEM, TransitionContext, apply_transition
 from app.modules.rules.public import active_profile
 from app.modules.users.public import NotificationType, was_notified
 
+STAGE_WARNING_WORKING_DAYS = 2
 WATCHED_STATUSES = (
     ApplicationStatus.IN_REVIEW,
     ApplicationStatus.INFO_REQUESTED,
@@ -57,8 +60,38 @@ def check_deadlines(session: Session, now: datetime) -> dict[str, Any]:
             continue
         notify_event(session, application, NotificationType.DEADLINE_APPROACHING)
         notified += 1
+    stage_notified = check_stage_deadlines(session, now)
     session.commit()
-    return {"notified": notified}
+    return {"notified": notified, "stage_notified": stage_notified}
+
+
+def _stage_kind(stage: ReviewStage, now: datetime, session: Session) -> NotificationType | None:
+    if stage.paused_at is not None:
+        return None
+    if now > stage.due_at:
+        return NotificationType.STAGE_OVERDUE
+    config = active_profile(session).config
+    left = working_days_between(now, stage.due_at, config.holidays, config.utc_offset_hours)
+    return NotificationType.STAGE_DUE_SOON if left <= STAGE_WARNING_WORKING_DAYS else None
+
+
+def check_stage_deadlines(session: Session, now: datetime) -> int:
+    applications = session.scalars(
+        select(Application).where(
+            Application.status.in_([status.value for status in WATCHED_STATUSES])
+        )
+    ).all()
+    notified = 0
+    for application in applications:
+        stage = current_stage(session, application.id)
+        if stage is None:
+            continue
+        kind = _stage_kind(stage, now, session)
+        if kind is None or was_notified(session, application.id, kind, since=stage.started_at):
+            continue
+        notify_event(session, application, kind)
+        notified += 1
+    return notified
 
 
 def register_jobs(registry: JobRegistry) -> None:

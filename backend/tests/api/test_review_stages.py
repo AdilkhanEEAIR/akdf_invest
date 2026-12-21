@@ -187,7 +187,7 @@ def test_the_migration_gives_open_applications_a_stage(
 
     config = alembic_config(settings.database_url)
     command.downgrade(config, "0026")
-    command.upgrade(config, "0027")
+    command.upgrade(config, "head")
 
     def only(application_id: str) -> ReviewStage:
         db_session.expire_all()

@@ -50,10 +50,17 @@ def notify(
     )
 
 
-def was_notified(session: Session, application_id: UUID, kind: NotificationType) -> bool:
+def was_notified(
+    session: Session,
+    application_id: UUID,
+    kind: NotificationType,
+    since: datetime | None = None,
+) -> bool:
     query = select(Notification.id).where(
         Notification.application_id == application_id, Notification.type == kind
     )
+    if since is not None:
+        query = query.where(Notification.created_at >= since)
     return session.scalars(query).first() is not None
 
 

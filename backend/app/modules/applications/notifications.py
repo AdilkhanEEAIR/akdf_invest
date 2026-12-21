@@ -2,7 +2,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from app.modules.applications.models import Application
+from app.modules.applications.models import Application, ApplicationStatus
 from app.modules.users.public import (
     NotificationType,
     UserRole,
@@ -40,6 +40,12 @@ def notify_event(
             recipients = list(staff_ids(session, UserRole.BOARD))
         case NotificationType.APPROVED | NotificationType.REJECTED:
             recipients = [*_applicants(session, application), application.assigned_analyst_id]
+        case NotificationType.STAGE_DUE_SOON | NotificationType.STAGE_OVERDUE:
+            recipients = (
+                list(staff_ids(session, UserRole.BOARD))
+                if application.status == ApplicationStatus.COMMITTEE
+                else [application.assigned_analyst_id]
+            )
         case NotificationType.WITHDRAWN:
             board = staff_ids(session, UserRole.BOARD) if board_too else []
             recipients = [application.assigned_analyst_id, *board]

@@ -8,7 +8,13 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.i18n.translator import Locale, negotiate_locale
 from app.core.pagination import Page, Pagination
-from app.modules.applications import info_service, list_service, review_service, service
+from app.modules.applications import (
+    info_service,
+    list_service,
+    review_service,
+    service,
+    stage_service,
+)
 from app.modules.applications.list_service import ListFilters, Pipeline
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import (
@@ -24,6 +30,8 @@ from app.modules.applications.schemas import (
     InfoRequestCreate,
     InfoRequestRead,
     InfoRequestRespond,
+    StageAction,
+    StagesRead,
     StatusHistoryEntry,
 )
 from app.modules.auth.public import CurrentUser
@@ -63,55 +71,107 @@ def list_applications(
     session: DbSession,
     pagination: Pagination,
     filters: Annotated[ListFilters, Query()],
+    locale: RequestLocale,
 ) -> Page[ApplicationListItem]:
-    items, total = list_service.page_applications(session, user, filters, pagination)
+    items, total = list_service.page_applications(session, user, filters, pagination, locale)
     return Page(items=items, page=pagination.page, page_size=pagination.page_size, total=total)
+
+
+@router.get("/{application_id}/stages")
+def application_stages(
+    application_id: UUID, user: CurrentUser, session: DbSession, locale: RequestLocale
+) -> StagesRead:
+    return stage_service.stages_read(session, user, application_id, locale)
+
+
+@router.post("/{application_id}/stages/advance")
+def advance_stage(
+    application_id: UUID,
+    payload: StageAction,
+    user: CurrentUser,
+    session: DbSession,
+    locale: RequestLocale,
+) -> ApplicationRead:
+    application = stage_service.advance(session, user, application_id, payload)
+    return stage_service.application_read(session, application, user, locale)
+
+
+@router.post("/{application_id}/stages/return")
+def return_stage(
+    application_id: UUID,
+    payload: StageAction,
+    user: CurrentUser,
+    session: DbSession,
+    locale: RequestLocale,
+) -> ApplicationRead:
+    application = stage_service.go_back(session, user, application_id, payload)
+    return stage_service.application_read(session, application, user, locale)
 
 
 @router.get("/pipeline")
 def application_pipeline(
-    user: CurrentUser, session: DbSession, *, mine: Annotated[bool, Query()] = False
+    user: CurrentUser,
+    session: DbSession,
+    locale: RequestLocale,
+    *,
+    mine: Annotated[bool, Query()] = False,
 ) -> Pipeline:
-    return list_service.pipeline(session, user, mine=mine)
+    return list_service.pipeline(session, user, locale, mine=mine)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_application(user: CurrentUser, session: DbSession) -> ApplicationRead:
-    return ApplicationRead.model_validate(service.create_draft(session, user))
+def create_application(
+    user: CurrentUser, session: DbSession, locale: RequestLocale
+) -> ApplicationRead:
+    return stage_service.application_read(
+        session, service.create_draft(session, user), user, locale
+    )
 
 
 @router.get("/{application_id}")
 def read_application(
-    application_id: UUID, user: CurrentUser, session: DbSession
+    application_id: UUID, user: CurrentUser, session: DbSession, locale: RequestLocale
 ) -> ApplicationRead:
     application = service.get_accessible_application(session, user, application_id)
-    return ApplicationRead.model_validate(application)
+    return stage_service.application_read(session, application, user, locale)
 
 
 @router.patch("/{application_id}")
 def update_application(
-    application_id: UUID, changes: ApplicationUpdate, user: CurrentUser, session: DbSession
+    application_id: UUID,
+    changes: ApplicationUpdate,
+    user: CurrentUser,
+    session: DbSession,
+    locale: RequestLocale,
 ) -> ApplicationRead:
     application = service.update_draft(session, user, application_id, changes)
-    return ApplicationRead.model_validate(application)
+    return stage_service.application_read(session, application, user, locale)
 
 
 @router.post("/{application_id}/submit")
 def submit_application(
-    application_id: UUID, payload: SubmitRequest, user: CurrentUser, session: DbSession
+    application_id: UUID,
+    payload: SubmitRequest,
+    user: CurrentUser,
+    session: DbSession,
+    locale: RequestLocale,
 ) -> ApplicationRead:
     application = service.submit(
         session, user, application_id, consent_accepted=payload.consent_accepted
     )
-    return ApplicationRead.model_validate(application)
+    return stage_service.application_read(session, application, user, locale)
 
 
 @router.post("/{application_id}/withdraw")
 def withdraw_application(
-    application_id: UUID, payload: WithdrawRequest, user: CurrentUser, session: DbSession
+    application_id: UUID,
+    payload: WithdrawRequest,
+    user: CurrentUser,
+    session: DbSession,
+    locale: RequestLocale,
 ) -> ApplicationRead:
     application = service.withdraw(session, user, application_id, payload.reason)
-    return ApplicationRead.model_validate(application)
+    return stage_service.application_read(session, application, user, locale)
 
 
 @router.get("/{application_id}/history")
@@ -186,9 +246,11 @@ class CommentList(BaseModel):
 
 @router.post("/{application_id}/assign")
 def assign_application(
-    application_id: UUID, user: CurrentUser, session: DbSession
+    application_id: UUID, user: CurrentUser, session: DbSession, locale: RequestLocale
 ) -> ApplicationRead:
-    return ApplicationRead.model_validate(review_service.assign(session, user, application_id))
+    return stage_service.application_read(
+        session, review_service.assign(session, user, application_id), user, locale
+    )
 
 
 @router.get("/{application_id}/comments")
@@ -221,10 +283,10 @@ def write_conclusion(
 
 @router.post("/{application_id}/send-to-committee")
 def send_to_committee(
-    application_id: UUID, user: CurrentUser, session: DbSession
+    application_id: UUID, user: CurrentUser, session: DbSession, locale: RequestLocale
 ) -> ApplicationRead:
     application = review_service.send_to_committee(session, user, application_id)
-    return ApplicationRead.model_validate(application)
+    return stage_service.application_read(session, application, user, locale)
 
 
 @router.get("/{application_id}/decision")

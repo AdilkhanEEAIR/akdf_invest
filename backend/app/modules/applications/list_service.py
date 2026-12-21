@@ -7,10 +7,12 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.errors import AppError
+from app.core.i18n.translator import Locale
 from app.core.pagination import PageParams
 from app.modules.applications.models import Application, ApplicationStatus
 from app.modules.applications.schemas import ApplicationListItem
 from app.modules.applications.service import visible_query
+from app.modules.applications.stage_service import current_view, is_staff
 from app.modules.organizations.public import organization_ids_matching
 from app.modules.rules.public import Overall, applications_with_overall, latest_overall
 from app.modules.users.public import UserRead, UserRole, full_names
@@ -111,7 +113,9 @@ def _ordered(query: Select[Application], sort: SortKey) -> Select[Application]:
     return query.order_by(order, Application.id)
 
 
-def list_items(session: Session, applications: list[Application]) -> list[ApplicationListItem]:
+def list_items(
+    session: Session, applications: list[Application], locale: Locale, *, staff: bool
+) -> list[ApplicationListItem]:
     ids = [application.id for application in applications]
     overall = latest_overall(session, ids)
     names = full_names(
@@ -128,22 +132,23 @@ def list_items(session: Session, applications: list[Application]) -> list[Applic
             names.get(application.assigned_analyst_id) if application.assigned_analyst_id else None
         )
         item.rule_overall = overall.get(application.id)
+        item.current_stage = current_view(session, application, locale, staff=staff)
         items.append(item)
     return items
 
 
 def page_applications(
-    session: Session, user: UserRead, filters: ListFilters, params: PageParams
+    session: Session, user: UserRead, filters: ListFilters, params: PageParams, locale: Locale
 ) -> tuple[list[ApplicationListItem], int]:
     query = filtered_query(session, user, filters)
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
     applications = list(
         session.scalars(_ordered(query, filters.sort).offset(params.offset).limit(params.page_size))
     )
-    return list_items(session, applications), total
+    return list_items(session, applications, locale, staff=is_staff(user)), total
 
 
-def pipeline(session: Session, user: UserRead, *, mine: bool) -> Pipeline:
+def pipeline(session: Session, user: UserRead, locale: Locale, *, mine: bool) -> Pipeline:
     if user.role != UserRole.ANALYST:
         raise AppError("auth.forbidden", 403)
     columns = []
@@ -156,7 +161,7 @@ def pipeline(session: Session, user: UserRead, *, mine: bool) -> Pipeline:
             PipelineColumn(
                 status=column,
                 total=len(applications),
-                items=list_items(session, applications),
+                items=list_items(session, applications, locale, staff=True),
             )
         )
     return Pipeline(columns=columns)

@@ -58,6 +58,8 @@ class NotificationType(StrEnum):
     REJECTED = "application.rejected"
     WITHDRAWN = "application.withdrawn"
     DEADLINE_APPROACHING = "application.deadline_approaching"
+    STAGE_DUE_SOON = "application.stage_due_soon"
+    STAGE_OVERDUE = "application.stage_overdue"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

@@ -47,8 +47,11 @@ def test_assigned_applications_near_their_deadline_are_flagged_once(
     due_in(db_session, unassigned, 3, now)
     db_session.commit()
 
-    assert check_deadlines(db_session, now) == {"notified": 1}
-    assert check_deadlines(db_session, now + timedelta(hours=1)) == {"notified": 0}
+    assert check_deadlines(db_session, now) == {"notified": 1, "stage_notified": 0}
+    assert check_deadlines(db_session, now + timedelta(hours=1)) == {
+        "notified": 0,
+        "stage_notified": 0,
+    }
 
     [note] = deadline_notes(db_session)
     assert str(note.application_id) == near
@@ -108,4 +111,4 @@ def test_the_deadline_check_is_queued_once_a_day(
         ("deadline.check", "deadline:2026-12-12", "succeeded"),
         ("deadline.check", "deadline:2026-12-13", "succeeded"),
     ]
-    assert jobs[0].result == {"notified": 0}
+    assert jobs[0].result == {"notified": 0, "stage_notified": 0}

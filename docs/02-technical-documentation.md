@@ -1222,8 +1222,19 @@ erDiagram
 | GET | `/applications/{id}/conclusion` | analyst, board, admin | | `Conclusion` или `null`, если заключения ещё нет (с F-C7 плана 07, до него 404) | `resource.not_found` для недоступной заявки |
 | PUT | `/applications/{id}/conclusion` | analyst | `{recommendation, summary, strengths?, risks?, conditions?}` | `Conclusion` | `application.invalid_transition` |
 | POST | `/applications/{id}/send-to-committee` | analyst | | `Application` | `application.incomplete`, `application.invalid_transition` |
+| GET | `/applications/{id}/stages` | analyst, board, admin | | `{route: [{code, name, status, working_days}], items: [StageRecord], current}` (с P2-C2 плана 07) | `auth.forbidden` для заявителя, `resource.not_found` |
+| POST | `/applications/{id}/stages/advance` | analyst | `{version, note?}` | `Application` с новой `version` (с P2-C2) | `application.stage_invalid`, `application.version_conflict` |
+| POST | `/applications/{id}/stages/return` | analyst | `{version, note}`, причина не короче 10 символов | `Application` с новой `version` (с P2-C2) | `application.stage_invalid`, `application.version_conflict` |
 | GET | `/applications/{id}/decision` | applicant свои, analyst, board, admin | | `Decision` или 404 | `resource.not_found` |
 | POST | `/applications/{id}/decision` | board | `{outcome, rationale, approved_amount?, approved_share_percent?, conditions?}` | 201 `Decision` | `application.invalid_transition` |
+
+Текущий этап в ответах (с P2-C2 плана 07):
+
+- `Application` и `ApplicationListItem` содержат `current_stage` или `null`, если этапа нет: черновик, заявка до автоматической проверки, после решения или отзыва.
+- Сотрудник фонда получает `{code, name, position, total, due_at, is_overdue, is_paused}`. Заявитель получает только `{name, position, total}`, остальные поля `null`: сроки и причины возврата ему не показываются.
+- `name` приходит на языке из заголовка `Accept-Language`.
+- `StageRecord`: `{position, code, name, started_at, due_at, finished_at, paused_at, paused_working_days, outcome, note, is_overdue}`. Этап на паузе не считается просроченным.
+- Перевод и возврат пишут в журнал действий `stage.advanced` и `stage.returned` с кодами этапов «откуда» и «куда». Если заявка свободна, её получает аналитик, который перевёл этап.
 
 Правила `PATCH /applications/{id}`:
 
@@ -1492,6 +1503,7 @@ stateDiagram-v2
 - Обработчик выполняется в своей транзакции. Обработчики регистрируются модулями в реестре `core/jobs` при запуске приложения.
 - Раз в сутки исполнитель ставит задачу `deadline.check`. Повтор в те же сутки отсекается ключом идемпотентности `deadline:<дата UTC>`. Постановку выполняет цикл фонового потока (`Worker.schedule_daily`) перед каждым опросом, а не `run_once`, поэтому тесты с ручным запуском задач её не видят. Виды ежедневных задач передаются исполнителю параметром `daily_kinds`.
 - Задача `deadline.check` (`applications/prescreening.py:check_deadlines`) находит заявки в статусах `in_review`, `info_requested`, `committee` с назначенным аналитиком и сроком решения в ближайшие `deadline_warning_days` дней профиля фонда и отправляет назначенному аналитику `application.deadline_approaching`. По одной заявке уведомление отправляется один раз.
+- С P2-C2 плана 07 та же задача проверяет текущий этап каждой заявки в этих статусах. Если до срока этапа осталось не больше 2 рабочих дней, уходит `application.stage_due_soon`, если срок прошёл — `application.stage_overdue`. Этап на паузе пропускается. Каждое уведомление отправляется один раз на этап: проверка ищет уведомление того же вида, созданное после начала этапа (`was_notified(..., since=started_at)`). Повторный проход этапа после возврата получает уведомления заново.
 - Маршрут `GET /jobs/{id}` собирается фабрикой `core/jobs/router.py:build_jobs_router`: `app/main.py` передаёт ей зависимость текущего пользователя из `auth`, потому что ядро не импортирует модули. Обработчики модули регистрируют функцией `register_jobs(registry)` в своём `public.py`, `app/main.py` вызывает их при сборке реестра. В тестах `WORKER_MODE=off`, задачи выполняются вызовом `Worker.run_once()`.
 
 ### 10.4. Повторные попытки

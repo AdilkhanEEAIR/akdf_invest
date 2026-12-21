@@ -11,6 +11,8 @@ export const notificationTypes = [
   "application.rejected",
   "application.withdrawn",
   "application.deadline_approaching",
+  "application.stage_due_soon",
+  "application.stage_overdue",
 ] as const;
 
 export const notificationSchema = z.object({
