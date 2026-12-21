@@ -38,6 +38,16 @@ const profile = {
         enabled: true,
       },
     ],
+    review_route: [
+      {
+        code: "committee",
+        names: { ru: "Комитет", ky: "Комитет", en: "Committee" },
+        status: "committee",
+        working_days: 5,
+      },
+    ],
+    holidays: ["2027-03-08"],
+    utc_offset_hours: 6,
   },
   rules_text: {
     ru: [item("share", "Доля фонда")],
@@ -126,6 +136,9 @@ describe("AdminFundProfileView", () => {
       priority_sector_codes: [],
     });
     expect(body.config.rules[0]?.enabled).toBe(false);
+    expect(body.config.review_route).toEqual(profile.config.review_route);
+    expect(body.config.holidays).toEqual(["2027-03-08"]);
+    expect(body.config.utc_offset_hours).toBe(6);
     expect(body.rules_text.ru[0]?.body).toBe("Доля фонда не больше 40%.");
   });
 });

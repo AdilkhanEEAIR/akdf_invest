@@ -6,6 +6,7 @@ from alembic import command
 from alembic.script import ScriptDirectory
 from sqlalchemy import column, create_engine, insert, inspect, table, text
 
+from app.modules.rules.schemas import FundProfileConfig, default_review_route
 from tests.db import alembic_config
 from tests.factories import BISHKEK_REGION_ID
 
@@ -173,3 +174,54 @@ def test_conditions_text_keeps_items_changed_by_the_administrator(tmp_path: Path
     assert next(item["body"] for item in after["en"] if item["id"] == "sectors") == "Our own list."
     assert restored_version == version
     assert restored == before
+
+
+def test_review_route_is_added_without_touching_saved_values(tmp_path: Path) -> None:
+    database_url = f"sqlite:///{tmp_path / 'route.db'}"
+    config = alembic_config(database_url)
+    command.upgrade(config, "0025")
+    engine = create_engine(database_url)
+
+    def read() -> tuple[int, dict[str, Any]]:
+        with engine.connect() as connection:
+            version, raw = connection.execute(
+                text("SELECT version, config FROM fund_profiles WHERE code = 'default'")
+            ).one()
+        return version, json.loads(raw)
+
+    version, before = read()
+    before["holidays"] = ["2027-03-08"]
+    with engine.begin() as connection:
+        connection.execute(
+            text("UPDATE fund_profiles SET config = :config"), {"config": json.dumps(before)}
+        )
+
+    command.upgrade(config, "0026")
+    upgraded_version, after = read()
+    command.downgrade(config, "0025")
+    restored_version, restored = read()
+    engine.dispose()
+
+    assert upgraded_version == version + 1
+    assert [stage["code"] for stage in after["review_route"]] == [
+        "screening",
+        "concept",
+        "appraisal",
+        "committee",
+    ]
+    assert after["holidays"] == ["2027-03-08"]
+    assert after["utc_offset_hours"] == 6
+    assert restored_version == version
+    assert restored == before
+
+
+def test_default_route_file_matches_the_schema_default() -> None:
+    data = json.loads(
+        (Path(__file__).resolve().parents[2] / "alembic/data/0026_review_route.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    assert data["review_route"] == [stage.model_dump() for stage in default_review_route()]
+    assert FundProfileConfig.model_fields["utc_offset_hours"].default == data["utc_offset_hours"]
+    assert data["holidays"] == []

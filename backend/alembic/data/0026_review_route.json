@@ -1,0 +1,46 @@
+{
+  "review_route": [
+    {
+      "code": "screening",
+      "names": {
+        "ru": "Первичный отбор",
+        "ky": "Алгачкы тандоо",
+        "en": "Screening"
+      },
+      "status": "in_review",
+      "working_days": 5
+    },
+    {
+      "code": "concept",
+      "names": {
+        "ru": "Концепция",
+        "ky": "Концепция",
+        "en": "Concept"
+      },
+      "status": "in_review",
+      "working_days": 10
+    },
+    {
+      "code": "appraisal",
+      "names": {
+        "ru": "Экспертиза",
+        "ky": "Экспертиза",
+        "en": "Appraisal"
+      },
+      "status": "in_review",
+      "working_days": 20
+    },
+    {
+      "code": "committee",
+      "names": {
+        "ru": "Комитет",
+        "ky": "Комитет",
+        "en": "Committee"
+      },
+      "status": "committee",
+      "working_days": 5
+    }
+  ],
+  "holidays": [],
+  "utc_offset_hours": 6
+}

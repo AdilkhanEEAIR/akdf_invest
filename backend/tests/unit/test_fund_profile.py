@@ -12,6 +12,7 @@ from app.modules.organizations.models import Organization
 from app.modules.organizations.public import OrganizationCreate, create_organization
 from app.modules.rules.public import FundProfileConfig, RulesText
 from app.modules.rules.repository import ReferenceRepository
+from app.modules.rules.schemas import default_review_route
 from app.modules.scoring.dataset import PRIORITY_SECTORS
 from tests.unit.test_user_services import organization_fields
 
@@ -62,6 +63,69 @@ def test_invalid_profile_config_is_rejected(db_session: Session, change: Any, me
 
     with pytest.raises(ValidationError, match=message):
         FundProfileConfig.model_validate(config)
+
+
+def route_without_committee(config: dict[str, Any]) -> None:
+    config["review_route"] = [
+        stage for stage in config["review_route"] if stage["code"] != "committee"
+    ]
+
+
+def committee_first(config: dict[str, Any]) -> None:
+    route = config["review_route"]
+    config["review_route"] = [route[-1], *route[:-1]]
+
+
+def only_committee(config: dict[str, Any]) -> None:
+    config["review_route"] = config["review_route"][-1:]
+
+
+def repeated_code(config: dict[str, Any]) -> None:
+    config["review_route"][1]["code"] = config["review_route"][0]["code"]
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (route_without_committee, "exactly one committee"),
+        (committee_first, "exactly one committee"),
+        (only_committee, "at least one in_review"),
+        (repeated_code, "codes must be unique"),
+        (lambda c: c["review_route"][0].update(working_days=0), "greater than or equal to 1"),
+        (lambda c: c["review_route"][0].update(working_days=61), "less than or equal to 60"),
+        (lambda c: c["review_route"][0].update(code="Stage 1"), "pattern"),
+        (lambda c: c["review_route"][0]["names"].update(ky=""), "at least 1 character"),
+        (lambda c: c.update(holidays=["2027-01-01", "2027-01-01"]), "must not repeat"),
+        (lambda c: c.update(utc_offset_hours=15), "less than or equal to 14"),
+    ],
+)
+def test_invalid_review_route_is_rejected(db_session: Session, change: Any, message: str) -> None:
+    config = active_config(db_session)
+    config.setdefault("review_route", [stage.model_dump() for stage in default_review_route()])
+    change(config)
+
+    with pytest.raises(ValidationError, match=message):
+        FundProfileConfig.model_validate(config)
+
+
+def test_a_profile_without_a_route_gets_the_default_one(db_session: Session) -> None:
+    config = active_config(db_session)
+    for field in ("review_route", "holidays", "utc_offset_hours"):
+        config.pop(field, None)
+
+    profile = FundProfileConfig.model_validate(config)
+
+    assert [stage.code for stage in profile.review_route] == [
+        "screening",
+        "concept",
+        "appraisal",
+        "committee",
+    ]
+    assert [stage.working_days for stage in profile.review_route] == [5, 10, 20, 5]
+    assert sum(stage.working_days for stage in profile.review_route) == 40
+    assert profile.review_route[0].names.ky == "Алгачкы тандоо"
+    assert profile.holidays == []
+    assert profile.utc_offset_hours == 6
 
 
 def test_rules_text_must_match_in_every_language() -> None:

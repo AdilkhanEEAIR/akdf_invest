@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -36,6 +37,58 @@ class RuleDefinition(BaseModel):
     enabled: bool = True
 
 
+StageStatus = Literal["in_review", "committee"]
+
+
+class StageNames(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ru: str = Field(min_length=1, max_length=80)
+    ky: str = Field(min_length=1, max_length=80)
+    en: str = Field(min_length=1, max_length=80)
+
+
+class ReviewStageConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(pattern=r"^[a-z0-9_]{1,30}$")
+    names: StageNames
+    status: StageStatus
+    working_days: int = Field(ge=1, le=60)
+
+
+def default_review_route() -> list[ReviewStageConfig]:
+    stages = [
+        ("screening", "Первичный отбор", "Алгачкы тандоо", "Screening", "in_review", 5),
+        ("concept", "Концепция", "Концепция", "Concept", "in_review", 10),
+        ("appraisal", "Экспертиза", "Экспертиза", "Appraisal", "in_review", 20),
+        ("committee", "Комитет", "Комитет", "Committee", "committee", 5),
+    ]
+    return [
+        ReviewStageConfig(
+            code=code,
+            names=StageNames(ru=ru, ky=ky, en=en),
+            status="in_review" if status == "in_review" else "committee",
+            working_days=days,
+        )
+        for code, ru, ky, en, status, days in stages
+    ]
+
+
+def check_review_route(route: list[ReviewStageConfig]) -> None:
+    codes = [stage.code for stage in route]
+    if len(codes) != len(set(codes)):
+        msg = "review stage codes must be unique"
+        raise ValueError(msg)
+    if not any(stage.status == "in_review" for stage in route):
+        msg = "the review route needs at least one in_review stage"
+        raise ValueError(msg)
+    committees = [index for index, stage in enumerate(route) if stage.status == "committee"]
+    if len(committees) != 1 or committees[0] != len(route) - 1:
+        msg = "the review route needs exactly one committee stage, and it must be the last"
+        raise ValueError(msg)
+
+
 class FundProfileConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -47,6 +100,17 @@ class FundProfileConfig(BaseModel):
     portfolio_signal_threshold_percent: float = Field(ge=0, le=100)
     parameters: dict[str, list[str] | float]
     rules: list[RuleDefinition] = Field(min_length=1)
+    review_route: list[ReviewStageConfig] = Field(default_factory=default_review_route)
+    holidays: list[date] = Field(default_factory=list)
+    utc_offset_hours: int = Field(default=6, ge=-12, le=14)
+
+    @model_validator(mode="after")
+    def _route_and_calendar_are_consistent(self) -> Self:
+        check_review_route(self.review_route)
+        if len(self.holidays) != len(set(self.holidays)):
+            msg = "holidays must not repeat"
+            raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def _rules_match_parameters(self) -> Self:

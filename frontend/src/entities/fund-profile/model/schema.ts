@@ -37,6 +37,13 @@ export const ruleDefinitionSchema = z.object({
   enabled: z.boolean(),
 });
 
+export const reviewStageSchema = z.object({
+  code: z.string(),
+  names: z.object({ ru: z.string(), ky: z.string(), en: z.string() }),
+  status: z.enum(["in_review", "committee"]),
+  working_days: z.number(),
+});
+
 export const profileConfigSchema = z.object({
   currency: z.string(),
   decision_deadline_months: z.number(),
@@ -46,6 +53,9 @@ export const profileConfigSchema = z.object({
   portfolio_signal_threshold_percent: z.number(),
   parameters: z.record(z.string(), z.union([z.array(z.string()), z.number()])),
   rules: z.array(ruleDefinitionSchema),
+  review_route: z.array(reviewStageSchema).optional(),
+  holidays: z.array(z.string()).optional(),
+  utc_offset_hours: z.number().optional(),
 });
 
 export const rulesTextSchema = z.object({
