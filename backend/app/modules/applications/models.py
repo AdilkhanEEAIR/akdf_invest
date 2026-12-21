@@ -99,6 +99,7 @@ class Application(IdMixin, TimestampMixin, Base):
     decision_due_at: Mapped[datetime | None] = mapped_column(index=True)
     decided_at: Mapped[datetime | None]
     withdrawal_reason: Mapped[str | None] = mapped_column(Text)
+    review_route: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON)
 
 
 class ApplicationStatusHistory(IdMixin, CreatedMixin, Base):
@@ -189,3 +190,30 @@ class Decision(IdMixin, CreatedMixin, Base):
     approved_amount: Mapped[int | None] = mapped_column(BigInteger)
     approved_share_percent: Mapped[float | None]
     conditions: Mapped[str | None] = mapped_column(Text)
+
+
+class StageOutcome(StrEnum):
+    PASSED = "passed"
+    RETURNED = "returned"
+    CLOSED = "closed"
+
+
+class ReviewStage(IdMixin, TimestampMixin, Base):
+    __tablename__ = "review_stages"
+    __table_args__ = (
+        CheckConstraint(enum_check("outcome", StageOutcome), name="outcome"),
+        UniqueConstraint("application_id", "position"),
+    )
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), index=True)
+    position: Mapped[int]
+    stage_code: Mapped[str] = mapped_column(String(30))
+    started_at: Mapped[datetime]
+    due_at: Mapped[datetime]
+    finished_at: Mapped[datetime | None]
+    paused_at: Mapped[datetime | None]
+    paused_working_days: Mapped[int] = mapped_column(default=0)
+    outcome: Mapped[str | None] = mapped_column(String(10))
+    note: Mapped[str | None] = mapped_column(Text)
+    started_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    finished_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))

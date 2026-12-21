@@ -12,6 +12,7 @@ from app.modules.applications.models import (
     ApplicationStatusHistory,
 )
 from app.modules.applications.repository import ApplicationRepository
+from app.modules.applications.stages import on_transition
 from app.modules.audit.public import AuditActor, AuditEvent, record
 
 Status = ApplicationStatus
@@ -228,6 +229,7 @@ def apply_transition(
         raise AppError("application.incomplete", 422, details=problems)
 
     application.status = transition.to_status
+    on_transition(session, application, transition.code, actor.user_id)
     record(
         session,
         AuditActor(role=actor.role, user_id=actor.user_id),

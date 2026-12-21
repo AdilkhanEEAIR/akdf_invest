@@ -639,6 +639,7 @@ export default AnalystPipelinePage;
 | `application.not_editable` | 409 | Изменение заявки не в `draft` |
 | `application.version_conflict` | 409 | Номер версии устарел |
 | `application.incomplete` | 422 | Подача без обязательных полей или документов |
+| `application.stage_invalid` | 409 | Этап нельзя перевести или вернуть: заявка не на рассмотрении, это последний этап рассмотрения или первый этап, причина возврата короче 10 символов. В `params.reason` код причины |
 | `document.type_not_allowed` | 415 | Тип файла не разрешён |
 | `document.too_large` | 413 | Файл больше предела |
 | `document.limit_reached` | 409 | Файл этого вида уже загружен или достигнут предел количества |
@@ -1339,7 +1340,7 @@ stateDiagram-v2
 | T03 | `prescreening` | `in_review` | system | `rule_evaluation_saved` | Событие `PrescreeningCompleted` | внутри задачи |
 | T04 | `in_review` | `info_requested` | analyst | `no_open_info_request`, текст не пустой | Создание `info_requests` | `POST .../info-requests` |
 | T05 | `info_requested` | `in_review` | applicant своей организации или analyst | Ответ не пустой либо отмена | Обновление `info_requests` | `POST .../respond`, `POST .../cancel` |
-| T06 | `in_review` | `committee` | analyst | `conclusion_exists`, `rule_evaluation_exists`, `no_open_info_request`, `review_stages_passed` (с P2-C1 плана 07) | Открытие этапа комитета (с P2-C1) | `POST .../send-to-committee` |
+| T06 | `in_review` | `committee` | analyst | `conclusion_exists`, `rule_evaluation_exists`, `no_open_info_request`, `review_stages_passed` (с P2-C3 плана 07) | Открытие этапа комитета (с P2-C1) | `POST .../send-to-committee` |
 | T07 | `committee` | `approved` | board | `rationale_long_enough`, `approved_terms_valid` | Создание `decisions`, `decided_at`, событие `ApplicationApproved` | `POST .../decision` |
 | T08 | `committee` | `rejected` | board | `rationale_long_enough` | Создание `decisions`, `decided_at` | `POST .../decision` |
 | T09 | `draft`, `submitted`, `prescreening`, `in_review`, `info_requested`, `committee` | `withdrawn` | applicant своей организации | нет | `withdrawal_reason`, отмена открытого запроса, событие `ApplicationWithdrawn` | `POST .../withdraw` |
