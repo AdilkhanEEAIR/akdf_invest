@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 58 | 16 | 42 |
+| [План развития процесса](07-process-plan.md) | 58 | 17 | 41 |
 
 ## 1. Основной план
 
@@ -208,7 +208,7 @@
 | P1-C6 | `fix(seed): match demo data with the new rules` | `a99e1bc` | 2026-12-17 | готово |
 | P1-C7 | `docs: describe review stages and deadlines` | `917f3b1` | 2026-12-17 | готово |
 | P1-C8 | `feat(rules): add review route and working calendar` | `88122b1` | 2026-12-21 | готово |
-| P2-C1 | `feat(applications): track review stages` | | | не начато |
+| P2-C1 | `feat(applications): track review stages` | `509ed2d` | 2026-12-21 | готово |
 | P2-C2 | `feat(applications): expose stages and overdue alerts` | | | не начато |
 | P2-C3 | `feat(application-card): show the review path` | | | не начато |
 | P2-C4 | `feat(application-pipeline): group by review stage` | | | не начато |
