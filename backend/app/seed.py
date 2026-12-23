@@ -486,6 +486,7 @@ def _move(
                     }
                 ),
             )
+            applications.move_to_stage(session, analyst, draft.id, "appraisal")
             applications.send_to_committee(session, analyst, draft.id)
             if demo.outcome != "committee":
                 approved = demo.outcome == "approved"

@@ -147,6 +147,16 @@ test("an application goes from registration to the board decision", async ({ bro
     await analyst.getByLabel("Риски").fill("Сезонность сырья.");
     await analyst.getByRole("button", { name: "Сохранить заключение" }).click();
     await expect(analyst.getByText("Заключение сохранено").first()).toBeVisible();
+    const path = analyst.getByRole("region", { name: "Путь заявки" });
+    for (const stage of ["Концепция", "Экспертиза"]) {
+      await path.getByRole("button", { name: "Перевести дальше" }).click();
+      const move = analyst.getByRole("alertdialog", {
+        name: `Перевести заявку на этап «${stage}»?`,
+      });
+      await move.getByRole("button", { name: "Перевести" }).click();
+      await expect(path.locator("[aria-current=step]")).toContainText(stage);
+    }
+    await expect(path.getByText(/последний этап рассмотрения/)).toBeVisible();
     await analyst.getByRole("button", { name: "Передать на комитет" }).click();
     const confirm = analyst.getByRole("alertdialog", { name: /на комитет\?$/ });
     await expect(confirm.getByRole("button", { name: "Отмена" })).toBeFocused();

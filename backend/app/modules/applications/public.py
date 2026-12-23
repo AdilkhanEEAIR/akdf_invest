@@ -33,6 +33,7 @@ from app.modules.applications.service import (
     update_draft,
     withdraw,
 )
+from app.modules.applications.stage_service import move_to_stage
 
 __all__ = [
     "DEADLINE_CHECK",
@@ -54,6 +55,7 @@ __all__ = [
     "decision_record",
     "get_accessible_application",
     "make_decision",
+    "move_to_stage",
     "register_jobs",
     "router",
     "run_prescreening",

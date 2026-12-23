@@ -7,4 +7,5 @@ export const applicationKeys = {
   pipeline: (mine: boolean) => [...applicationKeys.lists(), "pipeline", mine] as const,
   detail: (id: string) => [...applicationKeys.all, "detail", id] as const,
   history: (id: string) => [...applicationKeys.all, "history", id] as const,
+  stages: (id: string) => [...applicationKeys.all, "stages", id] as const,
 };

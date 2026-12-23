@@ -16,6 +16,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   tone?: "default" | "danger";
   pending?: boolean;
+  confirmDisabled?: boolean;
   children?: ReactNode;
 }
 
@@ -29,6 +30,7 @@ export function ConfirmDialog({
   onConfirm,
   tone = "default",
   pending = false,
+  confirmDisabled = false,
   children,
 }: ConfirmDialogProps) {
   return (
@@ -76,6 +78,7 @@ export function ConfirmDialog({
                   <Button
                     variant={tone === "danger" ? "destructive" : "default"}
                     loading={pending}
+                    disabled={confirmDisabled}
                     onClick={onConfirm}
                   >
                     {confirmLabel}

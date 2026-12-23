@@ -6,7 +6,12 @@ import { applicationKeys, sendToCommittee, type Application } from "@/entities/a
 import { isApiError } from "@/shared/api";
 import { ConfirmButton, FormError, useErrorMessage, useToast } from "@/shared/ui";
 
-const conditionKeys = ["conclusion", "rule_evaluation", "open_info_request"] as const;
+const conditionKeys = [
+  "conclusion",
+  "rule_evaluation",
+  "open_info_request",
+  "review_stages",
+] as const;
 
 function isCondition(field: string): field is (typeof conditionKeys)[number] {
   return conditionKeys.some((key) => key === field);

@@ -615,6 +615,29 @@
         "azerbaijan": "Azerbaijan",
         "kyrgyzstan": "Kyrgyzstan"
       }
+    },
+    "review-path": {
+      "title": "Application path",
+      "states": {
+        "passed": "Passed",
+        "current": "Now",
+        "overdue": "Overdue",
+        "paused": "Paused",
+        "future": "Ahead",
+        "closed": "Closed"
+      },
+      "passedOn": "{date}",
+      "passed": "no date",
+      "closed": "decision made",
+      "current": "in progress",
+      "dueOn": "due {date}",
+      "overdueSince": "was due {date}",
+      "overdue": "past due",
+      "paused": "waiting for the applicant",
+      "workingDays": "{days, plural, one {# working day} other {# working days}}",
+      "byAnalyst": "Led by the analyst",
+      "byBoard": "Decided by the board",
+      "lastReturn": "Last return from «{stage}»: {note}"
     }
   },
   "features": {
@@ -1029,7 +1052,8 @@
       "missing": {
         "conclusion": "Save the conclusion first.",
         "rule_evaluation": "There is no rule check result.",
-        "open_info_request": "A clarification request is still open."
+        "open_info_request": "A clarification request is still open.",
+        "review_stages": "First move the application to the last review stage."
       },
       "confirm": {
         "title": "Send application {number} to the committee?",
@@ -1354,6 +1378,23 @@
       "mismatch": "The passwords do not match",
       "changePassword": "Change password",
       "passwordChanged": "Password changed, other sessions are closed"
+    },
+    "stage-advance": {
+      "advance": "Move forward",
+      "advanceTitle": "Move the application to «{stage}»?",
+      "advanceDescription": "The «{current}» stage will close. The new stage gets {days, plural, one {# working day} other {# working days}}.",
+      "advanceConfirm": "Move",
+      "advanced": "The application moved to «{stage}»",
+      "lastStage": "This is the last review stage: next, the application can go to the committee.",
+      "return": "Return to the previous stage",
+      "returnTitle": "Return the application to «{stage}»?",
+      "returnDescription": "The previous stage starts again with a new deadline. The reason stays in the stage history; the applicant does not see it.",
+      "returnConfirm": "Return",
+      "returned": "The application returned to «{stage}»",
+      "note": "Reason for the return",
+      "noteHint": "At least {min} characters",
+      "conflict": "Someone changed the application while you were viewing it. Reload the data and try again.",
+      "reload": "Reload data"
     }
   },
   "pages": {

@@ -123,7 +123,12 @@ def test_every_staff_role_reads_the_stages(
             "appraisal",
             "committee",
         ]
-        assert [item["code"] for item in body["items"]] == ["screening", "committee"]
+        assert [item["code"] for item in body["items"]] == [
+            "screening",
+            "concept",
+            "appraisal",
+            "committee",
+        ]
         assert body["current"]["name"] == "Committee"
 
 
@@ -235,3 +240,16 @@ def test_a_paused_stage_is_not_overdue(
     stage = analyst.get(url(application_id, "/stages"), headers=CLIENT).json()["current"]
     assert stage["is_paused"] is True
     assert stage["is_overdue"] is False
+
+
+def test_the_committee_waits_for_the_last_review_stage(
+    applicant: TestClient, analyst: TestClient, db_session: Session
+) -> None:
+    application_id = submitted(applicant, db_session)
+    conclude(analyst, application_id)
+
+    early = analyst.post(url(application_id, "/send-to-committee"), headers=CLIENT)
+
+    assert early.status_code == 422
+    assert [detail["field"] for detail in early.json()["error"]["details"]] == ["review_stages"]
+    assert to_committee(analyst, application_id).json()["status"] == "committee"

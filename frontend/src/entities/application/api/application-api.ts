@@ -4,11 +4,13 @@ import {
   applicationPageSchema,
   applicationSchema,
   pipelineSchema,
+  stagesSchema,
   statusHistorySchema,
   type Application,
   type StatusHistoryEntry,
   type ApplicationPage,
   type Pipeline,
+  type Stages,
   type ApplicationUpdatePayload,
 } from "../model/schema";
 import { applicationKeys } from "./keys";
@@ -123,6 +125,38 @@ export function assignApplication(id: string): Promise<Application> {
 export function sendToCommittee(id: string): Promise<Application> {
   return apiRequest(`/applications/${id}/send-to-committee`, {
     method: "POST",
+    schema: applicationSchema,
+  });
+}
+
+export function fetchStages(id: string): Promise<Stages> {
+  return apiRequest(`/applications/${id}/stages`, { schema: stagesSchema });
+}
+
+export function useStages(id: string, enabled = true) {
+  return useQuery({
+    queryKey: applicationKeys.stages(id),
+    queryFn: () => fetchStages(id),
+    enabled,
+  });
+}
+
+export function advanceStage(
+  id: string,
+  version: number,
+  note: string | null,
+): Promise<Application> {
+  return apiRequest(`/applications/${id}/stages/advance`, {
+    method: "POST",
+    body: { version, note },
+    schema: applicationSchema,
+  });
+}
+
+export function returnStage(id: string, version: number, note: string): Promise<Application> {
+  return apiRequest(`/applications/${id}/stages/return`, {
+    method: "POST",
+    body: { version, note },
     schema: applicationSchema,
   });
 }

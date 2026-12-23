@@ -22,6 +22,7 @@ from app.modules.applications.schemas import (
     DecisionCreate,
 )
 from app.modules.applications.service import actor_of, audit_actor, get_accessible_application
+from app.modules.applications.stages import review_stages_passed
 from app.modules.applications.state_machine import TransitionContext, apply_transition
 from app.modules.audit.public import AuditEvent, record
 from app.modules.rules.public import active_profile, latest_evaluation
@@ -137,6 +138,7 @@ def send_to_committee(session: Session, user: UserRead, application_id: UUID) ->
         has_conclusion=ReviewRepository(session).conclusion(application.id) is not None,
         has_rule_evaluation=latest_evaluation(session, application.id, "ru") is not None,
         has_open_info_request=InfoRequestRepository(session).open_for(application.id) is not None,
+        review_stages_passed=review_stages_passed(session, application),
     )
     apply_transition(session, application, "T06", actor_of(user), context)
     assign_if_free(application, user)

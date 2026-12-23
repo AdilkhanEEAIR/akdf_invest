@@ -20,6 +20,7 @@ READY = TransitionContext(
     consent_accepted=True,
     has_rule_evaluation=True,
     has_conclusion=True,
+    review_stages_passed=True,
     message="Уточните сумму собственного вклада",
     rationale="Проект соответствует условиям фонда и стратегии",
     approved_terms_valid=True,
@@ -158,7 +159,7 @@ def test_analyst_can_cancel_a_request_without_a_message(
         (
             ("T06", ApplicationStatus.IN_REVIEW),
             TransitionContext(has_open_info_request=True),
-            ["conclusion", "rule_evaluation", "open_info_request"],
+            ["conclusion", "rule_evaluation", "open_info_request", "review_stages"],
         ),
         (
             ("T07", ApplicationStatus.COMMITTEE),

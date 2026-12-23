@@ -19,6 +19,7 @@ interface ConfirmButtonProps {
   disabled?: boolean;
   details?: ReactNode;
   ariaLabel?: string;
+  confirmDisabled?: boolean;
 }
 
 export function ConfirmButton({
@@ -35,6 +36,7 @@ export function ConfirmButton({
   disabled = false,
   details,
   ariaLabel,
+  confirmDisabled = false,
 }: ConfirmButtonProps) {
   const t = useTranslations("shared.confirm");
   const [open, setOpen] = useState(false);
@@ -63,6 +65,7 @@ export function ConfirmButton({
         cancelLabel={t("cancel")}
         tone={tone}
         pending={pending}
+        confirmDisabled={confirmDisabled}
         onConfirm={() => {
           setOpen(false);
           onConfirm();

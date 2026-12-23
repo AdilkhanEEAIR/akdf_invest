@@ -12,6 +12,7 @@ import { Link } from "@/shared/i18n";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 import { ApplicationCardHeader, ApplicationSummary } from "@/widgets/application-card";
 import { ReportsPanel } from "@/widgets/reports-panel";
+import { ReviewPath } from "@/widgets/review-path";
 import { RiskScorePanel } from "@/widgets/risk-score-panel";
 import { RuleResults } from "@/widgets/rule-results";
 
@@ -55,6 +56,7 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
         {t("back")}
       </Link>
       <ApplicationCardHeader application={data} currentUserId={null} now={now} actions={null} />
+      {data.current_stage ? <ReviewPath applicationId={data.id} /> : null}
       <div className="grid items-start gap-6 @min-[80rem]:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-8">
           <ApplicationSummary application={data} />

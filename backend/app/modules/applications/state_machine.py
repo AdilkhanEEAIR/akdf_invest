@@ -39,6 +39,7 @@ class TransitionContext:
     has_rule_evaluation: bool = False
     has_open_info_request: bool = False
     has_conclusion: bool = False
+    review_stages_passed: bool = False
     message: str | None = None
     cancelling: bool = False
     rationale: str | None = None
@@ -93,6 +94,10 @@ def message_or_cancel(context: TransitionContext) -> list[ErrorDetail]:
 
 def conclusion_exists(context: TransitionContext) -> list[ErrorDetail]:
     return _condition("conclusion", passed=context.has_conclusion)
+
+
+def review_stages_complete(context: TransitionContext) -> list[ErrorDetail]:
+    return _condition("review_stages", passed=context.review_stages_passed)
 
 
 def rationale_long_enough(context: TransitionContext) -> list[ErrorDetail]:
@@ -167,7 +172,12 @@ TRANSITIONS = MappingProxyType(
                 frozenset({Status.IN_REVIEW}),
                 Status.COMMITTEE,
                 frozenset({"analyst"}),
-                (conclusion_exists, rule_evaluation_exists, no_open_info_request),
+                (
+                    conclusion_exists,
+                    rule_evaluation_exists,
+                    no_open_info_request,
+                    review_stages_complete,
+                ),
             ),
             Transition(
                 "T07",

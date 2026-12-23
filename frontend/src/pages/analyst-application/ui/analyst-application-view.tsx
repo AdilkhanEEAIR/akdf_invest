@@ -15,6 +15,7 @@ import { ConclusionEditor } from "@/features/conclusion-edit";
 import { AnalystInfoRequest } from "@/features/info-request";
 import { RerunRulesButton } from "@/features/rule-evaluation-rerun";
 import { SendToCommitteeButton } from "@/features/send-to-committee";
+import { StageActions } from "@/features/stage-advance";
 import { Link, usePathname, useRouter } from "@/shared/i18n";
 import { buttonVariants, EmptyState, ErrorState, LoadingState, TabPanel, Tabs } from "@/shared/ui";
 import {
@@ -23,6 +24,7 @@ import {
   ApplicationSummary,
 } from "@/widgets/application-card";
 import { AiAnalysisPanel } from "@/widgets/ai-analysis-panel";
+import { ReviewPath } from "@/widgets/review-path";
 import { RiskScorePanel } from "@/widgets/risk-score-panel";
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
@@ -151,6 +153,9 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
           </>
         }
       />
+      {data.current_stage ? (
+        <ReviewPath applicationId={data.id} actions={<StageActions application={data} />} />
+      ) : null}
       <AnalystInfoRequest application={data} />
       <Tabs
         label={t("tabsLabel")}

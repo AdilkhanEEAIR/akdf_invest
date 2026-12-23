@@ -311,6 +311,27 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await page.getByRole("button", { name: "Сохранить заключение" }).click();
     await expect(page.getByText("Заключение сохранено").first()).toBeVisible();
     await expectAccessible(page, "analyst card with conclusion");
+    const path = page.getByRole("region", { name: "Путь заявки" });
+    await path
+      .getByRole("button", { name: "Вернуть на прошлый этап" })
+      .waitFor({ state: "detached" });
+    await path.getByRole("button", { name: "Перевести дальше" }).click();
+    const move = page.getByRole("alertdialog", { name: /^Перевести заявку на этап/ });
+    await expect(move.getByRole("button", { name: "Отмена" })).toBeFocused();
+    await expectAccessible(page, "advance stage confirmation");
+    await move.getByRole("button", { name: "Перевести" }).click();
+    await expect(path.locator("[aria-current=step]")).toContainText("Концепция");
+    await path.getByRole("button", { name: "Вернуть на прошлый этап" }).click();
+    const back = page.getByRole("alertdialog", { name: /^Вернуть заявку на этап/ });
+    await back.getByLabel("Причина возврата").fill("Нужен договор аренды участка");
+    await expectAccessible(page, "return stage confirmation");
+    await back.getByRole("button", { name: "Отмена" }).click();
+    await path.getByRole("button", { name: "Перевести дальше" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Перевести заявку на этап «Экспертиза»?" })
+      .getByRole("button", { name: "Перевести" })
+      .click();
+    await expect(path.locator("[aria-current=step]")).toContainText("Экспертиза");
     await page.getByRole("button", { name: "Передать на комитет" }).click();
     const confirm = page.getByRole("alertdialog", { name: /на комитет\?$/ });
     await expect(confirm.getByRole("button", { name: "Отмена" })).toBeFocused();

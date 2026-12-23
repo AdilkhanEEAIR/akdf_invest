@@ -24,7 +24,18 @@ def conclude(analyst: TestClient, application_id: str, **overrides: Any) -> Any:
     return analyst.put(url(application_id, "/conclusion"), json=body, headers=CLIENT)
 
 
+def to_last_review_stage(analyst: TestClient, application_id: str) -> None:
+    for _ in range(10):
+        version = analyst.get(url(application_id), headers=CLIENT).json()["version"]
+        moved = analyst.post(
+            url(application_id, "/stages/advance"), json={"version": version}, headers=CLIENT
+        )
+        if moved.status_code != 200:
+            return
+
+
 def to_committee(analyst: TestClient, application_id: str) -> Any:
+    to_last_review_stage(analyst, application_id)
     return analyst.post(url(application_id, "/send-to-committee"), headers=CLIENT)
 
 

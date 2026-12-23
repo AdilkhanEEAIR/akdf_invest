@@ -152,6 +152,17 @@ def _review_stage(session: Session, application: Application) -> tuple[ReviewSta
     return stage, index
 
 
+def review_stages_passed(session: Session, application: Application) -> bool:
+    route = route_of(application)
+    if not route:
+        return True
+    stage = current_stage(session, application.id)
+    if stage is None:
+        return False
+    review_codes = [item.code for item in route if item.status == "in_review"]
+    return bool(review_codes) and stage.stage_code == review_codes[-1]
+
+
 def advance_stage(
     session: Session, application: Application, actor_id: UUID, note: str | None = None
 ) -> ReviewStage:

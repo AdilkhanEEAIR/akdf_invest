@@ -67,6 +67,8 @@ def test_the_review_trail_is_recorded(
         "application.status_changed",
         "application.assigned",
         "conclusion.saved",
+        "stage.advanced",
+        "stage.advanced",
         "application.status_changed",
         "application.status_changed",
         "decision.made",

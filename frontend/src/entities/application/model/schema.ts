@@ -29,6 +29,46 @@ export const prohibitedFlagNames = [
 export const applicationStatusSchema = z.enum(applicationStatuses);
 export const wizardStepSchema = z.enum(wizardSteps);
 
+export const currentStageSchema = z.object({
+  code: z.string().nullable(),
+  name: z.string(),
+  position: z.number(),
+  total: z.number(),
+  due_at: z.string().nullable(),
+  is_overdue: z.boolean().nullable(),
+  is_paused: z.boolean().nullable(),
+});
+
+export const stageStatuses = ["in_review", "committee"] as const;
+export const stageOutcomes = ["passed", "returned", "closed"] as const;
+
+export const stagesSchema = z.object({
+  route: z.array(
+    z.object({
+      code: z.string(),
+      name: z.string(),
+      status: z.enum(stageStatuses),
+      working_days: z.number(),
+    }),
+  ),
+  items: z.array(
+    z.object({
+      position: z.number(),
+      code: z.string(),
+      name: z.string(),
+      started_at: z.string(),
+      due_at: z.string(),
+      finished_at: z.string().nullable(),
+      paused_at: z.string().nullable(),
+      paused_working_days: z.number(),
+      outcome: z.enum(stageOutcomes).nullable(),
+      note: z.string().nullable(),
+      is_overdue: z.boolean(),
+    }),
+  ),
+  current: currentStageSchema.nullable(),
+});
+
 export const applicationSchema = z.object({
   id: z.string(),
   number: z.string().nullable(),
@@ -64,6 +104,7 @@ export const applicationSchema = z.object({
   withdrawal_reason: z.string().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
+  current_stage: currentStageSchema.nullable().optional(),
 });
 
 export const applicationListItemSchema = z.object({
@@ -80,6 +121,7 @@ export const applicationListItemSchema = z.object({
   submitted_at: z.string().nullable(),
   decision_due_at: z.string().nullable(),
   created_at: z.string(),
+  current_stage: currentStageSchema.nullable().optional(),
 });
 
 export const pipelineSchema = z.object({
@@ -126,6 +168,10 @@ export type StatusHistoryEntry = z.infer<typeof statusHistoryEntrySchema>;
 export type ApplicationListItem = z.infer<typeof applicationListItemSchema>;
 export type ApplicationPage = z.infer<typeof applicationPageSchema>;
 export type Pipeline = z.infer<typeof pipelineSchema>;
+export type CurrentStage = z.infer<typeof currentStageSchema>;
+export type Stages = z.infer<typeof stagesSchema>;
+export type StageRecord = Stages["items"][number];
+export type RouteStage = Stages["route"][number];
 export type ApplicationStatus = z.infer<typeof applicationStatusSchema>;
 export type WizardStep = z.infer<typeof wizardStepSchema>;
 export type FinancingType = (typeof financingTypes)[number];

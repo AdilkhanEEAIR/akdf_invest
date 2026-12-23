@@ -144,6 +144,20 @@ def advance(
     return application
 
 
+def move_to_stage(session: Session, user: UserRead, application_id: UUID, code: str) -> Application:
+    application = get_accessible_application(session, user, application_id)
+    codes = [stage.code for stage in route_of(application)]
+    if code not in codes:
+        raise AppError("application.stage_invalid", 409, params={"reason": "unknown_stage"})
+    while (stage := current_stage(session, application.id)) is not None and codes.index(
+        stage.stage_code
+    ) < codes.index(code):
+        application = advance(
+            session, user, application.id, StageAction(version=application.version)
+        )
+    return application
+
+
 def go_back(
     session: Session, user: UserRead, application_id: UUID, data: StageAction
 ) -> Application:
