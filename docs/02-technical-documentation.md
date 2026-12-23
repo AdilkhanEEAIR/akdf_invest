@@ -1340,7 +1340,7 @@ erDiagram
 | PATCH | `/admin/references/regions/{id}` | admin | `{name_*?, latitude?, longitude?, is_active?}` | 200 | |
 | GET | `/admin/references/document-requirements` | admin | | `{items: [DocumentRequirement]}`, включая отключённые (с P2-C8) | |
 | POST | `/admin/references/document-requirements` | admin | `{code, group_code, name_*, hint_*?, kind, required_for, extensions, position}` | 201 `DocumentRequirement` | `resource.conflict` |
-| PATCH | `/admin/references/document-requirements/{id}` | admin | любые поля, кроме `code`, и `is_active` | 200 `DocumentRequirement` | `resource.not_found` |
+| PATCH | `/admin/references/document-requirements/{id}` | admin | любые поля, кроме `code`, и `is_active` | 200 `DocumentRequirement` | `resource.not_found`; `validation.failed` с полем `extensions`, если вид документа не принимает этот формат |
 | GET | `/admin/ai/providers` | admin | | `{mode, items: [{provider, model, enabled, has_key, limits, usage, cooldown_until, last_error}]}` | |
 | GET | `/admin/ai/calls` | admin | `provider`, `task`, `outcome`, `date_from`, `date_to`, `page`, `page_size` | список `LlmCall` | |
 | GET | `/admin/audit` | admin | `actor_id`, `action`, `entity_type`, `entity_id`, `date_from`, `date_to`, `page`, `page_size` | список `AuditEntry` | |

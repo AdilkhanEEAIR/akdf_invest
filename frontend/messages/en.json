@@ -1225,6 +1225,38 @@
           "regions": "Turn off the region “{name}”?"
         },
         "description": "The value disappears from the choice lists. Applications and projects that already use it keep it. You can turn it back on at any time."
+      },
+      "requirement": {
+        "edit": "Edit",
+        "editLabel": "Edit requirement «{name}»",
+        "cancel": "Cancel",
+        "save": "Save",
+        "add": "Add requirement",
+        "create": "New requirement",
+        "activeOf": "Active: {name}",
+        "saved": "Requirement saved",
+        "added": "Requirement added",
+        "disableTitle": "Turn off requirement «{name}»?",
+        "disableDescription": "New applications will not ask for this document. Applications that already have it stay as they are. You can turn it on again at any time.",
+        "code": "Code (Latin letters)",
+        "group": "Group",
+        "requiredFor": "When it is needed",
+        "kind": "Document kind",
+        "kindHint": "The system finds the business plan and the financial model by kind. Use «Other» for the rest.",
+        "position": "Order in the list",
+        "formats": "Formats",
+        "noFormat": "Choose at least one format.",
+        "name": {
+          "ru": "Name, Russian",
+          "ky": "Name, Kyrgyz",
+          "en": "Name, English"
+        },
+        "hint": {
+          "ru": "Hint, Russian",
+          "ky": "Hint, Kyrgyz",
+          "en": "Hint, English"
+        },
+        "badFormats": "The business plan, certificate and charter are accepted in PDF only."
       }
     },
     "fund-profile-edit": {
@@ -1713,13 +1745,15 @@
       "hint": "A disabled value is not offered in new applications but stays in old ones.",
       "sections": {
         "sectors": "Sectors",
-        "regions": "Regions"
+        "regions": "Regions",
+        "requirements": "Document requirements"
       },
       "columns": {
         "code": "Code",
         "actions": "Actions",
         "active": "Active"
-      }
+      },
+      "requirementsLead": "A new requirement appears in new applications. The list in earlier applications does not change."
     },
     "admin-fund-profile": {
       "title": "Fund profile and criteria",

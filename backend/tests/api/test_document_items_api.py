@@ -145,6 +145,23 @@ def test_a_new_requirement_reaches_new_applications_only(
     assert applicant.get("/api/v1/admin/references/document-requirements").status_code == 403
 
 
+def test_a_requirement_keeps_formats_that_its_kind_accepts(staff_login: StaffLogin) -> None:
+    admin = staff_login("admin", "admin@example.test")
+    path = "/api/v1/admin/references/document-requirements"
+    listed = admin.get(path).json()["items"]
+    charter = next(item for item in listed if item["code"] == "charter")
+
+    wrong = admin.patch(
+        f"{path}/{charter['id']}", json={"extensions": ["pdf", "xlsx"]}, headers=CLIENT
+    )
+    cleared = admin.patch(f"{path}/{charter['id']}", json={"hint_ru": None}, headers=CLIENT)
+
+    assert wrong.status_code == 422
+    assert wrong.json()["error"]["details"][0]["field"] == "extensions"
+    assert cleared.json()["hint_ru"] is None
+    assert cleared.json()["extensions"] == ["pdf"]
+
+
 def test_the_migration_links_old_files_to_items(
     applicant: TestClient, db_session: Session, settings: Settings
 ) -> None:

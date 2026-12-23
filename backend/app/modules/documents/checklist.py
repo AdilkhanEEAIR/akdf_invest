@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core import events
-from app.core.errors import AppError
+from app.core.errors import AppError, ErrorDetail
 from app.core.i18n.translator import Locale
 from app.modules.applications.public import get_accessible_application
 from app.modules.documents.models import (
@@ -20,6 +20,7 @@ from app.modules.documents.models import (
     RequirementGroup,
 )
 from app.modules.documents.schemas import DocumentRead
+from app.modules.documents.validation import RULES
 from app.modules.users.public import UserRead
 
 Extension = Literal["pdf", "xlsx"]
@@ -274,7 +275,18 @@ def list_requirements(session: Session) -> RequirementList:
     return RequirementList(items=[RequirementRead.model_validate(row) for row in rows])
 
 
+def _check_extensions(kind: str, extensions: list[str]) -> None:
+    allowed = {extension.removeprefix(".") for extension in RULES[DocumentKind(kind)].extensions}
+    if not set(extensions) <= allowed:
+        raise AppError(
+            "validation.failed",
+            422,
+            details=[ErrorDetail(field="extensions", code="not_allowed", message="not_allowed")],
+        )
+
+
 def create_requirement(session: Session, data: RequirementCreate) -> RequirementRead:
+    _check_extensions(data.kind, list(data.extensions))
     taken = session.scalars(
         select(DocumentRequirement.id).where(DocumentRequirement.code == data.code)
     ).first()
@@ -293,7 +305,8 @@ def update_requirement(
     if requirement is None:
         raise AppError("resource.not_found", 404)
     for name, value in data.model_dump(exclude_unset=True).items():
-        if value is not None:
+        if value is not None or name.startswith("hint_"):
             setattr(requirement, name, value)
+    _check_extensions(requirement.kind, requirement.extensions)
     session.flush()
     return RequirementRead.model_validate(requirement)

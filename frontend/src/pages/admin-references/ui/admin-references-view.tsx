@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRequirements } from "@/entities/document";
 import { useRegions, useSectors, type ReferenceKind } from "@/entities/reference";
-import { CreateReferenceForm, ReferenceRow } from "@/features/reference-manage";
+import { CreateReferenceForm, ReferenceRow, RequirementManager } from "@/features/reference-manage";
 import { ErrorState, LoadingState, PageHeader } from "@/shared/ui";
 
 function ReferenceSection({ kind }: { kind: ReferenceKind }) {
@@ -68,6 +69,32 @@ function ReferenceSection({ kind }: { kind: ReferenceKind }) {
   );
 }
 
+function RequirementSection() {
+  const t = useTranslations("pages.admin-references");
+  const requirements = useRequirements();
+
+  return (
+    <section aria-labelledby="requirements-title" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 id="requirements-title" className="text-2xl font-semibold tracking-tight text-fg">
+          {t("sections.requirements")}
+        </h2>
+        <p className="text-sm text-fg-muted">{t("requirementsLead")}</p>
+      </div>
+      {requirements.isPending ? <LoadingState rows={4} /> : null}
+      {requirements.isError ? (
+        <ErrorState
+          error={requirements.error}
+          onRetry={() => {
+            void requirements.refetch();
+          }}
+        />
+      ) : null}
+      {requirements.data ? <RequirementManager requirements={requirements.data} /> : null}
+    </section>
+  );
+}
+
 export function AdminReferencesView() {
   const t = useTranslations("pages.admin-references");
   return (
@@ -75,6 +102,7 @@ export function AdminReferencesView() {
       <PageHeader title={t("title")} description={t("hint")} />
       <ReferenceSection kind="sectors" />
       <ReferenceSection kind="regions" />
+      <RequirementSection />
     </div>
   );
 }

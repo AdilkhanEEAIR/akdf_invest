@@ -45,6 +45,9 @@ beforeEach(() => {
       sectors = sectors.map((item) => ({ ...item, is_active: false }));
       return Promise.resolve(Response.json(sectors[0]));
     }
+    if (url.endsWith("/document-requirements")) {
+      return Promise.resolve(Response.json({ items: [] }));
+    }
     return Promise.resolve(
       Response.json({ items: url.includes("/references/sectors") ? sectors : regions }),
     );

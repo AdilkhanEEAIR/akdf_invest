@@ -23,7 +23,15 @@ export {
   type DocumentItemList,
   type DocumentKind,
   type ItemStatus,
+  type Requirement,
+  type RequirementFields,
   type RequirementGroup,
 } from "./model/schema";
+export {
+  createRequirement,
+  requirementsKey,
+  updateRequirement,
+  useRequirements,
+} from "./api/requirement-api";
 export { DocumentList, formatSize } from "./ui/document-list";
 export { ItemStatusBadge } from "./ui/item-status-badge";

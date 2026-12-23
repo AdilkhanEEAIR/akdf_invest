@@ -57,6 +57,26 @@ export const documentItemListSchema = z.object({
   ready: z.object({ accepted: z.number(), required: z.number() }),
 });
 
+export const requirementSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  group_code: z.enum(requirementGroups),
+  name_ru: z.string(),
+  name_ky: z.string(),
+  name_en: z.string(),
+  hint_ru: z.string().nullable(),
+  hint_ky: z.string().nullable(),
+  hint_en: z.string().nullable(),
+  kind: z.enum(documentKinds),
+  required_for: z.enum(requiredFor),
+  extensions: z.array(z.enum(["pdf", "xlsx"])),
+  position: z.number(),
+  is_active: z.boolean(),
+});
+
+export type Requirement = z.infer<typeof requirementSchema>;
+export type RequirementFields = Omit<Requirement, "id" | "is_active">;
+
 export const reviewResultSchema = z.object({
   id: z.string(),
   status: z.enum(itemStatuses),
