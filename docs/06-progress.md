@@ -2,7 +2,7 @@
 
 Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md), [05-redesign-plan.md](05-redesign-plan.md) и [07-process-plan.md](07-process-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
 
-Обновлено: 2026-12-17.
+Обновлено: 2026-12-23.
 
 ## Сводка
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 58 | 40 | 18 |
+| [План развития процесса](07-process-plan.md) | 58 | 48 | 10 |
 
 ## 1. Основной план
 
@@ -232,14 +232,14 @@
 | P4-C6 | `feat(management-overview): add overview page` | `2830dbf` | 2026-12-23 | готово |
 | P4-C7 | `feat(reports): export the overview to Excel` | `eb5038a` | 2026-12-23 | готово |
 | P4-C8 | `docs: describe plan completeness and model checks` | `14ca75e` | 2026-12-23 | готово |
-| P5-C1 | `feat(documents): check the financial model file` | | | не начато |
-| P5-C2 | `feat(ai): read the model and run stress cases` | | | не начато |
-| P5-C3 | `feat(ai): check business plan completeness` | | | не начато |
-| P5-C4 | `feat(ai-analysis-panel): show model and plan checks` | | | не начато |
-| P5-C5 | `feat(seed): add demo models for the new checks` | | | не начато |
-| P5-C6 | `test(e2e): cover stages, checklist and voting` | | | не начато |
-| P5-C7 | `fix(frontend): fix accessibility of process screens` | | | не начато |
-| P5-C8 | `docs(repo): update the demo script` | | | не начато |
+| P5-C1 | `feat(documents): check the financial model file` | `afd5615` | 2026-12-23 | готово |
+| P5-C2 | `feat(ai): read the model and run stress cases` | `f65b2b5` | 2026-12-23 | готово |
+| P5-C3 | `feat(ai): check business plan completeness` | `71f758e` | 2026-12-23 | готово |
+| P5-C4 | `feat(ai-analysis-panel): show model and plan checks` | `15837eb` | 2026-12-23 | готово |
+| P5-C5 | `feat(seed): add demo models for the new checks` | `d9ac66b` | 2026-12-23 | готово |
+| P5-C6 | `test(e2e): cover stages, checklist and voting` | `8e1a0ab` | 2026-12-23 | готово |
+| P5-C7 | `fix(frontend): fix accessibility of process screens` | `9237fba` | 2026-12-23 | готово |
+| P5-C8 | `docs(repo): update the demo script` | `d93e8f6` | 2026-12-23 | готово |
 | K-C1 | `docs: add cabinet redesign spec` | | | не начато |
 | K-C2 | `feat(cabinet-layout): rebuild the cabinet shell` | | | не начато |
 | K-C3 | `feat(applicant-overview): redesign the applicant cabinet` | | | не начато |
