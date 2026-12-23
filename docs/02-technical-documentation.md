@@ -416,11 +416,15 @@ export default AnalystPipelinePage;
 | `/[locale]/board/queue` | `board-queue` | B-01 |
 | `/[locale]/board/applications/[id]` | `board-application` | B-02 |
 | `/[locale]/board/portfolio` | `board-portfolio` | B-03 |
+| `/[locale]/board/overview` | `management-overview` | B-04 |
+| `/[locale]/board/applications` | `staff-applications` | B-05 |
 | `/[locale]/admin/users` | `admin-users` | D-01 |
 | `/[locale]/admin/fund-profile` | `admin-fund-profile` | D-02 |
 | `/[locale]/admin/references` | `admin-references` | D-03 |
 | `/[locale]/admin/ai` | `admin-ai` | D-04 |
 | `/[locale]/admin/audit` | `admin-audit` | D-05 |
+| `/[locale]/admin/overview` | `management-overview` | D-06 |
+| `/[locale]/admin/applications` | `staff-applications` | D-07 |
 
 Роль члена правления называется `board`, поэтому доска заявок аналитика называется `pipeline`. Слово `board` в коде означает только роль.
 
@@ -1282,9 +1286,11 @@ erDiagram
 
 | Метод | Путь | Роль | Запрос | Ответ | Ошибки |
 |---|---|---|---|---|---|
-| GET | `/applications` | applicant свои, analyst, board, admin | `status`, `sector_id`, `region_id`, `assigned_analyst_id`, `rule_overall`, `overdue`, `q`, `sort`, `page`, `page_size` | список `ApplicationListItem` | |
+| GET | `/applications` | applicant свои, analyst, board, admin | `status`, `sector_id`, `region_id`, `assigned_analyst_id`, `rule_overall`, `overdue`, `q`, `sort`, `page`, `page_size`. С P4-C5 ещё `stage` (дошли до этапа хотя бы раз), `stage_overdue`, `in_work`, `unassigned`, `rejection_reason`, `submitted_from`, `submitted_to`, `decided_from`, `decided_to` | список `ApplicationListItem` | |
 | GET | `/applications/pipeline` | analyst | `mine` | `{columns: [{key, title, status, stage_code, total, items: [ApplicationListItem]}]}`: колонка `new` (`submitted` и `prescreening`), затем этапы маршрута действующего профиля. `title` на языке из `Accept-Language`. Заявка с открытым запросом остаётся в колонке своего этапа, её `current_stage.is_paused` равно `true`. Заявка, чьего этапа нет в действующем маршруте, попадает в первый этап рассмотрения или в комитет по статусу | |
 | GET | `/applications/queue` | board | | `{waiting, voted, decided}`: списки `ApplicationListItem` с полем `voting: {voted, members, can_vote, my_vote}` (с P4-C3). `waiting` — ждут голоса или решения этого члена правления, `voted` — остальные на комитете, `decided` — решения за 30 дней, не больше 10 | `auth.forbidden` |
+| GET | `/overview` | board, admin | `date_from`, `date_to`, по умолчанию последние 12 месяцев | `Overview`: `date_from`, `date_to`, `submitted`, `requested_amount`, `overdue[]`, `funnel[]`, `durations[]`, `decisions`, `rejection_reasons[]`, `regions[]`, `sectors[]`, `workload[]` (с P4-C5). Число запросов к базе не зависит от числа заявок | `auth.forbidden`, `validation.failed` |
+| GET | `/overview/export` | board, admin | `date_from`, `date_to`, `locale` | файл `.xlsx` (с P4-C7) | `auth.forbidden`, `validation.failed` |
 | POST | `/applications` | applicant | | 201 `Application` в `draft` | |
 | GET | `/applications/{id}` | по матрице прав | | `Application` | `resource.not_found` |
 | PATCH | `/applications/{id}` | applicant свои | `{version, current_step?, поля разделов 8.2–8.3}`, обязателен только `version` | `Application` с новой `version` | `application.not_editable`, `application.version_conflict`, `application.incomplete` |
