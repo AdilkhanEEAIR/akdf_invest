@@ -1,0 +1,88 @@
+{
+  "sections": [
+    {
+      "code": "summary",
+      "status": "present",
+      "quote": "plans to build a plant that processes apples, apricots and berries",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "company_team",
+      "status": "partial",
+      "quote": "The company was founded in 2018 and currently employs 20 people.",
+      "page": 1,
+      "lacks": "Не названы руководители и их опыт."
+    },
+    {
+      "code": "product",
+      "status": "present",
+      "quote": "frozen fruit, purees and dried snacks",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "market",
+      "status": "present",
+      "quote": "Processed fruit is imported into the region from Turkey, China and Kazakhstan.",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "competitors",
+      "status": "partial",
+      "quote": "Local processors cover a small share of demand",
+      "page": 1,
+      "lacks": "Конкуренты не названы, сравнения с ними нет."
+    },
+    {
+      "code": "marketing",
+      "status": "partial",
+      "quote": "The company has signed letters of intent with two retail chains",
+      "page": 1,
+      "lacks": "Нет цен и плана продвижения."
+    },
+    {
+      "code": "technology",
+      "status": "present",
+      "quote": "a washing and sorting line, a blast freezer, a puree line, a drying chamber",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "cost",
+      "status": "missing",
+      "quote": null,
+      "page": null,
+      "lacks": null
+    },
+    {
+      "code": "staff",
+      "status": "partial",
+      "quote": "25 new permanent jobs and about 40 seasonal jobs during the harvest",
+      "page": 1,
+      "lacks": "Нет должностей и фонда оплаты труда."
+    },
+    {
+      "code": "investment_plan",
+      "status": "partial",
+      "quote": "Total project cost: 1,000,000 USD.",
+      "page": 1,
+      "lacks": "Нет сметы по статьям расходов."
+    },
+    {
+      "code": "financial_plan",
+      "status": "partial",
+      "quote": "Projected annual net profit is 150,000 USD.",
+      "page": 1,
+      "lacks": "Нет затрат и движения денег по годам."
+    },
+    {
+      "code": "risks",
+      "status": "present",
+      "quote": "The main risks are weather damage to the harvest, a drop in export prices",
+      "page": 1,
+      "lacks": null
+    }
+  ]
+}

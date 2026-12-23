@@ -1,0 +1,88 @@
+{
+  "sections": [
+    {
+      "code": "summary",
+      "status": "present",
+      "quote": "plans to open a family entertainment centre in Karakol",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "company_team",
+      "status": "partial",
+      "quote": "The company runs a guest house and a tour desk",
+      "page": 1,
+      "lacks": "Нет сведений о команде и опыте в развлечениях."
+    },
+    {
+      "code": "product",
+      "status": "present",
+      "quote": "four bowling lanes, a cafe and a children's play zone",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "market",
+      "status": "partial",
+      "quote": "Karakol attracts skiers in winter and lake tourists in summer",
+      "page": 1,
+      "lacks": "Нет числа посетителей и расчёта спроса."
+    },
+    {
+      "code": "competitors",
+      "status": "partial",
+      "quote": "competition from venues in Bishkek",
+      "page": 1,
+      "lacks": "Местные конкуренты не описаны."
+    },
+    {
+      "code": "marketing",
+      "status": "partial",
+      "quote": "The company plans discounts for local residents outside the tourist season.",
+      "page": 1,
+      "lacks": "Нет цен и каналов продвижения."
+    },
+    {
+      "code": "technology",
+      "status": "missing",
+      "quote": null,
+      "page": null,
+      "lacks": null
+    },
+    {
+      "code": "cost",
+      "status": "missing",
+      "quote": null,
+      "page": null,
+      "lacks": null
+    },
+    {
+      "code": "staff",
+      "status": "present",
+      "quote": "The centre hires administrators, technicians and cashiers.",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "investment_plan",
+      "status": "partial",
+      "quote": "Total project cost: 1,000,000 USD.",
+      "page": 1,
+      "lacks": "Нет сметы по статьям расходов."
+    },
+    {
+      "code": "financial_plan",
+      "status": "partial",
+      "quote": "Projected annual revenue is 900,000 USD",
+      "page": 1,
+      "lacks": "Нет затрат и движения денег по годам."
+    },
+    {
+      "code": "risks",
+      "status": "present",
+      "quote": "The main risks are the seasonal flow of tourists",
+      "page": 1,
+      "lacks": null
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "step": "year",
+  "periods": {
+    "sheet": "Model",
+    "range": "B2:G2"
+  },
+  "revenue": {
+    "sheet": "Model",
+    "range": "B3:G3",
+    "multiplier": 1000
+  },
+  "operating_costs": {
+    "sheet": "Model",
+    "range": "B4:G4",
+    "multiplier": 1000
+  },
+  "capital_costs": {
+    "sheet": "Model",
+    "range": "B6:G6",
+    "multiplier": 1000
+  },
+  "net_profit": {
+    "sheet": "Model",
+    "range": "B5:G5",
+    "multiplier": 1000
+  },
+  "net_cash_flow": {
+    "sheet": "Model",
+    "range": "B7:G7",
+    "multiplier": 1000
+  }
+}

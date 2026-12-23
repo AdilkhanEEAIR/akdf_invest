@@ -1,0 +1,32 @@
+{
+  "step": "year",
+  "periods": {
+    "sheet": "Project",
+    "range": "B1:J1"
+  },
+  "revenue": {
+    "sheet": "Project",
+    "range": "B2:J2",
+    "multiplier": 1
+  },
+  "operating_costs": {
+    "sheet": "Project",
+    "range": "B3:J3",
+    "multiplier": 1
+  },
+  "capital_costs": {
+    "sheet": "Project",
+    "range": "B8:J8",
+    "multiplier": 1
+  },
+  "net_profit": {
+    "sheet": "Project",
+    "range": "B7:J7",
+    "multiplier": 1
+  },
+  "net_cash_flow": {
+    "sheet": "Project",
+    "range": "B9:J9",
+    "multiplier": 1
+  }
+}

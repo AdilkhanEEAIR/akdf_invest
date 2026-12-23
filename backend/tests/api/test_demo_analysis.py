@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.storage import FileStorage
 from app.modules.ai.models import AIAnalysis
+from app.modules.ai.schemas import FinancialModelResult
 from app.modules.applications.models import Application
 from app.modules.auth.public import AuthService
 from app.seed import seed
@@ -79,3 +80,32 @@ def test_seeded_plans_get_the_prepared_stub_answers(
     generic = current(db_session, "Оптовый склад", "extraction")["indicators"]
     assert isinstance(generic, dict)
     assert generic["requested_amount"]["value"] is None
+    assert_model_and_plan_checks(db_session)
+
+
+def assert_model_and_plan_checks(session: Session) -> None:
+    results = {
+        title: FinancialModelResult.model_validate(current(session, title, "financial_model"))
+        for title in ("Переработка плодов и ягод", "Малая ГЭС", "Развлекательный центр")
+    }
+    healthy, weak, broken = results.values()
+
+    assert [result.base and result.base.irr_percent for result in (healthy, weak)] == [16.33, 3.13]
+    assert [result.below_minimum for result in (healthy, weak)] == [False, True]
+    assert all(result.periods == "consecutive" for result in results.values())
+    assert [check.status for check in healthy.form] == ["match", "match"]
+    assert [check.status for check in weak.form] == ["mismatch", "mismatch"]
+    assert broken.flow_source == "calculated"
+    assert {row.name: row.problem for row in broken.rows if row.problem} == {
+        "net_cash_flow": "not_numeric"
+    }
+
+    counts = {
+        title: current(session, title, "completeness")["counts"]
+        for title in ("Переработка плодов и ягод", "Малая ГЭС", "Развлекательный центр")
+    }
+    assert counts == {
+        "Переработка плодов и ягод": {"present": 5, "partial": 6, "missing": 1, "unverified": 0},
+        "Малая ГЭС": {"present": 6, "partial": 4, "missing": 2, "unverified": 0},
+        "Развлекательный центр": {"present": 3, "partial": 6, "missing": 2, "unverified": 1},
+    }

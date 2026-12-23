@@ -42,5 +42,5 @@ def test_every_prepared_stub_response_answers_a_demo_request(
         for path in STUB_DIR.glob("*/*.json")
         if path.name != "default.json" and path.parent.name != "assistant"
     }
-    assert len(prepared) == 10
+    assert len(prepared) == 16
     assert prepared - asked == set()

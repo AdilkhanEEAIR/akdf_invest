@@ -1,11 +1,15 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.demo.financial import ModelKind, broken_model, healthy_model, weak_model
 from app.demo.pdf import build_pdf, build_scan_pdf, parse_source
-from app.demo.xlsx import build_xlsx
 
 SOURCES_DIR = Path(__file__).resolve().parents[2] / "demo" / "sources"
-YEARS = 3
+MODEL_SAMPLES: tuple[tuple[str, ModelKind], ...] = (
+    ("financial-model.xlsx", "healthy"),
+    ("financial-model-weak.xlsx", "weak"),
+    ("financial-model-with-errors.xlsx", "broken"),
+)
 
 
 @dataclass(frozen=True)
@@ -75,23 +79,23 @@ def source_plan(name: str) -> bytes:
     return build_pdf(title, sections)
 
 
-def financial_model(figures: PlanFigures) -> bytes:
-    growth = [0.6, 0.85, 1.0]
-    rows: list[list[str | int | float]] = [
-        ["Indicator", *[f"Year {year}" for year in range(1, YEARS + 1)]]
-    ]
-    rows.append(["Revenue, USD", *[round(figures.revenue * rate) for rate in growth]])
-    rows.append(["Net profit, USD", *[round(figures.profit * rate) for rate in growth]])
-    rows.append(["Jobs", *[figures.jobs for _ in growth]])
-    rows.append(["Investment, USD", figures.total_cost, 0, 0])
-    return build_xlsx(rows)
+def financial_model(figures: PlanFigures, kind: ModelKind = "healthy") -> bytes:
+    match kind:
+        case "weak":
+            return weak_model()
+        case "broken":
+            return broken_model()
+        case "healthy":
+            return healthy_model(figures.total_cost, figures.revenue, figures.profit)
 
 
-def files_for(figures: PlanFigures, source: str | None) -> list[DemoFile]:
+def files_for(
+    figures: PlanFigures, source: str | None, model: ModelKind = "healthy"
+) -> list[DemoFile]:
     plan = source_plan(source) if source else generic_plan(figures)
     return [
         DemoFile("business_plan", "business-plan.pdf", plan),
-        DemoFile("financial_model", "financial-model.xlsx", financial_model(figures)),
+        DemoFile("financial_model", "financial-model.xlsx", financial_model(figures, model)),
     ]
 
 
@@ -134,13 +138,11 @@ def write_samples(output: Path) -> list[Path]:
     scan = output / "scan-without-text.pdf"
     scan.write_bytes(build_scan_pdf())
     written.append(scan)
-    model = output / "financial-model.xlsx"
-    model.write_bytes(
-        financial_model(
-            PlanFigures(
-                "Sample", "Sample LLC", 1_000_000, 400_000, 600_000, 25, 900_000, 150_000, 48, 60
-            )
-        )
+    figures = PlanFigures(
+        "Sample", "Sample LLC", 1_000_000, 400_000, 600_000, 25, 900_000, 150_000, 48, 60
     )
-    written.append(model)
+    for name, kind in MODEL_SAMPLES:
+        path = output / name
+        path.write_bytes(financial_model(figures, kind))
+        written.append(path)
     return written

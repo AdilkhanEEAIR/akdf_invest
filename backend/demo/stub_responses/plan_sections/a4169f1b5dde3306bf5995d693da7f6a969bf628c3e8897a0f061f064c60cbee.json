@@ -1,0 +1,88 @@
+{
+  "sections": [
+    {
+      "code": "summary",
+      "status": "present",
+      "quote": "plans to build a small run-of-river hydropower plant with an installed capacity of 1.2 MW",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "company_team",
+      "status": "present",
+      "quote": "It has completed eight projects for local municipalities and employs 20 engineers and technicians.",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "product",
+      "status": "present",
+      "quote": "The plant produces about 6.5 GWh per year",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "market",
+      "status": "present",
+      "quote": "Electricity from a small plant is sold to the national distribution company under a long-term purchase agreement",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "competitors",
+      "status": "missing",
+      "quote": null,
+      "page": null,
+      "lacks": null
+    },
+    {
+      "code": "marketing",
+      "status": "partial",
+      "quote": "at a regulated tariff for renewable energy",
+      "page": 1,
+      "lacks": "Не указаны размер тарифа и срок договора."
+    },
+    {
+      "code": "technology",
+      "status": "present",
+      "quote": "The plant uses a weir, a 1.8 km pipeline and two turbines.",
+      "page": 1,
+      "lacks": null
+    },
+    {
+      "code": "cost",
+      "status": "missing",
+      "quote": null,
+      "page": null,
+      "lacks": null
+    },
+    {
+      "code": "staff",
+      "status": "partial",
+      "quote": "Local residents are trained as operators.",
+      "page": 1,
+      "lacks": "Нет штатного расписания и зарплат."
+    },
+    {
+      "code": "investment_plan",
+      "status": "partial",
+      "quote": "Total project cost: 1,100,000 USD.",
+      "page": 1,
+      "lacks": "Нет сметы по статьям расходов."
+    },
+    {
+      "code": "financial_plan",
+      "status": "partial",
+      "quote": "Projected annual revenue at full capacity is 500,000 USD.",
+      "page": 1,
+      "lacks": "Нет затрат и движения денег по годам."
+    },
+    {
+      "code": "risks",
+      "status": "present",
+      "quote": "The main risks are low water in dry years, changes in the tariff and construction delays",
+      "page": 1,
+      "lacks": null
+    }
+  ]
+}

@@ -93,12 +93,14 @@ def test_build_demo_documents_writes_the_samples(tmp_path: Path) -> None:
     assert code == 0
     assert names == [
         "entertainment-centre.pdf",
+        "financial-model-weak.xlsx",
+        "financial-model-with-errors.xlsx",
         "financial-model.xlsx",
         "fruit-processing.pdf",
         "scan-without-text.pdf",
         "small-hydro.pdf",
     ]
-    assert output.count("\n") == 5
+    assert output.count("\n") == 7
 
 
 def test_llm_check_answers_through_the_stub(monkeypatch: pytest.MonkeyPatch) -> None:

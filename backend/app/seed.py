@@ -9,6 +9,7 @@ from app.core import clock
 from app.core.security import hash_password
 from app.core.storage import FileStorage
 from app.demo.documents import DemoFile, PlanFigures, committee_files, files_for
+from app.demo.financial import ModelKind
 from app.demo.holidays import KYRGYZ_HOLIDAYS_2027
 from app.modules.applications import public as applications
 from app.modules.auth.public import AuthService, StaffUserCreate
@@ -69,6 +70,7 @@ class DemoApplication:
     own: int = 600_000
     days_ago: int = 20
     source: str | None = None
+    model: ModelKind = "healthy"
     stage: str | None = None
     returned_from: str | None = None
     overdue_days: int = 0
@@ -147,6 +149,7 @@ COMPANIES = (
                 own=550_000,
                 days_ago=25,
                 source="small-hydro",
+                model="weak",
                 stage="concept",
                 returned_from="appraisal",
             ),
@@ -158,6 +161,7 @@ COMPANIES = (
                 own=400_000,
                 days_ago=45,
                 votes=REJECTING,
+                model="weak",
             ),
         ),
     ),
@@ -196,6 +200,7 @@ COMPANIES = (
                 "review",
                 days_ago=8,
                 source="entertainment-centre",
+                model="broken",
                 stage="concept",
             ),
         ),
@@ -487,7 +492,7 @@ def _attach_documents(
     company: str,
 ) -> None:
     figures = _figures(demo, company)
-    files = files_for(figures, demo.source)
+    files = files_for(figures, demo.source, demo.model)
     if demo.outcome in COMMITTEE_OUTCOMES:
         files += committee_files(figures)
     _upload(context, applicant, application_id, files)
@@ -615,7 +620,9 @@ def _review_documents(
         ),
     )
     model = next(
-        file for file in files_for(_figures(demo, company), demo.source) if file.kind == returned
+        file
+        for file in files_for(_figures(demo, company), demo.source, demo.model)
+        if file.kind == returned
     )
     _upload(context, applicant, application_id, [model])
     request_id = results[0].info_request_id
