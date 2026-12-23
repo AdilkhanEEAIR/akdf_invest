@@ -6,23 +6,37 @@ import { AnalysisStatusBadge, type Analysis, type AnalysisKind } from "@/entitie
 import { Card, CardContent, CardHeader, CardTitle, Spinner } from "@/shared/ui";
 import { formatDateTime } from "./format";
 
-const errorKeys = { "ai.unavailable": "unavailable", "ai.input_changed": "input_changed" } as const;
+const errorKeys = {
+  "ai.unavailable": "unavailable",
+  "ai.input_changed": "input_changed",
+  "ai.file_unreadable": "file_unreadable",
+  "ai.file_too_large": "file_too_large",
+  "ai.file_without_values": "file_without_values",
+} as const;
 
-function errorKey(code: string | null): "unavailable" | "input_changed" | "other" {
-  if (code === "ai.unavailable" || code === "ai.input_changed") {
-    return errorKeys[code];
-  }
-  return "other";
+function isKnownError(code: string | null): code is keyof typeof errorKeys {
+  return code !== null && code in errorKeys;
+}
+
+function errorKey(code: string | null) {
+  return isKnownError(code) ? errorKeys[code] : "other";
 }
 
 interface AnalysisSectionProps {
   kind: AnalysisKind;
   analysis: Analysis | undefined;
   retry?: ReactNode;
+  emptyText?: string | undefined;
   children: ReactNode;
 }
 
-export function AnalysisSection({ kind, analysis, retry, children }: AnalysisSectionProps) {
+export function AnalysisSection({
+  kind,
+  analysis,
+  retry,
+  emptyText,
+  children,
+}: AnalysisSectionProps) {
   const t = useTranslations("widgets.ai-analysis-panel");
   const locale = useLocale();
   const titleId = `ai-${kind}-title`;
@@ -38,7 +52,9 @@ export function AnalysisSection({ kind, analysis, retry, children }: AnalysisSec
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {analysis === undefined ? <p className="text-fg-muted text-sm">{t("notStarted")}</p> : null}
+        {analysis === undefined ? (
+          <p className="text-fg-muted text-sm">{emptyText ?? t("notStarted")}</p>
+        ) : null}
         {analysis?.status === "pending" || analysis?.status === "running" ? (
           <div className="flex flex-col gap-2">
             <p role="status" className="inline-flex items-center gap-2 text-sm text-fg-muted">

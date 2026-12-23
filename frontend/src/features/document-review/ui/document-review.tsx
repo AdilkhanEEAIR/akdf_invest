@@ -14,6 +14,7 @@ import {
   requirementGroups,
   returnDocumentItems,
   useDocumentItems,
+  WorkbookCheckView,
   type DocumentItem,
 } from "@/entities/document";
 import { infoRequestKeys } from "@/entities/info-request";
@@ -208,6 +209,7 @@ export function DocumentReview({ application }: { application: Application }) {
                     ) : (
                       <p className="text-sm text-fg-muted">{t("noFile")}</p>
                     )}
+                    {latest?.check ? <WorkbookCheckView check={latest.check} /> : null}
                     {item.status === "returned" && item.note ? (
                       <p className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-fg">
                         {t("noteShown", { note: item.note })}

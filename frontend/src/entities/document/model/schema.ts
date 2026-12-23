@@ -23,6 +23,35 @@ export const documentSchema = z.object({
   version_no: z.number().optional(),
 });
 
+export const findingCodes = [
+  "external_links",
+  "hidden_sheets",
+  "formula_errors",
+  "mostly_constants",
+  "no_cached_values",
+  "too_large",
+] as const;
+
+export const workbookCheckSchema = z.object({
+  status: z.enum(["pending", "done", "not_applicable", "failed"]),
+  findings: z.array(
+    z.object({
+      code: z.enum(findingCodes),
+      details: z.object({
+        count: z.number(),
+        total: z.number().nullable(),
+        places: z.array(z.string()),
+      }),
+    }),
+  ),
+  checked_at: z.string().nullable(),
+});
+
+const versionSchema = documentSchema.extend({
+  check: workbookCheckSchema.nullable().optional(),
+});
+
+export type WorkbookCheck = z.infer<typeof workbookCheckSchema>;
 export type Document = z.infer<typeof documentSchema>;
 
 export const itemStatuses = ["requested", "received", "accepted", "returned"] as const;
@@ -49,7 +78,7 @@ export const documentItemSchema = z.object({
   status: z.enum(itemStatuses),
   note: z.string().nullable(),
   reviewed_at: z.string().nullable(),
-  versions: z.array(documentSchema),
+  versions: z.array(versionSchema),
 });
 
 export const documentItemListSchema = z.object({

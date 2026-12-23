@@ -85,6 +85,93 @@ export const summaryResultSchema = z.object({
   questions: z.array(z.string()),
 });
 
+const flowIndicatorsSchema = z.object({
+  irr_percent: z.number().nullable(),
+  irr_reason: z
+    .enum(["no_sign_change", "starts_with_income", "several_rates", "out_of_range"])
+    .nullable(),
+  payback_months: z.number().nullable(),
+  total: z.number(),
+});
+
+export const financialModelResultSchema = z.object({
+  truncated: z.boolean(),
+  step: z.enum(["year", "quarter", "month"]).nullable(),
+  periods: z.enum(["consecutive", "broken", "unknown"]),
+  rows: z.array(
+    z.object({
+      name: z.enum(["revenue", "operating_costs", "capital_costs", "net_profit", "net_cash_flow"]),
+      problem: z
+        .enum([
+          "not_found",
+          "sheet_missing",
+          "range_invalid",
+          "outside_sheet",
+          "not_numeric",
+          "no_saved_value",
+          "misaligned",
+        ])
+        .nullable(),
+      sheet: z.string().nullable(),
+      range: z.string().nullable(),
+      multiplier: z.number().nullable(),
+    }),
+  ),
+  flow_source: z.enum(["row", "calculated"]).nullable(),
+  problem: z.enum(["rows_missing", "step_unknown", "periods_broken"]).nullable(),
+  base: flowIndicatorsSchema.nullable(),
+  scenarios: z.array(
+    z.object({
+      code: z.enum(["revenue_down", "costs_up", "late_launch"]),
+      result: flowIndicatorsSchema.nullable(),
+    }),
+  ),
+  minimum_irr_percent: z.number(),
+  below_minimum: z.boolean().nullable(),
+  form: z.array(
+    z.object({
+      field: z.enum(["projected_annual_revenue", "projected_annual_net_profit"]),
+      form_value: z.number().nullable(),
+      model_value: z.number().nullable(),
+      status: z.enum(comparisonStatuses),
+      deviation_percent: z.number().nullable(),
+    }),
+  ),
+});
+
+export const planSectionCodes = [
+  "summary",
+  "company_team",
+  "product",
+  "market",
+  "competitors",
+  "marketing",
+  "technology",
+  "cost",
+  "staff",
+  "investment_plan",
+  "financial_plan",
+  "risks",
+] as const;
+
+export const completenessResultSchema = z.object({
+  sections: z.array(
+    z.object({
+      code: z.enum(planSectionCodes),
+      status: z.enum(["present", "partial", "missing", "unverified"]),
+      quote: z.string().nullable(),
+      page: z.number().nullable(),
+      lacks: z.string().nullable(),
+    }),
+  ),
+  counts: z.object({
+    present: z.number(),
+    partial: z.number(),
+    missing: z.number(),
+    unverified: z.number(),
+  }),
+});
+
 export const analysisSchema = z.object({
   kind: z.enum(analysisKinds),
   status: z.enum(analysisStatuses),
@@ -116,6 +203,11 @@ export type ClassificationResult = z.infer<typeof classificationResultSchema>;
 export type ComparisonResult = z.infer<typeof comparisonResultSchema>;
 export type ComparisonRow = ComparisonResult["rows"][number];
 export type SummaryResult = z.infer<typeof summaryResultSchema>;
+export type FinancialModelResult = z.infer<typeof financialModelResultSchema>;
+export type FlowIndicators = z.infer<typeof flowIndicatorsSchema>;
+export type FormCheck = FinancialModelResult["form"][number];
+export type CompletenessResult = z.infer<typeof completenessResultSchema>;
+export type PlanSection = CompletenessResult["sections"][number];
 export type ComparisonView = z.infer<typeof comparisonViewSchema>;
 
 export interface AnalysisSet {
@@ -152,4 +244,6 @@ export const resultOf = {
   classification: (analysis: Analysis | undefined) => parsed(classificationResultSchema, analysis),
   comparison: (analysis: Analysis | undefined) => parsed(comparisonResultSchema, analysis),
   summary: (analysis: Analysis | undefined) => parsed(summaryResultSchema, analysis),
+  financial_model: (analysis: Analysis | undefined) => parsed(financialModelResultSchema, analysis),
+  completeness: (analysis: Analysis | undefined) => parsed(completenessResultSchema, analysis),
 };

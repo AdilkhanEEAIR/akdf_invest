@@ -10,10 +10,13 @@ import {
   type AnalysisKind,
   type ComparisonResult,
 } from "@/entities/ai-analysis";
+import { useDocumentItems, WorkbookCheckView } from "@/entities/document";
 import { RunAnalysisButton } from "@/features/ai-analysis-run";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 import { AnalysisSection } from "./analysis-section";
 import { ClassificationView, ExtractionView, SummaryView } from "./analysis-results";
+import { CompletenessView } from "./completeness-view";
+import { FinancialModelView } from "./financial-model-view";
 
 interface AiAnalysisPanelProps {
   applicationId: string;
@@ -24,6 +27,7 @@ interface AiAnalysisPanelProps {
 export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAnalysisPanelProps) {
   const t = useTranslations("widgets.ai-analysis-panel");
   const analyses = useAnalyses(applicationId);
+  const documents = useDocumentItems(applicationId);
 
   if (analyses.isPending) {
     return <LoadingState rows={6} />;
@@ -44,6 +48,12 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
   const summary = resultOf.summary(set.summary);
   const extraction = resultOf.extraction(set.extraction);
   const comparison = resultOf.comparison(set.comparison);
+  const model = resultOf.financial_model(set.financial_model);
+  const completeness = resultOf.completeness(set.completeness);
+  const modelFile = documents.data?.items.find(
+    (item) => item.requirement.kind === "financial_model",
+  )?.versions[0];
+  const countable = modelFile?.original_filename.toLowerCase().endsWith(".xlsx") ?? false;
   const mismatches = comparison?.rows.filter((row) => row.status === "mismatch").length ?? 0;
 
   return (
@@ -66,6 +76,22 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
         <>
           <AnalysisSection kind="summary" analysis={set.summary} retry={retry("summary")}>
             {summary ? <SummaryView result={summary} /> : null}
+          </AnalysisSection>
+          <AnalysisSection
+            kind="financial_model"
+            analysis={set.financial_model}
+            retry={retry("financial_model")}
+            emptyText={documents.isSuccess && !countable ? t("model.noFile") : undefined}
+          >
+            {countable && modelFile?.check ? <WorkbookCheckView check={modelFile.check} /> : null}
+            {model ? <FinancialModelView result={model} /> : null}
+          </AnalysisSection>
+          <AnalysisSection
+            kind="completeness"
+            analysis={set.completeness}
+            retry={retry("completeness")}
+          >
+            {completeness ? <CompletenessView result={completeness} /> : null}
           </AnalysisSection>
           <AnalysisSection
             kind="classification"

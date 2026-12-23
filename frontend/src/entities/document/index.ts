@@ -26,6 +26,7 @@ export {
   type Requirement,
   type RequirementFields,
   type RequirementGroup,
+  type WorkbookCheck,
 } from "./model/schema";
 export {
   createRequirement,
@@ -35,3 +36,4 @@ export {
 } from "./api/requirement-api";
 export { DocumentList, formatSize } from "./ui/document-list";
 export { ItemStatusBadge } from "./ui/item-status-badge";
+export { WorkbookCheckView } from "./ui/workbook-check";
