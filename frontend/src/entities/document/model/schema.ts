@@ -23,8 +23,6 @@ export const documentSchema = z.object({
   version_no: z.number().optional(),
 });
 
-export const documentListSchema = z.object({ items: z.array(documentSchema) });
-
 export type Document = z.infer<typeof documentSchema>;
 
 export const itemStatuses = ["requested", "received", "accepted", "returned"] as const;
@@ -70,16 +68,10 @@ export type DocumentItemList = z.infer<typeof documentItemListSchema>;
 export type ItemStatus = (typeof itemStatuses)[number];
 export type RequirementGroup = (typeof requirementGroups)[number];
 
-export function isDocumentKind(value: string): value is (typeof documentKinds)[number] {
-  return documentKinds.some((kind) => kind === value);
-}
 export type DocumentKind = (typeof documentKinds)[number];
 
-export const kindRules: Record<DocumentKind, { accept: string; maxMb: number; maxFiles: number }> =
-  {
-    business_plan: { accept: ".pdf", maxMb: 20, maxFiles: 1 },
-    financial_model: { accept: ".pdf,.xlsx", maxMb: 10, maxFiles: 1 },
-    registration_certificate: { accept: ".pdf", maxMb: 10, maxFiles: 1 },
-    charter: { accept: ".pdf", maxMb: 10, maxFiles: 1 },
-    other: { accept: ".pdf,.xlsx", maxMb: 10, maxFiles: 5 },
-  };
+export const MAX_VERSIONS = 5;
+
+export function maxMegabytes(kind: DocumentKind): number {
+  return kind === "business_plan" ? 20 : 10;
+}

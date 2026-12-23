@@ -26,11 +26,10 @@ export function formatSize(bytes: number, locale: string): string {
 
 interface DocumentListProps {
   documents: Document[];
-  showKind?: boolean;
   action?: (document: Document) => ReactNode;
 }
 
-export function DocumentList({ documents, showKind = true, action }: DocumentListProps) {
+export function DocumentList({ documents, action }: DocumentListProps) {
   const t = useTranslations("entities.document");
   const locale = useLocale();
   const date = dateTimeFormat(locale, { dateStyle: "medium" });
@@ -58,7 +57,7 @@ export function DocumentList({ documents, showKind = true, action }: DocumentLis
                 {document.original_filename}
               </a>
               <span className="text-xs text-fg-muted">
-                {showKind ? `${t(`kinds.${document.kind}`)} · ` : ""}
+                {t("version", { number: document.version_no ?? 1 })} ·{" "}
                 {formatSize(document.size_bytes, locale)} ·{" "}
                 {date.format(new Date(document.created_at))}
               </span>

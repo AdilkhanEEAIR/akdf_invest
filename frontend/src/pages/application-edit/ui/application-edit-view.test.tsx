@@ -46,24 +46,40 @@ const application = {
   updated_at: "2026-12-12T10:00:00Z",
 };
 
+function item(code: string, name: string, requiredFor: string) {
+  return {
+    id: code,
+    requirement: {
+      code,
+      group_code: "legal",
+      name,
+      hint: null,
+      required_for: requiredFor,
+      extensions: ["pdf"],
+      kind: "other",
+    },
+    status: "requested",
+    note: null,
+    reviewed_at: null,
+    versions: [],
+  };
+}
+
+const checklist = {
+  items: [
+    item("business_plan", "Бизнес-план", "submission"),
+    item("financial_model", "Финансовая модель", "submission"),
+    item("charter", "Устав", "committee"),
+  ],
+  ready: { accepted: 0, required: 3 },
+};
+
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((input) => {
     const url = urlOf(input);
-    if (url.endsWith("/fund/conditions")) {
-      return Promise.resolve(
-        Response.json({
-          name: "Default",
-          currency: "USD",
-          decision_deadline_months: 2,
-          parameters: {},
-          required_document_kinds: ["business_plan", "financial_model"],
-          conditions: [],
-        }),
-      );
-    }
-    if (url.endsWith("/documents")) {
-      return Promise.resolve(Response.json({ items: [] }));
+    if (url.endsWith("/document-items")) {
+      return Promise.resolve(Response.json(checklist));
     }
     return Promise.resolve(Response.json(application));
   });
@@ -84,11 +100,11 @@ describe("ApplicationEditView", () => {
       </NextIntlClientProvider>,
     );
 
-    const plan = await screen.findByRole("region", { name: /Бизнес-план/ });
-    expect(await within(plan).findByText("*")).toBeTruthy();
-    const model = screen.getByRole("region", { name: /Финансовая модель/ });
-    expect(within(model).getByText("*")).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: /Устав/ })).queryByText("*")).toBeNull();
+    const now = await screen.findByRole("region", { name: "Обязательно для подачи" });
+    expect(within(now).getAllByRole("article").length).toBe(2);
+    expect(within(now).getByLabelText("Выбрать файл: Бизнес-план")).toBeTruthy();
+    const later = screen.getByRole("region", { name: "Понадобится к комитету" });
+    expect(within(later).getByLabelText("Выбрать файл: Устав")).toBeTruthy();
     expect(screen.getByText("Шаг 4 из 5")).toBeTruthy();
   });
 });

@@ -80,7 +80,13 @@ def test_submitted_demo_applications_have_documents(
             Document.application_id == hydro.id, Document.kind == "business_plan"
         )
     ).one()
-    assert kinds == {"business_plan": 11, "financial_model": 12}
+    assert kinds == {
+        "business_plan": 11,
+        "financial_model": 12,
+        "registration_certificate": 4,
+        "charter": 4,
+        "other": 4,
+    }
     assert (
         db_session.scalars(select(Document).where(Document.application_id == draft.id)).all() == []
     )

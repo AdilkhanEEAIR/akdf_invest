@@ -5,11 +5,9 @@ export {
   DOCUMENTS_REFRESH_MS,
   downloadUrl,
   fetchDocumentItems,
-  fetchDocuments,
   returnDocumentItems,
   uploadDocument,
   useDocumentItems,
-  useDocuments,
 } from "./api/document-api";
 export {
   documentItemSchema,
@@ -17,8 +15,9 @@ export {
   itemStatuses,
   requirementGroups,
   documentSchema,
-  isDocumentKind,
-  kindRules,
+  MAX_VERSIONS,
+  maxMegabytes,
+  requiredFor,
   type Document,
   type DocumentItem,
   type DocumentItemList,

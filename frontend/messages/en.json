@@ -161,7 +161,8 @@
         "submission": "Needed to submit",
         "committee": "Needed for the committee",
         "optional": "Optional"
-      }
+      },
+      "version": "version {number}"
     },
     "ai-analysis": {
       "status": {
@@ -972,7 +973,7 @@
         "toList": "My applications",
         "toCard": "Open the card"
       },
-      "documentsLead": "Upload the files. Required ones are marked with an asterisk. Files are saved right after upload.",
+      "documentsLead": "Upload the files. They are saved as soon as they are uploaded. Use fictional data only.",
       "documentsNext": "Continue"
     },
     "application-create": {
@@ -1073,7 +1074,8 @@
         "title": "Send application {number} to the committee?",
         "description": "The board members will receive it for a decision. The conclusion cannot be changed after that.",
         "action": "Send"
-      }
+      },
+      "documents": "Accept the documents on the «Documents» tab: {names}."
     },
     "decision-make": {
       "title": "Board decision",
@@ -1112,7 +1114,24 @@
         "title": "Delete “{name}”?",
         "description": "The file is deleted for good. To bring it back, upload the file again.",
         "action": "Delete"
-      }
+      },
+      "stages": {
+        "submission": {
+          "title": "Required to submit",
+          "lead": "The application cannot be sent without these files."
+        },
+        "committee": {
+          "title": "Needed for the committee",
+          "lead": "Upload them now or later, when the analyst asks."
+        },
+        "optional": {
+          "title": "Optional",
+          "lead": "These documents help the review go faster."
+        }
+      },
+      "note": "What to fix: {note}",
+      "newVersion": "Upload a new version",
+      "full": "5 versions uploaded. Delete one to add another."
     },
     "ai-analysis-run": {
       "runAll": "Run analysis again",
@@ -1471,7 +1490,11 @@
       "accepted": "Document accepted",
       "returned": "Remarks sent to the applicant",
       "reload": "Reload the list",
-      "unmarkLabel": "Do not return «{name}»"
+      "request": "Request",
+      "requestLabel": "Request «{name}» from the applicant",
+      "unrequest": "Do not request",
+      "unmarkLabel": "Do not return «{name}»",
+      "unrequestLabel": "Do not request «{name}»"
     }
   },
   "pages": {

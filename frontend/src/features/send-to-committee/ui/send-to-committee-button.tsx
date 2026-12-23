@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { applicationKeys, sendToCommittee, type Application } from "@/entities/application";
+import { useDocumentItems } from "@/entities/document";
 import { isApiError } from "@/shared/api";
 import { ConfirmButton, FormError, useErrorMessage, useToast } from "@/shared/ui";
 
@@ -23,6 +24,7 @@ export function SendToCommitteeButton({ application }: { application: Applicatio
   const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
+  const checklist = useDocumentItems(application.id);
   const sending = useMutation({
     mutationFn: () => sendToCommittee(application.id),
     onSuccess: (updated) => {
@@ -39,12 +41,16 @@ export function SendToCommitteeButton({ application }: { application: Applicatio
   const missing = isApiError(sending.error)
     ? sending.error.details.map((detail) => detail.field).filter(isCondition)
     : [];
+  const pending = (checklist.data?.items ?? [])
+    .filter((item) => item.requirement.required_for !== "optional" && item.status !== "accepted")
+    .map((item) => item.requirement.name);
 
   return (
     <div className="flex flex-col gap-1">
       <ConfirmButton
         variant="secondary"
         pending={sending.isPending}
+        disabled={pending.length > 0}
         title={t("confirm.title", { number: application.number ?? "" })}
         description={t("confirm.description")}
         confirmLabel={t("confirm.action")}
@@ -54,6 +60,11 @@ export function SendToCommitteeButton({ application }: { application: Applicatio
       >
         {t("send")}
       </ConfirmButton>
+      {pending.length > 0 ? (
+        <p className="max-w-xs text-xs text-fg-muted">
+          {t("documents", { names: pending.join(", ") })}
+        </p>
+      ) : null}
       <FormError
         message={
           missing.length > 0

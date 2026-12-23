@@ -17,11 +17,10 @@ from app.modules.documents.checklist import (
     next_version,
 )
 from app.modules.documents.extraction import enqueue_extraction
-from app.modules.documents.models import Document, DocumentItem, DocumentKind, TextStatus
+from app.modules.documents.models import Document, DocumentKind, TextStatus
 from app.modules.documents.repository import DocumentRepository
 from app.modules.documents.validation import (
     PDF,
-    RULES,
     check_file,
     clean_filename,
     extension_of,
@@ -54,28 +53,9 @@ def list_documents(session: Session, user: UserRead, application_id: UUID) -> li
 
 @dataclass(frozen=True)
 class NewUpload:
+    item_id: UUID
     filename: str | None
     content: bytes
-    kind: DocumentKind | None = None
-    item_id: UUID | None = None
-
-
-def _target(
-    session: Session, application_id: UUID, upload: NewUpload, name: str
-) -> tuple[DocumentKind, DocumentItem | None, int]:
-    found = item_for_upload(session, application_id, upload.item_id, upload.kind)
-    if found is None:
-        if upload.kind is None:
-            raise AppError("validation.failed", 422)
-        if DocumentRepository(session).count_of_kind(application_id, upload.kind) >= (
-            RULES[upload.kind].max_files
-        ):
-            raise AppError("document.limit_reached", 409)
-        return upload.kind, None, 1
-    item, requirement = found
-    if extension_of(name).removeprefix(".") not in requirement.extensions:
-        raise AppError("document.type_not_allowed", 415)
-    return DocumentKind(requirement.kind), item, next_version(session, item)
 
 
 def upload_document(
@@ -84,7 +64,11 @@ def upload_document(
     owned_id = _editable_application(session, user, application_id)
     content = upload.content
     name = clean_filename(upload.filename)
-    kind, item, version = _target(session, owned_id, upload, name)
+    item, requirement = item_for_upload(session, owned_id, upload.item_id)
+    if extension_of(name).removeprefix(".") not in requirement.extensions:
+        raise AppError("document.type_not_allowed", 415)
+    kind = DocumentKind(requirement.kind)
+    version = next_version(session, item)
     mime_type = check_file(kind, name, content)
     repository = DocumentRepository(session)
     document = repository.add(
@@ -98,12 +82,11 @@ def upload_document(
             sha256=hashlib.sha256(content).hexdigest(),
             uploaded_by_id=user.id,
             text_status=TextStatus.PENDING if mime_type == PDF else TextStatus.NOT_APPLICABLE,
-            item_id=item.id if item else None,
+            item_id=item.id,
             version_no=version,
         )
     )
-    if item is not None:
-        mark_received(item)
+    mark_received(item)
     if mime_type == PDF:
         enqueue_extraction(session, document)
     record(
@@ -152,11 +135,7 @@ def delete_document(
     _editable_application(session, user, document.application_id)
     document.deleted_at = clock.utc_now()
     session.flush()
-    after_delete(session, document.item_id)
+    after_delete(session, document)
     record(session, _actor(user), AuditEvent("document.deleted", "document", document.id))
     session.commit()
     storage.delete(document.storage_key)
-
-
-def attached_kinds(session: Session, application_id: UUID) -> set[str]:
-    return DocumentRepository(session).kinds(application_id)

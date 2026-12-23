@@ -1,1 +1,1 @@
-export { DocumentUploader } from "./ui/document-uploader";
+export { DocumentChecklist } from "./ui/document-checklist";

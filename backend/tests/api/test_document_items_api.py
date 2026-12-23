@@ -101,19 +101,6 @@ def test_a_second_upload_is_version_two_and_ai_reads_the_latest(
     assert str(latest.document_id) == second.json()["id"]
 
 
-def test_other_files_without_an_item_go_to_the_budget(applicant: TestClient) -> None:
-    application_id = create(applicant)
-
-    response = upload(
-        applicant, application_id, kind="other", filename="quotes.xlsx", content=xlsx_bytes()
-    )
-
-    checklist = items(applicant, application_id)
-    assert response.status_code == 201
-    assert checklist["budget_and_quotes"]["status"] == "received"
-    assert checklist["credit_history_consent"]["status"] == "requested"
-
-
 def test_deleting_the_last_file_returns_the_item_and_formats_are_checked(
     applicant: TestClient,
 ) -> None:
@@ -163,7 +150,7 @@ def test_the_migration_links_old_files_to_items(
 ) -> None:
     application_id = create(applicant)
     upload(applicant, application_id)
-    upload(applicant, application_id, kind="other")
+    upload(applicant, application_id, kind="budget_and_quotes")
     db_session.close()
 
     config = alembic_config(settings.database_url)

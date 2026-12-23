@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock, events
 from app.core.errors import AppError
+from app.modules.applications.documents_provider import pending_documents
 from app.modules.applications.info_service import assign_if_free
 from app.modules.applications.models import (
     Application,
@@ -139,6 +140,7 @@ def send_to_committee(session: Session, user: UserRead, application_id: UUID) ->
         has_rule_evaluation=latest_evaluation(session, application.id, "ru") is not None,
         has_open_info_request=InfoRequestRepository(session).open_for(application.id) is not None,
         review_stages_passed=review_stages_passed(session, application),
+        pending_documents=tuple(pending_documents(session, application.id)),
     )
     apply_transition(session, application, "T06", actor_of(user), context)
     assign_if_free(application, user)

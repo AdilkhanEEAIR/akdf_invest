@@ -59,6 +59,13 @@ function VersionLink({
   );
 }
 
+function labelKey(hasFile: boolean, marked: boolean) {
+  if (hasFile) {
+    return marked ? "unmarkLabel" : "returnLabel";
+  }
+  return marked ? "unrequestLabel" : "requestLabel";
+}
+
 export function DocumentReview({ application }: { application: Application }) {
   const t = useTranslations("features.document-review");
   const tDocument = useTranslations("entities.document");
@@ -223,22 +230,24 @@ export function DocumentReview({ application }: { application: Application }) {
                         </ul>
                       </details>
                     ) : null}
-                    {editable && latest && item.status !== "accepted" ? (
+                    {editable && item.status !== "accepted" ? (
                       <div className="flex flex-wrap gap-2">
-                        <Button
-                          size="sm"
-                          loading={accepting.isPending && accepting.variables.id === item.id}
-                          aria-label={t("acceptLabel", { name: item.requirement.name })}
-                          onClick={() => {
-                            accepting.mutate(item);
-                          }}
-                        >
-                          {t("accept")}
-                        </Button>
+                        {latest ? (
+                          <Button
+                            size="sm"
+                            loading={accepting.isPending && accepting.variables.id === item.id}
+                            aria-label={t("acceptLabel", { name: item.requirement.name })}
+                            onClick={() => {
+                              accepting.mutate(item);
+                            }}
+                          >
+                            {t("accept")}
+                          </Button>
+                        ) : null}
                         <Button
                           size="sm"
                           variant="outline"
-                          aria-label={t(marked ? "unmarkLabel" : "returnLabel", {
+                          aria-label={t(labelKey(latest !== undefined, marked), {
                             name: item.requirement.name,
                           })}
                           onClick={() => {
@@ -251,7 +260,9 @@ export function DocumentReview({ application }: { application: Application }) {
                             );
                           }}
                         >
-                          {marked ? t("unmark") : t("return")}
+                          {latest
+                            ? t(marked ? "unmark" : "return")
+                            : t(marked ? "unrequest" : "request")}
                         </Button>
                       </div>
                     ) : null}

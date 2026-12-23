@@ -4,11 +4,10 @@ import { ArrowLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { openStatuses, StatusBadge, useApplication } from "@/entities/application";
 import { DecisionView, useDecision } from "@/entities/decision";
-import { DocumentList, useDocuments } from "@/entities/document";
 import { localizedName, useSectors } from "@/entities/reference";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { WithdrawApplication } from "@/features/application-withdraw";
-import { DocumentUploader } from "@/features/document-upload";
+import { DocumentChecklist } from "@/features/document-upload";
 import { ApplicantInfoResponse } from "@/features/info-request";
 import { Link } from "@/shared/i18n";
 import { Button, ErrorState, LoadingState, PageHeader, UpdatedMark } from "@/shared/ui";
@@ -26,7 +25,6 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
     application.data?.status === "submitted" || application.data?.status === "in_review",
   );
   const sectors = useSectors();
-  const documents = useDocuments(applicationId);
   const decided =
     application.data?.status === "approved" || application.data?.status === "rejected";
   const decision = useDecision(applicationId, decided);
@@ -123,11 +121,7 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
           <h2 id="documents-title" className="text-lg font-semibold text-fg">
             {t("documents")}
           </h2>
-          {data.status === "info_requested" ? (
-            <DocumentUploader applicationId={data.id} />
-          ) : (
-            <DocumentList documents={documents.data ?? []} />
-          )}
+          <DocumentChecklist applicationId={data.id} editable={data.status === "info_requested"} />
         </section>
       )}
 

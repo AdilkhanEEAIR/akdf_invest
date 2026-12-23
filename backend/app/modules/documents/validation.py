@@ -17,15 +17,14 @@ XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 class KindRule:
     extensions: frozenset[str]
     max_bytes: int
-    max_files: int
 
 
 RULES: dict[DocumentKind, KindRule] = {
-    DocumentKind.BUSINESS_PLAN: KindRule(frozenset({".pdf"}), 20 * MB, 1),
-    DocumentKind.FINANCIAL_MODEL: KindRule(frozenset({".pdf", ".xlsx"}), 10 * MB, 1),
-    DocumentKind.REGISTRATION_CERTIFICATE: KindRule(frozenset({".pdf"}), 10 * MB, 1),
-    DocumentKind.CHARTER: KindRule(frozenset({".pdf"}), 10 * MB, 1),
-    DocumentKind.OTHER: KindRule(frozenset({".pdf", ".xlsx"}), 10 * MB, 5),
+    DocumentKind.BUSINESS_PLAN: KindRule(frozenset({".pdf"}), 20 * MB),
+    DocumentKind.FINANCIAL_MODEL: KindRule(frozenset({".pdf", ".xlsx"}), 10 * MB),
+    DocumentKind.REGISTRATION_CERTIFICATE: KindRule(frozenset({".pdf"}), 10 * MB),
+    DocumentKind.CHARTER: KindRule(frozenset({".pdf"}), 10 * MB),
+    DocumentKind.OTHER: KindRule(frozenset({".pdf", ".xlsx"}), 10 * MB),
 }
 
 CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")

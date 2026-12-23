@@ -14,6 +14,7 @@ from app.modules.users.models import Notification, NotificationType, User
 from tests.api.application_helpers import submitted
 from tests.api.auth_helpers import CLIENT
 from tests.api.conftest import StaffLogin
+from tests.api.document_helpers import accept_all
 from tests.api.test_review_api import conclude, to_committee, url
 
 NOTE = "Нужны подписанные договоры с поставщиками"
@@ -247,6 +248,7 @@ def test_the_committee_waits_for_the_last_review_stage(
 ) -> None:
     application_id = submitted(applicant, db_session)
     conclude(analyst, application_id)
+    accept_all(analyst, application_id)
 
     early = analyst.post(url(application_id, "/send-to-committee"), headers=CLIENT)
 

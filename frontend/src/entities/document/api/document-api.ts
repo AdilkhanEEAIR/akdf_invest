@@ -3,35 +3,26 @@ import { z } from "zod";
 import { API_PREFIX, apiRequest, apiUpload } from "@/shared/api";
 import {
   documentItemListSchema,
-  documentListSchema,
   documentSchema,
   reviewResultSchema,
   type Document,
   type DocumentItemList,
-  type DocumentKind,
 } from "../model/schema";
 
 export const DOCUMENTS_REFRESH_MS = 3000;
 
 export const documentKeys = {
-  list: (applicationId: string) => ["documents", applicationId] as const,
   items: (applicationId: string) => ["documents", applicationId, "items"] as const,
 };
 
-export async function fetchDocuments(applicationId: string): Promise<Document[]> {
-  return (
-    await apiRequest(`/applications/${applicationId}/documents`, { schema: documentListSchema })
-  ).items;
-}
-
 export function uploadDocument(
   applicationId: string,
-  kind: DocumentKind,
+  itemId: string,
   file: File,
   onProgress?: (fraction: number) => void,
 ): Promise<Document> {
   const form = new FormData();
-  form.append("kind", kind);
+  form.append("item_id", itemId);
   form.append("file", file);
   return apiUpload(`/applications/${applicationId}/documents`, {
     schema: documentSchema,
@@ -48,17 +39,6 @@ export function downloadUrl(documentId: string): string {
   return `${API_PREFIX}/documents/${documentId}/download`;
 }
 
-export function useDocuments(applicationId: string) {
-  return useQuery({
-    queryKey: documentKeys.list(applicationId),
-    queryFn: () => fetchDocuments(applicationId),
-    refetchInterval: (query) =>
-      query.state.data?.some((document) => document.text_status === "pending")
-        ? DOCUMENTS_REFRESH_MS
-        : false,
-  });
-}
-
 export function fetchDocumentItems(applicationId: string): Promise<DocumentItemList> {
   return apiRequest(`/applications/${applicationId}/document-items`, {
     schema: documentItemListSchema,
@@ -69,6 +49,12 @@ export function useDocumentItems(applicationId: string) {
   return useQuery({
     queryKey: documentKeys.items(applicationId),
     queryFn: () => fetchDocumentItems(applicationId),
+    refetchInterval: (query) =>
+      query.state.data?.items.some((item) =>
+        item.versions.some((version) => version.text_status === "pending"),
+      )
+        ? DOCUMENTS_REFRESH_MS
+        : false,
   });
 }
 

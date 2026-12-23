@@ -1,6 +1,6 @@
 from app.modules.applications.documents_provider import (
-    AttachedDocumentsProvider,
-    set_documents_provider,
+    DocumentCodesProvider,
+    set_documents_providers,
 )
 from app.modules.applications.facts import ApplicationFacts, application_facts
 from app.modules.applications.info_service import create_info_request, respond_to_info_request
@@ -43,9 +43,9 @@ __all__ = [
     "ApplicationFacts",
     "ApplicationStatus",
     "ApplicationUpdate",
-    "AttachedDocumentsProvider",
     "ConclusionWrite",
     "DecisionCreate",
+    "DocumentCodesProvider",
     "InfoRequestCreate",
     "InfoRequestRespond",
     "StageAction",
@@ -68,7 +68,7 @@ __all__ = [
     "router",
     "run_prescreening",
     "send_to_committee",
-    "set_documents_provider",
+    "set_documents_providers",
     "submit",
     "update_draft",
     "withdraw",

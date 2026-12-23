@@ -1,13 +1,13 @@
 from app.core import events
 from app.modules.ai import public as ai
-from app.modules.applications.public import set_documents_provider
-from app.modules.documents.public import attached_kinds, create_items
+from app.modules.applications.public import set_documents_providers
+from app.modules.documents.public import create_items, missing_codes, pending_codes
 from app.modules.portfolio import public as portfolio
 from app.modules.scoring import public as scoring
 
 
 def connect_modules() -> None:
-    set_documents_provider(attached_kinds)
+    set_documents_providers(missing_codes, pending_codes)
     events.reset()
     events.subscribe(events.ApplicationCreated, create_items)
     events.subscribe(events.ApplicationSubmitted, ai.on_application_submitted)

@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from tests.api.application_helpers import submitted
 from tests.api.auth_helpers import CLIENT
+from tests.api.document_helpers import accept_all
 
 SUMMARY = "Проект окупается за шесть лет, команда опытная, рынок сбыта подтверждён договорами."
 APPROVAL = {
@@ -36,6 +37,7 @@ def to_last_review_stage(analyst: TestClient, application_id: str) -> None:
 
 def to_committee(analyst: TestClient, application_id: str) -> Any:
     to_last_review_stage(analyst, application_id)
+    accept_all(analyst, application_id)
     return analyst.post(url(application_id, "/send-to-committee"), headers=CLIENT)
 
 

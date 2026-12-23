@@ -196,10 +196,9 @@ def update_draft(
         setattr(application, name, value)
     problems = _step_problems(application, passed)
     if WizardStep.DOCUMENTS in passed:
-        required = list(active_profile(session).config.required_document_kinds)
         problems += [
-            ErrorDetail(field=f"documents.{kind}", code="required", message="required")
-            for kind in missing_documents(session, application.id, required)
+            ErrorDetail(field=f"documents.{code}", code="required", message="required")
+            for code in missing_documents(session, application.id)
         ]
     if problems:
         session.rollback()
@@ -296,9 +295,7 @@ def submit(
     context = TransitionContext(
         missing_fields=facts.missing_fields,
         invalid_fields=facts.invalid_fields,
-        missing_documents=tuple(
-            missing_documents(session, application.id, list(profile.config.required_document_kinds))
-        ),
+        missing_documents=tuple(missing_documents(session, application.id)),
         consent_accepted=consent_accepted,
     )
     apply_transition(session, application, "T01", actor_of(user), context)

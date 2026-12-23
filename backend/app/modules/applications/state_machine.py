@@ -35,6 +35,7 @@ class TransitionContext:
     missing_fields: tuple[str, ...] = ()
     invalid_fields: tuple[tuple[str, str], ...] = ()
     missing_documents: tuple[str, ...] = ()
+    pending_documents: tuple[str, ...] = ()
     consent_accepted: bool = False
     has_rule_evaluation: bool = False
     has_open_info_request: bool = False
@@ -69,6 +70,13 @@ def required_documents_attached(context: TransitionContext) -> list[ErrorDetail]
     return [
         ErrorDetail(field=f"documents.{kind}", code="required", message="required")
         for kind in context.missing_documents
+    ]
+
+
+def documents_accepted(context: TransitionContext) -> list[ErrorDetail]:
+    return [
+        ErrorDetail(field=f"documents.{code}", code="not_accepted", message="not_accepted")
+        for code in context.pending_documents
     ]
 
 
@@ -177,6 +185,7 @@ TRANSITIONS = MappingProxyType(
                     rule_evaluation_exists,
                     no_open_info_request,
                     review_stages_complete,
+                    documents_accepted,
                 ),
             ),
             Transition(

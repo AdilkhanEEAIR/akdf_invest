@@ -52,27 +52,62 @@ const application = {
   updated_at: "2026-12-01T10:00:00Z",
 } satisfies Application;
 
+const charter = {
+  id: "i1",
+  requirement: {
+    code: "charter",
+    group_code: "legal",
+    name: "Устав",
+    hint: null,
+    required_for: "committee",
+    extensions: ["pdf"],
+    kind: "charter",
+  },
+  note: null,
+  reviewed_at: null,
+  versions: [],
+};
+
+function respond(status: "accepted" | "received", details: { field: string }[]) {
+  fetchMock.mockImplementation((_, init) =>
+    Promise.resolve(
+      init?.method === "POST"
+        ? Response.json(
+            {
+              error: {
+                code: "application.incomplete",
+                message: "Заявка не готова",
+                details: details.map(({ field }) => ({
+                  field,
+                  code: "condition_failed",
+                  message: field,
+                })),
+              },
+            },
+            { status: 422 },
+          )
+        : Response.json({
+            items: [{ ...charter, status }],
+            ready: { accepted: status === "accepted" ? 1 : 0, required: 1 },
+          }),
+    ),
+  );
+}
+
+function renderButton() {
+  render(
+    <NextIntlClientProvider locale="ru" messages={messages}>
+      <QueryClientProvider client={new QueryClient()}>
+        <SendToCommitteeButton application={application} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
+
 describe("SendToCommitteeButton", () => {
   it("explains that the conclusion is missing", async () => {
-    fetchMock.mockResolvedValue(
-      Response.json(
-        {
-          error: {
-            code: "application.incomplete",
-            message: "Заявка не готова",
-            details: [{ field: "conclusion", code: "condition_failed", message: "conclusion" }],
-          },
-        },
-        { status: 422 },
-      ),
-    );
-    render(
-      <NextIntlClientProvider locale="ru" messages={messages}>
-        <QueryClientProvider client={new QueryClient()}>
-          <SendToCommitteeButton application={application} />
-        </QueryClientProvider>
-      </NextIntlClientProvider>,
-    );
+    respond("accepted", [{ field: "conclusion" }]);
+    renderButton();
 
     fireEvent.click(screen.getByRole("button", { name: "Передать на комитет" }));
     fireEvent.click(
@@ -80,5 +115,17 @@ describe("SendToCommitteeButton", () => {
     );
 
     expect((await screen.findByRole("alert")).textContent).toBe("Сначала сохраните заключение.");
+  });
+
+  it("is locked and names the documents that are not accepted", async () => {
+    respond("received", []);
+    renderButton();
+
+    expect(
+      await screen.findByText("Примите документы на вкладке «Документы»: Устав."),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Передать на комитет" }).hasAttribute("disabled"),
+    ).toBe(true);
   });
 });

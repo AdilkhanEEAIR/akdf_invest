@@ -27,6 +27,8 @@ def attach_documents(client: TestClient, application_id: str) -> None:
         client, application_id, kind="financial_model", filename="model.xlsx", content=xlsx_bytes()
     )
     assert (plan.status_code, model.status_code) == (201, 201)
+    for code in ("financial_statements", "registration_certificate", "charter"):
+        assert upload(client, application_id, kind=code).status_code == 201
 
 
 def submitted(client: TestClient, db_session: Session, **overrides: object) -> str:

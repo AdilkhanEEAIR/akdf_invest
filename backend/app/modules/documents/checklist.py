@@ -24,7 +24,6 @@ from app.modules.users.public import UserRead
 
 Extension = Literal["pdf", "xlsx"]
 MAX_VERSIONS = 5
-OTHER_ITEM_CODE = "budget_and_quotes"
 REQUIRED = frozenset({RequiredFor.SUBMISSION, RequiredFor.COMMITTEE})
 
 
@@ -201,21 +200,29 @@ def list_items(session: Session, user: UserRead, application_id: UUID, locale: L
 
 
 def item_for_upload(
-    session: Session, application_id: UUID, item_id: UUID | None, kind: DocumentKind | None
-) -> tuple[DocumentItem, DocumentRequirement] | None:
-    items = _items(session, application_id)
-    if item_id is not None:
-        found = next((pair for pair in items if pair[0].id == item_id), None)
-        if found is None:
-            raise AppError("resource.not_found", 404)
-        return found
-    if kind is None:
-        raise AppError("validation.failed", 422)
-    matching = [pair for pair in items if pair[1].kind == kind]
-    preferred = OTHER_ITEM_CODE if kind == DocumentKind.OTHER else kind.value
-    return next((pair for pair in matching if pair[1].code == preferred), None) or next(
-        iter(matching), None
-    )
+    session: Session, application_id: UUID, item_id: UUID
+) -> tuple[DocumentItem, DocumentRequirement]:
+    for item, requirement in _items(session, application_id):
+        if item.id == item_id:
+            return item, requirement
+    raise AppError("resource.not_found", 404)
+
+
+def missing_codes(session: Session, application_id: UUID) -> list[str]:
+    return [
+        requirement.code
+        for item, requirement in _items(session, application_id)
+        if requirement.required_for == RequiredFor.SUBMISSION
+        and item.status == ItemStatus.REQUESTED
+    ]
+
+
+def pending_codes(session: Session, application_id: UUID) -> list[str]:
+    return [
+        requirement.code
+        for item, requirement in _items(session, application_id)
+        if requirement.required_for in REQUIRED and item.status != ItemStatus.ACCEPTED
+    ]
 
 
 def next_version(session: Session, item: DocumentItem) -> int:
@@ -236,14 +243,19 @@ def mark_received(item: DocumentItem) -> None:
     item.status = ItemStatus.RECEIVED
 
 
-def after_delete(session: Session, item_id: UUID | None) -> None:
-    if item_id is None:
+def after_delete(session: Session, document: Document) -> None:
+    item = session.get(DocumentItem, document.item_id) if document.item_id else None
+    if item is None:
         return
-    item = session.get(DocumentItem, item_id)
-    if item is not None and not _versions(session, item_id):
+    left = _versions(session, item.id)
+    if not left:
         item.status = ItemStatus.REQUESTED
-        item.reviewed_at = None
-        item.reviewed_by_id = None
+    elif item.status == ItemStatus.ACCEPTED and left[0].version_no < document.version_no:
+        item.status = ItemStatus.RECEIVED
+    else:
+        return
+    item.reviewed_at = None
+    item.reviewed_by_id = None
 
 
 def submission_kinds(session: Session) -> list[str]:

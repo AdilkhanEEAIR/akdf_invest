@@ -8,12 +8,11 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.security import hash_password
 from app.core.storage import FileStorage
-from app.demo.documents import PlanFigures, files_for
+from app.demo.documents import DemoFile, PlanFigures, committee_files, files_for
 from app.demo.holidays import KYRGYZ_HOLIDAYS_2027
 from app.modules.applications import public as applications
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.documents import public as documents
-from app.modules.documents.public import DocumentKind, NewUpload, upload_document
 from app.modules.organizations.public import OrganizationCreate, create_organization
 from app.modules.portfolio import public as portfolio
 from app.modules.rules.public import (
@@ -437,6 +436,23 @@ def _figures(demo: DemoApplication, company: str) -> PlanFigures:
     )
 
 
+def _upload(
+    context: SeedContext, applicant: UserRead, application_id: UUID, files: list[DemoFile]
+) -> None:
+    checklist = documents.list_items(context.session, applicant, application_id, "ru")
+    items = {item.requirement.code: item.id for item in checklist.items}
+    for file in files:
+        documents.upload_document(
+            context.session,
+            context.storage,
+            applicant,
+            application_id,
+            documents.NewUpload(
+                item_id=items[file.kind], filename=file.filename, content=file.content
+            ),
+        )
+
+
 def _attach_documents(
     context: SeedContext,
     demo: DemoApplication,
@@ -444,14 +460,11 @@ def _attach_documents(
     application_id: UUID,
     company: str,
 ) -> None:
-    for file in files_for(_figures(demo, company), demo.source):
-        upload_document(
-            context.session,
-            context.storage,
-            applicant,
-            application_id,
-            NewUpload(kind=DocumentKind(file.kind), filename=file.filename, content=file.content),
-        )
+    figures = _figures(demo, company)
+    files = files_for(figures, demo.source)
+    if demo.outcome in COMMITTEE_OUTCOMES:
+        files += committee_files(figures)
+    _upload(context, applicant, application_id, files)
 
 
 def _move(
@@ -509,6 +522,7 @@ def _move(
                 ),
             )
             applications.move_to_stage(session, analyst, draft.id, "appraisal")
+            _review_documents(context, demo, (analyst, applicant), draft.id, company.legal_name)
             applications.send_to_committee(session, analyst, draft.id)
             if demo.outcome != "committee":
                 approved = demo.outcome == "approved"
@@ -558,6 +572,7 @@ def _stages(
             session.commit()
 
 
+COMMITTEE_OUTCOMES = frozenset({"committee", "approved", "rejected"})
 MODEL_NOTE = "В модели нет расчёта выручки на 2029 год, добавьте его."
 
 
@@ -591,13 +606,7 @@ def _review_documents(
     model = next(
         file for file in files_for(_figures(demo, company), demo.source) if file.kind == returned
     )
-    upload_document(
-        session,
-        context.storage,
-        applicant,
-        application_id,
-        NewUpload(kind=DocumentKind(model.kind), filename=model.filename, content=model.content),
-    )
+    _upload(context, applicant, application_id, [model])
     request_id = results[0].info_request_id
     if request_id is not None:
         applications.respond_to_info_request(

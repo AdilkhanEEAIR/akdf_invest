@@ -158,8 +158,14 @@ def test_analyst_can_cancel_a_request_without_a_message(
         (("T05", ApplicationStatus.INFO_REQUESTED), TransitionContext(), ["message"]),
         (
             ("T06", ApplicationStatus.IN_REVIEW),
-            TransitionContext(has_open_info_request=True),
-            ["conclusion", "rule_evaluation", "open_info_request", "review_stages"],
+            TransitionContext(has_open_info_request=True, pending_documents=("charter",)),
+            [
+                "conclusion",
+                "rule_evaluation",
+                "open_info_request",
+                "review_stages",
+                "documents.charter",
+            ],
         ),
         (
             ("T07", ApplicationStatus.COMMITTEE),

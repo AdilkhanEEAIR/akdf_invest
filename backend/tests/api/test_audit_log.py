@@ -69,6 +69,7 @@ def test_the_review_trail_is_recorded(
         "conclusion.saved",
         "stage.advanced",
         "stage.advanced",
+        *["document_item.accepted"] * 5,
         "application.status_changed",
         "application.status_changed",
         "decision.made",
@@ -97,7 +98,7 @@ def test_documents_and_the_company_profile_are_recorded(
     applicant.patch("/api/v1/organizations/me", json={"employees_count": 30}, headers=CLIENT)
 
     names = actions(db_session)
-    assert names.count("document.uploaded") == 2
+    assert names.count("document.uploaded") == 5
     assert "document.downloaded" in names
     updated = db_session.scalars(
         select(AuditLog).where(AuditLog.action == "organization.updated")

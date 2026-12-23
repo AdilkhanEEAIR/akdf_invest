@@ -269,6 +269,18 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await expect(page.getByLabel("Выбрать файл: Бизнес-план")).toBeAttached();
     await upload(page, "Бизнес-план", "plan.pdf");
     await upload(page, "Финансовая модель", "model.pdf");
+    for (const name of [
+      "Отчётность за 2 года и последний квартал",
+      "Свидетельство о регистрации",
+      "Устав",
+    ]) {
+      await page.getByLabel(`Выбрать файл: ${name}`).setInputFiles({
+        name: `${name}.pdf`,
+        mimeType: "application/pdf",
+        buffer: textPdf([`Greenhouse ${run}. Committee document.`]),
+      });
+      await expect(page.getByText(`${name}.pdf`)).toBeVisible();
+    }
     await expectAccessible(page, "wizard documents step");
     await press(page, page.getByRole("button", { name: "Продолжить" }), "next");
 
@@ -310,6 +322,15 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await page.getByRole("button", { name: "Принять «Бизнес-план»" }).click();
     await expect(page.getByText("Документ принят").first()).toBeVisible();
     await expect(page.getByText("Принято 1 из 5 обязательных")).toBeVisible();
+    for (const [index, name] of [
+      "Финансовая модель",
+      "Отчётность за 2 года и последний квартал",
+      "Свидетельство о регистрации",
+      "Устав",
+    ].entries()) {
+      await page.getByRole("button", { name: `Принять «${name}»` }).click();
+      await expect(page.getByText(`Принято ${String(index + 2)} из 5 обязательных`)).toBeVisible();
+    }
     await page.goto(`/ru/analyst${applicationPath}`);
     await page.getByRole("button", { name: "Взять в работу" }).click();
     await page.getByLabel("Рекомендация").selectOption("approve");

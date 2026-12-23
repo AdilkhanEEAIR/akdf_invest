@@ -94,6 +94,8 @@ test("an application goes from registration to the board decision", async ({ bro
     for (const [kind, file] of [
       ["Бизнес-план", "plan.pdf"],
       ["Финансовая модель", "model.pdf"],
+      ["Свидетельство о регистрации", "certificate.pdf"],
+      ["Устав", "charter.pdf"],
     ] as const) {
       await company.getByLabel(`Выбрать файл: ${kind}`).setInputFiles({
         name: file,
@@ -134,6 +136,59 @@ test("an application goes from registration to the board decision", async ({ bro
       .fill("Договоры с тремя хозяйствами подписаны на пять лет.");
     await company.getByRole("button", { name: "Отправить ответ" }).click();
     await expect(company.getByText("На рассмотрении").first()).toBeVisible();
+  });
+
+  await test.step("the analyst returns the plan and requests the statements", async () => {
+    await analyst.goto(`/ru/analyst${applicationPath}?tab=documents`);
+    await analyst.getByRole("button", { name: "Вернуть «Бизнес-план» с замечанием" }).click();
+    await analyst.getByLabel("Замечание для заявителя").fill("Нет раздела о рынке");
+    await analyst
+      .getByRole("button", {
+        name: "Запросить «Отчётность за 2 года и последний квартал» у заявителя",
+      })
+      .click();
+    await analyst.getByLabel("Замечание для заявителя").last().fill("Нужна отчётность за 2 года");
+    await analyst.getByRole("button", { name: "Отправить замечания (2)" }).click();
+    await analyst.getByRole("alertdialog").getByRole("button", { name: "Отправить" }).click();
+    await expect(analyst.getByText("Запрошены уточнения").first()).toBeVisible();
+  });
+
+  await test.step("the applicant uploads version two and answers", async () => {
+    await company.reload();
+    await expect(company.getByText("Что исправить: Нет раздела о рынке")).toBeVisible();
+    for (const [kind, file] of [
+      ["Бизнес-план", "plan-2.pdf"],
+      ["Отчётность за 2 года и последний квартал", "statements.pdf"],
+    ] as const) {
+      await company.getByLabel(`Выбрать файл: ${kind}`).setInputFiles({
+        name: file,
+        mimeType: "application/pdf",
+        buffer: textPdf([`Drying plant ${run}. Market and statements.`]),
+      });
+      await expect(company.getByText(file)).toBeVisible();
+    }
+    await expect(company.getByText(/версия 2/)).toBeVisible();
+    await company.getByLabel("Ваш ответ").fill("Загрузили новую версию и отчётность.");
+    await company.getByRole("button", { name: "Отправить ответ" }).click();
+    await expect(company.getByText("На рассмотрении").first()).toBeVisible();
+  });
+
+  await test.step("the analyst accepts every required document", async () => {
+    await analyst.reload();
+    await expect(analyst.getByRole("button", { name: "Передать на комитет" })).toBeDisabled();
+    for (const [index, name] of [
+      "Бизнес-план",
+      "Финансовая модель",
+      "Отчётность за 2 года и последний квартал",
+      "Свидетельство о регистрации",
+      "Устав",
+    ].entries()) {
+      await analyst.getByRole("button", { name: `Принять «${name}»` }).click();
+      await expect(
+        analyst.getByText(`Принято ${String(index + 1)} из 5 обязательных`),
+      ).toBeVisible();
+    }
+    await analyst.goto(`/ru/analyst${applicationPath}`);
   });
 
   await test.step("the analyst writes a conclusion and sends it to the committee", async () => {

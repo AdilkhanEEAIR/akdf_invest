@@ -598,7 +598,7 @@ export default AnalystPipelinePage;
 
 Маршруты уведомлений (`/notifications`) лежат в `users/router.py` и подключаются в `app/main.py` напрямую, а не через `users/public.py`: `auth` вызывает `users`, и экспорт маршрутов через публичный интерфейс создал бы цикл импорта. Уведомления создаёт модуль `applications` через `users.public.notify` в той же транзакции, что и переход.
 
-Проверка обязательных документов при подаче: модуль `applications` объявляет в `public.py` протокол `AttachedDocumentsProvider`, модуль `documents` даёт реализацию `attached_kinds`. Связь задаёт `app/wiring.py:connect_modules()`, её вызывают `create_app`, исполнитель задач и команда `seed`. Так `applications` не импортирует `documents`. Обязательные виды берутся из `required_document_kinds` активного профиля фонда (миграция 0012: бизнес-план и финансовая модель). С P2-C8 плана 07 обязательные при подаче документы — активные требования справочника с `required_for = submission`. При изменении справочника поле профиля `required_document_kinds` пересобирается из видов этих требований, поэтому публичные условия фонда и проверка T01 не расходятся.
+Проверка документов: модуль `applications` объявляет в `documents_provider.py` протокол `DocumentCodesProvider`, модуль `documents` даёт две функции. `missing_codes` возвращает коды пунктов «к подаче» без файла (условие T01), `pending_codes` — коды пунктов «к подаче» и «к комитету», которые не приняты (условие T06). Связь задаёт `app/wiring.py:connect_modules()`, её вызывают `create_app`, исполнитель задач и команда `seed`. Так `applications` не импортирует `documents`. Ошибки приходят полями `documents.{код пункта}`. Поле профиля `required_document_kinds` нужно только публичным условиям фонда: при изменении справочника оно пересобирается из видов активных требований «к подаче».
 
 Границы проверяет тест `tests/architecture`: он разбирает импорты и падает, если модуль импортирует из чужого модуля что-либо кроме `public`, или если связь не входит в таблицу.
 
@@ -643,7 +643,7 @@ export default AnalystPipelinePage;
 | `application.stage_invalid` | 409 | Этап нельзя перевести или вернуть: заявка не на рассмотрении, это последний этап рассмотрения или первый этап, причина возврата короче 10 символов. В `params.reason` код причины |
 | `document.type_not_allowed` | 415 | Тип файла не разрешён |
 | `document.too_large` | 413 | Файл больше предела |
-| `document.limit_reached` | 409 | В пункте чек-листа уже 5 версий; у заявки без чек-листа — файл этого вида уже загружен или достигнут предел количества |
+| `document.limit_reached` | 409 | В пункте чек-листа уже 5 версий |
 | `document.version_outdated` | 409 | Аналитик принимает версию, а заявитель уже загрузил более новую (с P3-C1 плана 07) |
 | `rate_limit.exceeded` | 429 | Превышена частота запросов |
 | `ai.unavailable` | 503 | Все провайдеры цепочки отказали |
@@ -986,8 +986,7 @@ erDiagram
 
 - Пункты создаёт подписчик события `ApplicationCreated`, которое публикует `applications` при создании черновика. Прямой зависимости `applications` от `documents` нет.
 - Загрузка с `item_id` проверяет расширение по `extensions` требования, размер по виду документа. В пункте не больше 5 неудалённых версий, иначе 409 `document.limit_reached`. Номер версии — наибольший из неудалённых плюс 1.
-- Загрузка по `kind` без `item_id` кладёт файл в первый пункт этого вида; у заявки без пунктов действует прежнее правило «по виду».
-- Загрузка файла в пункт переводит его из `requested` или `returned` в `received`. Удаление последнего неудалённого файла возвращает пункт в `requested`.
+- Загрузка файла в пункт переводит его из `requested` или `returned` в `received`. Удаление последнего неудалённого файла возвращает пункт в `requested`. Если удалена принятая версия, а более ранняя осталась, пункт снова `received` и ждёт проверки.
 - Миграция `0029` создаёт справочник по умолчанию (раздел 8.4 документа 01), пункты для существующих заявок и связывает с ними загруженные файлы: каждый файл попадает в пункт с тем же видом, файлы вида `other` в пункт `budget_and_quotes`.
 
 **`document_texts`**
@@ -1287,7 +1286,7 @@ erDiagram
 | Метод | Путь | Роль | Запрос | Ответ | Ошибки |
 |---|---|---|---|---|---|
 | GET | `/applications/{id}/documents` | по матрице прав | | `{items: [Document]}` | |
-| POST | `/applications/{id}/documents` | applicant свои, в `draft` и `info_requested` | multipart: `item_id` и `file` (с P2-C8); `kind` вместо `item_id` работает до P3-C3 и выбирает пункт этого вида | 201 `Document` | `document.type_not_allowed`, `document.too_large`, `document.limit_reached`, `application.not_editable` |
+| POST | `/applications/{id}/documents` | applicant свои, в `draft` и `info_requested` | multipart: `item_id` и `file` | 201 `Document` | `document.type_not_allowed`, `document.too_large`, `document.limit_reached`, `application.not_editable` |
 | GET | `/applications/{id}/document-items` | по матрице прав | | `{items: [{id, requirement: {code, group_code, name, hint, required_for, extensions, kind}, status, note, versions: [Document]}], ready: {accepted, required}}` (с P2-C8 плана 07). Заявитель не видит `reviewed_by_id` | `resource.not_found` |
 | POST | `/document-items/{id}/accept` | analyst, заявка в `in_review` | `{document_id}` — последняя версия пункта | `{id, status, info_request_id}` (с P3-C1) | `document.version_outdated`, `application.not_editable`, `auth.forbidden` |
 | POST | `/applications/{id}/document-items/return` | analyst, заявка в `in_review` | `{items: [{id, note}], message?, due_at?}`, замечание от 5 символов | `{items: [{id, status, info_request_id}]}`: все пункты связаны с одним новым запросом уточнений, текст запроса собран из названий пунктов и замечаний (с P3-C1) | `application.invalid_transition`, если запрос уже открыт; `validation.failed` |
@@ -1395,7 +1394,7 @@ stateDiagram-v2
 | T03 | `prescreening` | `in_review` | system | `rule_evaluation_saved` | Событие `PrescreeningCompleted` | внутри задачи |
 | T04 | `in_review` | `info_requested` | analyst | `no_open_info_request`, текст не пустой | Создание `info_requests` | `POST .../info-requests` |
 | T05 | `info_requested` | `in_review` | applicant своей организации или analyst | Ответ не пустой либо отмена | Обновление `info_requests` | `POST .../respond`, `POST .../cancel` |
-| T06 | `in_review` | `committee` | analyst | `conclusion_exists`, `rule_evaluation_exists`, `no_open_info_request`, `review_stages_passed` (ошибка в поле `review_stages`; у заявки без маршрута условие выполнено) | Открытие этапа комитета (с P2-C1) | `POST .../send-to-committee` |
+| T06 | `in_review` | `committee` | analyst | `conclusion_exists`, `rule_evaluation_exists`, `no_open_info_request`, `review_stages_passed` (ошибка в поле `review_stages`; у заявки без маршрута условие выполнено), `documents_accepted` (ошибки в полях `documents.{код}`) | Открытие этапа комитета (с P2-C1) | `POST .../send-to-committee` |
 | T07 | `committee` | `approved` | board | `rationale_long_enough`, `approved_terms_valid` | Создание `decisions`, `decided_at`, событие `ApplicationApproved` | `POST .../decision` |
 | T08 | `committee` | `rejected` | board | `rationale_long_enough` | Создание `decisions`, `decided_at` | `POST .../decision` |
 | T09 | `draft`, `submitted`, `prescreening`, `in_review`, `info_requested`, `committee` | `withdrawn` | applicant своей организации | нет | `withdrawal_reason`, отмена открытого запроса, событие `ApplicationWithdrawn` | `POST .../withdraw` |

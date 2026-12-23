@@ -14,7 +14,6 @@ from app.core.i18n.translator import Locale, negotiate_locale
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.documents import checklist, review, service
-from app.modules.documents.models import DocumentKind
 from app.modules.documents.schemas import DocumentRead
 from app.modules.documents.validation import MAX_UPLOAD_BYTES
 from app.modules.users.public import UserRead
@@ -102,15 +101,12 @@ def return_document_items(
 @router.post("/applications/{application_id}/documents", status_code=status.HTTP_201_CREATED)
 async def upload_document(
     application_id: UUID,
+    item_id: Annotated[UUID, Form()],
     file: Annotated[UploadFile, File()],
     context: Context,
-    kind: Annotated[DocumentKind | None, Form()] = None,
-    item_id: Annotated[UUID | None, Form()] = None,
 ) -> DocumentRead:
-    if kind is None and item_id is None:
-        raise AppError("validation.failed", 422)
     upload = service.NewUpload(
-        kind=kind, item_id=item_id, filename=file.filename, content=await _read_limited(file)
+        item_id=item_id, filename=file.filename, content=await _read_limited(file)
     )
     document = service.upload_document(
         context.session, context.storage, context.user, application_id, upload

@@ -95,6 +95,35 @@ def files_for(figures: PlanFigures, source: str | None) -> list[DemoFile]:
     ]
 
 
+def committee_files(figures: PlanFigures) -> list[DemoFile]:
+    note = "Fictional document for the demo. It does not describe a real company."
+    return [
+        DemoFile(
+            "financial_statements",
+            "financial-statements.pdf",
+            build_pdf(
+                f"Financial statements: {figures.title}",
+                [
+                    ("Notice", [note]),
+                    (
+                        "Results",
+                        [
+                            f"Revenue for the last year: {_money(figures.revenue // 3)}.",
+                            f"Net profit for the last year: {_money(figures.profit // 3)}.",
+                        ],
+                    ),
+                ],
+            ),
+        ),
+        DemoFile(
+            "registration_certificate",
+            "registration-certificate.pdf",
+            build_pdf("Registration certificate", [("Notice", [note])]),
+        ),
+        DemoFile("charter", "charter.pdf", build_pdf("Charter", [("Notice", [note])])),
+    ]
+
+
 def write_samples(output: Path) -> list[Path]:
     output.mkdir(parents=True, exist_ok=True)
     written = []

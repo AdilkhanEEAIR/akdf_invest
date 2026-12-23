@@ -1,11 +1,15 @@
 from typing import Any
+from uuid import UUID
 
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tests.api.application_helpers import submitted
+from app.modules.documents.models import Document, DocumentItem
+from tests.api.application_helpers import create, submitted
 from tests.api.auth_helpers import CLIENT
 from tests.api.document_helpers import upload
+from tests.api.test_review_api import conclude, to_committee, to_last_review_stage, url
 
 NOTE = "В модели нет расчёта на 2029 год"
 
@@ -107,3 +111,56 @@ def test_returned_items_share_one_request_and_hide_the_analyst(
     assert own["note"] == NOTE
     assert "reviewed_by_id" not in own
     assert "Сотрудник" not in str(own)
+
+
+def test_the_committee_lists_documents_that_are_not_accepted(
+    applicant: TestClient, analyst: TestClient, db_session: Session
+) -> None:
+    application_id = submitted(applicant, db_session)
+    conclude(analyst, application_id)
+    to_last_review_stage(analyst, application_id)
+    checklist = items(analyst, application_id)
+    for code in ("business_plan", "financial_model", "charter"):
+        assert accept(analyst, checklist[code]).status_code == 200
+
+    early = analyst.post(url(application_id, "/send-to-committee"), headers=CLIENT)
+
+    assert early.status_code == 422
+    assert [(detail["field"], detail["code"]) for detail in early.json()["error"]["details"]] == [
+        ("documents.financial_statements", "not_accepted"),
+        ("documents.registration_certificate", "not_accepted"),
+    ]
+    assert to_committee(analyst, application_id).json()["status"] == "committee"
+
+
+def test_an_item_without_a_file_can_be_requested(
+    applicant: TestClient, analyst: TestClient, db_session: Session
+) -> None:
+    application_id = submitted(applicant, db_session)
+    land = items(analyst, application_id)["land_rights"]
+
+    asked = give_back(analyst, application_id, [{"id": land["id"], "note": "Нужен договор аренды"}])
+
+    assert asked.status_code == 200
+    assert items(applicant, application_id)["land_rights"]["status"] == "returned"
+    upload(applicant, application_id, kind="land_rights")
+    assert items(applicant, application_id)["land_rights"]["status"] == "received"
+
+
+def test_deleting_the_accepted_version_needs_a_new_review(
+    applicant: TestClient, db_session: Session
+) -> None:
+    application_id = create(applicant)
+    upload(applicant, application_id, kind="charter")
+    second = upload(applicant, application_id, kind="charter").json()["id"]
+    item = db_session.scalars(
+        select(DocumentItem)
+        .join(Document, Document.item_id == DocumentItem.id)
+        .where(Document.id == UUID(second))
+    ).one()
+    item.status = "accepted"
+    db_session.commit()
+
+    applicant.delete(f"/api/v1/documents/{second}", headers=CLIENT)
+
+    assert items(applicant, application_id)["charter"]["status"] == "received"
