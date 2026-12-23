@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { E2E } from "./environment";
+import { check, expectAccessible, open, press, signIn } from "./helpers";
 import { textPdf } from "./pdf";
 
 const run = Date.now().toString().slice(-8);
@@ -10,19 +11,6 @@ const applicant = {
   inn: `990000${run}`,
 };
 const projectTitle = `Сушильный цех ${run}`;
-
-async function open(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({ baseURL: E2E.frontendUrl, locale: "ru-RU" });
-  return context.newPage();
-}
-
-async function signIn(page: Page, email: string, password: string) {
-  await page.goto("/ru/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Пароль", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Войти", exact: true }).click();
-  await expect(page).not.toHaveURL(/\/login/);
-}
 
 async function next(page: Page, name = "Сохранить и продолжить") {
   await page.getByRole("button", { name }).click();
@@ -37,6 +25,7 @@ test("an application goes from registration to the board decision", async ({ bro
     await admin.goto("/ru/admin/fund-profile");
     await admin.getByLabel("Решение принимают голосованием").check();
     await admin.getByLabel("Кворум, человек").fill("3");
+    await expectAccessible(admin, "route and voting settings");
     await admin.getByRole("button", { name: /^Сохранить \(текущая версия/ }).click();
     const confirm = admin.getByRole("alertdialog", { name: "Сохранить профиль фонда?" });
     await expect(confirm.getByText("Голосование включено, кворум 3")).toBeVisible();
@@ -179,6 +168,7 @@ test("an application goes from registration to the board decision", async ({ bro
     await expect(analyst.getByText("Не ниже порога 8%")).toBeVisible();
     await expect(analyst.getByText("Замечаний к файлу нет.")).toBeVisible();
     await expect(analyst.getByText("5 из 12 разделов раскрыты")).toBeVisible();
+    await expectAccessible(analyst, "model and plan checks");
     await analyst.goto(`/ru/analyst${applicationPath}`);
   });
 
@@ -278,14 +268,26 @@ test("an application goes from registration to the board decision", async ({ bro
       await board.goto(`/ru/board${applicationPath}`);
       await expect(board.getByRole("heading", { name: projectTitle })).toBeVisible();
       await expect(board.getByText(`Проголосовали ${String(index)} из 3, кворум 3`)).toBeVisible();
-      await board.getByText("За", { exact: true }).click();
-      await board.getByRole("button", { name: "Проголосовать" }).click();
       const confirm = board.getByRole("alertdialog", { name: "Ваш голос: «За»?" });
-      await confirm.getByRole("button", { name: "Проголосовать" }).click();
+      if (index === 0) {
+        await expectAccessible(board, "voting");
+        await check(board, board.getByLabel("За", { exact: true }), "За");
+        await press(board, board.getByRole("button", { name: "Проголосовать" }), "vote");
+        await expect(confirm.getByRole("button", { name: "Отмена" })).toBeFocused();
+        await expectAccessible(board, "vote confirmation");
+        await press(board, confirm.getByRole("button", { name: "Проголосовать" }), "confirm");
+      } else {
+        await board.getByText("За", { exact: true }).click();
+        await board.getByRole("button", { name: "Проголосовать" }).click();
+        await confirm.getByRole("button", { name: "Проголосовать" }).click();
+      }
       await expect(board.getByText("Голос принят").first()).toBeVisible();
       await expect(
         board.getByText(index < 2 ? "Ваш голос принят. Ждём остальных." : "Одобрена").first(),
       ).toBeVisible();
+      if (index > 0) {
+        await expectAccessible(board, index < 2 ? "waiting for votes" : "voting results");
+      }
       await board.context().close();
     }
   });
