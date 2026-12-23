@@ -176,6 +176,13 @@ flowchart LR
 - **Альтернативы.** Отдельный статус на каждый этап: каждое изменение маршрута требует новых переходов, миграции данных и правки интерфейса, другой фонд не настраивается без кода. Этапы только в интерфейсе: нет сроков, истории и уведомлений. Пакеты рабочих календарей и `zoneinfo` с базой `tzdata` для Windows: новые зависимости ради выходных и одного часового пояса, а праздники Кыргызстана всё равно нужно вести вручную.
 - **Последствия.** Новая таблица и снимок маршрута в `applications`. Доска аналитика показывает колонки этапов. Общий двухмесячный срок остаётся и паузой не сдвигается (Q-02 документа 01), пауза сдвигает только срок этапа. Сдвиг часового пояса хранится числом и не учитывает перевод часов; в Кыргызстане перехода на летнее время нет. Нерабочие дни администратор вносит сам на каждый год.
 
+### ADR-018. Голосование правления и круги
+
+- **Контекст.** Решение принимал один член правления. Фонды решают коллегиально: нужны кворум, самоотвод, возврат на доработку и протокол. Настоящий порядок голосования фонда неизвестен (Q-03 документа 01).
+- **Решение.** Передача на комитет открывает круг голосования `voting_rounds` со снимком состава, кворума и проекта решения. Голоса лежат в `votes`, один на участника круга. Итог считает чистая функция `applications/voting.py:tally(members, votes, quorum)`, базы она не видит и проверяется таблицей раздела 9.4 документа 01. Решающий голос в той же транзакции закрывает круг, выполняет T07, T08 или T10 и создаёт решение. Порядок выбирает необязательный раздел профиля `voting: {quorum}`: без него работает прежнее решение одного человека. Уже открытый круг доживает по своим правилам, даже если профиль изменили.
+- **Альтернативы.** Поле «проголосовали» в `decisions`: нет истории кругов и состава. Кворум в процентах: на малом составе округление неочевидно. Изменение голоса до закрытия: нужен журнал изменений, а итог мог уже наступить.
+- **Последствия.** `decisions.decided_by_id` и `decisions.rationale` становятся необязательными: у решения голосованием нет одного автора, а при отказе причины берутся из голосов. Запись голоса начинается с увеличения `voting_rounds.version` условным `UPDATE`: эта строка блокируется и в SQLite, и в PostgreSQL, поэтому два одновременных голоса не закроют круг дважды. Чужие голоса скрывает сервер, а не интерфейс.
+
 ## 3. Структура репозитория
 
 ```text
@@ -645,6 +652,10 @@ export default AnalystPipelinePage;
 | `document.too_large` | 413 | Файл больше предела |
 | `document.limit_reached` | 409 | В пункте чек-листа уже 5 версий |
 | `document.version_outdated` | 409 | Аналитик принимает версию, а заявитель уже загрузил более новую (с P3-C1 плана 07) |
+| `application.voting_enabled` | 409 | По заявке открыт круг голосования, решение одного человека не принимается (с P3-C6) |
+| `voting.closed` | 409 | Круг голосования закрыт или не открывался (с P3-C6) |
+| `voting.not_member` | 403 | Члена правления нет в составе круга (с P3-C6) |
+| `voting.already_voted` | 409 | Голос уже отдан, изменить его нельзя (с P3-C6) |
 | `rate_limit.exceeded` | 429 | Превышена частота запросов |
 | `ai.unavailable` | 503 | Все провайдеры цепочки отказали |
 | `risk.model_missing` | 409 или 404 | Активной модели риска нет |
@@ -921,6 +932,9 @@ erDiagram
 | `strengths` | Text | NULL |
 | `risks` | Text | NULL |
 | `conditions` | Text | NULL, обязателен при `approve_with_conditions` |
+| `proposed_amount` | BigInteger | NULL, проект решения (с P3-C6) |
+| `proposed_share_percent` | Float | NULL (с P3-C6) |
+| `proposed_rationale` | Text | NULL, обоснование для заявителя от 20 символов (с P3-C6) |
 | `updated_at` | UtcDateTime | NOT NULL |
 
 **`decisions`**
@@ -928,12 +942,39 @@ erDiagram
 | Поле | Тип | Ограничения |
 |---|---|---|
 | `application_id` | Uuid | FK `applications.id`, NOT NULL, уникален |
-| `decided_by_id` | Uuid | FK `users.id`, NOT NULL |
+| `decided_by_id` | Uuid | FK `users.id`, NULL у решения голосованием (с P3-C6) |
+| `voting_round_id` | Uuid | FK `voting_rounds.id`, NULL у решения одного члена правления (с P3-C6) |
 | `outcome` | String(10) | NOT NULL, CHECK: `approved`, `rejected` |
-| `rationale` | Text | NOT NULL, не короче 20 символов |
+| `rationale` | Text | Не короче 20 символов. NULL при отказе голосованием: причины берутся из голосов (с P3-C6) |
 | `approved_amount` | BigInteger | NULL, обязателен при `approved` |
 | `approved_share_percent` | Float | NULL, обязателен при `approved` |
 | `conditions` | Text | NULL |
+
+**`voting_rounds`** (с P3-C6 плана 07, решение ADR-018)
+
+| Поле | Тип | Ограничения |
+|---|---|---|
+| `application_id` | Uuid | FK `applications.id`, NOT NULL |
+| `position` | Integer | NOT NULL, номер круга. Пара с `application_id` уникальна |
+| `version` | Integer | NOT NULL, растёт с каждым голосом |
+| `opened_at` | UtcDateTime | NOT NULL |
+| `closed_at` | UtcDateTime | NULL, пока круг открыт |
+| `result` | String(20) | NULL, CHECK: `approved`, `rejected`, `returned`, `no_quorum`, `withdrawn` |
+| `quorum` | Integer | NOT NULL |
+| `members` | JSON | NOT NULL, снимок состава: `[{user_id, full_name}]` |
+| `proposal` | JSON | NOT NULL, снимок проекта: `{amount, share_percent, conditions, rationale}` |
+
+**`votes`** (с P3-C6)
+
+| Поле | Тип | Ограничения |
+|---|---|---|
+| `round_id` | Uuid | FK `voting_rounds.id`, NOT NULL |
+| `voter_id` | Uuid | FK `users.id`, NOT NULL. Пара с `round_id` уникальна |
+| `choice` | String(10) | NOT NULL, CHECK: `for`, `against`, `abstain`, `recused` |
+| `reason_code` | String(40) | NULL, код из `rejection_reasons`, обязателен у `against` (с P3-C7) |
+| `comment` | Text | NULL, обязателен у `recused` |
+
+**`rejection_reasons`** (с P3-C7): `code` String(40) уникален, `name_ru`, `name_ky`, `name_en` String(200), `position` Integer.
 
 **`documents`**
 
@@ -1264,6 +1305,10 @@ erDiagram
 | POST | `/applications/{id}/stages/return` | analyst | `{version, note}`, причина не короче 10 символов | `Application` с новой `version` (с P2-C2) | `application.stage_invalid`, `application.version_conflict` |
 | GET | `/applications/{id}/decision` | applicant свои, analyst, board, admin | | `Decision` или 404 | `resource.not_found` |
 | POST | `/applications/{id}/decision` | board | `{outcome, rationale, approved_amount?, approved_share_percent?, conditions?}` | 201 `Decision` | `application.invalid_transition` |
+| GET | `/applications/{id}/voting` | analyst, board, admin | | `{enabled, rounds: [{position, opened_at, closed_at, result, quorum, proposal, members, voted, can_vote, my_vote, votes}]}` (с P3-C6). `votes` равно `null`, пока голоса скрыты | `resource.not_found` |
+| POST | `/applications/{id}/votes` | board из состава круга | `{choice, comment?, reason_code?}` | 201, тот же ответ, что у `GET /voting` (с P3-C6) | `voting.closed`, `voting.not_member`, `voting.already_voted` |
+| POST | `/applications/{id}/return` | board | `{reason}` от 20 символов | `Application` (с P3-C7) | `application.invalid_transition`, `application.incomplete` |
+| GET | `/references/rejection-reasons` | любой вошедший | | `{items: [{code, name}]}` на языке запроса (с P3-C7) | |
 
 Текущий этап в ответах (с P2-C2 плана 07):
 
@@ -1394,9 +1439,10 @@ stateDiagram-v2
 | T03 | `prescreening` | `in_review` | system | `rule_evaluation_saved` | Событие `PrescreeningCompleted` | внутри задачи |
 | T04 | `in_review` | `info_requested` | analyst | `no_open_info_request`, текст не пустой | Создание `info_requests` | `POST .../info-requests` |
 | T05 | `info_requested` | `in_review` | applicant своей организации или analyst | Ответ не пустой либо отмена | Обновление `info_requests` | `POST .../respond`, `POST .../cancel` |
-| T06 | `in_review` | `committee` | analyst | `conclusion_exists`, `rule_evaluation_exists`, `no_open_info_request`, `review_stages_passed` (ошибка в поле `review_stages`; у заявки без маршрута условие выполнено), `documents_accepted` (ошибки в полях `documents.{код}`) | Открытие этапа комитета (с P2-C1) | `POST .../send-to-committee` |
+| T06 | `in_review` | `committee` | analyst | `conclusion_exists`, `rule_evaluation_exists`, `no_open_info_request`, `review_stages_passed` (ошибка в поле `review_stages`; у заявки без маршрута условие выполнено), `documents_accepted` (ошибки в полях `documents.{код}`), `proposal_ready` и `quorum_reachable`, если голосование включено (с P3-C6) | Открытие этапа комитета (с P2-C1) | `POST .../send-to-committee` |
 | T07 | `committee` | `approved` | board | `rationale_long_enough`, `approved_terms_valid` | Создание `decisions`, `decided_at`, событие `ApplicationApproved` | `POST .../decision` |
 | T08 | `committee` | `rejected` | board | `rationale_long_enough` | Создание `decisions`, `decided_at` | `POST .../decision` |
+| T10 | `committee` | `in_review` | board, system | `return_reason_present` | Круг закрыт с `returned` или `no_quorum`, открыт последний этап рассмотрения (система с P3-C6, правление с P3-C7) | `POST .../votes`, `POST .../return` |
 | T09 | `draft`, `submitted`, `prescreening`, `in_review`, `info_requested`, `committee` | `withdrawn` | applicant своей организации | нет | `withdrawal_reason`, отмена открытого запроса, событие `ApplicationWithdrawn` | `POST .../withdraw` |
 
 До дня 9 автоматическая проверка выполнялась синхронно внутри запроса подачи. С дня 9 подача выполняет только T01, отправляет уведомление `application.submitted`, публикует `ApplicationSubmitted`, ставит задачу `prescreening.run` с приоритетом 10 и сразу отвечает со статусом `submitted`. Задача (`applications/prescreening.py:run_prescreening`) выполняет T02, проверку по правилам и T03, отправляет `application.ready_for_review` и публикует `PrescreeningCompleted`. Если к началу задачи заявка уже не в статусе `submitted` (например, отозвана), задача завершается успешно с результатом `{"skipped": <статус>}`. Команда `seed` и тестовый помощник `submitted` вызывают `run_prescreening` напрямую.
