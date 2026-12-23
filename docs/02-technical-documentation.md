@@ -1047,8 +1047,13 @@ erDiagram
 |---|---|---|
 | `document_id` | Uuid | FK `documents.id`, уникально, NOT NULL |
 | `status` | String(20) | NOT NULL, CHECK: `pending`, `done`, `not_applicable`, `failed` |
-| `findings` | JSON | NOT NULL, список `{code, details}`. Коды: `external_links`, `hidden_sheets`, `formula_errors`, `mostly_constants`, `no_cached_values`, `too_large` |
+| `findings` | JSON | NOT NULL, список `{code, details: {count, total, places}}`. Коды: `external_links`, `hidden_sheets`, `formula_errors`, `mostly_constants`, `no_cached_values`, `too_large` |
 | `checked_at` | UtcDateTime | NULL до проверки |
+
+- Строка создаётся при загрузке документа вида `financial_model`: XLSX получает `pending` и задачу `document.check_workbook`, PDF сразу `not_applicable`. У моделей, загруженных до миграции `0033`, строки нет, проверка появится у следующей версии файла.
+- `count` — сколько найдено, `total` — с чем сравнивали (числовые ячейки для `mostly_constants`, предел для `too_large`), `places` — до 10 адресов вида `Лист!B4` или названий листов.
+- Файл читает `documents/workbook.py` через `openpyxl` в режиме чтения, дважды: формулы и сохранённые значения. Ошибками считаются `#REF!`, `#DIV/0!`, `#VALUE!`, `#NAME?`, `#NUM!`. `#N/A` не считается: его ставят намеренно.
+- Разбор останавливается с `too_large`, если листов больше 50, непустых ячеек больше 200 000 или ячейки разбросаны так, что пройти нужно больше 2 000 000 позиций. Файл, который не открывается, получает `failed`, повторов нет.
 
 **`document_texts`**
 
@@ -1355,7 +1360,7 @@ erDiagram
 |---|---|---|---|---|---|
 | GET | `/applications/{id}/documents` | по матрице прав | | `{items: [Document]}` | |
 | POST | `/applications/{id}/documents` | applicant свои, в `draft` и `info_requested` | multipart: `item_id` и `file` | 201 `Document` | `document.type_not_allowed`, `document.too_large`, `document.limit_reached`, `application.not_editable` |
-| GET | `/applications/{id}/document-items` | по матрице прав | | `{items: [{id, requirement: {code, group_code, name, hint, required_for, extensions, kind}, status, note, versions: [Document]}], ready: {accepted, required}}` (с P2-C8 плана 07). Заявитель не видит `reviewed_by_id` | `resource.not_found` |
+| GET | `/applications/{id}/document-items` | по матрице прав | | `{items: [{id, requirement: {code, group_code, name, hint, required_for, extensions, kind}, status, note, versions: [Document]}], ready: {accepted, required}}` (с P2-C8 плана 07). Заявитель не видит `reviewed_by_id`. С P5-C1 у версии есть `check: {status, findings, checked_at}` или `null`, заявителю всегда `null` | `resource.not_found` |
 | POST | `/document-items/{id}/accept` | analyst, заявка в `in_review` | `{document_id}` — последняя версия пункта | `{id, status, info_request_id}` (с P3-C1) | `document.version_outdated`, `application.not_editable`, `auth.forbidden` |
 | POST | `/applications/{id}/document-items/return` | analyst, заявка в `in_review` | `{items: [{id, note}], message?, due_at?}`, замечание от 5 символов | `{items: [{id, status, info_request_id}]}`: все пункты связаны с одним новым запросом уточнений, текст запроса собран из названий пунктов и замечаний (с P3-C1) | `application.invalid_transition`, если запрос уже открыт; `validation.failed` |
 | GET | `/documents/{id}/download` | по матрице прав | | файл | `resource.not_found` |

@@ -16,6 +16,7 @@ from app.modules.documents.checklist import (
     mark_received,
     next_version,
 )
+from app.modules.documents.checks import start_check
 from app.modules.documents.extraction import enqueue_extraction
 from app.modules.documents.models import Document, DocumentKind, TextStatus
 from app.modules.documents.repository import DocumentRepository
@@ -89,6 +90,8 @@ def upload_document(
     mark_received(item)
     if mime_type == PDF:
         enqueue_extraction(session, document)
+    if kind == DocumentKind.FINANCIAL_MODEL:
+        start_check(session, document)
     record(
         session,
         _actor(user),

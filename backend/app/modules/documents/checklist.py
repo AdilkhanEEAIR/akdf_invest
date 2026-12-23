@@ -10,6 +10,7 @@ from app.core import events
 from app.core.errors import AppError, ErrorDetail
 from app.core.i18n.translator import Locale
 from app.modules.applications.public import get_accessible_application
+from app.modules.documents.checks import CheckRead, checks_for
 from app.modules.documents.models import (
     Document,
     DocumentItem,
@@ -21,7 +22,7 @@ from app.modules.documents.models import (
 )
 from app.modules.documents.schemas import DocumentRead
 from app.modules.documents.validation import RULES
-from app.modules.users.public import UserRead
+from app.modules.users.public import UserRead, UserRole
 
 Extension = Literal["pdf", "xlsx"]
 MAX_VERSIONS = 5
@@ -38,13 +39,17 @@ class RequirementView(BaseModel):
     kind: DocumentKind
 
 
+class VersionRead(DocumentRead):
+    check: CheckRead | None = None
+
+
 class ItemRead(BaseModel):
     id: UUID
     requirement: RequirementView
     status: ItemStatus
     note: str | None
     reviewed_at: datetime | None
-    versions: list[DocumentRead]
+    versions: list[VersionRead]
 
 
 class Readiness(BaseModel):
@@ -175,6 +180,15 @@ def _view(requirement: DocumentRequirement, locale: Locale) -> RequirementView:
     )
 
 
+def _version_reads(session: Session, item_id: UUID, *, with_checks: bool) -> list[VersionRead]:
+    versions = _versions(session, item_id)
+    checks = checks_for(session, [document.id for document in versions]) if with_checks else {}
+    return [
+        VersionRead.model_validate(document).model_copy(update={"check": checks.get(document.id)})
+        for document in versions
+    ]
+
+
 def list_items(session: Session, user: UserRead, application_id: UUID, locale: Locale) -> ItemList:
     application = get_accessible_application(session, user, application_id)
     items = [
@@ -184,9 +198,7 @@ def list_items(session: Session, user: UserRead, application_id: UUID, locale: L
             status=ItemStatus(item.status),
             note=item.note,
             reviewed_at=item.reviewed_at,
-            versions=[
-                DocumentRead.model_validate(document) for document in _versions(session, item.id)
-            ],
+            versions=_version_reads(session, item.id, with_checks=user.role != UserRole.APPLICANT),
         )
         for item, requirement in _items(session, application.id)
     ]

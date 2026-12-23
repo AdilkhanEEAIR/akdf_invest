@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core import events
 from app.core.jobs.public import Job, JobRegistry, NewJob, PermanentJobError, enqueue
 from app.core.storage import FileStorage
+from app.modules.documents.checks import register_checks
 from app.modules.documents.models import Document, DocumentText, TextStatus
 from app.modules.documents.repository import DocumentRepository
 
@@ -82,3 +83,4 @@ def register_jobs(registry: JobRegistry, storage: FileStorage) -> None:
         return extract_text(session, storage, UUID(str(job.payload["document_id"])))
 
     registry.register(EXTRACT_TEXT, handle)
+    register_checks(registry, storage)

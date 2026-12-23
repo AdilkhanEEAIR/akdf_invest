@@ -53,6 +53,13 @@ class ItemStatus(StrEnum):
     RETURNED = "returned"
 
 
+class CheckStatus(StrEnum):
+    PENDING = "pending"
+    DONE = "done"
+    NOT_APPLICABLE = "not_applicable"
+    FAILED = "failed"
+
+
 class DocumentRequirement(IdMixin, TimestampMixin, Base):
     __tablename__ = "document_requirements"
     __table_args__ = (
@@ -114,6 +121,16 @@ class Document(IdMixin, CreatedMixin, Base):
     deleted_at: Mapped[datetime | None]
     item_id: Mapped[UUID | None] = mapped_column(ForeignKey("document_items.id"), index=True)
     version_no: Mapped[int] = mapped_column(default=1, server_default="1")
+
+
+class DocumentCheck(IdMixin, Base):
+    __tablename__ = "document_checks"
+    __table_args__ = (CheckConstraint(enum_check("status", CheckStatus), name="status"),)
+
+    document_id: Mapped[UUID] = mapped_column(ForeignKey("documents.id"), unique=True)
+    status: Mapped[str] = mapped_column(String(20))
+    findings: Mapped[list[dict[str, object]]] = mapped_column(JSON)
+    checked_at: Mapped[datetime | None]
 
 
 class DocumentText(Base):

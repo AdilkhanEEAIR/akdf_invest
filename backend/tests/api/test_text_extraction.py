@@ -73,7 +73,7 @@ def test_a_broken_pdf_is_marked_unreadable(app: FastAPI, applicant: TestClient) 
     assert document_of(applicant, application_id)["text_error"] == "unreadable"
 
 
-def test_spreadsheets_are_not_queued(
+def test_spreadsheets_do_not_go_to_text_extraction(
     app: FastAPI, applicant: TestClient, db_session: Session
 ) -> None:
     application_id = create(applicant)
@@ -81,5 +81,5 @@ def test_spreadsheets_are_not_queued(
         applicant, application_id, kind="financial_model", filename="m.xlsx", content=xlsx_bytes()
     )
 
-    assert db_session.scalars(select(Job)).all() == []
+    assert [job.kind for job in db_session.scalars(select(Job))] == ["document.check_workbook"]
     run_jobs(app)
