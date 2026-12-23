@@ -143,6 +143,24 @@
         "extracted": "Text extracted",
         "failed": "Extraction failed",
         "no_text_layer": "No text layer"
+      },
+      "itemStatus": {
+        "requested": "Requested",
+        "received": "Received",
+        "accepted": "Accepted",
+        "returned": "Returned"
+      },
+      "groups": {
+        "application": "Application",
+        "business_plan": "Business plan",
+        "financial": "Financial",
+        "legal": "Legal",
+        "permits": "Permits"
+      },
+      "requiredFor": {
+        "submission": "Needed to submit",
+        "committee": "Needed for the committee",
+        "optional": "Optional"
       }
     },
     "ai-analysis": {
@@ -1427,6 +1445,33 @@
       "noteHint": "At least {min} characters",
       "conflict": "Someone changed the application while you were viewing it. Reload the data and try again.",
       "reload": "Reload data"
+    },
+    "document-review": {
+      "empty": "This application has no document checklist.",
+      "ready": "{accepted} of {required} required accepted",
+      "readOnly": "Documents can be accepted or returned while the application is in review.",
+      "waitingAnswer": "While a clarification request is open, new remarks cannot be sent: wait for the applicant’s answer.",
+      "version": "version {number}",
+      "noFile": "No file uploaded yet.",
+      "noteShown": "Remark: {note}",
+      "history": "Earlier versions ({count})",
+      "accept": "Accept",
+      "acceptLabel": "Accept «{name}»",
+      "return": "Return",
+      "unmark": "Do not return",
+      "returnLabel": "Return «{name}» with a remark",
+      "note": "Remark for the applicant",
+      "noteHint": "At least {min} characters.",
+      "send": "Send remarks ({count})",
+      "sendTitle": "Return the documents to the applicant?",
+      "sendDescription": "The applicant gets one message with all remarks, and the application moves to «Clarification requested».",
+      "sendConfirm": "Send",
+      "message": "General comment, if needed",
+      "fillNotes": "Write a remark for every marked document.",
+      "accepted": "Document accepted",
+      "returned": "Remarks sent to the applicant",
+      "reload": "Reload the list",
+      "unmarkLabel": "Do not return «{name}»"
     }
   },
   "pages": {
@@ -1617,7 +1662,6 @@
       },
       "noEvaluation": "The rule check has not run yet",
       "noComments": "No comments yet",
-      "noDocuments": "No documents uploaded",
       "openComparison": "Open comparison",
       "openReports": "Committee documents",
       "back": "Application board"

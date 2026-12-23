@@ -1,0 +1,336 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Download } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { applicationKeys, type Application } from "@/entities/application";
+import {
+  acceptDocumentItem,
+  documentKeys,
+  downloadUrl,
+  formatSize,
+  ItemStatusBadge,
+  requirementGroups,
+  returnDocumentItems,
+  useDocumentItems,
+  type DocumentItem,
+} from "@/entities/document";
+import { infoRequestKeys } from "@/entities/info-request";
+import { isApiError } from "@/shared/api";
+import { cn, dateTimeFormat } from "@/shared/lib";
+import {
+  Button,
+  ConfirmButton,
+  EmptyState,
+  ErrorState,
+  fieldA11yProps,
+  FormError,
+  FormField,
+  LoadingState,
+  Textarea,
+  useErrorMessage,
+  useToast,
+} from "@/shared/ui";
+
+export const MIN_NOTE_LENGTH = 5;
+
+function VersionLink({
+  version,
+  label,
+}: {
+  version: DocumentItem["versions"][number];
+  label: string;
+}) {
+  const locale = useLocale();
+  const date = dateTimeFormat(locale, { dateStyle: "medium" });
+  return (
+    <a
+      href={downloadUrl(version.id)}
+      className="inline-flex min-w-0 items-center gap-1.5 text-sm text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
+    >
+      <Download aria-hidden="true" className="size-4 shrink-0" />
+      <span className="truncate">{version.original_filename}</span>
+      <span className="shrink-0 text-xs text-fg-muted">
+        {label} · {date.format(new Date(version.created_at))} ·{" "}
+        {formatSize(version.size_bytes, locale)}
+      </span>
+    </a>
+  );
+}
+
+export function DocumentReview({ application }: { application: Application }) {
+  const t = useTranslations("features.document-review");
+  const tDocument = useTranslations("entities.document");
+  const toast = useToast();
+  const errorMessage = useErrorMessage();
+  const queryClient = useQueryClient();
+  const checklist = useDocumentItems(application.id);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState("");
+
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: documentKeys.items(application.id) });
+  };
+  const accepting = useMutation({
+    mutationFn: (item: DocumentItem) => {
+      const latest = item.versions[0];
+      return acceptDocumentItem(item.id, latest?.id ?? "");
+    },
+    onSuccess: () => {
+      toast.show({ title: t("accepted"), tone: "success" });
+      refresh();
+    },
+  });
+  const returning = useMutation({
+    mutationFn: () =>
+      returnDocumentItems(
+        application.id,
+        Object.entries(notes).map(([id, note]) => ({ id, note: note.trim() })),
+        message.trim() || null,
+      ),
+    onSuccess: () => {
+      toast.show({ title: t("returned"), tone: "success" });
+      setNotes({});
+      setMessage("");
+      refresh();
+      void queryClient.invalidateQueries({ queryKey: applicationKeys.detail(application.id) });
+      void queryClient.invalidateQueries({ queryKey: applicationKeys.stages(application.id) });
+      void queryClient.invalidateQueries({ queryKey: applicationKeys.history(application.id) });
+      void queryClient.invalidateQueries({ queryKey: infoRequestKeys.list(application.id) });
+    },
+  });
+
+  if (checklist.isPending) {
+    return <LoadingState rows={6} />;
+  }
+  if (checklist.isError) {
+    return (
+      <ErrorState
+        error={checklist.error}
+        onRetry={() => {
+          void checklist.refetch();
+        }}
+      />
+    );
+  }
+  if (checklist.data.items.length === 0) {
+    return <EmptyState title={t("empty")} />;
+  }
+  const editable = application.status === "in_review";
+  const selected = Object.keys(notes);
+  const notesReady = Object.values(notes).every((note) => note.trim().length >= MIN_NOTE_LENGTH);
+  const { accepted, required } = checklist.data.ready;
+  const error = accepting.error ?? returning.error;
+  const outdated = isApiError(error) && error.code === "document.version_outdated";
+  const nameOf = (id: string) =>
+    checklist.data.items.find((item) => item.id === id)?.requirement.name ?? "";
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2 rounded-xl border-2 border-line-card bg-surface p-4">
+        <p id="documents-ready" className="text-sm font-medium text-fg">
+          {t("ready", { accepted, required })}
+        </p>
+        <div
+          role="progressbar"
+          aria-labelledby="documents-ready"
+          aria-valuemin={0}
+          aria-valuemax={required}
+          aria-valuenow={accepted}
+          className="h-2 overflow-hidden rounded-full bg-sunken"
+        >
+          <div
+            className="h-full rounded-full bg-fg-success transition-[width] duration-(--duration-medium)"
+            style={{ width: `${String(required === 0 ? 0 : (accepted / required) * 100)}%` }}
+          />
+        </div>
+        {editable ? null : (
+          <p className="text-sm text-fg-muted">
+            {application.status === "info_requested" ? t("waitingAnswer") : t("readOnly")}
+          </p>
+        )}
+      </div>
+      {requirementGroups.map((group) => {
+        const items = checklist.data.items.filter((item) => item.requirement.group_code === group);
+        if (items.length === 0) {
+          return null;
+        }
+        return (
+          <section key={group} aria-labelledby={`group-${group}`} className="flex flex-col gap-3">
+            <h3
+              id={`group-${group}`}
+              className="text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase"
+            >
+              {tDocument(`groups.${group}`)}
+            </h3>
+            <ul className="flex flex-col gap-3">
+              {items.map((item) => {
+                const [latest, ...older] = item.versions;
+                const marked = item.id in notes;
+                const noteId = `return-note-${item.id}`;
+                const noteError =
+                  marked && (notes[item.id] ?? "").trim().length < MIN_NOTE_LENGTH
+                    ? t("noteHint", { min: MIN_NOTE_LENGTH })
+                    : undefined;
+                return (
+                  <li
+                    key={item.id}
+                    className={cn(
+                      "flex flex-col gap-3 rounded-xl border border-line bg-surface p-4",
+                      marked && "border-line-brand",
+                    )}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <span className="font-semibold break-words text-fg">
+                          {item.requirement.name}
+                        </span>
+                        <span className="text-xs text-fg-muted">
+                          {tDocument(`requiredFor.${item.requirement.required_for}`)} ·{" "}
+                          {item.requirement.extensions.map((ext) => ext.toUpperCase()).join(", ")}
+                        </span>
+                      </div>
+                      <ItemStatusBadge status={item.status} />
+                    </div>
+                    {latest ? (
+                      <VersionLink
+                        version={latest}
+                        label={t("version", { number: latest.version_no ?? 1 })}
+                      />
+                    ) : (
+                      <p className="text-sm text-fg-muted">{t("noFile")}</p>
+                    )}
+                    {item.status === "returned" && item.note ? (
+                      <p className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-fg">
+                        {t("noteShown", { note: item.note })}
+                      </p>
+                    ) : null}
+                    {older.length > 0 ? (
+                      <details className="text-sm">
+                        <summary className="cursor-pointer text-fg-muted">
+                          {t("history", { count: older.length })}
+                        </summary>
+                        <ul className="mt-2 flex flex-col gap-1.5">
+                          {older.map((version) => (
+                            <li key={version.id}>
+                              <VersionLink
+                                version={version}
+                                label={t("version", { number: version.version_no ?? 1 })}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
+                    {editable && latest && item.status !== "accepted" ? (
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          loading={accepting.isPending && accepting.variables.id === item.id}
+                          aria-label={t("acceptLabel", { name: item.requirement.name })}
+                          onClick={() => {
+                            accepting.mutate(item);
+                          }}
+                        >
+                          {t("accept")}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          aria-label={t(marked ? "unmarkLabel" : "returnLabel", {
+                            name: item.requirement.name,
+                          })}
+                          onClick={() => {
+                            setNotes(
+                              marked
+                                ? Object.fromEntries(
+                                    Object.entries(notes).filter(([id]) => id !== item.id),
+                                  )
+                                : { ...notes, [item.id]: "" },
+                            );
+                          }}
+                        >
+                          {marked ? t("unmark") : t("return")}
+                        </Button>
+                      </div>
+                    ) : null}
+                    {marked ? (
+                      <FormField id={noteId} label={t("note")} error={noteError}>
+                        <Textarea
+                          {...fieldA11yProps(noteId, noteError)}
+                          rows={2}
+                          maxLength={1000}
+                          value={notes[item.id] ?? ""}
+                          onChange={(event) => {
+                            setNotes({ ...notes, [item.id]: event.target.value });
+                          }}
+                        />
+                      </FormField>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+      {selected.length > 0 ? (
+        <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-xl border-2 border-line-card bg-surface p-4 shadow-lg">
+          <ConfirmButton
+            pending={returning.isPending}
+            disabled={!notesReady}
+            title={t("sendTitle")}
+            description={t("sendDescription")}
+            confirmLabel={t("sendConfirm")}
+            onConfirm={() => {
+              returning.mutate();
+            }}
+            details={
+              <div className="flex flex-col gap-3">
+                <ul className="flex flex-col gap-1 rounded-xl bg-sunken p-3 text-sm text-fg">
+                  {Object.entries(notes).map(([id, note]) => (
+                    <li key={id}>
+                      {nameOf(id)}: {note.trim()}
+                    </li>
+                  ))}
+                </ul>
+                <FormField id="return-message" label={t("message")}>
+                  <Textarea
+                    id="return-message"
+                    rows={2}
+                    maxLength={2000}
+                    value={message}
+                    onChange={(event) => {
+                      setMessage(event.target.value);
+                    }}
+                  />
+                </FormField>
+              </div>
+            }
+          >
+            {t("send", { count: selected.length })}
+          </ConfirmButton>
+          {notesReady ? null : <p className="text-sm text-fg-muted">{t("fillNotes")}</p>}
+        </div>
+      ) : null}
+      {error ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <FormError message={errorMessage(error)} />
+          {outdated ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                accepting.reset();
+                refresh();
+              }}
+            >
+              {t("reload")}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

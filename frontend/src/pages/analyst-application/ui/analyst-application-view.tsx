@@ -6,11 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useApplication } from "@/entities/application";
 import { CommentList, useComments } from "@/entities/comment";
-import { DocumentList, useDocuments } from "@/entities/document";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useCurrentSession } from "@/entities/session";
 import { AssignButton } from "@/features/application-assign";
 import { CommentForm } from "@/features/comment-add";
+import { DocumentReview } from "@/features/document-review";
 import { ConclusionEditor } from "@/features/conclusion-edit";
 import { AnalystInfoRequest } from "@/features/info-request";
 import { RerunRulesButton } from "@/features/rule-evaluation-rerun";
@@ -59,7 +59,6 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
     application.data?.status === "submitted" || application.data?.status === "in_review",
   );
   const comments = useComments(applicationId);
-  const documents = useDocuments(applicationId);
   const [now] = useState(() => new Date());
   const requested = searchParams?.get("tab");
   const tab: AnalystTab = isAnalystTab(requested) ? requested : "summary";
@@ -101,12 +100,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
       />
     ),
     form: <ApplicationFormData application={data} />,
-    documents:
-      documents.data && documents.data.length > 0 ? (
-        <DocumentList documents={documents.data} />
-      ) : (
-        <EmptyState title={t("noDocuments")} />
-      ),
+    documents: <DocumentReview application={data} />,
     rules: evaluation.data ? (
       <RuleResults evaluation={evaluation.data} />
     ) : (

@@ -303,6 +303,14 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await expect(page.getByRole("heading", { name: projectTitle })).toBeVisible();
     await expect(page.getByText("На рассмотрении").first()).toBeVisible({ timeout: 60_000 });
     await expectAccessible(page, "analyst card");
+    await page.goto(`/ru/analyst${applicationPath}?tab=documents`);
+    await page.getByRole("button", { name: "Вернуть «Бизнес-план» с замечанием" }).click();
+    await page.getByLabel("Замечание для заявителя").fill("Нет раздела о рынке");
+    await expectAccessible(page, "analyst documents");
+    await page.getByRole("button", { name: "Принять «Бизнес-план»" }).click();
+    await expect(page.getByText("Документ принят").first()).toBeVisible();
+    await expect(page.getByText("Принято 1 из 5 обязательных")).toBeVisible();
+    await page.goto(`/ru/analyst${applicationPath}`);
     await page.getByRole("button", { name: "Взять в работу" }).click();
     await page.getByLabel("Рекомендация").selectOption("approve");
     await page.getByLabel("Вывод").fill("Проект соответствует правилам фонда, сбыт подтверждён.");
