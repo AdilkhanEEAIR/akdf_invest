@@ -1,0 +1,287 @@
+from datetime import datetime
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core import events
+from app.core.errors import AppError
+from app.core.i18n.translator import Locale
+from app.modules.applications.public import get_accessible_application
+from app.modules.documents.models import (
+    Document,
+    DocumentItem,
+    DocumentKind,
+    DocumentRequirement,
+    ItemStatus,
+    RequiredFor,
+    RequirementGroup,
+)
+from app.modules.documents.schemas import DocumentRead
+from app.modules.users.public import UserRead
+
+Extension = Literal["pdf", "xlsx"]
+MAX_VERSIONS = 5
+OTHER_ITEM_CODE = "budget_and_quotes"
+REQUIRED = frozenset({RequiredFor.SUBMISSION, RequiredFor.COMMITTEE})
+
+
+class RequirementView(BaseModel):
+    code: str
+    group_code: RequirementGroup
+    name: str
+    hint: str | None
+    required_for: RequiredFor
+    extensions: list[Extension]
+    kind: DocumentKind
+
+
+class ItemRead(BaseModel):
+    id: UUID
+    requirement: RequirementView
+    status: ItemStatus
+    note: str | None
+    reviewed_at: datetime | None
+    versions: list[DocumentRead]
+
+
+class Readiness(BaseModel):
+    accepted: int
+    required: int
+
+
+class ItemList(BaseModel):
+    items: list[ItemRead]
+    ready: Readiness
+
+
+class RequirementRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    code: str
+    group_code: RequirementGroup
+    name_ru: str
+    name_ky: str
+    name_en: str
+    hint_ru: str | None
+    hint_ky: str | None
+    hint_en: str | None
+    kind: DocumentKind
+    required_for: RequiredFor
+    extensions: list[Extension]
+    position: int
+    is_active: bool
+
+
+class RequirementList(BaseModel):
+    items: list[RequirementRead]
+
+
+class RequirementFields(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    group_code: RequirementGroup
+    name_ru: str = Field(min_length=2, max_length=200)
+    name_ky: str = Field(min_length=2, max_length=200)
+    name_en: str = Field(min_length=2, max_length=200)
+    hint_ru: str | None = Field(default=None, max_length=500)
+    hint_ky: str | None = Field(default=None, max_length=500)
+    hint_en: str | None = Field(default=None, max_length=500)
+    kind: DocumentKind
+    required_for: RequiredFor
+    extensions: list[Extension] = Field(min_length=1, max_length=2)
+    position: int = Field(ge=1, le=999)
+
+
+class RequirementCreate(RequirementFields):
+    code: str = Field(pattern=r"^[a-z0-9_]{1,40}$")
+
+
+class RequirementUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    group_code: RequirementGroup | None = None
+    name_ru: str | None = Field(default=None, min_length=2, max_length=200)
+    name_ky: str | None = Field(default=None, min_length=2, max_length=200)
+    name_en: str | None = Field(default=None, min_length=2, max_length=200)
+    hint_ru: str | None = Field(default=None, max_length=500)
+    hint_ky: str | None = Field(default=None, max_length=500)
+    hint_en: str | None = Field(default=None, max_length=500)
+    kind: DocumentKind | None = None
+    required_for: RequiredFor | None = None
+    extensions: list[Extension] | None = Field(default=None, min_length=1, max_length=2)
+    position: int | None = Field(default=None, ge=1, le=999)
+    is_active: bool | None = None
+
+
+def active_requirements(session: Session) -> list[DocumentRequirement]:
+    return list(
+        session.scalars(
+            select(DocumentRequirement)
+            .where(DocumentRequirement.is_active.is_(True))
+            .order_by(DocumentRequirement.position, DocumentRequirement.code)
+        )
+    )
+
+
+def create_items(session: Session, event: events.ApplicationCreated) -> None:
+    for requirement in active_requirements(session):
+        session.add(
+            DocumentItem(
+                application_id=event.application_id,
+                requirement_id=requirement.id,
+                status=ItemStatus.REQUESTED,
+            )
+        )
+    session.flush()
+
+
+def _items(
+    session: Session, application_id: UUID
+) -> list[tuple[DocumentItem, DocumentRequirement]]:
+    rows = session.execute(
+        select(DocumentItem, DocumentRequirement)
+        .join(DocumentRequirement, DocumentRequirement.id == DocumentItem.requirement_id)
+        .where(DocumentItem.application_id == application_id)
+        .order_by(DocumentRequirement.position, DocumentRequirement.code)
+    )
+    return [(item, requirement) for item, requirement in rows.all()]
+
+
+def _versions(session: Session, item_id: UUID) -> list[Document]:
+    return list(
+        session.scalars(
+            select(Document)
+            .where(Document.item_id == item_id, Document.deleted_at.is_(None))
+            .order_by(Document.version_no.desc())
+        )
+    )
+
+
+def _view(requirement: DocumentRequirement, locale: Locale) -> RequirementView:
+    return RequirementView(
+        code=requirement.code,
+        group_code=RequirementGroup(requirement.group_code),
+        name=str(getattr(requirement, f"name_{locale}")),
+        hint=getattr(requirement, f"hint_{locale}"),
+        required_for=RequiredFor(requirement.required_for),
+        extensions=[
+            extension for extension in ("pdf", "xlsx") if extension in requirement.extensions
+        ],
+        kind=DocumentKind(requirement.kind),
+    )
+
+
+def list_items(session: Session, user: UserRead, application_id: UUID, locale: Locale) -> ItemList:
+    application = get_accessible_application(session, user, application_id)
+    items = [
+        ItemRead(
+            id=item.id,
+            requirement=_view(requirement, locale),
+            status=ItemStatus(item.status),
+            note=item.note,
+            reviewed_at=item.reviewed_at,
+            versions=[
+                DocumentRead.model_validate(document) for document in _versions(session, item.id)
+            ],
+        )
+        for item, requirement in _items(session, application.id)
+    ]
+    required = [item for item in items if item.requirement.required_for in REQUIRED]
+    return ItemList(
+        items=items,
+        ready=Readiness(
+            accepted=sum(1 for item in required if item.status == ItemStatus.ACCEPTED),
+            required=len(required),
+        ),
+    )
+
+
+def item_for_upload(
+    session: Session, application_id: UUID, item_id: UUID | None, kind: DocumentKind | None
+) -> tuple[DocumentItem, DocumentRequirement] | None:
+    items = _items(session, application_id)
+    if item_id is not None:
+        found = next((pair for pair in items if pair[0].id == item_id), None)
+        if found is None:
+            raise AppError("resource.not_found", 404)
+        return found
+    if kind is None:
+        raise AppError("validation.failed", 422)
+    matching = [pair for pair in items if pair[1].kind == kind]
+    preferred = OTHER_ITEM_CODE if kind == DocumentKind.OTHER else kind.value
+    return next((pair for pair in matching if pair[1].code == preferred), None) or next(
+        iter(matching), None
+    )
+
+
+def next_version(session: Session, item: DocumentItem) -> int:
+    count = session.scalar(
+        select(func.count()).where(Document.item_id == item.id, Document.deleted_at.is_(None))
+    )
+    if (count or 0) >= MAX_VERSIONS:
+        raise AppError("document.limit_reached", 409)
+    latest = session.scalar(
+        select(func.max(Document.version_no)).where(
+            Document.item_id == item.id, Document.deleted_at.is_(None)
+        )
+    )
+    return (latest or 0) + 1
+
+
+def mark_received(item: DocumentItem) -> None:
+    item.status = ItemStatus.RECEIVED
+
+
+def after_delete(session: Session, item_id: UUID | None) -> None:
+    if item_id is None:
+        return
+    item = session.get(DocumentItem, item_id)
+    if item is not None and not _versions(session, item_id):
+        item.status = ItemStatus.REQUESTED
+        item.reviewed_at = None
+        item.reviewed_by_id = None
+
+
+def submission_kinds(session: Session) -> list[str]:
+    kinds = [
+        requirement.kind
+        for requirement in active_requirements(session)
+        if requirement.required_for == RequiredFor.SUBMISSION
+    ]
+    return list(dict.fromkeys(kinds))
+
+
+def list_requirements(session: Session) -> RequirementList:
+    rows = session.scalars(
+        select(DocumentRequirement).order_by(DocumentRequirement.position, DocumentRequirement.code)
+    )
+    return RequirementList(items=[RequirementRead.model_validate(row) for row in rows])
+
+
+def create_requirement(session: Session, data: RequirementCreate) -> RequirementRead:
+    taken = session.scalars(
+        select(DocumentRequirement.id).where(DocumentRequirement.code == data.code)
+    ).first()
+    if taken is not None:
+        raise AppError("resource.conflict", 409)
+    requirement = DocumentRequirement(**data.model_dump(), is_active=True)
+    session.add(requirement)
+    session.flush()
+    return RequirementRead.model_validate(requirement)
+
+
+def update_requirement(
+    session: Session, requirement_id: UUID, data: RequirementUpdate
+) -> RequirementRead:
+    requirement = session.get(DocumentRequirement, requirement_id)
+    if requirement is None:
+        raise AppError("resource.not_found", 404)
+    for name, value in data.model_dump(exclude_unset=True).items():
+        if value is not None:
+            setattr(requirement, name, value)
+    session.flush()
+    return RequirementRead.model_validate(requirement)

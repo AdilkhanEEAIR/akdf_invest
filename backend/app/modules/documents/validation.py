@@ -41,7 +41,7 @@ def _not_allowed() -> AppError:
     return AppError("document.type_not_allowed", 415)
 
 
-def _extension(filename: str) -> str:
+def extension_of(filename: str) -> str:
     dot = filename.rfind(".")
     return filename[dot:].lower() if dot > 0 else ""
 
@@ -63,7 +63,7 @@ def _check_xlsx(content: bytes) -> None:
 
 def check_file(kind: DocumentKind, filename: str, content: bytes) -> str:
     rule = RULES[kind]
-    extension = _extension(filename)
+    extension = extension_of(filename)
     if extension not in rule.extensions:
         raise _not_allowed()
     if len(content) > rule.max_bytes:

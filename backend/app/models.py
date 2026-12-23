@@ -4,7 +4,12 @@ from app.modules.ai.models import LLMCall
 from app.modules.applications.models import Application, ApplicationStatusHistory
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import RefreshToken
-from app.modules.documents.models import Document, DocumentText
+from app.modules.documents.models import (
+    Document,
+    DocumentItem,
+    DocumentRequirement,
+    DocumentText,
+)
 from app.modules.organizations.models import Organization
 from app.modules.portfolio.models import PortfolioMetric, PortfolioProject
 from app.modules.reports.models import GeneratedReport
@@ -19,6 +24,8 @@ __all__ = [
     "ApplicationStatusHistory",
     "AuditLog",
     "Document",
+    "DocumentItem",
+    "DocumentRequirement",
     "DocumentText",
     "FundProfile",
     "GeneratedReport",

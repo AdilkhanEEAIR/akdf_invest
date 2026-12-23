@@ -58,16 +58,14 @@ def test_files_are_checked(applicant: TestClient) -> None:
     assert model.json()["text_status"] == "not_applicable"
 
 
-def test_one_file_per_kind_except_other(applicant: TestClient) -> None:
+def test_uploads_into_one_item_become_versions_up_to_five(applicant: TestClient) -> None:
     application_id = create(applicant)
-    upload(applicant, application_id)
 
-    second = upload(applicant, application_id)
-    others = [upload(applicant, application_id, kind="other").status_code for _ in range(6)]
+    versions = [upload(applicant, application_id) for _ in range(6)]
 
-    assert second.status_code == 409
-    assert second.json()["error"]["code"] == "document.limit_reached"
-    assert others == [201, 201, 201, 201, 201, 409]
+    assert [response.status_code for response in versions] == [201, 201, 201, 201, 201, 409]
+    assert [response.json().get("version_no") for response in versions[:5]] == [1, 2, 3, 4, 5]
+    assert versions[5].json()["error"]["code"] == "document.limit_reached"
 
 
 def test_deleted_file_is_gone_and_submitted_files_are_locked(

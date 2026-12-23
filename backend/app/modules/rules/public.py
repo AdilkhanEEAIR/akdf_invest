@@ -14,6 +14,7 @@ from app.modules.rules.admin_service import (
     create_sector,
     read_profile,
     save_profile,
+    set_required_document_kinds,
     update_region,
     update_sector,
 )
@@ -153,6 +154,7 @@ __all__ = [
     "sector_catalog",
     "sector_code",
     "sector_name",
+    "set_required_document_kinds",
     "store_evaluation",
     "update_region",
     "update_sector",

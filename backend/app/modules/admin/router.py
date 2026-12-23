@@ -18,6 +18,7 @@ from app.modules.auth.public import (
     require_roles,
     revoke_user_sessions,
 )
+from app.modules.documents import public as documents
 from app.modules.rules import public as rules
 from app.modules.users import public as users
 from app.modules.users.public import UserRead, UserRole
@@ -162,6 +163,52 @@ def update_sector(
             "reference.updated",
             "sector",
             sector_id,
+            {"fields": sorted(data.model_dump(exclude_unset=True))},
+        ),
+    )
+    session.commit()
+    return updated
+
+
+def _sync_required_documents(session: Session, admin: UserRead) -> None:
+    rules.set_required_document_kinds(session, documents.submission_kinds(session), admin.id)
+
+
+@router.get("/references/document-requirements")
+def list_document_requirements(_: Admin, session: DbSession) -> documents.RequirementList:
+    return documents.list_requirements(session)
+
+
+@router.post("/references/document-requirements", status_code=status.HTTP_201_CREATED)
+def create_document_requirement(
+    data: documents.RequirementCreate, admin: Admin, session: DbSession
+) -> documents.RequirementRead:
+    created = documents.create_requirement(session, data)
+    _sync_required_documents(session, admin)
+    _log(
+        session,
+        admin,
+        audit_public.AuditEvent(
+            "reference.created", "document_requirement", created.id, {"code": created.code}
+        ),
+    )
+    session.commit()
+    return created
+
+
+@router.patch("/references/document-requirements/{requirement_id}")
+def update_document_requirement(
+    requirement_id: UUID, data: documents.RequirementUpdate, admin: Admin, session: DbSession
+) -> documents.RequirementRead:
+    updated = documents.update_requirement(session, requirement_id, data)
+    _sync_required_documents(session, admin)
+    _log(
+        session,
+        admin,
+        audit_public.AuditEvent(
+            "reference.updated",
+            "document_requirement",
+            requirement_id,
             {"fields": sorted(data.model_dump(exclude_unset=True))},
         ),
     )

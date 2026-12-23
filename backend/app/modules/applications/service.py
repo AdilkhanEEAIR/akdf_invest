@@ -158,6 +158,7 @@ def create_draft(session: Session, user: UserRead) -> Application:
     record(
         session, audit_actor(user), AuditEvent("application.created", "application", application.id)
     )
+    events.publish(session, events.ApplicationCreated(application.id))
     session.commit()
     return application
 

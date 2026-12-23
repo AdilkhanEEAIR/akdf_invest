@@ -6,6 +6,11 @@ from sqlalchemy.orm import Session
 
 
 @dataclass(frozen=True)
+class ApplicationCreated:
+    application_id: UUID
+
+
+@dataclass(frozen=True)
 class ApplicationSubmitted:
     application_id: UUID
 

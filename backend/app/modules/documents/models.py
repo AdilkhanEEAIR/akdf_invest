@@ -2,10 +2,19 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import JSON, BigInteger, CheckConstraint, ForeignKey, Index, String
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.db import Base, CreatedMixin, IdMixin, enum_check
+from app.core.db import Base, CreatedMixin, IdMixin, TimestampMixin, enum_check
 
 
 class DocumentKind(StrEnum):
@@ -21,6 +30,66 @@ class TextStatus(StrEnum):
     PENDING = "pending"
     EXTRACTED = "extracted"
     FAILED = "failed"
+
+
+class RequirementGroup(StrEnum):
+    APPLICATION = "application"
+    BUSINESS_PLAN = "business_plan"
+    FINANCIAL = "financial"
+    LEGAL = "legal"
+    PERMITS = "permits"
+
+
+class RequiredFor(StrEnum):
+    SUBMISSION = "submission"
+    COMMITTEE = "committee"
+    OPTIONAL = "optional"
+
+
+class ItemStatus(StrEnum):
+    REQUESTED = "requested"
+    RECEIVED = "received"
+    ACCEPTED = "accepted"
+    RETURNED = "returned"
+
+
+class DocumentRequirement(IdMixin, TimestampMixin, Base):
+    __tablename__ = "document_requirements"
+    __table_args__ = (
+        CheckConstraint(enum_check("group_code", RequirementGroup), name="group_code"),
+        CheckConstraint(enum_check("kind", DocumentKind), name="kind"),
+        CheckConstraint(enum_check("required_for", RequiredFor), name="required_for"),
+    )
+
+    code: Mapped[str] = mapped_column(String(40), unique=True)
+    group_code: Mapped[str] = mapped_column(String(20))
+    name_ru: Mapped[str] = mapped_column(String(200))
+    name_ky: Mapped[str] = mapped_column(String(200))
+    name_en: Mapped[str] = mapped_column(String(200))
+    hint_ru: Mapped[str | None] = mapped_column(String(500))
+    hint_ky: Mapped[str | None] = mapped_column(String(500))
+    hint_en: Mapped[str | None] = mapped_column(String(500))
+    kind: Mapped[str] = mapped_column(String(30))
+    required_for: Mapped[str] = mapped_column(String(20))
+    extensions: Mapped[list[str]] = mapped_column(JSON)
+    position: Mapped[int]
+    is_active: Mapped[bool] = mapped_column(default=True)
+
+
+class DocumentItem(IdMixin, TimestampMixin, Base):
+    __tablename__ = "document_items"
+    __table_args__ = (
+        CheckConstraint(enum_check("status", ItemStatus), name="status"),
+        UniqueConstraint("application_id", "requirement_id"),
+    )
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), index=True)
+    requirement_id: Mapped[UUID] = mapped_column(ForeignKey("document_requirements.id"))
+    status: Mapped[str] = mapped_column(String(20))
+    note: Mapped[str | None] = mapped_column(Text)
+    reviewed_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    reviewed_at: Mapped[datetime | None]
+    info_request_id: Mapped[UUID | None] = mapped_column(ForeignKey("info_requests.id"))
 
 
 class Document(IdMixin, CreatedMixin, Base):
@@ -43,6 +112,8 @@ class Document(IdMixin, CreatedMixin, Base):
     text_error: Mapped[str | None] = mapped_column(String(50))
     page_count: Mapped[int | None]
     deleted_at: Mapped[datetime | None]
+    item_id: Mapped[UUID | None] = mapped_column(ForeignKey("document_items.id"), index=True)
+    version_no: Mapped[int] = mapped_column(default=1, server_default="1")
 
 
 class DocumentText(Base):

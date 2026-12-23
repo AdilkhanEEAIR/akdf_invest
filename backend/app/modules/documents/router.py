@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -10,9 +10,10 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
 from app.core.errors import AppError
+from app.core.i18n.translator import Locale, negotiate_locale
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
-from app.modules.documents import service
+from app.modules.documents import checklist, service
 from app.modules.documents.models import DocumentKind
 from app.modules.documents.schemas import DocumentRead
 from app.modules.documents.validation import MAX_UPLOAD_BYTES
@@ -66,14 +67,33 @@ def list_documents(application_id: UUID, user: CurrentUser, session: DbSession) 
     return DocumentList(items=[DocumentRead.model_validate(item) for item in items])
 
 
+def request_locale(request: Request) -> Locale:
+    return negotiate_locale(request.headers.get("accept-language"))
+
+
+@router.get("/applications/{application_id}/document-items")
+def list_document_items(
+    application_id: UUID,
+    user: CurrentUser,
+    session: DbSession,
+    locale: Annotated[Locale, Depends(request_locale)],
+) -> checklist.ItemList:
+    return checklist.list_items(session, user, application_id, locale)
+
+
 @router.post("/applications/{application_id}/documents", status_code=status.HTTP_201_CREATED)
 async def upload_document(
     application_id: UUID,
-    kind: Annotated[DocumentKind, Form()],
     file: Annotated[UploadFile, File()],
     context: Context,
+    kind: Annotated[DocumentKind | None, Form()] = None,
+    item_id: Annotated[UUID | None, Form()] = None,
 ) -> DocumentRead:
-    upload = service.NewUpload(kind=kind, filename=file.filename, content=await _read_limited(file))
+    if kind is None and item_id is None:
+        raise AppError("validation.failed", 422)
+    upload = service.NewUpload(
+        kind=kind, item_id=item_id, filename=file.filename, content=await _read_limited(file)
+    )
     document = service.upload_document(
         context.session, context.storage, context.user, application_id, upload
     )

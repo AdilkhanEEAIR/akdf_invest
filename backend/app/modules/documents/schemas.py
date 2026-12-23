@@ -19,3 +19,5 @@ class DocumentRead(BaseModel):
     text_error: str | None
     page_count: int | None
     created_at: datetime
+    item_id: UUID | None = None
+    version_no: int = 1

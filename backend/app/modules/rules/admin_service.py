@@ -110,6 +110,20 @@ def save_profile(session: Session, data: FundProfileWrite, user_id: UUID) -> Fun
     return FundProfileRead.model_validate(profile)
 
 
+def set_required_document_kinds(session: Session, kinds: list[str], user_id: UUID) -> None:
+    profile = _active(session)
+    config = FundProfileConfig.model_validate(profile.config)
+    if [str(kind) for kind in config.required_document_kinds] == kinds:
+        return
+    updated = FundProfileConfig.model_validate(
+        config.model_dump(mode="json") | {"required_document_kinds": kinds}
+    )
+    profile.config = updated.model_dump(mode="json")
+    profile.version += 1
+    profile.updated_by_id = user_id
+    session.flush()
+
+
 def _code_taken(session: Session, model: type[Sector] | type[Region], code: str) -> bool:
     return session.scalars(select(model.id).where(model.code == code)).first() is not None
 
