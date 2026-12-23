@@ -1371,7 +1371,7 @@ erDiagram
 
 | Метод | Путь | Роль | Запрос | Ответ | Ошибки |
 |---|---|---|---|---|---|
-| GET | `/applications/{id}/ai-analysis` | analyst, board, admin | | `{items: [{kind, status, result?, provider?, model?, error_code?, updated_at}]}`, текущие строки по видам в порядке `extraction`, `classification`, `comparison`, `summary`, `financial_model` (с P5-C2) | `resource.not_found` |
+| GET | `/applications/{id}/ai-analysis` | analyst, board, admin | | `{items: [{kind, status, result?, provider?, model?, error_code?, updated_at}]}`, текущие строки по видам в порядке `extraction`, `classification`, `comparison`, `summary`, `financial_model` (с P5-C2), `completeness` (с P5-C3) | `resource.not_found` |
 | POST | `/applications/{id}/ai-analysis/run` | analyst | `{kinds?: [...]}`, пустой список означает все виды | 202 `{job_ids}` | `application.invalid_transition` для черновика и отозванной заявки, `ai.input_missing` |
 | GET | `/applications/{id}/comparison` | analyst, board, admin | | `{status, rows: [ComparisonRow], tolerance_percent, explanations_available, error_code}`. `status`: `not_started`, если сверки ещё не было, иначе статус текущей строки анализа. Строки прежнего результата отдаются и во время перезапуска | `resource.not_found` |
 | GET | `/applications/{id}/risk-score` | analyst, board, admin | | `RiskScore`: `{id, application_id, score, band, base_value, contributions: [{feature, value, contribution}], features, model_version, created_at}` или 404 | `resource.not_found` |
@@ -1807,12 +1807,21 @@ class ProviderAdapter(Protocol):
 |---|---|---|
 | Вид анализа и задача | `completeness`, `plan_sections` | `financial_model`, `model_rows` |
 | Вход | Текст бизнес-плана по страницам, длинный план делится как в извлечении | Листы с адресами ячеек, до 40 000 символов |
-| Выход модели | Раздел, `present`, `partial` или `missing`, страница, цитата | Для выручки, операционных затрат, вложений, чистой прибыли и чистого потока: лист, диапазон, множитель. Общие шаг периода и ячейки с названиями периодов |
+| Выход модели | Раздел, `present`, `partial` или `missing`, страница, цитата, чего не хватает | Для выручки, операционных затрат, вложений, чистой прибыли и чистого потока: лист, диапазон, множитель. Общие шаг периода и ячейки с названиями периодов |
 | Что проверяет код | Цитата есть на указанной странице, иначе `unverified` | Лист и диапазон существуют, в ячейках числа, периоды идут подряд |
 | Что считает код | Число разделов каждого статуса | IRR, окупаемость, сумму потока, сценарии: выручка −20%, затраты +15%, запуск на 6 месяцев позже |
 | Если не вышло | «Не проверено», кнопка повтора | «Строка не найдена», IRR не считается |
 
 Обе функции ставятся в очередь после четырёх основных анализов и с меньшим приоритетом (`priority = 200` против 100). Их сбой не меняет статус заявки и не мешает передать её на комитет.
+
+Подробности AI-6 (`ai/completeness.py`):
+
+- Коды разделов: `summary`, `company_team`, `product`, `market`, `competitors`, `marketing`, `technology`, `cost`, `staff`, `investment_plan`, `financial_plan`, `risks`. Перечень и порядок лежат в `ai/prompts/plan_sections.py`.
+- Анализ ставится вместе с извлечением и классификацией, как только у поданной заявки готов текст бизнес-плана. Очередь отдаёт его последним из-за приоритета.
+- `present` и `partial` принимаются только с цитатой, которая есть на указанной странице. Проверяет та же функция `quote_on_page`, что в извлечении. Без неё раздел получает `unverified`, цитата модели остаётся видна.
+- Раздел, о котором модель промолчала, тоже `unverified`, а не `missing`. Неизвестные коды отбрасываются.
+- Длинный план проверяется частями: берётся лучший статус из частей, `missing` ставится, только если раздела нет ни в одной.
+- «Чего не хватает» модель пишет на русском и только для `partial`.
 
 Подробности AI-7 (`ai/financial_model.py`, `ai/model_reading.py`, `ai/model_math.py`):
 

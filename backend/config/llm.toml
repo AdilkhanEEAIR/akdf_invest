@@ -164,3 +164,10 @@ model_rows = [
     "gemini/gemini-3.8-flash",
     "openrouter/meta/muse-ember-1.1:free",
 ]
+plan_sections = [
+    "groq/openai/gpt-oss-120b",
+    "gemini/gemini-3.5-flash-lite",
+    "gemini/gemini-4-hydrogen",
+    "gemini/gemini-3.8-flash",
+    "openrouter/meta/muse-ember-1.1:free",
+]

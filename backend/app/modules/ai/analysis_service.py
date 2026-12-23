@@ -17,6 +17,7 @@ from app.core.jobs.public import Job, JobRegistry, NewJob, PermanentJobError, en
 from app.core.storage import FileStorage
 from app.modules.ai.classification import ClassificationInput, classify
 from app.modules.ai.comparison import ComparisonInput, compare
+from app.modules.ai.completeness import check_plan
 from app.modules.ai.extraction import extract_indicators
 from app.modules.ai.financial_model import ModelFileError, ModelInput, read_model
 from app.modules.ai.models import AIAnalysis, AnalysisKind, AnalysisStatus
@@ -24,6 +25,7 @@ from app.modules.ai.prompts import classification as classification_prompt
 from app.modules.ai.prompts import comparison as comparison_prompt
 from app.modules.ai.prompts import extraction as extraction_prompt
 from app.modules.ai.prompts import model_rows as model_prompt
+from app.modules.ai.prompts import plan_sections as sections_prompt
 from app.modules.ai.prompts import summary as summary_prompt
 from app.modules.ai.schemas import ExtractionResult
 from app.modules.ai.summary import SummaryInput, summarize
@@ -48,11 +50,16 @@ JOB_KINDS = {
     AnalysisKind.COMPARISON: "ai.compare",
     AnalysisKind.SUMMARY: "ai.summarize",
     AnalysisKind.FINANCIAL_MODEL: "ai.read_model",
+    AnalysisKind.COMPLETENESS: "ai.check_plan",
 }
 DEFAULT_PRIORITY = 100
-PRIORITIES = {AnalysisKind.FINANCIAL_MODEL: 200}
+PRIORITIES = {AnalysisKind.FINANCIAL_MODEL: 200, AnalysisKind.COMPLETENESS: 200}
 INACTIVE_STATUSES = frozenset({ApplicationStatus.DRAFT, ApplicationStatus.WITHDRAWN})
-START_KINDS = (AnalysisKind.EXTRACTION, AnalysisKind.CLASSIFICATION)
+START_KINDS = (
+    AnalysisKind.EXTRACTION,
+    AnalysisKind.CLASSIFICATION,
+    AnalysisKind.COMPLETENESS,
+)
 FOLLOW_UPS: dict[AnalysisKind, tuple[AnalysisKind, ...]] = {
     AnalysisKind.EXTRACTION: (AnalysisKind.COMPARISON, AnalysisKind.SUMMARY)
 }
@@ -103,6 +110,22 @@ def prepare_extraction(session: Session, application_id: UUID) -> Prepared | Non
     return Prepared(
         digest=digest_of({"document_id": str(plan.document_id), "text": plan.text_sha256}),
         prompt_version=extraction_prompt.PROMPT_VERSION,
+        execute=execute,
+    )
+
+
+def prepare_completeness(session: Session, application_id: UUID) -> Prepared | None:
+    plan = business_plan_text(session, application_id)
+    if plan is None:
+        return None
+
+    def execute(run: Execution) -> Outcome:
+        checked = check_plan(run.gateway, plan.pages, application_id, use_cache=run.use_cache)
+        return Outcome(checked.result.model_dump(mode="json"), checked.provider, checked.model)
+
+    return Prepared(
+        digest=digest_of({"document_id": str(plan.document_id), "text": plan.text_sha256}),
+        prompt_version=sections_prompt.PROMPT_VERSION,
         execute=execute,
     )
 
@@ -249,6 +272,7 @@ PREPARERS: dict[AnalysisKind, Preparer] = {
     AnalysisKind.COMPARISON: prepare_comparison,
     AnalysisKind.SUMMARY: prepare_summary,
     AnalysisKind.FINANCIAL_MODEL: prepare_financial_model,
+    AnalysisKind.COMPLETENESS: prepare_completeness,
 }
 
 

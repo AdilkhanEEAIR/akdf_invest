@@ -466,7 +466,8 @@
         "classification": "Sector and prohibited activities",
         "comparison": "Form versus documents",
         "summary": "Summary and weaknesses",
-        "financial_model": "Financial model"
+        "financial_model": "Financial model",
+        "completeness": "Business plan completeness"
       },
       "summary": {
         "strengths": "Strengths",

@@ -6,6 +6,7 @@ export const analysisKinds = [
   "comparison",
   "summary",
   "financial_model",
+  "completeness",
 ] as const;
 export const analysisStatuses = ["pending", "running", "succeeded", "failed"] as const;
 export const indicatorNames = [
@@ -123,6 +124,7 @@ export interface AnalysisSet {
   comparison?: Analysis;
   summary?: Analysis;
   financial_model?: Analysis;
+  completeness?: Analysis;
 }
 
 export function byKind(items: Analysis[]): AnalysisSet {

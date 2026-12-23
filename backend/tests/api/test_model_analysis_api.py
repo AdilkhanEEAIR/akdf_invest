@@ -74,8 +74,7 @@ def test_the_model_is_counted_after_the_main_analyses(
     assert (result["base"]["irr_percent"], result["below_minimum"]) == (18.88, False)
     assert result["rows"][-1]["values"] == [-100_000, 60_000, 70_000]
     assert job.dedupe_key == f"ai.financial_model:{application_id}:{analysis.input_hash}"
-    assert order.index("model_rows") == len(order) - 1
-    assert "summary" in order
+    assert order.index("model_rows") > order.index("summary")
 
 
 def test_a_model_in_pdf_is_not_counted(

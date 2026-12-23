@@ -219,3 +219,39 @@ class FinancialModelResult(BaseModel):
     below_minimum: bool | None
     tolerance_percent: float
     form: list[FormCheck]
+
+
+SectionStatus = Literal["present", "partial", "missing", "unverified"]
+
+
+class PlanSection(BaseModel):
+    code: str = Field(max_length=30)
+    status: Literal["present", "partial", "missing"]
+    quote: str | None = Field(default=None, max_length=400)
+    page: int | None = Field(default=None, ge=1)
+    lacks: str | None = Field(default=None, max_length=300)
+
+
+class PlanSections(BaseModel):
+    sections: list[PlanSection] = Field(max_length=20)
+
+
+class SectionRead(BaseModel):
+    code: str
+    status: SectionStatus
+    quote: str | None
+    page: int | None
+    lacks: str | None
+
+
+class SectionCounts(BaseModel):
+    present: int
+    partial: int
+    missing: int
+    unverified: int
+
+
+class CompletenessResult(BaseModel):
+    sections: list[SectionRead]
+    counts: SectionCounts
+    chunk_count: int

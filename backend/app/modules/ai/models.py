@@ -93,6 +93,7 @@ class AnalysisKind(StrEnum):
     COMPARISON = "comparison"
     SUMMARY = "summary"
     FINANCIAL_MODEL = "financial_model"
+    COMPLETENESS = "completeness"
 
 
 class AnalysisStatus(StrEnum):

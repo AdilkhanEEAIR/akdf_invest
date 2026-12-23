@@ -44,14 +44,18 @@ def _normalized(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
+def quote_on_page(quote: str | None, page: int | None, pages: dict[int, str]) -> bool:
+    return bool(
+        quote
+        and page is not None
+        and page in pages
+        and _normalized(quote) in _normalized(pages[page])
+    )
+
+
 def _read(evidence: Evidence, value: float | str | None, pages: dict[int, str]) -> IndicatorRead:
     page = evidence.page if evidence.page in pages else None
-    verified = bool(
-        value is not None
-        and page is not None
-        and evidence.quote
-        and _normalized(evidence.quote) in _normalized(pages[page])
-    )
+    verified = value is not None and quote_on_page(evidence.quote, page, pages)
     return IndicatorRead(
         value=value,
         unit=evidence.unit,

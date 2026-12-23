@@ -34,6 +34,7 @@ def test_reviewers_see_every_kind_of_analysis(
         "comparison",
         "summary",
         "financial_model",
+        "completeness",
     ]
     assert {item["status"] for item in items} == {"succeeded"}
     comparison = items[2]["result"]
@@ -77,7 +78,7 @@ def test_a_full_rerun_queues_every_available_kind(
         f"/api/v1/applications/{application_id}/ai-analysis/run", json={}, headers=CLIENT
     )
 
-    assert len(response.json()["job_ids"]) == 5
+    assert len(response.json()["job_ids"]) == 6
 
 
 def test_runs_need_a_submitted_application_with_text(
