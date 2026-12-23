@@ -2,6 +2,7 @@ export { applicationKeys } from "./api/keys";
 export {
   deadlineOf,
   DEADLINE_WARNING_DAYS,
+  STAGE_WARNING_DAYS,
   type Deadline,
   type DeadlineState,
 } from "./lib/deadline";

@@ -300,20 +300,16 @@
         "analyst": "Аналитик",
         "board": "Башкарма мүчөсү",
         "admin": "Администратор"
-      }
+      },
+      "stage": "{total} этаптан {position}-этап: {name}"
     },
     "application-pipeline": {
-      "columns": {
-        "submitted": "Берилген жана текшерүүдө",
-        "in_review": "Каралууда",
-        "info_requested": "Тактоо суралды",
-        "committee": "Комитетте"
-      },
       "empty": "Арыздар жок",
       "amount": "Сумма",
       "sector": "Тармак",
       "analyst": "Аналитик",
-      "unassigned": "Дайындалган эмес"
+      "unassigned": "Дайындалган эмес",
+      "waiting": "Жооп күтөбүз"
     },
     "application-table": {
       "headers": {

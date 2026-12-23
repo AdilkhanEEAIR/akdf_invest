@@ -98,18 +98,39 @@ def test_pipeline_groups_by_stage_and_filters_mine(
         headers=CLIENT,
     )
 
-    board = analyst.get("/api/v1/applications/pipeline").json()["columns"]
+    board = analyst.get("/api/v1/applications/pipeline", headers={"Accept-Language": "en"}).json()[
+        "columns"
+    ]
     mine = analyst.get("/api/v1/applications/pipeline", params={"mine": True}).json()["columns"]
 
-    assert [column["status"] for column in board] == [
-        "submitted",
-        "in_review",
-        "info_requested",
-        "committee",
+    assert [(column["key"], column["title"], column["status"]) for column in board] == [
+        ("new", "New", "submitted"),
+        ("screening", "Screening", "in_review"),
+        ("concept", "Concept", "in_review"),
+        ("appraisal", "Appraisal", "in_review"),
+        ("committee", "Committee", "committee"),
     ]
-    assert ids(board[1]) == {apps["clean"], apps["share"]}
-    assert ids(board[2]) == {apps["trade"]}
-    assert board[1]["total"] == 2
-    assert ids(mine[1]) == {apps["clean"]}
-    assert ids(mine[2]) == {apps["trade"]}
+    assert ids(board[1]) == set(apps.values())
+    assert board[1]["total"] == 3
+    paused = next(item for item in board[1]["items"] if item["id"] == apps["trade"])
+    assert paused["current_stage"]["is_paused"] is True
+    assert ids(mine[1]) == {apps["clean"], apps["trade"]}
     assert applicant.get("/api/v1/applications/pipeline").status_code == 403
+
+
+def test_pipeline_follows_the_stage_of_each_application(
+    applicant: TestClient, analyst: TestClient, db_session: Session
+) -> None:
+    apps = three_applications(applicant, db_session)
+    version = analyst.get(f"/api/v1/applications/{apps['clean']}").json()["version"]
+    analyst.post(
+        f"/api/v1/applications/{apps['clean']}/stages/advance",
+        json={"version": version},
+        headers=CLIENT,
+    )
+
+    board = analyst.get("/api/v1/applications/pipeline").json()["columns"]
+
+    assert ids(board[2]) == {apps["clean"]}
+    assert board[2]["stage_code"] == "concept"
+    assert ids(board[1]) == {apps["trade"], apps["share"]}

@@ -300,20 +300,16 @@
         "analyst": "Analyst",
         "board": "Board member",
         "admin": "Administrator"
-      }
+      },
+      "stage": "Stage {position} of {total}: {name}"
     },
     "application-pipeline": {
-      "columns": {
-        "submitted": "Submitted and checking",
-        "in_review": "In review",
-        "info_requested": "Clarification requested",
-        "committee": "At committee"
-      },
       "empty": "No applications",
       "amount": "Amount",
       "sector": "Sector",
       "analyst": "Analyst",
-      "unassigned": "Unassigned"
+      "unassigned": "Unassigned",
+      "waiting": "Waiting for answer"
     },
     "application-table": {
       "headers": {

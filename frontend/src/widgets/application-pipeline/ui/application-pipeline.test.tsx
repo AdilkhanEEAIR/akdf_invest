@@ -27,27 +27,76 @@ function item(overrides: Record<string, unknown>) {
   };
 }
 
+function stage(code: string, name: string, position: number, extra: Record<string, unknown>) {
+  return {
+    code,
+    name,
+    position,
+    total: 4,
+    due_at: "2026-12-14T17:59:59Z",
+    is_overdue: false,
+    is_paused: false,
+    ...extra,
+  };
+}
+
 const pipeline = {
   columns: [
-    { status: "submitted", total: 0, items: [] },
+    { key: "new", title: "Новые", status: "submitted", stage_code: null, total: 0, items: [] },
     {
+      key: "screening",
+      title: "Первичный отбор",
       status: "in_review",
-      total: 1,
-      items: [item({ assigned_analyst_id: "u1", assigned_analyst_name: "Айбек Аналитик" })],
-    },
-    {
-      status: "info_requested",
-      total: 1,
+      stage_code: "screening",
+      total: 2,
       items: [
+        item({
+          assigned_analyst_id: "u1",
+          assigned_analyst_name: "Айбек Аналитик",
+          current_stage: stage("screening", "Первичный отбор", 1, {}),
+        }),
         item({
           id: "a2",
           number: "APP-000002",
           rule_overall: "not_eligible",
-          decision_due_at: "2026-12-10T10:00:00Z",
+          status: "info_requested",
+          current_stage: stage("screening", "Первичный отбор", 1, { is_paused: true }),
         }),
       ],
     },
-    { status: "committee", total: 0, items: [] },
+    {
+      key: "concept",
+      title: "Концепция",
+      status: "in_review",
+      stage_code: "concept",
+      total: 1,
+      items: [
+        item({
+          id: "a3",
+          number: "APP-000003",
+          current_stage: stage("concept", "Концепция", 2, {
+            due_at: "2026-12-10T17:59:59Z",
+            is_overdue: true,
+          }),
+        }),
+      ],
+    },
+    {
+      key: "appraisal",
+      title: "Экспертиза",
+      status: "in_review",
+      stage_code: "appraisal",
+      total: 0,
+      items: [],
+    },
+    {
+      key: "committee",
+      title: "Комитет",
+      status: "committee",
+      stage_code: "committee",
+      total: 0,
+      items: [],
+    },
   ],
 };
 
@@ -94,25 +143,25 @@ function renderPipeline(mine = false) {
 }
 
 describe("ApplicationPipeline", () => {
-  it("puts applications into stage columns with timers and analysts", async () => {
+  it("puts applications into stage columns with stage timers and marks", async () => {
     renderPipeline();
 
-    const review = await screen.findByRole("region", { name: /На рассмотрении/ });
-    expect(within(review).getByRole("link", { name: "APP-000001" }).getAttribute("href")).toBe(
+    const screening = await screen.findByRole("region", { name: /Первичный отбор/ });
+    expect(screen.getAllByRole("region").length).toBe(5);
+    expect(within(screening).getByRole("link", { name: "APP-000001" }).getAttribute("href")).toBe(
       "/ru/analyst/applications/a1",
     );
-    expect(within(review).getByText("Айбек Аналитик")).toBeTruthy();
-    expect(within(review).getByText("Осталось 51 дн.")).toBeTruthy();
-    expect(within(review).getByText("Проходит")).toBeTruthy();
-    expect(await within(review).findByText("Агропромышленный комплекс")).toBeTruthy();
+    expect(within(screening).getByText("Айбек Аналитик")).toBeTruthy();
+    expect(within(screening).getByText("Осталось 3 дн.")).toBeTruthy();
+    expect(within(screening).getByText("Ждём ответ")).toBeTruthy();
+    expect(within(screening).getByText("Не проходит")).toBeTruthy();
+    expect((await within(screening).findAllByText("Агропромышленный комплекс")).length).toBe(2);
 
-    const questions = screen.getByRole("region", { name: /Запрошены уточнения/ });
-    expect(within(questions).getByText("Просрочено на 2 дн.")).toBeTruthy();
-    expect(within(questions).getByText("Не назначен")).toBeTruthy();
-    expect(within(questions).getByText("Не проходит")).toBeTruthy();
+    const concept = screen.getByRole("region", { name: /Концепция/ });
+    expect(within(concept).getByText("Просрочено на 1 дн.")).toBeTruthy();
 
     expect(
-      within(screen.getByRole("region", { name: /На комитете/ })).getByText("Заявок нет"),
+      within(screen.getByRole("region", { name: /Комитет/ })).getByText("Заявок нет"),
     ).toBeTruthy();
   });
 

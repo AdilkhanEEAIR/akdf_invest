@@ -1,7 +1,13 @@
 "use client";
 
+import { CirclePause } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { DeadlineBadge, type ApplicationListItem } from "@/entities/application";
+import {
+  DEADLINE_WARNING_DAYS,
+  DeadlineBadge,
+  STAGE_WARNING_DAYS,
+  type ApplicationListItem,
+} from "@/entities/application";
 import { OverallBadge } from "@/entities/rule-evaluation";
 import { Link } from "@/shared/i18n";
 import { numberFormat } from "@/shared/lib";
@@ -20,6 +26,7 @@ export function PipelineCard({ item, sectorName, now }: PipelineCardProps) {
     currency: "USD",
     maximumFractionDigits: 0,
   });
+  const stage = item.current_stage;
 
   return (
     <article className="group relative flex min-w-0 flex-col gap-3 rounded-xl border border-line bg-surface p-4 text-sm shadow-xs transition-[box-shadow,border-color] duration-(--duration-fast) ease-out hover:border-line-brand-soft hover:shadow-md">
@@ -30,7 +37,18 @@ export function PipelineCard({ item, sectorName, now }: PipelineCardProps) {
         >
           {item.number ?? "—"}
         </Link>
-        <DeadlineBadge dueAt={item.decision_due_at} now={now} />
+        {stage?.is_paused ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft py-0.5 pr-2.5 pl-2 text-xs font-medium whitespace-nowrap text-fg-warning">
+            <CirclePause aria-hidden="true" className="size-3.5 shrink-0" />
+            {t("waiting")}
+          </span>
+        ) : (
+          <DeadlineBadge
+            dueAt={stage?.due_at ?? item.decision_due_at}
+            now={now}
+            warningDays={stage?.due_at ? STAGE_WARNING_DAYS : DEADLINE_WARNING_DAYS}
+          />
+        )}
       </div>
       <div className="flex flex-col gap-0.5">
         <p className="font-semibold break-words text-fg">{item.organization_name ?? "—"}</p>

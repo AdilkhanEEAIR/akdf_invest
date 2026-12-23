@@ -7,14 +7,20 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.errors import AppError
-from app.core.i18n.translator import Locale
+from app.core.i18n.translator import Locale, translate
 from app.core.pagination import PageParams
 from app.modules.applications.models import Application, ApplicationStatus
 from app.modules.applications.schemas import ApplicationListItem
 from app.modules.applications.service import visible_query
 from app.modules.applications.stage_service import current_view, is_staff
+from app.modules.applications.stages import current_stage
 from app.modules.organizations.public import organization_ids_matching
-from app.modules.rules.public import Overall, applications_with_overall, latest_overall
+from app.modules.rules.public import (
+    Overall,
+    active_profile,
+    applications_with_overall,
+    latest_overall,
+)
 from app.modules.users.public import UserRead, UserRole, full_names
 
 SortKey = Literal[
@@ -34,12 +40,8 @@ ACTIVE_STATUSES = (
     ApplicationStatus.INFO_REQUESTED,
     ApplicationStatus.COMMITTEE,
 )
-PIPELINE_COLUMNS: dict[ApplicationStatus, tuple[ApplicationStatus, ...]] = {
-    ApplicationStatus.SUBMITTED: (ApplicationStatus.SUBMITTED, ApplicationStatus.PRESCREENING),
-    ApplicationStatus.IN_REVIEW: (ApplicationStatus.IN_REVIEW,),
-    ApplicationStatus.INFO_REQUESTED: (ApplicationStatus.INFO_REQUESTED,),
-    ApplicationStatus.COMMITTEE: (ApplicationStatus.COMMITTEE,),
-}
+NEW_STATUSES = frozenset({ApplicationStatus.SUBMITTED, ApplicationStatus.PRESCREENING})
+NEW_COLUMN = "new"
 SORT_COLUMNS = {
     "created_at": Application.created_at,
     "decision_due_at": Application.decision_due_at,
@@ -60,7 +62,10 @@ class ListFilters(BaseModel):
 
 
 class PipelineColumn(BaseModel):
+    key: str
+    title: str
     status: ApplicationStatus
+    stage_code: str | None
     total: int
     items: list[ApplicationListItem]
 
@@ -148,20 +153,58 @@ def page_applications(
     return list_items(session, applications, locale, staff=is_staff(user)), total
 
 
+def _column_of(
+    session: Session,
+    application: Application,
+    codes: list[str],
+    fallback: dict[ApplicationStatus, str],
+) -> str:
+    if application.status in NEW_STATUSES:
+        return NEW_COLUMN
+    stage = current_stage(session, application.id)
+    if stage is not None and stage.stage_code in codes:
+        return stage.stage_code
+    return fallback[ApplicationStatus(application.status)]
+
+
 def pipeline(session: Session, user: UserRead, locale: Locale, *, mine: bool) -> Pipeline:
     if user.role != UserRole.ANALYST:
         raise AppError("auth.forbidden", 403)
-    columns = []
-    for column, statuses in PIPELINE_COLUMNS.items():
-        query = visible_query(user, None).where(Application.status.in_(statuses))
-        if mine:
-            query = query.where(Application.assigned_analyst_id == user.id)
-        applications = list(session.scalars(_ordered(query, "decision_due_at")))
-        columns.append(
-            PipelineColumn(
-                status=column,
-                total=len(applications),
-                items=list_items(session, applications, locale, staff=True),
-            )
+    query = visible_query(user, None).where(Application.status.in_(ACTIVE_STATUSES))
+    if mine:
+        query = query.where(Application.assigned_analyst_id == user.id)
+    applications = list(session.scalars(_ordered(query, "decision_due_at")))
+    route = active_profile(session).config.review_route
+    codes = [stage.code for stage in route]
+    review = next(stage.code for stage in route if stage.status == "in_review")
+    committee = next(stage.code for stage in route if stage.status == "committee")
+    fallback = {
+        ApplicationStatus.IN_REVIEW: review,
+        ApplicationStatus.INFO_REQUESTED: review,
+        ApplicationStatus.COMMITTEE: committee,
+    }
+    buckets: dict[str, list[Application]] = {NEW_COLUMN: [], **{code: [] for code in codes}}
+    for application in applications:
+        buckets[_column_of(session, application, codes, fallback)].append(application)
+    columns = [
+        PipelineColumn(
+            key=NEW_COLUMN,
+            title=translate("pipeline.new", locale),
+            status=ApplicationStatus.SUBMITTED,
+            stage_code=None,
+            total=len(buckets[NEW_COLUMN]),
+            items=list_items(session, buckets[NEW_COLUMN], locale, staff=True),
         )
+    ]
+    columns.extend(
+        PipelineColumn(
+            key=stage.code,
+            title=str(getattr(stage.names, locale)),
+            status=ApplicationStatus(stage.status),
+            stage_code=stage.code,
+            total=len(buckets[stage.code]),
+            items=list_items(session, buckets[stage.code], locale, staff=True),
+        )
+        for stage in route
+    )
     return Pipeline(columns=columns)

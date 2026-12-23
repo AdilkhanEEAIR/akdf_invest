@@ -60,5 +60,6 @@
   "errors.assistant.file_no_text": "Файлда текст жок: бул текст катмары жок скан окшойт",
   "errors.assistant.file_too_many_pages": "Файлда 20 барактан ашык: кыскараак документ тиркеңиз",
   "errors.auth.token_invalid": "Калыбына келтирүү шилтемеси туура эмес, колдонулган же мөөнөтү өткөн",
-  "errors.application.stage_invalid": "Өтүнмөнүн этабын анын азыркы абалында өзгөртүүгө болбойт"
+  "errors.application.stage_invalid": "Өтүнмөнүн этабын анын азыркы абалында өзгөртүүгө болбойт",
+  "pipeline.new": "Жаңылар"
 }

@@ -131,7 +131,7 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
         </section>
       )}
 
-      <StatusTimeline applicationId={data.id} />
+      <StatusTimeline applicationId={data.id} stage={data.current_stage ?? null} />
 
       {evaluation.data ? <RuleResults evaluation={evaluation.data} /> : null}
 

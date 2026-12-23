@@ -300,20 +300,16 @@
         "analyst": "Аналитик",
         "board": "Член правления",
         "admin": "Администратор"
-      }
+      },
+      "stage": "Этап {position} из {total}: {name}"
     },
     "application-pipeline": {
-      "columns": {
-        "submitted": "Поданы и проверка",
-        "in_review": "На рассмотрении",
-        "info_requested": "Запрошены уточнения",
-        "committee": "На комитете"
-      },
       "empty": "Заявок нет",
       "amount": "Сумма",
       "sector": "Отрасль",
       "analyst": "Аналитик",
-      "unassigned": "Не назначен"
+      "unassigned": "Не назначен",
+      "waiting": "Ждём ответ"
     },
     "application-table": {
       "headers": {

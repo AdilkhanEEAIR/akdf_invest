@@ -127,7 +127,10 @@ export const applicationListItemSchema = z.object({
 export const pipelineSchema = z.object({
   columns: z.array(
     z.object({
+      key: z.string(),
+      title: z.string(),
       status: applicationStatusSchema,
+      stage_code: z.string().nullable(),
       total: z.number(),
       items: z.array(applicationListItemSchema),
     }),

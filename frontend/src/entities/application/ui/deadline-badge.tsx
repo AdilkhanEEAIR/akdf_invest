@@ -3,7 +3,7 @@
 import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/shared/lib";
-import { deadlineOf } from "../lib/deadline";
+import { DEADLINE_WARNING_DAYS, deadlineOf } from "../lib/deadline";
 
 const tones = {
   ok: "bg-sunken text-fg-muted",
@@ -11,12 +11,20 @@ const tones = {
   overdue: "bg-danger-soft text-fg-danger",
 } as const;
 
-export function DeadlineBadge({ dueAt, now }: { dueAt: string | null; now: Date }) {
+export function DeadlineBadge({
+  dueAt,
+  now,
+  warningDays = DEADLINE_WARNING_DAYS,
+}: {
+  dueAt: string | null;
+  now: Date;
+  warningDays?: number;
+}) {
   const t = useTranslations("entities.application.deadline");
   if (!dueAt) {
     return null;
   }
-  const deadline = deadlineOf(dueAt, now);
+  const deadline = deadlineOf(dueAt, now, warningDays);
   return (
     <span
       data-deadline={deadline.state}

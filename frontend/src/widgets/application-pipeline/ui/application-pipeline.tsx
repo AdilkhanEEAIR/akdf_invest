@@ -6,12 +6,6 @@ import { localizedName, useSectors } from "@/entities/reference";
 import { ErrorState, LoadingState } from "@/shared/ui";
 import { PipelineCard } from "./application-card";
 
-const columnStatuses = ["submitted", "in_review", "info_requested", "committee"] as const;
-
-function isColumnStatus(status: string): status is (typeof columnStatuses)[number] {
-  return columnStatuses.some((column) => column === status);
-}
-
 export function ApplicationPipeline({ mine, now }: { mine: boolean; now: Date }) {
   const t = useTranslations("widgets.application-pipeline");
   const locale = useLocale();
@@ -37,18 +31,18 @@ export function ApplicationPipeline({ mine, now }: { mine: boolean; now: Date })
   };
 
   return (
-    <div className="grid items-start gap-4 @min-[48rem]:grid-cols-2 @min-[80rem]:grid-cols-4">
+    <div className="grid items-start gap-4 @min-[48rem]:grid-cols-2 @min-[80rem]:auto-cols-fr @min-[80rem]:grid-flow-col @min-[80rem]:grid-cols-none">
       {pipeline.data.columns.map((column) => (
         <section
-          key={column.status}
-          aria-labelledby={`column-${column.status}`}
+          key={column.key}
+          aria-labelledby={`column-${column.key}`}
           className="flex flex-col gap-3 rounded-2xl bg-sunken p-3"
         >
           <h2
-            id={`column-${column.status}`}
+            id={`column-${column.key}`}
             className="flex items-center justify-between px-1 pt-1 text-sm font-semibold text-fg"
           >
-            {isColumnStatus(column.status) ? t(`columns.${column.status}`) : column.status}
+            {column.title}
             <span className="min-w-7 rounded-full bg-surface px-2 py-0.5 text-center text-xs text-fg-muted tabular-nums">
               {column.total}
             </span>

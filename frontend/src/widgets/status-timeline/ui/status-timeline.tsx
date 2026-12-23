@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { StatusBadge, useApplicationHistory } from "@/entities/application";
+import { StatusBadge, useApplicationHistory, type CurrentStage } from "@/entities/application";
 import { ErrorState, LoadingState } from "@/shared/ui";
 import { dateTimeFormat } from "@/shared/lib";
 
@@ -11,7 +11,13 @@ function isActorRole(role: string): role is (typeof actorRoles)[number] {
   return actorRoles.some((item) => item === role);
 }
 
-export function StatusTimeline({ applicationId }: { applicationId: string }) {
+export function StatusTimeline({
+  applicationId,
+  stage = null,
+}: {
+  applicationId: string;
+  stage?: CurrentStage | null;
+}) {
   const t = useTranslations("widgets.status-timeline");
   const locale = useLocale();
   const history = useApplicationHistory(applicationId);
@@ -27,6 +33,11 @@ export function StatusTimeline({ applicationId }: { applicationId: string }) {
       <h2 id="status-timeline-title" className="text-lg font-semibold text-fg">
         {t("title")}
       </h2>
+      {stage ? (
+        <p className="w-fit rounded-full bg-brand-subtle px-3 py-1 text-sm font-medium text-fg">
+          {t("stage", { position: stage.position, total: stage.total, name: stage.name })}
+        </p>
+      ) : null}
       {history.isPending ? <LoadingState rows={3} /> : null}
       {history.isError ? (
         <ErrorState

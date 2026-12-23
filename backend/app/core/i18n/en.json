@@ -60,5 +60,6 @@
   "errors.assistant.file_no_text": "The file has no text: it looks like a scan without a text layer",
   "errors.assistant.file_too_many_pages": "The file has more than 20 pages: attach a shorter document",
   "errors.auth.token_invalid": "The reset link is invalid, already used or expired",
-  "errors.application.stage_invalid": "The review stage cannot be changed in the current state of the application"
+  "errors.application.stage_invalid": "The review stage cannot be changed in the current state of the application",
+  "pipeline.new": "New"
 }
