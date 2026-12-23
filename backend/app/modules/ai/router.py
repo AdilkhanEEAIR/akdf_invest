@@ -33,7 +33,7 @@ class AnalysisList(BaseModel):
 
 
 class RunAnalysis(BaseModel):
-    kinds: list[AnalysisKind] = Field(default_factory=list, max_length=4)
+    kinds: list[AnalysisKind] = Field(default_factory=list, max_length=len(AnalysisKind))
 
 
 class RunStarted(BaseModel):

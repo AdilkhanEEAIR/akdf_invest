@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core import clock
+from app.core import clock, events
 from app.core.jobs.public import Job, JobRegistry, NewJob, PermanentJobError, enqueue
 from app.core.storage import FileStorage
 from app.modules.documents.models import CheckStatus, Document, DocumentCheck
@@ -86,6 +86,7 @@ def check_workbook(session: Session, storage: FileStorage, document_id: UUID) ->
         raise PermanentJobError("document.unreadable") from error
     check.status = CheckStatus.DONE
     check.findings = [finding.as_json() for finding in findings]
+    events.publish(session, events.WorkbookChecked(document.application_id, document.id))
     session.commit()
     return {"findings": [finding.code.value for finding in findings]}
 

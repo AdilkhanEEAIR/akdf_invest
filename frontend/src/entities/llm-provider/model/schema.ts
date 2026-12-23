@@ -54,6 +54,7 @@ export const llmTasks = [
   "comparison",
   "summary",
   "assistant",
+  "model_rows",
 ] as const;
 export const callOutcomes = [
   "success",

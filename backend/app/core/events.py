@@ -32,6 +32,12 @@ class DocumentTextExtracted:
     kind: str
 
 
+@dataclass(frozen=True)
+class WorkbookChecked:
+    application_id: UUID
+    document_id: UUID
+
+
 Listener = Callable[[Session, object], None]
 _listeners: dict[type, list[Listener]] = {}
 

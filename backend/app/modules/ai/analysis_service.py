@@ -14,19 +14,26 @@ from app.core import events
 from app.core.errors import AppError
 from app.core.i18n.translator import Locale
 from app.core.jobs.public import Job, JobRegistry, NewJob, PermanentJobError, enqueue
+from app.core.storage import FileStorage
 from app.modules.ai.classification import ClassificationInput, classify
 from app.modules.ai.comparison import ComparisonInput, compare
 from app.modules.ai.extraction import extract_indicators
+from app.modules.ai.financial_model import ModelFileError, ModelInput, read_model
 from app.modules.ai.models import AIAnalysis, AnalysisKind, AnalysisStatus
 from app.modules.ai.prompts import classification as classification_prompt
 from app.modules.ai.prompts import comparison as comparison_prompt
 from app.modules.ai.prompts import extraction as extraction_prompt
+from app.modules.ai.prompts import model_rows as model_prompt
 from app.modules.ai.prompts import summary as summary_prompt
 from app.modules.ai.schemas import ExtractionResult
 from app.modules.ai.summary import SummaryInput, summarize
 from app.modules.ai.types import AllProvidersFailedError, LLMGateway
 from app.modules.applications.public import ApplicationStatus, application_facts
-from app.modules.documents.public import DocumentKind, business_plan_text
+from app.modules.documents.public import (
+    DocumentKind,
+    business_plan_text,
+    financial_model_file,
+)
 from app.modules.rules.public import (
     active_profile,
     latest_evaluation,
@@ -40,7 +47,10 @@ JOB_KINDS = {
     AnalysisKind.CLASSIFICATION: "ai.classify",
     AnalysisKind.COMPARISON: "ai.compare",
     AnalysisKind.SUMMARY: "ai.summarize",
+    AnalysisKind.FINANCIAL_MODEL: "ai.read_model",
 }
+DEFAULT_PRIORITY = 100
+PRIORITIES = {AnalysisKind.FINANCIAL_MODEL: 200}
 INACTIVE_STATUSES = frozenset({ApplicationStatus.DRAFT, ApplicationStatus.WITHDRAWN})
 START_KINDS = (AnalysisKind.EXTRACTION, AnalysisKind.CLASSIFICATION)
 FOLLOW_UPS: dict[AnalysisKind, tuple[AnalysisKind, ...]] = {
@@ -59,6 +69,7 @@ class Outcome:
 @dataclass(frozen=True)
 class Execution:
     gateway: LLMGateway
+    storage: FileStorage
     use_cache: bool
 
 
@@ -201,11 +212,43 @@ def prepare_summary(session: Session, application_id: UUID) -> Prepared | None:
     )
 
 
+def prepare_financial_model(session: Session, application_id: UUID) -> Prepared | None:
+    facts = application_facts(session, application_id)
+    file = financial_model_file(session, application_id)
+    if facts is None or file is None:
+        return None
+    data = ModelInput(
+        document_id=file.document_id,
+        facts=facts,
+        tolerance_percent=active_profile(session).config.comparison_tolerance_percent,
+    )
+
+    def execute(run: Execution) -> Outcome:
+        content = run.storage.read(file.storage_key)
+        read = read_model(run.gateway, data, content, use_cache=run.use_cache)
+        return Outcome(read.result.model_dump(mode="json"), read.provider, read.model)
+
+    return Prepared(
+        digest=digest_of(
+            {
+                "document_id": str(file.document_id),
+                "file": file.sha256,
+                "revenue": facts.projected_annual_revenue,
+                "profit": facts.projected_annual_net_profit,
+                "tolerance": data.tolerance_percent,
+            }
+        ),
+        prompt_version=model_prompt.PROMPT_VERSION,
+        execute=execute,
+    )
+
+
 PREPARERS: dict[AnalysisKind, Preparer] = {
     AnalysisKind.EXTRACTION: prepare_extraction,
     AnalysisKind.CLASSIFICATION: prepare_classification,
     AnalysisKind.COMPARISON: prepare_comparison,
     AnalysisKind.SUMMARY: prepare_summary,
+    AnalysisKind.FINANCIAL_MODEL: prepare_financial_model,
 }
 
 
@@ -283,6 +326,7 @@ def enqueue_analysis(session: Session, run: RunRequest) -> Job | None:
             dedupe_key=f"ai.{run.kind.value}:{run.application_id}:{prepared.digest}{suffix}",
             application_id=run.application_id,
             created_by_id=run.created_by_id,
+            priority=PRIORITIES.get(run.kind, DEFAULT_PRIORITY),
         ),
     )
 
@@ -294,7 +338,13 @@ def _finish_failed(session: Session, analysis: AIAnalysis, code: str) -> Permane
     return PermanentJobError(code)
 
 
-def run_analysis(session: Session, gateway: LLMGateway, job: Job) -> dict[str, Any]:
+@dataclass(frozen=True)
+class Tools:
+    gateway: LLMGateway
+    storage: FileStorage
+
+
+def run_analysis(session: Session, tools: Tools, job: Job) -> dict[str, Any]:
     application_id = UUID(str(job.payload["application_id"]))
     kind = AnalysisKind(str(job.payload["kind"]))
     digest = str(job.payload["input_hash"])
@@ -306,8 +356,11 @@ def run_analysis(session: Session, gateway: LLMGateway, job: Job) -> dict[str, A
         raise _finish_failed(session, analysis, "ai.input_changed")
     analysis.status = AnalysisStatus.RUNNING
     session.commit()
+    run = Execution(tools.gateway, tools.storage, bool(job.payload.get("use_cache", True)))
     try:
-        outcome = prepared.execute(Execution(gateway, bool(job.payload.get("use_cache", True))))
+        outcome = prepared.execute(run)
+    except ModelFileError as error:
+        raise _finish_failed(session, analysis, error.code) from error
     except AllProvidersFailedError:
         if job.attempts >= job.max_attempts:
             raise _finish_failed(session, analysis, "ai.unavailable") from None
@@ -334,9 +387,13 @@ def run_number(session: Session, application_id: UUID, kind: AnalysisKind) -> in
     return (count or 0) + 1
 
 
-def start_analysis(session: Session, application_id: UUID) -> None:
+def is_active(session: Session, application_id: UUID) -> bool:
     facts = application_facts(session, application_id)
-    if facts is None or facts.status in INACTIVE_STATUSES:
+    return facts is not None and facts.status not in INACTIVE_STATUSES
+
+
+def start_analysis(session: Session, application_id: UUID) -> None:
+    if not is_active(session, application_id):
         return
     if business_plan_text(session, application_id) is None:
         return
@@ -344,8 +401,18 @@ def start_analysis(session: Session, application_id: UUID) -> None:
         enqueue_analysis(session, RunRequest(application_id, kind))
 
 
+def start_model_analysis(session: Session, application_id: UUID) -> None:
+    if is_active(session, application_id):
+        enqueue_analysis(session, RunRequest(application_id, AnalysisKind.FINANCIAL_MODEL))
+
+
 def on_application_submitted(session: Session, event: events.ApplicationSubmitted) -> None:
     start_analysis(session, event.application_id)
+    start_model_analysis(session, event.application_id)
+
+
+def on_workbook_checked(session: Session, event: events.WorkbookChecked) -> None:
+    start_model_analysis(session, event.application_id)
 
 
 def on_document_text_extracted(session: Session, event: events.DocumentTextExtracted) -> None:
@@ -353,9 +420,11 @@ def on_document_text_extracted(session: Session, event: events.DocumentTextExtra
         start_analysis(session, event.application_id)
 
 
-def register_jobs(registry: JobRegistry, gateway: LLMGateway) -> None:
+def register_jobs(registry: JobRegistry, gateway: LLMGateway, storage: FileStorage) -> None:
+    tools = Tools(gateway, storage)
+
     def handle(session: Session, job: Job) -> dict[str, Any]:
-        return run_analysis(session, gateway, job)
+        return run_analysis(session, tools, job)
 
     for job_kind in JOB_KINDS.values():
         registry.register(job_kind, handle)

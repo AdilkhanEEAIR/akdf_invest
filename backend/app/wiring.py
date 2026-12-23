@@ -12,5 +12,6 @@ def connect_modules() -> None:
     events.subscribe(events.ApplicationCreated, create_items)
     events.subscribe(events.ApplicationSubmitted, ai.on_application_submitted)
     events.subscribe(events.DocumentTextExtracted, ai.on_document_text_extracted)
+    events.subscribe(events.WorkbookChecked, ai.on_workbook_checked)
     events.subscribe(events.PrescreeningCompleted, scoring.on_prescreening_completed)
     events.subscribe(events.ApplicationApproved, portfolio.on_application_approved)

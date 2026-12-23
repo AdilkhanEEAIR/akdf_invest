@@ -24,28 +24,53 @@ from app.modules.documents.review import (
 )
 from app.modules.documents.router import router
 from app.modules.documents.service import NewUpload, upload_document
-from app.modules.documents.texts import PlanText, business_plan_text
+from app.modules.documents.texts import (
+    ModelFile,
+    PlanText,
+    business_plan_text,
+    financial_model_file,
+)
+from app.modules.documents.workbook import (
+    CellLine,
+    CellView,
+    RangeError,
+    SheetData,
+    UnreadableWorkbookError,
+    WorkbookTooLargeError,
+    find_line,
+    read_sheets,
+)
 
 __all__ = [
     "AcceptRequest",
+    "CellLine",
+    "CellView",
     "DocumentKind",
     "ItemList",
+    "ModelFile",
     "NewUpload",
     "PlanText",
+    "RangeError",
     "RequirementCreate",
     "RequirementList",
     "RequirementRead",
     "RequirementUpdate",
     "ReturnRequest",
     "ReturnedItem",
+    "SheetData",
+    "UnreadableWorkbookError",
+    "WorkbookTooLargeError",
     "accept_item",
     "business_plan_text",
     "create_items",
     "create_requirement",
+    "financial_model_file",
+    "find_line",
     "list_items",
     "list_requirements",
     "missing_codes",
     "pending_codes",
+    "read_sheets",
     "register_jobs",
     "return_items",
     "router",

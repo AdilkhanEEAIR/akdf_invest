@@ -1,6 +1,10 @@
 from typing import Literal, Self
+from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
+
+from app.modules.ai.model_math import IrrReason, PeriodStep
+from app.modules.ai.model_reading import PeriodCheck, RowProblem
 
 INDICATOR_NAMES = (
     "requested_amount",
@@ -138,3 +142,80 @@ class Summary(BaseModel):
     strengths: list[str] = Field(default_factory=list, max_length=8)
     weaknesses: list[Weakness] = Field(default_factory=list, max_length=8)
     questions: list[str] = Field(default_factory=list, max_length=8)
+
+
+ModelRowName = Literal["revenue", "operating_costs", "capital_costs", "net_profit", "net_cash_flow"]
+
+
+class ModelRange(BaseModel):
+    sheet: str = Field(max_length=100)
+    range: str = Field(max_length=60)
+
+
+class ModelRow(ModelRange):
+    multiplier: Literal[1, 1000, 1000000]
+
+
+class ModelRows(BaseModel):
+    step: PeriodStep | None
+    periods: ModelRange | None
+    revenue: ModelRow | None
+    operating_costs: ModelRow | None
+    capital_costs: ModelRow | None
+    net_profit: ModelRow | None
+    net_cash_flow: ModelRow | None
+
+
+class RowRead(BaseModel):
+    name: ModelRowName
+    problem: RowProblem | None
+    sheet: str | None
+    range: str | None
+    multiplier: int | None
+    values: list[float]
+
+
+class FlowIndicators(BaseModel):
+    irr_percent: float | None
+    irr_reason: IrrReason | None
+    payback_months: float | None
+    total: float
+
+
+ScenarioCode = Literal["revenue_down", "costs_up", "late_launch"]
+
+
+class ScenarioRead(BaseModel):
+    code: ScenarioCode
+    result: FlowIndicators | None
+
+
+BaseProblem = Literal["rows_missing", "step_unknown", "periods_broken"]
+FlowSource = Literal["row", "calculated"]
+
+
+FormField = Literal["projected_annual_revenue", "projected_annual_net_profit"]
+
+
+class FormCheck(BaseModel):
+    field: FormField
+    form_value: float | None
+    model_value: float | None
+    status: ComparisonStatus
+    deviation_percent: float | None
+
+
+class FinancialModelResult(BaseModel):
+    document_id: UUID
+    truncated: bool
+    step: PeriodStep | None
+    periods: PeriodCheck
+    rows: list[RowRead]
+    flow_source: FlowSource | None
+    problem: BaseProblem | None
+    base: FlowIndicators | None
+    scenarios: list[ScenarioRead]
+    minimum_irr_percent: float
+    below_minimum: bool | None
+    tolerance_percent: float
+    form: list[FormCheck]

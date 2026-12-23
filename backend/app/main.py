@@ -31,13 +31,12 @@ API_PREFIX = "/api/v1"
 
 def build_registry(settings: Settings, database: Database) -> JobRegistry:
     registry = JobRegistry()
-    documents.register_jobs(registry, FileStorage(settings.storage_dir))
+    storage = FileStorage(settings.storage_dir)
+    documents.register_jobs(registry, storage)
     applications.register_jobs(registry)
-    ai.register_jobs(registry, ai.build_gateway(settings, database.session_factory))
+    ai.register_jobs(registry, ai.build_gateway(settings, database.session_factory), storage)
     scoring.register_jobs(registry, settings.models_dir)
-    reports.register_jobs(
-        registry, reports.ReportFiles(FileStorage(settings.storage_dir), settings.templates_dir)
-    )
+    reports.register_jobs(registry, reports.ReportFiles(storage, settings.templates_dir))
     return registry
 
 

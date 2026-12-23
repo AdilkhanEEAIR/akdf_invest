@@ -465,7 +465,8 @@
         "extraction": "Indicators from the business plan",
         "classification": "Sector and prohibited activities",
         "comparison": "Form versus documents",
-        "summary": "Summary and weaknesses"
+        "summary": "Summary and weaknesses",
+        "financial_model": "Financial model"
       },
       "summary": {
         "strengths": "Strengths",

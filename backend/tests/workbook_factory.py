@@ -2,6 +2,7 @@ import io
 import re
 import zipfile
 from collections.abc import Callable
+from functools import cache
 
 from openpyxl import Workbook
 
@@ -15,6 +16,17 @@ def workbook_bytes(fill: Callable[[Workbook], None]) -> bytes:
     workbook.save(buffer)
     workbook.close()
     return buffer.getvalue()
+
+
+def rows_workbook(*lines: list[object]) -> bytes:
+    def fill(workbook: Workbook) -> None:
+        sheet = workbook.active
+        assert sheet is not None
+        sheet.title = "Model"
+        for line in lines:
+            sheet.append(line)
+
+    return workbook_bytes(fill)
 
 
 def with_saved_values(content: bytes, saved: dict[str, str]) -> bytes:
@@ -42,14 +54,12 @@ def with_part(content: bytes, name: str, data: str) -> bytes:
     return buffer.getvalue()
 
 
+@cache
 def healthy_model() -> bytes:
-    def fill(workbook: Workbook) -> None:
-        sheet = workbook.active
-        assert sheet is not None
-        sheet.title = "Model"
-        sheet.append(["Indicator", 2027, 2028])
-        sheet.append(["Revenue", 100, 200])
-        sheet.append(["Costs", 60, 90])
-        sheet.append(["Net flow", "=B2-B3", "=C2-C3"])
-
-    return with_saved_values(workbook_bytes(fill), {"B4": "40", "C4": "110"})
+    content = rows_workbook(
+        ["Indicator", 2027, 2028],
+        ["Revenue", 100, 200],
+        ["Costs", 60, 90],
+        ["Net flow", "=B2-B3", "=C2-C3"],
+    )
+    return with_saved_values(content, {"B4": "40", "C4": "110"})

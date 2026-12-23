@@ -11,21 +11,11 @@ from app.modules.documents.workbook import (
 from tests.workbook_factory import (
     EXTERNAL_LINK,
     healthy_model,
+    rows_workbook,
     with_part,
     with_saved_values,
     workbook_bytes,
 )
-
-
-def rows(*lines: list[object]) -> bytes:
-    def fill(workbook: NewWorkbook) -> None:
-        sheet = workbook.active
-        assert sheet is not None
-        sheet.title = "Model"
-        for line in lines:
-            sheet.append(line)
-
-    return workbook_bytes(fill)
 
 
 def test_a_clean_model_has_no_findings() -> None:
@@ -33,7 +23,7 @@ def test_a_clean_model_has_no_findings() -> None:
 
 
 def test_links_to_other_books_are_reported_with_their_cells() -> None:
-    content = with_saved_values(rows(["Price", "=[1]Prices!B2*2"]), {"B1": "10"})
+    content = with_saved_values(rows_workbook(["Price", "=[1]Prices!B2*2"]), {"B1": "10"})
 
     linked = with_part(content, "xl/externalLinks/externalLink1.xml", EXTERNAL_LINK)
 
@@ -54,7 +44,8 @@ def test_hidden_sheets_are_named() -> None:
 
 def test_formula_errors_are_listed_by_address() -> None:
     content = with_saved_values(
-        rows(["Margin", "=1/0", "=#REF!+1", "=1+1"]), {"B1": "#DIV/0!", "C1": "#REF!", "D1": "2"}
+        rows_workbook(["Margin", "=1/0", "=#REF!+1", "=1+1"]),
+        {"B1": "#DIV/0!", "C1": "#REF!", "D1": "2"},
     )
 
     assert inspect_workbook(content) == [
@@ -65,19 +56,19 @@ def test_formula_errors_are_listed_by_address() -> None:
 def test_a_model_typed_in_by_hand_is_mostly_constants() -> None:
     line: list[object] = ["Revenue", *range(1, 11)]
 
-    assert inspect_workbook(rows(line, ["Costs", *range(1, 11)])) == [
+    assert inspect_workbook(rows_workbook(line, ["Costs", *range(1, 11)])) == [
         Finding(FindingCode.MOSTLY_CONSTANTS, 0, 20)
     ]
 
 
 def test_one_formula_in_ten_numbers_is_enough() -> None:
-    content = with_saved_values(rows([*range(1, 10), "=SUM(A1:I1)"]), {"J1": "45"})
+    content = with_saved_values(rows_workbook([*range(1, 10), "=SUM(A1:I1)"]), {"J1": "45"})
 
     assert inspect_workbook(content) == []
 
 
 def test_formulas_without_saved_values_ask_to_resave_the_file() -> None:
-    assert inspect_workbook(rows([1, "=A1*2", "=B1*2"])) == [
+    assert inspect_workbook(rows_workbook([1, "=A1*2", "=B1*2"])) == [
         Finding(FindingCode.NO_CACHED_VALUES, 2)
     ]
 
@@ -85,7 +76,7 @@ def test_formulas_without_saved_values_ask_to_resave_the_file() -> None:
 def test_too_many_cells_stop_the_check(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(checks, "MAX_CELLS", 3)
 
-    assert inspect_workbook(rows([1, 2], [3, 4])) == [Finding(FindingCode.TOO_LARGE, 4, 3)]
+    assert inspect_workbook(rows_workbook([1, 2], [3, 4])) == [Finding(FindingCode.TOO_LARGE, 4, 3)]
 
 
 def test_cells_scattered_far_apart_stop_the_check(monkeypatch: pytest.MonkeyPatch) -> None:

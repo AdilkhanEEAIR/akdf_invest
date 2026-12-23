@@ -165,7 +165,7 @@ def test_submission_numbers_snapshots_and_prescreens(
     application = service.submit(db_session, owner, draft.application.id, consent_accepted=True)
 
     assert application.status == ApplicationStatus.SUBMITTED
-    job = db_session.scalars(select(Job)).one()
+    job = db_session.scalars(select(Job).where(Job.kind == "prescreening.run")).one()
     assert (job.kind, job.dedupe_key) == ("prescreening.run", f"prescreening:{application.id}")
     assert run_prescreening(db_session, application.id) == {"overall": "eligible"}
     assert application.status == ApplicationStatus.IN_REVIEW

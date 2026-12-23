@@ -33,6 +33,7 @@ def test_reviewers_see_every_kind_of_analysis(
         "classification",
         "comparison",
         "summary",
+        "financial_model",
     ]
     assert {item["status"] for item in items} == {"succeeded"}
     comparison = items[2]["result"]
@@ -76,7 +77,7 @@ def test_a_full_rerun_queues_every_available_kind(
         f"/api/v1/applications/{application_id}/ai-analysis/run", json={}, headers=CLIENT
     )
 
-    assert len(response.json()["job_ids"]) == 4
+    assert len(response.json()["job_ids"]) == 5
 
 
 def test_runs_need_a_submitted_application_with_text(
@@ -92,7 +93,9 @@ def test_runs_need_a_submitted_application_with_text(
     without_text = prepared(applicant, db_session)
     submit(applicant, without_text)
     missing = analyst.post(
-        f"/api/v1/applications/{without_text}/ai-analysis/run", json={}, headers=CLIENT
+        f"/api/v1/applications/{without_text}/ai-analysis/run",
+        json={"kinds": ["extraction", "summary"]},
+        headers=CLIENT,
     )
     assert (missing.status_code, missing.json()["error"]["code"]) == (409, "ai.input_missing")
     board = staff_login("board", "board@example.test")

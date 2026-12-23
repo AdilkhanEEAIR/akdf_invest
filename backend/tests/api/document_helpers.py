@@ -6,11 +6,16 @@ from fastapi.testclient import TestClient
 from httpx2 import Response
 
 from tests.api.auth_helpers import CLIENT
+from tests.workbook_factory import healthy_model
 
 PDF_BYTES = b"%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n"
 
 
 def xlsx_bytes(*, macro: bool = False) -> bytes:
+    return broken_xlsx(macro=True) if macro else healthy_model()
+
+
+def broken_xlsx(*, macro: bool = False) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr("[Content_Types].xml", "<Types/>")

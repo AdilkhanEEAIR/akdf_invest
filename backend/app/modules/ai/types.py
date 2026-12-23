@@ -14,6 +14,7 @@ class LLMTask(StrEnum):
     COMPARISON = "comparison"
     SUMMARY = "summary"
     ASSISTANT = "assistant"
+    MODEL_ROWS = "model_rows"
 
 
 class LLMRequest(BaseModel):

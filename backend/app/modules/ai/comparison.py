@@ -38,7 +38,7 @@ class Compared(BaseModel):
     model: str | None
 
 
-def _status(
+def deviation_status(
     form: float | None, document: float | str | None, tolerance: float
 ) -> tuple[ComparisonStatus, float | None]:
     if document is None:
@@ -60,7 +60,7 @@ def _row(
         )
         deviation = None
     else:
-        status, deviation = _status(float(form), found.value, tolerance)
+        status, deviation = deviation_status(float(form), found.value, tolerance)
     return ComparisonRow(
         field=field,
         form_value=form,

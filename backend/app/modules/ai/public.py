@@ -10,6 +10,7 @@ from app.modules.ai.analysis_service import (
     enqueue_analysis,
     on_application_submitted,
     on_document_text_extracted,
+    on_workbook_checked,
     register_jobs,
 )
 from app.modules.ai.factory import build_gateway, stub_gateway
@@ -47,6 +48,7 @@ __all__ = [
     "list_calls",
     "on_application_submitted",
     "on_document_text_extracted",
+    "on_workbook_checked",
     "provider_overview",
     "register_jobs",
     "router",

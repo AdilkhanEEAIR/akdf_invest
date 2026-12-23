@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-export const analysisKinds = ["extraction", "classification", "comparison", "summary"] as const;
+export const analysisKinds = [
+  "extraction",
+  "classification",
+  "comparison",
+  "summary",
+  "financial_model",
+] as const;
 export const analysisStatuses = ["pending", "running", "succeeded", "failed"] as const;
 export const indicatorNames = [
   "requested_amount",
@@ -116,6 +122,7 @@ export interface AnalysisSet {
   classification?: Analysis;
   comparison?: Analysis;
   summary?: Analysis;
+  financial_model?: Analysis;
 }
 
 export function byKind(items: Analysis[]): AnalysisSet {

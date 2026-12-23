@@ -6,7 +6,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings
 from app.core.jobs.public import Job, JobRegistry, Worker
+from app.core.storage import FileStorage
 from app.modules.ai.analysis_service import register_jobs
 from app.modules.ai.models import AIAnalysis
 from app.modules.ai.public import Gateway
@@ -97,14 +99,15 @@ def test_text_extracted_after_submission_starts_the_analysis(
 
 
 @pytest.fixture
-def failing_worker(app: FastAPI) -> Worker:
+def failing_worker(app: FastAPI, settings: Settings) -> Worker:
     registry = JobRegistry()
     worker: Worker = app.state.worker
     for kind in worker.registry.kinds():
         handler = worker.registry.handler_for(kind)
         if handler is not None:
             registry.register(kind, handler)
-    register_jobs(registry, Gateway({}, app.state.database.session_factory))
+    gateway = Gateway({}, app.state.database.session_factory)
+    register_jobs(registry, gateway, FileStorage(settings.storage_dir))
     return Worker(
         app.state.database.session_factory,
         registry,

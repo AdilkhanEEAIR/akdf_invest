@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.jobs.public import Job
 from tests.api.application_helpers import create
 from tests.api.conftest import StaffLogin
-from tests.api.document_helpers import PDF_BYTES, upload, xlsx_bytes
+from tests.api.document_helpers import PDF_BYTES, broken_xlsx, upload
 from tests.api.test_text_extraction import run_jobs
 from tests.workbook_factory import healthy_model, workbook_bytes
 
@@ -79,7 +79,7 @@ def test_a_model_in_pdf_is_not_checked(
 def test_a_file_that_does_not_open_fails_once(
     app: FastAPI, applicant: TestClient, admin: TestClient, db_session: Session
 ) -> None:
-    application_id = send_model(applicant, xlsx_bytes())
+    application_id = send_model(applicant, broken_xlsx())
     run_jobs(app)
 
     job = db_session.scalars(select(Job)).one()
