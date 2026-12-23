@@ -15,9 +15,11 @@ from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.documents import public as documents
 from app.modules.organizations.public import OrganizationCreate, create_organization
 from app.modules.portfolio import public as portfolio
+from app.modules.reports.public import ReportKind, request_report
 from app.modules.rules.public import (
     FundProfileWrite,
     ReferenceIds,
+    VotingConfig,
     read_profile,
     reference_ids,
     save_profile,
@@ -55,6 +57,9 @@ STEADY_METRICS: tuple[DemoMetric, ...] = (
 )
 
 
+DemoVote = tuple[str, str | None, str | None]
+
+
 @dataclass(frozen=True)
 class DemoApplication:
     title: str
@@ -67,6 +72,7 @@ class DemoApplication:
     stage: str | None = None
     returned_from: str | None = None
     overdue_days: int = 0
+    votes: tuple[DemoVote | None, ...] = ()
     extra: dict[str, Any] = field(default_factory=dict)
     metrics: tuple[DemoMetric, ...] = ()
 
@@ -82,11 +88,27 @@ class DemoCompany:
     applications: tuple[DemoApplication, ...]
 
 
+BOARD = (
+    ("board@example.test", "Эркин Правленцев", "board"),
+    ("board2@example.test", "Айжан Советова", "board"),
+    ("board3@example.test", "Бакыт Кворумов", "board"),
+    ("board4@example.test", "Гүлнара Решетова", "board"),
+    ("board5@example.test", "Данияр Голосов", "board"),
+)
+DEMO_QUORUM = 3
+IN_FAVOUR: DemoVote = ("for", None, None)
+APPROVING: tuple[DemoVote | None, ...] = (IN_FAVOUR, IN_FAVOUR, IN_FAVOUR)
+REJECTING: tuple[DemoVote | None, ...] = (
+    ("against", "low_contribution", "Собственный вклад 40%, фонд просит не меньше 51%."),
+    ("against", "unproven_returns", None),
+    ("abstain", None, None),
+)
+
 STAFF = (
     ("admin@example.test", "Администратор Демо", "admin"),
     ("analyst1@example.test", "Айбек Аналитиков", "analyst"),
     ("analyst2@example.test", "Нургуль Аналитикова", "analyst"),
-    ("board@example.test", "Эркин Правленцев", "board"),
+    *BOARD,
 )
 
 COMPANIES = (
@@ -135,6 +157,7 @@ COMPANIES = (
                 requested=600_000,
                 own=400_000,
                 days_ago=45,
+                votes=REJECTING,
             ),
         ),
     ),
@@ -147,7 +170,7 @@ COMPANIES = (
         "Ош, ул. Демонстрационная, 3",
         (
             DemoApplication("Швейное производство", "textile", "info_requested", days_ago=18),
-            DemoApplication("Оптовый склад", "other", "review", days_ago=10),
+            DemoApplication("Оптовый склад", "other", "committee", days_ago=10),
         ),
     ),
     DemoCompany(
@@ -165,6 +188,7 @@ COMPANIES = (
                 requested=450_000,
                 own=550_000,
                 days_ago=40,
+                votes=(None, IN_FAVOUR, IN_FAVOUR),
             ),
             DemoApplication(
                 "Развлекательный центр",
@@ -190,6 +214,7 @@ COMPANIES = (
                 "approved",
                 days_ago=50,
                 metrics=LAGGING_METRICS,
+                votes=APPROVING,
             ),
             DemoApplication("Хранилище", "horticulture", "review", days_ago=55, overdue_days=12),
         ),
@@ -208,6 +233,7 @@ COMPANIES = (
                 "approved",
                 days_ago=48,
                 metrics=STEADY_METRICS,
+                votes=APPROVING,
             ),
             DemoApplication("Линия розлива", "manufacturing", "withdrawn", days_ago=12),
         ),
@@ -219,7 +245,7 @@ SUMMARY = (
     "команда имеет опыт в отрасли."
 )
 RATIONALE = "Проект соответствует стратегии фонда и условиям профиля."
-REJECTION = "Доля фонда превышает предел профиля."
+MAX_SHARE_PERCENT = 49
 
 
 class SeedError(Exception):
@@ -492,7 +518,6 @@ def _move(
     analyst = staff[
         "analyst2@example.test" if demo.outcome == "review:2" else "analyst1@example.test"
     ]
-    board = staff["board@example.test"]
     match demo.outcome:
         case "review:1" | "review:2":
             applications.assign(session, analyst, draft.id)
@@ -518,33 +543,18 @@ def _move(
                     {
                         "recommendation": "reject" if demo.outcome == "rejected" else "approve",
                         "summary": SUMMARY,
+                        **_proposal(demo),
                     }
                 ),
             )
             applications.move_to_stage(session, analyst, draft.id, "appraisal")
             _review_documents(context, demo, (analyst, applicant), draft.id, company.legal_name)
             applications.send_to_committee(session, analyst, draft.id)
+            _vote(context, demo, draft.id)
             if demo.outcome != "committee":
-                approved = demo.outcome == "approved"
-                applications.make_decision(
-                    session,
-                    board,
-                    draft.id,
-                    applications.DecisionCreate.model_validate(
-                        {
-                            "outcome": demo.outcome,
-                            "rationale": RATIONALE if approved else REJECTION,
-                            "approved_amount": demo.requested if approved else None,
-                            "approved_share_percent": (
-                                round(demo.requested / (demo.requested + demo.own) * 100, 2)
-                                if approved
-                                else None
-                            ),
-                        }
-                    ),
-                )
-                if approved:
-                    _portfolio_metrics(session, analyst, draft.id, demo.metrics)
+                request_report(session, analyst, draft.id, ReportKind.BOARD_PROTOCOL, "ru")
+            if demo.outcome == "approved":
+                _portfolio_metrics(session, analyst, draft.id, demo.metrics)
 
 
 RETURN_NOTE = "Нужны подписанные договоры с поставщиками оборудования."
@@ -620,16 +630,47 @@ def _review_documents(
         )
 
 
-def _holidays(session: Session, admin: UserRead) -> None:
+def _proposal(demo: DemoApplication) -> dict[str, object]:
+    total = demo.requested + demo.own
+    amount = min(demo.requested, total * MAX_SHARE_PERCENT // 100)
+    return {
+        "proposed_amount": amount,
+        "proposed_share_percent": round(amount / total * 100, 2),
+        "proposed_rationale": RATIONALE,
+    }
+
+
+def _vote(context: SeedContext, demo: DemoApplication, application_id: UUID) -> None:
+    for (email, _, _), vote in zip(BOARD, demo.votes, strict=False):
+        if vote is None:
+            continue
+        choice, reason, comment = vote
+        applications.cast_vote(
+            context.session,
+            context.staff[email],
+            application_id,
+            applications.VoteCreate.model_validate(
+                {"choice": choice, "reason_code": reason, "comment": comment}
+            ),
+        )
+
+
+def _demo_profile(session: Session, admin: UserRead) -> None:
     profile = read_profile(session)
     if profile.config.holidays:
         return
+    config = profile.config.model_copy(
+        update={
+            "holidays": list(KYRGYZ_HOLIDAYS_2027),
+            "voting": VotingConfig(quorum=DEMO_QUORUM),
+        }
+    )
     save_profile(
         session,
         FundProfileWrite(
             version=profile.version,
             name=profile.name,
-            config=profile.config.model_copy(update={"holidays": list(KYRGYZ_HOLIDAYS_2027)}),
+            config=config,
             rules_text=profile.rules_text,
         ),
         admin.id,
@@ -701,7 +742,7 @@ def _company(context: SeedContext, company: DemoCompany) -> None:
 def seed(session: Session, auth: AuthService, password: str, storage: FileStorage) -> SeedReport:
     report = SeedReport()
     staff = _staff(session, auth, password, report)
-    _holidays(session, staff["admin@example.test"])
+    _demo_profile(session, staff["admin@example.test"])
     context = SeedContext(session, storage, password, staff, reference_ids(session), report)
     for company in COMPANIES:
         _company(context, company)

@@ -33,7 +33,7 @@ from app.modules.rules.models import FundProfile, Region, Sector
 from app.modules.rules.public_service import RegionItem, SectorItem, rejection_reasons
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.rules.router import router
-from app.modules.rules.schemas import FundProfileConfig, RulesText, RulesTextItem
+from app.modules.rules.schemas import FundProfileConfig, RulesText, RulesTextItem, VotingConfig
 
 
 @dataclass(frozen=True)
@@ -134,6 +134,7 @@ __all__ = [
     "SectorItem",
     "SectorUpdate",
     "StoredEvaluation",
+    "VotingConfig",
     "active_profile",
     "active_profile_texts",
     "applications_with_overall",

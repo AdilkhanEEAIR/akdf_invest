@@ -81,7 +81,7 @@ def test_seed_command_reports_what_it_added(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setenv("DEMO_USER_PASSWORD", "demo-password-123")
     get_settings.cache_clear()
 
-    assert run("seed") == (0, "Added 10 users, 6 companies, 12 applications\n")
+    assert run("seed") == (0, "Added 14 users, 6 companies, 12 applications\n")
     assert run("seed") == (0, "Added 0 users, 0 companies, 0 applications\n")
 
 

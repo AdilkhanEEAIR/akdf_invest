@@ -38,7 +38,12 @@ from app.modules.applications.service import (
 from app.modules.applications.stage_service import go_back, move_to_stage
 from app.modules.applications.stages import current_stage
 from app.modules.applications.voting import VoteChoice
-from app.modules.applications.voting_service import RoundRecord, closed_round_record
+from app.modules.applications.voting_service import (
+    RoundRecord,
+    VoteCreate,
+    cast_vote,
+    closed_round_record,
+)
 
 __all__ = [
     "DEADLINE_CHECK",
@@ -53,10 +58,12 @@ __all__ = [
     "RoundRecord",
     "StageAction",
     "VoteChoice",
+    "VoteCreate",
     "add_calendar_months",
     "application_facts",
     "application_record",
     "assign",
+    "cast_vote",
     "check_deadlines",
     "closed_round_record",
     "conclusion_record",

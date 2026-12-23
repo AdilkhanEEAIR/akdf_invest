@@ -7,11 +7,19 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.config import Settings
 from app.core.storage import FileStorage
-from app.modules.applications.models import Application, Decision, InfoRequest, ReviewStage
+from app.modules.applications.models import (
+    Application,
+    Decision,
+    InfoRequest,
+    ReviewStage,
+    Vote,
+    VotingRound,
+)
 from app.modules.applications.stages import current_stage
 from app.modules.auth.public import AuthService
 from app.modules.documents.models import Document, DocumentItem, DocumentRequirement
 from app.modules.organizations.models import Organization
+from app.modules.reports.models import GeneratedReport
 from app.modules.rules.models import RuleEvaluation
 from app.modules.rules.public import active_profile
 from app.modules.users.models import Notification, User
@@ -28,22 +36,22 @@ def test_seed_builds_the_demo_story_once(db_session: Session, settings: Settings
     first = seed(db_session, auth, "demo-password-123", FileStorage(settings.storage_dir))
     second = seed(db_session, auth, "demo-password-123", FileStorage(settings.storage_dir))
 
-    assert (first.users, first.companies, first.applications) == (10, 6, 12)
+    assert (first.users, first.companies, first.applications) == (14, 6, 12)
     assert (second.users, second.companies, second.applications) == (0, 0, 0)
-    assert count(db_session, User) == 10
+    assert count(db_session, User) == 14
     assert count(db_session, Organization) == 6
     statuses = Counter(db_session.scalars(select(Application.status)))
     assert statuses == {
-        "in_review": 5,
+        "in_review": 4,
         "draft": 1,
         "info_requested": 1,
-        "committee": 1,
+        "committee": 2,
         "approved": 2,
         "rejected": 1,
         "withdrawn": 1,
     }
     roles = Counter(db_session.scalars(select(User.role)))
-    assert roles == {"applicant": 6, "analyst": 2, "board": 1, "admin": 1}
+    assert roles == {"applicant": 6, "analyst": 2, "board": 5, "admin": 1}
 
 
 def test_seed_spreads_deadlines_and_keeps_side_records(
@@ -83,9 +91,9 @@ def test_submitted_demo_applications_have_documents(
     assert kinds == {
         "business_plan": 11,
         "financial_model": 12,
-        "registration_certificate": 4,
-        "charter": 4,
-        "other": 4,
+        "registration_certificate": 5,
+        "charter": 5,
+        "other": 5,
     }
     assert (
         db_session.scalars(select(Document).where(Document.application_id == draft.id)).all() == []
@@ -161,7 +169,7 @@ def test_seed_spreads_applications_over_review_stages(
         "Переработка плодов и ягод": "appraisal",
         "Малая ГЭС": "concept",
         "Швейное производство": "screening",
-        "Оптовый склад": "screening",
+        "Оптовый склад": "committee",
         "Гостевой комплекс": "committee",
         "Развлекательный центр": "concept",
         "Хранилище": "screening",
@@ -201,5 +209,39 @@ def test_seed_reviews_documents_of_the_two_assigned_applications(
     assert statuses[("Переработка плодов и ягод", "financial_model")] == "accepted"
     assert statuses[("Малая ГЭС", "business_plan")] == "accepted"
     assert statuses[("Малая ГЭС", "financial_model")] == "received"
-    assert statuses[("Оптовый склад", "business_plan")] == "received"
+    assert statuses[("Оптовый склад", "business_plan")] == "accepted"
+    assert statuses[("Хранилище", "business_plan")] == "received"
     assert list(model_versions) == [1, 2]
+
+
+def test_seed_leaves_open_and_finished_votes(db_session: Session, settings: Settings) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+
+    rows = db_session.execute(
+        select(Application.title, VotingRound.result, func.count(Vote.id))
+        .join(VotingRound, VotingRound.application_id == Application.id)
+        .outerjoin(Vote, Vote.round_id == VotingRound.id)
+        .group_by(Application.title, VotingRound.result)
+    ).all()
+    protocols = db_session.scalars(select(GeneratedReport.kind)).all()
+    board = db_session.scalars(select(User.id).where(User.email == "board@example.test")).one()
+    open_votes = db_session.scalars(
+        select(Vote.voter_id)
+        .join(VotingRound, VotingRound.id == Vote.round_id)
+        .where(VotingRound.closed_at.is_(None))
+    ).all()
+
+    assert {title: (result, votes) for title, result, votes in rows} == {
+        "Гостевой комплекс": (None, 2),
+        "Оптовый склад": (None, 0),
+        "Интенсивный сад": ("approved", 3),
+        "Цех упаковки": ("approved", 3),
+        "Солнечная станция": ("rejected", 3),
+    }
+    assert board not in open_votes
+    assert list(protocols) == ["board_protocol"] * 3
