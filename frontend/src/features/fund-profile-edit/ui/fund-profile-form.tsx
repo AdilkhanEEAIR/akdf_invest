@@ -10,6 +10,7 @@ import {
   saveAdminProfile,
   type AdminProfile,
   type ProfileConfig,
+  type ReviewStage,
   type RulesText,
   type TextLanguage,
 } from "@/entities/fund-profile";
@@ -24,6 +25,7 @@ import {
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
+import { isApiError } from "@/shared/api";
 import { cn, numberFormat } from "@/shared/lib";
 import {
   numberFields,
@@ -32,6 +34,8 @@ import {
   type ProfileChange,
   type ProfileState,
 } from "../model/profile-changes";
+import { HolidaysEditor } from "./holidays-editor";
+import { RouteEditor } from "./route-editor";
 
 const languages: TextLanguage[] = ["ru", "ky", "en"];
 
@@ -58,7 +62,26 @@ function parametersOf(config: ProfileConfig): Partial<Record<ParameterField, str
   return present;
 }
 
-const sections = ["general", "parameters", "sectors", "rules", "texts"] as const;
+const sections = [
+  "general",
+  "parameters",
+  "sectors",
+  "rules",
+  "route",
+  "holidays",
+  "texts",
+] as const;
+const fieldErrorCodes = [
+  "string_too_short",
+  "less_than_equal",
+  "greater_than_equal",
+  "int_parsing",
+  "date_parsing",
+] as const;
+
+function isFieldErrorCode(code: string): code is (typeof fieldErrorCodes)[number] {
+  return fieldErrorCodes.some((item) => item === code);
+}
 const card = "scroll-mt-24 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs";
 const legend = "float-left mb-4 w-full text-lg font-semibold text-fg";
 
@@ -87,6 +110,8 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
     Object.fromEntries(profile.config.rules.map((rule) => [rule.code, rule.enabled])),
   );
   const [texts, setTexts] = useState<RulesText>(profile.rules_text);
+  const [route, setRoute] = useState<ReviewStage[]>(profile.config.review_route ?? []);
+  const [holidays, setHolidays] = useState<string[]>(profile.config.holidays ?? []);
 
   const [confirming, setConfirming] = useState(false);
   const tConfirm = useTranslations("shared.confirm");
@@ -109,6 +134,8 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
         ...rule,
         enabled: enabled[rule.code] ?? rule.enabled,
       })),
+      review_route: route,
+      holidays,
     },
     rules_text: texts,
   };
@@ -160,9 +187,27 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
         return t(change.enabled ? "confirm.ruleOn" : "confirm.ruleOff", { code: change.code });
       case "texts":
         return t("confirm.texts", { count: change.count });
+      case "route":
+        return t("confirm.route", { count: change.stages });
+      case "holidays":
+        return t("confirm.holidays", {
+          added: change.added.length,
+          removed: change.removed.length,
+        });
     }
   };
   const changes = confirming ? profileChanges(baseline, draft) : [];
+  const details = isApiError(save.error) ? save.error.details : [];
+  const errorOf = (field: string): string | undefined => {
+    const detail = details.find((item) => item.field === field);
+    if (!detail) {
+      return undefined;
+    }
+    return isFieldErrorCode(detail.code) ? t(`fieldErrors.${detail.code}`) : detail.message;
+  };
+  const routeError = details.some((item) => item.field === "config")
+    ? t("route.invalid")
+    : undefined;
 
   const setText = (
     language: TextLanguage,
@@ -285,6 +330,19 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
               {t("ruleEnabled", { code: rule.code })}
             </label>
           ))}
+        </fieldset>
+        <fieldset id="profile-route" className={cn(card, "flex flex-col gap-4")}>
+          <legend className={legend}>{t("sections.route")}</legend>
+          {routeError ? (
+            <p role="alert" className="text-sm text-fg-danger">
+              {routeError}
+            </p>
+          ) : null}
+          <RouteEditor route={route} onChange={setRoute} errorOf={errorOf} />
+        </fieldset>
+        <fieldset id="profile-holidays" className={cn(card, "flex flex-col gap-4")}>
+          <legend className={legend}>{t("sections.holidays")}</legend>
+          <HolidaysEditor holidays={holidays} onChange={setHolidays} errorOf={errorOf} />
         </fieldset>
         <fieldset id="profile-texts" className={cn(card, "flex flex-col gap-6")}>
           <legend className={legend}>{t("textsTitle")}</legend>

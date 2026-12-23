@@ -15,6 +15,7 @@ export {
   type FundCondition,
   type FundConditions,
   type ProfileConfig,
+  type ReviewStage,
   type RulesText,
   type TextLanguage,
 } from "./model/schema";

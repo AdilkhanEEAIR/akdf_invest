@@ -1223,7 +1223,9 @@
         "parameters": "Parameters",
         "sectors": "Sectors",
         "rules": "Rules",
-        "texts": "Condition texts"
+        "texts": "Condition texts",
+        "route": "Review route",
+        "holidays": "Non-working days"
       },
       "confirm": {
         "title": "Save the fund profile?",
@@ -1235,7 +1237,41 @@
         "sectorsRemoved": "Removed from priority: {names}.",
         "ruleOn": "Rule {code} turned on",
         "ruleOff": "Rule {code} turned off",
-        "texts": "Condition text items changed: {count}"
+        "texts": "Condition text items changed: {count}",
+        "route": "Review route changed: {count, plural, one {# stage} other {# stages}}. Applications already submitted keep their route.",
+        "holidays": "Non-working days: {added} added, {removed} removed."
+      },
+      "fieldErrors": {
+        "string_too_short": "Fill in this field.",
+        "less_than_equal": "At most 60 working days.",
+        "greater_than_equal": "At least 1 working day.",
+        "int_parsing": "Enter a whole number.",
+        "date_parsing": "Invalid date."
+      },
+      "route": {
+        "note": "Changes apply to new applications: submitted ones keep the route they had at submission.",
+        "stageLabel": "Stage {position}",
+        "committeePinned": "committee, always last",
+        "up": "Move stage {position} up",
+        "down": "Move stage {position} down",
+        "remove": "Remove stage {position}",
+        "lastReviewStage": "The committee needs at least one review stage before it.",
+        "name": {
+          "ru": "Name, Russian",
+          "ky": "Name, Kyrgyz",
+          "en": "Name, English"
+        },
+        "days": "Term, working days",
+        "add": "Add a stage",
+        "invalid": "The route was not saved: check that stage codes differ, there is a review stage, and the committee is last."
+      },
+      "holidays": {
+        "note": "Stage terms do not run on these days, like on Saturday and Sunday.",
+        "empty": "No non-working days yet.",
+        "date": "Date",
+        "add": "Add a day",
+        "remove": "Remove {date}",
+        "duplicate": "This day is already listed."
       }
     },
     "portfolio-metrics-edit": {

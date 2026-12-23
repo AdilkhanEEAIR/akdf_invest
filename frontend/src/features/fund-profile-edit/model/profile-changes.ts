@@ -28,7 +28,9 @@ export type ProfileChange =
   | { kind: "value"; field: ValueField; from: number | null; to: number | null }
   | { kind: "sectors"; added: string[]; removed: string[] }
   | { kind: "rule"; code: string; enabled: boolean }
-  | { kind: "texts"; count: number };
+  | { kind: "texts"; count: number }
+  | { kind: "route"; stages: number }
+  | { kind: "holidays"; added: string[]; removed: string[] };
 
 function parameter(config: ProfileConfig, field: string): number | null {
   const value = config.parameters[field];
@@ -81,6 +83,17 @@ export function profileChanges(before: ProfileState, after: ProfileState): Profi
   );
   if (count > 0) {
     changes.push({ kind: "texts", count });
+  }
+  const route = after.config.review_route ?? [];
+  if (JSON.stringify(before.config.review_route ?? []) !== JSON.stringify(route)) {
+    changes.push({ kind: "route", stages: route.length });
+  }
+  const daysBefore = new Set(before.config.holidays ?? []);
+  const daysAfter = new Set(after.config.holidays ?? []);
+  const addedDays = [...daysAfter].filter((day) => !daysBefore.has(day));
+  const removedDays = [...daysBefore].filter((day) => !daysAfter.has(day));
+  if (addedDays.length > 0 || removedDays.length > 0) {
+    changes.push({ kind: "holidays", added: addedDays, removed: removedDays });
   }
   return changes;
 }

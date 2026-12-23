@@ -75,6 +75,7 @@ export const adminProfileSchema = z.object({
 });
 
 export type ProfileConfig = z.infer<typeof profileConfigSchema>;
+export type ReviewStage = z.infer<typeof reviewStageSchema>;
 export type RulesText = z.infer<typeof rulesTextSchema>;
 export type AdminProfile = z.infer<typeof adminProfileSchema>;
 export type TextLanguage = keyof RulesText;

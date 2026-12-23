@@ -7,6 +7,7 @@ import { AdminFundProfileView } from "./admin-fund-profile-view";
 
 const fetchMock = vi.fn<typeof fetch>();
 const saved: unknown[] = [];
+let rejectSave = false;
 
 const item = (id: string, title: string) => ({ id, title, body: `${title} текст` });
 const profile = {
@@ -66,6 +67,26 @@ beforeEach(() => {
     if (init?.method === "PUT" && typeof init.body === "string") {
       const body: unknown = JSON.parse(init.body);
       saved.push(body);
+      if (rejectSave) {
+        return Promise.resolve(
+          Response.json(
+            {
+              error: {
+                code: "validation.failed",
+                message: "Проверьте поля",
+                details: [
+                  {
+                    field: "config.review_route.0.working_days",
+                    code: "less_than_equal",
+                    message: "Input should be less than or equal to 60",
+                  },
+                ],
+              },
+            },
+            { status: 422 },
+          ),
+        );
+      }
       return Promise.resolve(Response.json({ ...profile, version: 4 }));
     }
     if (urlOf(input).includes("/references/sectors")) {
@@ -92,8 +113,19 @@ beforeEach(() => {
 afterEach(() => {
   fetchMock.mockReset();
   saved.length = 0;
+  rejectSave = false;
   vi.unstubAllGlobals();
 });
+
+function renderView() {
+  render(
+    <NextIntlClientProvider locale="ru" messages={messages}>
+      <QueryClientProvider client={new QueryClient()}>
+        <AdminFundProfileView />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
 
 describe("AdminFundProfileView", () => {
   it("lowers the fund share limit and shows the new version", async () => {
@@ -140,5 +172,63 @@ describe("AdminFundProfileView", () => {
     expect(body.config.holidays).toEqual(["2027-03-08"]);
     expect(body.config.utc_offset_hours).toBe(6);
     expect(body.rules_text.ru[0]?.body).toBe("Доля фонда не больше 40%.");
+  });
+
+  it("keeps one review stage and edits the route and holidays", async () => {
+    renderView();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Добавить этап" }));
+    expect(screen.getByRole("button", { name: "Удалить этап 1" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+    fireEvent.change(screen.getByLabelText("Название, русский", { selector: "#route-0-ru" }), {
+      target: { value: "Отбор" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Добавить этап" }));
+    expect(screen.getByRole("button", { name: "Удалить этап 1" }).hasAttribute("disabled")).toBe(
+      false,
+    );
+    expect(
+      screen.getByRole("button", { name: "Опустить этап 2 ниже" }).hasAttribute("disabled"),
+    ).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Удалить этап 2" }));
+    expect(screen.getByRole("button", { name: "Удалить этап 1" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+    fireEvent.change(screen.getByLabelText("Дата"), { target: { value: "2027-01-07" } });
+    fireEvent.click(screen.getByRole("button", { name: "Добавить день" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Убрать 8 марта 2027/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Сохранить (текущая версия 3)" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Сохранить профиль фонда?" });
+    expect(within(dialog).getByText(/Маршрут рассмотрения изменён: 2 этапа/)).toBeTruthy();
+    expect(within(dialog).getByText("Нерабочие дни: добавлено 1, убрано 1.")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+
+    await screen.findByText("Профиль сохранён, версия 4");
+    const body = saved[0] as typeof profile;
+    expect(body.config.review_route.map((stage) => [stage.code, stage.status])).toEqual([
+      ["stage_1", "in_review"],
+      ["committee", "committee"],
+    ]);
+    expect(body.config.review_route[0]?.names.ru).toBe("Отбор");
+    expect(body.config.holidays).toEqual(["2027-01-07"]);
+  });
+
+  it("shows server errors next to the route fields", async () => {
+    rejectSave = true;
+    renderView();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Добавить этап" }));
+    fireEvent.click(screen.getByRole("button", { name: "Сохранить (текущая версия 3)" }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Сохранить" }),
+    );
+
+    expect(await screen.findByText("Не больше 60 рабочих дней.")).toBeTruthy();
+    expect(
+      screen
+        .getByLabelText("Срок, рабочих дней", { selector: "#route-0-days" })
+        .getAttribute("aria-describedby"),
+    ).toBe("route-0-days-error");
   });
 });
