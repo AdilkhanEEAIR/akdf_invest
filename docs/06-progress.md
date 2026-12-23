@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 58 | 50 | 8 |
+| [План развития процесса](07-process-plan.md) | 58 | 51 | 7 |
 
 ## 1. Основной план
 
@@ -242,7 +242,7 @@
 | P5-C8 | `docs(repo): update the demo script` | `d93e8f6` | 2026-12-23 | готово |
 | K-C1 | `docs: add cabinet redesign spec` | `bfeb2d0` | 2026-12-23 | готово |
 | K-C2 | `feat(cabinet-layout): rebuild the cabinet shell` | `3d1e8d8` | 2026-12-23 | готово |
-| K-C3 | `feat(applicant-overview): redesign the applicant cabinet` | | | не начато |
+| K-C3 | `feat(applicant-overview): redesign the applicant cabinet` | `ebc451e` | 2026-12-23 | готово |
 | K-C4 | `feat(application-wizard): redesign the application wizard` | | | не начато |
 | K-C5 | `feat(application-pipeline): redesign the analyst board` | | | не начато |
 | K-C6 | `feat(application-card): redesign the analyst card` | | | не начато |
