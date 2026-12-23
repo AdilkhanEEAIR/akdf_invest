@@ -23,7 +23,7 @@ mkdirSync(resolve(backend, "var/e2e/storage"), { recursive: true });
 run(["alembic", "upgrade", "head"]);
 for (const [role, email] of [
   ["analyst", env.E2E_ANALYST_EMAIL],
-  ["board", env.E2E_BOARD_EMAIL],
+  ...env.E2E_BOARD_EMAILS.split(",").map((email) => ["board", email]),
   ["admin", env.E2E_ADMIN_EMAIL],
 ]) {
   run(
@@ -43,6 +43,7 @@ for (const [role, email] of [
     `${env.E2E_STAFF_PASSWORD}\n`,
   );
 }
+run(["python", "-m", "app.cli", "build-demo-documents", "--output", "var/e2e/samples"]);
 
 const server = spawn(
   "uv",

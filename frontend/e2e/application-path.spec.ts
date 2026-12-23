@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { E2E } from "./environment";
 import { textPdf } from "./pdf";
@@ -29,6 +30,34 @@ async function next(page: Page, name = "Сохранить и продолжит
 
 test("an application goes from registration to the board decision", async ({ browser }) => {
   const company = await open(browser);
+
+  await test.step("an administrator turns voting on", async () => {
+    const admin = await open(browser);
+    await signIn(admin, E2E.adminEmail, E2E.staffPassword);
+    await admin.goto("/ru/admin/fund-profile");
+    await admin.getByLabel("Решение принимают голосованием").check();
+    await admin.getByLabel("Кворум, человек").fill("3");
+    await admin.getByRole("button", { name: /^Сохранить \(текущая версия/ }).click();
+    const confirm = admin.getByRole("alertdialog", { name: "Сохранить профиль фонда?" });
+    await expect(confirm.getByText("Голосование включено, кворум 3")).toBeVisible();
+    await confirm.getByRole("button", { name: "Сохранить" }).click();
+    await expect(admin.getByText(/^Профиль сохранён, версия/).first()).toBeVisible();
+    await admin.context().close();
+  });
+
+  await test.step("the project passes the precheck with a 55 percent contribution", async () => {
+    await company.goto("/ru/precheck");
+    await company
+      .getByLabel("Отрасль проекта")
+      .selectOption({ label: "Агропромышленный комплекс" });
+    await company.getByLabel("Общая стоимость проекта, USD").fill("1000000");
+    await company.getByLabel("Собственный вклад, USD").fill("550000");
+    await company.getByLabel("Запрашиваемая сумма, USD").fill("400000");
+    await company.getByLabel("Срок инвестиции, месяцев").fill("60");
+    await expect(company.getByText(/^Это 55% стоимости, условие 51% выполнено$/)).toBeVisible();
+    await company.getByRole("button", { name: "Проверить" }).click();
+    await expect(company.getByText("Проект подходит под условия фонда")).toBeVisible();
+  });
 
   await test.step("the applicant registers a company", async () => {
     await company.goto("/ru/register");
@@ -92,15 +121,20 @@ test("an application goes from registration to the board decision", async ({ bro
     await next(company);
 
     for (const [kind, file] of [
-      ["Бизнес-план", "plan.pdf"],
-      ["Финансовая модель", "model.pdf"],
+      ["Бизнес-план", "fruit-processing.pdf"],
+      ["Финансовая модель", "financial-model.xlsx"],
+    ] as const) {
+      await company.getByLabel(`Выбрать файл: ${kind}`).setInputFiles(`${E2E.samples}/${file}`);
+      await expect(company.getByText(file)).toBeVisible();
+    }
+    for (const [kind, file] of [
       ["Свидетельство о регистрации", "certificate.pdf"],
       ["Устав", "charter.pdf"],
     ] as const) {
       await company.getByLabel(`Выбрать файл: ${kind}`).setInputFiles({
         name: file,
         mimeType: "application/pdf",
-        buffer: textPdf([`Drying plant ${run}. Total cost 1000000 USD, requested 400000 USD.`]),
+        buffer: textPdf([`Drying plant ${run}. Synthetic document.`]),
       });
       await expect(company.getByText(file)).toBeVisible();
     }
@@ -138,10 +172,20 @@ test("an application goes from registration to the board decision", async ({ bro
     await expect(company.getByText("На рассмотрении").first()).toBeVisible();
   });
 
+  await test.step("the analyst sees the checks of the model and the plan", async () => {
+    await analyst.goto(`/ru/analyst${applicationPath}?tab=ai`);
+    const stress = analyst.getByRole("table", { name: "Базовый расчёт и стресс-сценарии" });
+    await expect(stress.getByRole("row", { name: /^Как в файле 16,3%/ })).toBeVisible();
+    await expect(analyst.getByText("Не ниже порога 8%")).toBeVisible();
+    await expect(analyst.getByText("Замечаний к файлу нет.")).toBeVisible();
+    await expect(analyst.getByText("5 из 12 разделов раскрыты")).toBeVisible();
+    await analyst.goto(`/ru/analyst${applicationPath}`);
+  });
+
   await test.step("the analyst returns the plan and requests the statements", async () => {
     await analyst.goto(`/ru/analyst${applicationPath}?tab=documents`);
     await analyst.getByRole("button", { name: "Вернуть «Бизнес-план» с замечанием" }).click();
-    await analyst.getByLabel("Замечание для заявителя").fill("Нет раздела о рынке");
+    await analyst.getByLabel("Замечание для заявителя").fill("Нет сметы по статьям");
     await analyst
       .getByRole("button", {
         name: "Запросить «Отчётность за 2 года и последний квартал» у заявителя",
@@ -155,7 +199,7 @@ test("an application goes from registration to the board decision", async ({ bro
 
   await test.step("the applicant uploads version two and answers", async () => {
     await company.reload();
-    await expect(company.getByText("Что исправить: Нет раздела о рынке")).toBeVisible();
+    await expect(company.getByText("Что исправить: Нет сметы по статьям")).toBeVisible();
     for (const [kind, file] of [
       ["Бизнес-план", "plan-2.pdf"],
       ["Отчётность за 2 года и последний квартал", "statements.pdf"],
@@ -163,7 +207,7 @@ test("an application goes from registration to the board decision", async ({ bro
       await company.getByLabel(`Выбрать файл: ${kind}`).setInputFiles({
         name: file,
         mimeType: "application/pdf",
-        buffer: textPdf([`Drying plant ${run}. Market and statements.`]),
+        buffer: textPdf([`Drying plant ${run}. Budget and statements.`]),
       });
       await expect(company.getByText(file)).toBeVisible();
     }
@@ -200,6 +244,10 @@ test("an application goes from registration to the board decision", async ({ bro
       .fill("Проект соответствует правилам фонда, спрос подтверждён договорами с сетями.");
     await analyst.getByLabel("Сильные стороны").fill("Сырьё по договорам, понятный сбыт.");
     await analyst.getByLabel("Риски").fill("Сезонность сырья.");
+    await expect(analyst.getByLabel("Сумма, USD")).toHaveValue("400000");
+    await analyst
+      .getByLabel("Обоснование для заявителя")
+      .fill("Проект отвечает приоритетам фонда, доля в пределах профиля.");
     await analyst.getByRole("button", { name: "Сохранить заключение" }).click();
     await expect(analyst.getByText("Заключение сохранено").first()).toBeVisible();
     const path = analyst.getByRole("region", { name: "Путь заявки" });
@@ -219,23 +267,49 @@ test("an application goes from registration to the board decision", async ({ bro
     await expect(analyst.getByText("На комитете").first()).toBeVisible();
   });
 
-  await test.step("a board member approves the application", async () => {
-    const board = await open(browser);
-    await signIn(board, E2E.boardEmail, E2E.staffPassword);
-    await board.goto(`/ru/board${applicationPath}`);
-    await expect(board.getByRole("heading", { name: projectTitle })).toBeVisible();
-    await board.getByLabel("Одобрить").check();
-    await board.getByLabel("Одобренная сумма, USD").fill("400000");
-    await board
-      .getByLabel("Обоснование")
-      .fill("Проект отвечает приоритетам фонда, доля в пределах профиля.");
-    await board.getByRole("button", { name: "Принять решение" }).click();
-    await board.getByRole("button", { name: "Подтвердить" }).click();
-    await expect(board.getByText("Одобрена").first()).toBeVisible();
+  await test.step("three board members approve by voting", async () => {
+    for (const [index, email] of [
+      E2E.boardEmail,
+      E2E.secondBoardEmail,
+      E2E.thirdBoardEmail,
+    ].entries()) {
+      const board = await open(browser);
+      await signIn(board, email, E2E.staffPassword);
+      await board.goto(`/ru/board${applicationPath}`);
+      await expect(board.getByRole("heading", { name: projectTitle })).toBeVisible();
+      await expect(board.getByText(`Проголосовали ${String(index)} из 3, кворум 3`)).toBeVisible();
+      await board.getByText("За", { exact: true }).click();
+      await board.getByRole("button", { name: "Проголосовать" }).click();
+      const confirm = board.getByRole("alertdialog", { name: "Ваш голос: «За»?" });
+      await confirm.getByRole("button", { name: "Проголосовать" }).click();
+      await expect(board.getByText("Голос принят").first()).toBeVisible();
+      await expect(
+        board.getByText(index < 2 ? "Ваш голос принят. Ждём остальных." : "Одобрена").first(),
+      ).toBeVisible();
+      await board.context().close();
+    }
   });
 
-  await test.step("the applicant sees the decision", async () => {
+  await test.step("the analyst downloads the protocol of the vote", async () => {
+    await analyst.goto(`/ru/analyst${applicationPath}/reports`);
+    await analyst.getByRole("button", { name: "Протокол правления" }).click();
+    const link = analyst.getByRole("link", { name: /^Скачать .+\.docx$/ });
+    await expect(link).toBeVisible();
+    const download = analyst.waitForEvent("download");
+    await link.click();
+    expect(
+      readFileSync(await (await download).path())
+        .subarray(0, 2)
+        .toString(),
+    ).toBe("PK");
+  });
+
+  await test.step("the applicant sees the decision without the votes", async () => {
     await company.reload();
     await expect(company.getByText("Одобрена").first()).toBeVisible();
+    const decision = company.getByRole("region", { name: "Заявка одобрена" });
+    await expect(decision.getByText("Сумма 400 000 $, доля фонда 40%")).toBeVisible();
+    await expect(decision.getByText(/Проект отвечает приоритетам фонда/)).toBeVisible();
+    await expect(company.getByText(/Голосование|Воздержа/)).toHaveCount(0);
   });
 });
