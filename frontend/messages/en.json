@@ -2055,7 +2055,8 @@
     },
     "management-overview": {
       "title": "Review overview",
-      "description": "How applications move: what is overdue, how many days a stage takes and how reviews end."
+      "description": "How applications move: what is overdue, how many days a stage takes and how reviews end.",
+      "export": "Download Excel"
     },
     "staff-applications": {
       "title": "Applications from the overview",

@@ -2104,6 +2104,7 @@ sequenceDiagram
 | `user.created`, `user.role_changed`, `user.disabled`, `user.enabled`, `user.reset_link_issued` | Действия администратора над пользователями |
 | `organization.updated` | Изменение профиля компании |
 | `application.created`, `application.submitted`, `application.status_changed`, `application.withdrawn`, `application.assigned` | Жизненный цикл заявки |
+| `overview.exported` | Выгрузка сводки руководства: период и язык (с P4-C7) |
 | `info_request.created`, `info_request.answered`, `info_request.cancelled` | Запросы уточнений |
 | `conclusion.saved`, `decision.made` | Заключение и решение |
 | `document.uploaded`, `document.deleted`, `document.downloaded` | Документы |

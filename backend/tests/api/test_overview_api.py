@@ -1,9 +1,11 @@
+import io
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 from sqlalchemy import Engine, event, select
 from sqlalchemy.orm import Session
 
@@ -16,6 +18,7 @@ from app.modules.applications.models import (
     Vote,
     VotingRound,
 )
+from app.modules.audit.models import AuditLog
 from app.modules.rules.models import Region, Sector
 from app.modules.users.models import User
 from tests.api.application_helpers import submitted
@@ -300,3 +303,52 @@ def test_only_board_and_admin_read_the_overview(
     assert applicant.get("/api/v1/applications?stage_overdue=true").status_code == 403
     reversed_period = {"date_from": "2026-05-01", "date_to": "2026-04-01"}
     assert admin.get("/api/v1/overview", params=reversed_period).status_code == 422
+
+
+def test_the_file_has_the_same_numbers_as_the_screen(filled: Workshop, board: TestClient) -> None:
+    filled.analyst.full_name = "=1+1"
+    filled.session.commit()
+    body = read(board)
+
+    response = board.get("/api/v1/overview/export", params={**PERIOD, "locale": "ru"})
+
+    assert response.status_code == 200
+    assert response.headers["content-disposition"] == (
+        'attachment; filename="overview-2026-03-01-2026-03-31.xlsx"'
+    )
+    book = load_workbook(io.BytesIO(response.content))
+    rows = {
+        sheet.title: [list(row) for row in sheet.iter_rows(min_row=5, values_only=True)]
+        for sheet in book.worksheets
+    }
+    assert "01.03.2026 – 31.03.2026" in str(book["Итоги"]["A2"].value)
+    assert [row[1] for row in rows["Итоги"]] == [4, 2_000_000, 1, 1, 1, 1]
+    assert rows["Путь заявок"] == [[row["title"], row["count"]] for row in body["funnel"]]
+    assert rows["Сроки этапов"] == [
+        [row["title"], row["average_days"], row["norm_days"], row["finished"]]
+        for row in body["durations"]
+    ]
+    assert rows["Причины отказов"] == [
+        [row["title"], row["votes"]] for row in body["rejection_reasons"]
+    ]
+    for title, key in (("Регионы", "regions"), ("Отрасли", "sectors")):
+        assert rows[title] == [
+            [row["title"], row["count"], row["requested_amount"]] for row in body[key]
+        ]
+    assert rows["Просрочки"] == [[row["title"], row["count"]] for row in body["overdue"]]
+    assert ["=1+1", 2, 1] in rows["Нагрузка"]
+    assert {cell.data_type for row in book["Нагрузка"].iter_rows() for cell in row} <= {"s", "n"}
+
+
+def test_the_export_is_audited_and_closed_to_others(
+    applicant: TestClient, analyst: TestClient, board: TestClient, db_session: Session
+) -> None:
+    export = "/api/v1/overview/export"
+
+    assert board.get(export, params={**PERIOD, "locale": "ky"}).status_code == 200
+    assert analyst.get(export).status_code == 403
+    assert applicant.get(export).status_code == 403
+    entries = db_session.scalars(
+        select(AuditLog).where(AuditLog.action == "overview.exported")
+    ).all()
+    assert [entry.details for entry in entries] == [{**PERIOD, "locale": "ky"}]

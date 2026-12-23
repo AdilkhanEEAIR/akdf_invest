@@ -1,11 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { Download } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { useOverview } from "@/entities/overview";
+import { overviewExportUrl, useOverview } from "@/entities/overview";
 import { usePathname, useRouter } from "@/shared/i18n";
-import { ErrorState, LoadingState, PageHeader } from "@/shared/ui";
+import { buttonVariants, ErrorState, LoadingState, PageHeader } from "@/shared/ui";
 import {
   ManagementOverview,
   PeriodPicker,
@@ -15,6 +16,7 @@ import {
 
 export function ManagementOverviewView({ role }: { role: "board" | "admin" }) {
   const t = useTranslations("pages.management-overview");
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -24,7 +26,20 @@ export function ManagementOverviewView({ role }: { role: "board" | "admin" }) {
 
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={
+          <a
+            href={overviewExportUrl(choice.period, locale)}
+            className={buttonVariants({ variant: "outline" })}
+            download
+          >
+            <Download aria-hidden="true" />
+            {t("export")}
+          </a>
+        }
+      />
       <PeriodPicker
         choice={choice}
         today={today}

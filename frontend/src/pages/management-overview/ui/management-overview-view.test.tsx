@@ -65,6 +65,9 @@ describe("ManagementOverviewView", () => {
     const [input] = fetchMock.mock.calls[0] ?? [];
     const url = input instanceof Request ? input.url : String(input);
     expect(url).toContain("/overview?date_from=2026-01-01&date_to=2026-02-01");
+    expect(screen.getByRole("link", { name: "Скачать Excel" }).getAttribute("href")).toBe(
+      "/api/v1/overview/export?date_from=2026-01-01&date_to=2026-02-01&locale=ru",
+    );
   });
 
   it("puts the chosen period into the address", () => {

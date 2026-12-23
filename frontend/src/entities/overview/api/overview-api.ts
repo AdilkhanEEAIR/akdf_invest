@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
-import { apiRequest } from "@/shared/api";
+import { API_PREFIX, apiRequest } from "@/shared/api";
 import { overviewSchema, type Overview } from "../model/schema";
 
 export interface OverviewPeriod {
@@ -16,6 +16,10 @@ export const overviewKeys = {
 
 export function periodSearch(period: OverviewPeriod | null): string {
   return period ? `?${new URLSearchParams({ ...period }).toString()}` : "";
+}
+
+export function overviewExportUrl(period: OverviewPeriod, locale: string): string {
+  return `${API_PREFIX}/overview/export${periodSearch(period)}&locale=${locale}`;
 }
 
 export function fetchOverview(period: OverviewPeriod | null): Promise<Overview> {

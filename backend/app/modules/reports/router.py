@@ -1,18 +1,20 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
+from app.core.i18n.translator import Locale
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.reports import service
 from app.modules.reports.models import ReportKind, ReportStatus
+from app.modules.reports.overview_export import MIME_TYPE, export_overview
 
 router = APIRouter(tags=["reports"])
 
@@ -75,4 +77,23 @@ def download_report(
         media_type=found.mime_type,
         filename=found.filename,
         headers={"X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.get("/overview/export")
+def download_overview(
+    user: CurrentUser,
+    session: DbSession,
+    date_from: Annotated[date | None, Query()] = None,
+    date_to: Annotated[date | None, Query()] = None,
+    locale: Annotated[Locale, Query()] = "ru",
+) -> Response:
+    file = export_overview(session, user, locale, date_from, date_to)
+    return Response(
+        file.content,
+        media_type=MIME_TYPE,
+        headers={
+            "Content-Disposition": f'attachment; filename="{file.filename}"',
+            "X-Content-Type-Options": "nosniff",
+        },
     )
