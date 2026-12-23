@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.modules.users.models import User
+from app.modules.users.models import User, UserRole
 from app.modules.users.repository import UserRepository
 from app.modules.users.schemas import NewUser, ProfileUpdate, UserCredentials, UserRead
 
@@ -57,6 +57,10 @@ def set_password_hash(session: Session, user_id: UUID, password_hash: str) -> No
         raise AppError("resource.not_found", 404)
     user.password_hash = password_hash
     session.flush()
+
+
+def analyst_ids(session: Session) -> list[UUID]:
+    return UserRepository(session).active_ids(UserRole.ANALYST)
 
 
 def full_names(session: Session, user_ids: Iterable[UUID]) -> dict[UUID, str]:

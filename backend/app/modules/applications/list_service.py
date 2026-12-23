@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -10,7 +10,13 @@ from app.core import clock
 from app.core.errors import AppError
 from app.core.i18n.translator import Locale, translate
 from app.core.pagination import PageParams
-from app.modules.applications.models import Application, ApplicationStatus
+from app.modules.applications.models import Application, ApplicationStatus, ReviewStage
+from app.modules.applications.overview import (
+    IN_WORK_STATUSES,
+    day_start,
+    overdue_stage,
+    rejected_for,
+)
 from app.modules.applications.schemas import ApplicationListItem
 from app.modules.applications.service import visible_query
 from app.modules.applications.stage_service import current_view, is_staff
@@ -61,8 +67,20 @@ class ListFilters(BaseModel):
     assigned_analyst_id: UUID | None = None
     rule_overall: Overall | None = None
     overdue: bool = False
+    stage: str | None = Field(default=None, max_length=30)
+    stage_overdue: bool = False
+    in_work: bool = False
+    unassigned: bool = False
+    rejection_reason: str | None = Field(default=None, max_length=40)
+    submitted_from: date | None = None
+    submitted_to: date | None = None
+    decided_from: date | None = None
+    decided_to: date | None = None
     q: str | None = Field(default=None, max_length=100)
     sort: SortKey = "-created_at"
+
+    def staff_only(self) -> bool:
+        return self.stage_overdue or self.stage is not None or self.rejection_reason is not None
 
 
 class PipelineColumn(BaseModel):
@@ -94,7 +112,41 @@ def _search(session: Session, query: Select[Application], text: str) -> Select[A
     )
 
 
+def _stages(query: Select[Application], filters: ListFilters) -> Select[Application]:
+    if filters.stage is not None:
+        query = query.where(
+            Application.id.in_(
+                select(ReviewStage.application_id).where(ReviewStage.stage_code == filters.stage)
+            )
+        )
+    if filters.stage_overdue:
+        late = select(ReviewStage.application_id).where(overdue_stage(clock.utc_now()))
+        if filters.stage is not None:
+            late = late.where(ReviewStage.stage_code == filters.stage)
+        query = query.where(Application.id.in_(late))
+    return query
+
+
+def _dates(
+    session: Session, query: Select[Application], filters: ListFilters
+) -> Select[Application]:
+    offset = active_profile(session).config.utc_offset_hours
+    if filters.submitted_from is not None:
+        query = query.where(Application.submitted_at >= day_start(filters.submitted_from, offset))
+    if filters.submitted_to is not None:
+        end = day_start(filters.submitted_to + timedelta(days=1), offset)
+        query = query.where(Application.submitted_at < end)
+    if filters.decided_from is not None:
+        query = query.where(Application.decided_at >= day_start(filters.decided_from, offset))
+    if filters.decided_to is not None:
+        end = day_start(filters.decided_to + timedelta(days=1), offset)
+        query = query.where(Application.decided_at < end)
+    return query
+
+
 def filtered_query(session: Session, user: UserRead, filters: ListFilters) -> Select[Application]:
+    if not is_staff(user) and filters.staff_only():
+        raise AppError("auth.forbidden", 403)
     query = visible_query(user, filters.status)
     if filters.sector_id is not None:
         query = query.where(Application.sector_id == filters.sector_id)
@@ -111,6 +163,13 @@ def filtered_query(session: Session, user: UserRead, filters: ListFilters) -> Se
             Application.decision_due_at < clock.utc_now(),
             Application.status.in_(ACTIVE_STATUSES),
         )
+    if filters.in_work:
+        query = query.where(Application.status.in_(IN_WORK_STATUSES))
+    if filters.unassigned:
+        query = query.where(Application.assigned_analyst_id.is_(None))
+    if filters.rejection_reason is not None:
+        query = query.where(Application.id.in_(rejected_for(filters.rejection_reason)))
+    query = _dates(session, _stages(query, filters), filters)
     if filters.q and filters.q.strip():
         query = _search(session, query, filters.q.strip())
     return query

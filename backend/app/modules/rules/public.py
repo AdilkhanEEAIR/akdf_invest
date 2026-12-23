@@ -31,6 +31,8 @@ from app.modules.rules.evaluation_service import (
 )
 from app.modules.rules.models import FundProfile, Region, Sector
 from app.modules.rules.public_service import RegionItem, SectorItem, rejection_reasons
+from app.modules.rules.public_service import regions as region_items
+from app.modules.rules.public_service import sectors as sector_items
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.rules.router import router
 from app.modules.rules.schemas import FundProfileConfig, RulesText, RulesTextItem, VotingConfig
@@ -149,12 +151,14 @@ __all__ = [
     "prohibited_activity_codes",
     "read_profile",
     "reference_ids",
+    "region_items",
     "region_name",
     "rejection_reasons",
     "router",
     "save_profile",
     "sector_catalog",
     "sector_code",
+    "sector_items",
     "sector_name",
     "set_required_document_kinds",
     "store_evaluation",

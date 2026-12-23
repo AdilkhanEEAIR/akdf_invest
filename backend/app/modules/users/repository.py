@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
-from app.modules.users.models import User, normalize_email
+from app.modules.users.models import User, UserRole, normalize_email
 
 
 class UserRepository:
@@ -25,6 +25,10 @@ class UserRepository:
     def email_exists(self, email: str) -> bool:
         query = select(exists().where(User.email == normalize_email(email)))
         return bool(self.session.scalar(query))
+
+    def active_ids(self, role: UserRole) -> list[UUID]:
+        query = select(User.id).where(User.role == role, User.is_active)
+        return list(self.session.scalars(query))
 
     def full_names(self, user_ids: set[UUID]) -> dict[UUID, str]:
         if not user_ids:

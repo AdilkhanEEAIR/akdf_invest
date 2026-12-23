@@ -8,6 +8,7 @@ from app.modules.users.notification_service import (
 )
 from app.modules.users.schemas import NewUser, ProfileUpdate, UserCredentials, UserRead
 from app.modules.users.service import (
+    analyst_ids,
     create_user,
     email_taken,
     full_names,
@@ -29,6 +30,7 @@ __all__ = [
     "UserLocale",
     "UserRead",
     "UserRole",
+    "analyst_ids",
     "change_user",
     "create_user",
     "email_taken",

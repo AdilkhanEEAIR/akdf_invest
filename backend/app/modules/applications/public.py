@@ -5,6 +5,7 @@ from app.modules.applications.documents_provider import (
 from app.modules.applications.facts import ApplicationFacts, application_facts
 from app.modules.applications.info_service import create_info_request, respond_to_info_request
 from app.modules.applications.models import ApplicationStatus
+from app.modules.applications.overview_router import router as overview_router
 from app.modules.applications.prescreening import check_deadlines, register_jobs, run_prescreening
 from app.modules.applications.prescreening_queue import DEADLINE_CHECK
 from app.modules.applications.report_source import (
@@ -75,6 +76,7 @@ __all__ = [
     "go_back",
     "make_decision",
     "move_to_stage",
+    "overview_router",
     "register_jobs",
     "respond_to_info_request",
     "router",

@@ -81,6 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(auth.router)
     api.include_router(auth.account_router)
     api.include_router(applications.router)
+    api.include_router(applications.overview_router)
     api.include_router(documents.router)
     api.include_router(rules.router)
     api.include_router(notifications_router)
