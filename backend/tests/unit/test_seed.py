@@ -1,15 +1,19 @@
 from collections import Counter
+from datetime import date
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.core.config import Settings
 from app.core.storage import FileStorage
-from app.modules.applications.models import Application, Decision, InfoRequest
+from app.modules.applications.models import Application, Decision, InfoRequest, ReviewStage
+from app.modules.applications.stages import current_stage
 from app.modules.auth.public import AuthService
 from app.modules.documents.models import Document
 from app.modules.organizations.models import Organization
 from app.modules.rules.models import RuleEvaluation
+from app.modules.rules.public import active_profile
 from app.modules.users.models import Notification, User
 from app.seed import seed
 
@@ -125,3 +129,39 @@ def test_demo_applications_pass_the_new_rules_except_the_intended_refusal(
     assert overall.pop("Оптовый склад") == "eligible_with_warnings"
     assert set(overall.values()) == {"eligible"}
     assert len(overall) == 9
+
+
+def test_seed_spreads_applications_over_review_stages(
+    db_session: Session, settings: Settings
+) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+    now = clock.utc_now()
+
+    stages = {}
+    for title, application_id in db_session.execute(select(Application.title, Application.id)):
+        stage = current_stage(db_session, application_id)
+        if stage is not None:
+            stages[title] = stage
+    returned = db_session.scalars(
+        select(ReviewStage).where(ReviewStage.outcome == "returned")
+    ).all()
+
+    assert {title: stage.stage_code for title, stage in stages.items()} == {
+        "Переработка плодов и ягод": "appraisal",
+        "Малая ГЭС": "concept",
+        "Швейное производство": "screening",
+        "Оптовый склад": "screening",
+        "Гостевой комплекс": "committee",
+        "Развлекательный центр": "concept",
+        "Хранилище": "screening",
+    }
+    assert stages["Швейное производство"].paused_at is not None
+    assert stages["Хранилище"].due_at < now
+    assert all(stage.due_at > now for title, stage in stages.items() if title != "Хранилище")
+    assert [stage.stage_code for stage in returned] == ["appraisal"]
+    assert date(2027, 3, 8) in active_profile(db_session).config.holidays

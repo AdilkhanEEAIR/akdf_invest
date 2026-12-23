@@ -24,6 +24,7 @@ from app.modules.applications.schemas import (
     ConclusionWrite,
     DecisionCreate,
     InfoRequestCreate,
+    StageAction,
 )
 from app.modules.applications.service import (
     add_calendar_months,
@@ -33,7 +34,8 @@ from app.modules.applications.service import (
     update_draft,
     withdraw,
 )
-from app.modules.applications.stage_service import move_to_stage
+from app.modules.applications.stage_service import go_back, move_to_stage
+from app.modules.applications.stages import current_stage
 
 __all__ = [
     "DEADLINE_CHECK",
@@ -44,6 +46,7 @@ __all__ = [
     "ConclusionWrite",
     "DecisionCreate",
     "InfoRequestCreate",
+    "StageAction",
     "add_calendar_months",
     "application_facts",
     "application_record",
@@ -52,8 +55,10 @@ __all__ = [
     "conclusion_record",
     "create_draft",
     "create_info_request",
+    "current_stage",
     "decision_record",
     "get_accessible_application",
+    "go_back",
     "make_decision",
     "move_to_stage",
     "register_jobs",

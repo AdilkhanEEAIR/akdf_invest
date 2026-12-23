@@ -9,12 +9,19 @@ from app.core import clock
 from app.core.security import hash_password
 from app.core.storage import FileStorage
 from app.demo.documents import PlanFigures, files_for
+from app.demo.holidays import KYRGYZ_HOLIDAYS_2027
 from app.modules.applications import public as applications
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.documents.public import DocumentKind, NewUpload, upload_document
 from app.modules.organizations.public import OrganizationCreate, create_organization
 from app.modules.portfolio import public as portfolio
-from app.modules.rules.public import ReferenceIds, reference_ids
+from app.modules.rules.public import (
+    FundProfileWrite,
+    ReferenceIds,
+    read_profile,
+    reference_ids,
+    save_profile,
+)
 from app.modules.users.public import (
     NewUser,
     UserRead,
@@ -57,6 +64,9 @@ class DemoApplication:
     own: int = 600_000
     days_ago: int = 20
     source: str | None = None
+    stage: str | None = None
+    returned_from: str | None = None
+    overdue_days: int = 0
     extra: dict[str, Any] = field(default_factory=dict)
     metrics: tuple[DemoMetric, ...] = ()
 
@@ -94,6 +104,7 @@ COMPANIES = (
                 "review:1",
                 days_ago=30,
                 source="fruit-processing",
+                stage="appraisal",
             ),
             DemoApplication("Теплицы", "agro_industry", "draft"),
         ),
@@ -114,6 +125,8 @@ COMPANIES = (
                 own=550_000,
                 days_ago=25,
                 source="small-hydro",
+                stage="concept",
+                returned_from="appraisal",
             ),
             DemoApplication(
                 "Солнечная станция",
@@ -159,6 +172,7 @@ COMPANIES = (
                 "review",
                 days_ago=8,
                 source="entertainment-centre",
+                stage="concept",
             ),
         ),
     ),
@@ -177,7 +191,7 @@ COMPANIES = (
                 days_ago=50,
                 metrics=LAGGING_METRICS,
             ),
-            DemoApplication("Хранилище", "horticulture", "review", days_ago=55),
+            DemoApplication("Хранилище", "horticulture", "review", days_ago=55, overdue_days=12),
         ),
     ),
     DemoCompany(
@@ -465,6 +479,9 @@ def _move(
     match demo.outcome:
         case "review:1" | "review:2":
             applications.assign(session, analyst, draft.id)
+            _stages(session, analyst, draft.id, demo)
+        case "review":
+            _stages(session, analyst, draft.id, demo)
         case "info_requested":
             applications.create_info_request(
                 session,
@@ -509,6 +526,48 @@ def _move(
                 )
                 if approved:
                     _portfolio_metrics(session, analyst, draft.id, demo.metrics)
+
+
+RETURN_NOTE = "Нужны подписанные договоры с поставщиками оборудования."
+
+
+def _stages(
+    session: Session, analyst: UserRead, application_id: UUID, demo: DemoApplication
+) -> None:
+    if demo.returned_from:
+        applications.move_to_stage(session, analyst, application_id, demo.returned_from)
+        current = applications.get_accessible_application(session, analyst, application_id)
+        applications.go_back(
+            session,
+            analyst,
+            application_id,
+            applications.StageAction(version=current.version, note=RETURN_NOTE),
+        )
+    if demo.stage:
+        applications.move_to_stage(session, analyst, application_id, demo.stage)
+    if demo.overdue_days:
+        stage = applications.current_stage(session, application_id)
+        if stage is not None:
+            stage.started_at -= timedelta(days=demo.overdue_days)
+            stage.due_at -= timedelta(days=demo.overdue_days)
+            session.commit()
+
+
+def _holidays(session: Session, admin: UserRead) -> None:
+    profile = read_profile(session)
+    if profile.config.holidays:
+        return
+    save_profile(
+        session,
+        FundProfileWrite(
+            version=profile.version,
+            name=profile.name,
+            config=profile.config.model_copy(update={"holidays": list(KYRGYZ_HOLIDAYS_2027)}),
+            rules_text=profile.rules_text,
+        ),
+        admin.id,
+    )
+    session.commit()
 
 
 def _portfolio_metrics(
@@ -575,6 +634,7 @@ def _company(context: SeedContext, company: DemoCompany) -> None:
 def seed(session: Session, auth: AuthService, password: str, storage: FileStorage) -> SeedReport:
     report = SeedReport()
     staff = _staff(session, auth, password, report)
+    _holidays(session, staff["admin@example.test"])
     context = SeedContext(session, storage, password, staff, reference_ids(session), report)
     for company in COMPANIES:
         _company(context, company)
