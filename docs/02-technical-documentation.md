@@ -643,7 +643,8 @@ export default AnalystPipelinePage;
 | `application.stage_invalid` | 409 | Этап нельзя перевести или вернуть: заявка не на рассмотрении, это последний этап рассмотрения или первый этап, причина возврата короче 10 символов. В `params.reason` код причины |
 | `document.type_not_allowed` | 415 | Тип файла не разрешён |
 | `document.too_large` | 413 | Файл больше предела |
-| `document.limit_reached` | 409 | Файл этого вида уже загружен или достигнут предел количества |
+| `document.limit_reached` | 409 | В пункте чек-листа уже 5 версий; у заявки без чек-листа — файл этого вида уже загружен или достигнут предел количества |
+| `document.version_outdated` | 409 | Аналитик принимает версию, а заявитель уже загрузил более новую (с P3-C1 плана 07) |
 | `rate_limit.exceeded` | 429 | Превышена частота запросов |
 | `ai.unavailable` | 503 | Все провайдеры цепочки отказали |
 | `risk.model_missing` | 409 или 404 | Активной модели риска нет |
@@ -1288,6 +1289,8 @@ erDiagram
 | GET | `/applications/{id}/documents` | по матрице прав | | `{items: [Document]}` | |
 | POST | `/applications/{id}/documents` | applicant свои, в `draft` и `info_requested` | multipart: `item_id` и `file` (с P2-C8); `kind` вместо `item_id` работает до P3-C3 и выбирает пункт этого вида | 201 `Document` | `document.type_not_allowed`, `document.too_large`, `document.limit_reached`, `application.not_editable` |
 | GET | `/applications/{id}/document-items` | по матрице прав | | `{items: [{id, requirement: {code, group_code, name, hint, required_for, extensions, kind}, status, note, versions: [Document]}], ready: {accepted, required}}` (с P2-C8 плана 07). Заявитель не видит `reviewed_by_id` | `resource.not_found` |
+| POST | `/document-items/{id}/accept` | analyst, заявка в `in_review` | `{document_id}` — последняя версия пункта | `{id, status, info_request_id}` (с P3-C1) | `document.version_outdated`, `application.not_editable`, `auth.forbidden` |
+| POST | `/applications/{id}/document-items/return` | analyst, заявка в `in_review` | `{items: [{id, note}], message?, due_at?}`, замечание от 5 символов | `{items: [{id, status, info_request_id}]}`: все пункты связаны с одним новым запросом уточнений, текст запроса собран из названий пунктов и замечаний (с P3-C1) | `application.invalid_transition`, если запрос уже открыт; `validation.failed` |
 | GET | `/documents/{id}/download` | по матрице прав | | файл | `resource.not_found` |
 | DELETE | `/documents/{id}` | applicant свои, в `draft` и `info_requested` | | 204 | `application.not_editable` |
 | GET | `/jobs/{id}` | создатель задачи, analyst, admin | | `{id, kind, status, attempts, error_code?, finished_at?}` | `resource.not_found` |

@@ -61,5 +61,6 @@
   "errors.assistant.file_too_many_pages": "В файле больше 20 страниц: приложите документ покороче",
   "errors.auth.token_invalid": "Ссылка восстановления неверна, уже использована или просрочена",
   "errors.application.stage_invalid": "Этап заявки нельзя изменить в её текущем состоянии",
-  "pipeline.new": "Новые"
+  "pipeline.new": "Новые",
+  "errors.document.version_outdated": "Пока вы смотрели, заявитель загрузил новую версию. Обновите список и проверьте её"
 }

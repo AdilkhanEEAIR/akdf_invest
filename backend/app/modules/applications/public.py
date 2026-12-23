@@ -3,7 +3,7 @@ from app.modules.applications.documents_provider import (
     set_documents_provider,
 )
 from app.modules.applications.facts import ApplicationFacts, application_facts
-from app.modules.applications.info_service import create_info_request
+from app.modules.applications.info_service import create_info_request, respond_to_info_request
 from app.modules.applications.models import ApplicationStatus
 from app.modules.applications.prescreening import check_deadlines, register_jobs, run_prescreening
 from app.modules.applications.prescreening_queue import DEADLINE_CHECK
@@ -24,6 +24,7 @@ from app.modules.applications.schemas import (
     ConclusionWrite,
     DecisionCreate,
     InfoRequestCreate,
+    InfoRequestRespond,
     StageAction,
 )
 from app.modules.applications.service import (
@@ -46,6 +47,7 @@ __all__ = [
     "ConclusionWrite",
     "DecisionCreate",
     "InfoRequestCreate",
+    "InfoRequestRespond",
     "StageAction",
     "add_calendar_months",
     "application_facts",
@@ -62,6 +64,7 @@ __all__ = [
     "make_decision",
     "move_to_stage",
     "register_jobs",
+    "respond_to_info_request",
     "router",
     "run_prescreening",
     "send_to_committee",

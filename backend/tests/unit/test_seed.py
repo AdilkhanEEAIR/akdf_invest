@@ -10,7 +10,7 @@ from app.core.storage import FileStorage
 from app.modules.applications.models import Application, Decision, InfoRequest, ReviewStage
 from app.modules.applications.stages import current_stage
 from app.modules.auth.public import AuthService
-from app.modules.documents.models import Document
+from app.modules.documents.models import Document, DocumentItem, DocumentRequirement
 from app.modules.organizations.models import Organization
 from app.modules.rules.models import RuleEvaluation
 from app.modules.rules.public import active_profile
@@ -62,7 +62,7 @@ def test_seed_spreads_deadlines_and_keeps_side_records(
     assert storage.submitted_at is not None
     assert (storage.decision_due_at - storage.submitted_at).days >= 59
     assert rejected.approved_amount is None
-    assert db_session.scalar(select(func.count()).select_from(InfoRequest)) == 1
+    assert db_session.scalar(select(func.count()).select_from(InfoRequest)) == 2
     assert (db_session.scalar(select(func.count()).select_from(Notification)) or 0) > 0
 
 
@@ -80,7 +80,7 @@ def test_submitted_demo_applications_have_documents(
             Document.application_id == hydro.id, Document.kind == "business_plan"
         )
     ).one()
-    assert kinds == {"business_plan": 11, "financial_model": 11}
+    assert kinds == {"business_plan": 11, "financial_model": 12}
     assert (
         db_session.scalars(select(Document).where(Document.application_id == draft.id)).all() == []
     )
@@ -165,3 +165,35 @@ def test_seed_spreads_applications_over_review_stages(
     assert all(stage.due_at > now for title, stage in stages.items() if title != "Хранилище")
     assert [stage.stage_code for stage in returned] == ["appraisal"]
     assert date(2027, 3, 8) in active_profile(db_session).config.holidays
+
+
+def test_seed_reviews_documents_of_the_two_assigned_applications(
+    db_session: Session, settings: Settings
+) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+
+    rows = db_session.execute(
+        select(Application.title, DocumentRequirement.code, DocumentItem.status)
+        .join(DocumentItem, DocumentItem.application_id == Application.id)
+        .join(DocumentRequirement, DocumentRequirement.id == DocumentItem.requirement_id)
+        .where(DocumentRequirement.code.in_(["business_plan", "financial_model"]))
+    ).all()
+    statuses = {(title, code): status for title, code, status in rows}
+    model_versions = db_session.scalars(
+        select(Document.version_no)
+        .join(Application, Application.id == Document.application_id)
+        .where(Application.title == "Малая ГЭС", Document.kind == "financial_model")
+        .order_by(Document.version_no)
+    ).all()
+
+    assert statuses[("Переработка плодов и ягод", "business_plan")] == "accepted"
+    assert statuses[("Переработка плодов и ягод", "financial_model")] == "accepted"
+    assert statuses[("Малая ГЭС", "business_plan")] == "accepted"
+    assert statuses[("Малая ГЭС", "financial_model")] == "received"
+    assert statuses[("Оптовый склад", "business_plan")] == "received"
+    assert list(model_versions) == [1, 2]

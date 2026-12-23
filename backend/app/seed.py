@@ -12,6 +12,7 @@ from app.demo.documents import PlanFigures, files_for
 from app.demo.holidays import KYRGYZ_HOLIDAYS_2027
 from app.modules.applications import public as applications
 from app.modules.auth.public import AuthService, StaffUserCreate
+from app.modules.documents import public as documents
 from app.modules.documents.public import DocumentKind, NewUpload, upload_document
 from app.modules.organizations.public import OrganizationCreate, create_organization
 from app.modules.portfolio import public as portfolio
@@ -421,14 +422,8 @@ def _staff(
     return users
 
 
-def _attach_documents(
-    context: SeedContext,
-    demo: DemoApplication,
-    applicant: UserRead,
-    application_id: UUID,
-    company: str,
-) -> None:
-    figures = PlanFigures(
+def _figures(demo: DemoApplication, company: str) -> PlanFigures:
+    return PlanFigures(
         title=demo.title,
         company=company,
         total_cost=demo.requested + demo.own,
@@ -440,7 +435,16 @@ def _attach_documents(
         payback_months=48,
         term_months=60,
     )
-    for file in files_for(figures, demo.source):
+
+
+def _attach_documents(
+    context: SeedContext,
+    demo: DemoApplication,
+    applicant: UserRead,
+    application_id: UUID,
+    company: str,
+) -> None:
+    for file in files_for(_figures(demo, company), demo.source):
         upload_document(
             context.session,
             context.storage,
@@ -480,6 +484,7 @@ def _move(
         case "review:1" | "review:2":
             applications.assign(session, analyst, draft.id)
             _stages(session, analyst, draft.id, demo)
+            _review_documents(context, demo, (analyst, applicant), draft.id, company.legal_name)
         case "review":
             _stages(session, analyst, draft.id, demo)
         case "info_requested":
@@ -551,6 +556,59 @@ def _stages(
             stage.started_at -= timedelta(days=demo.overdue_days)
             stage.due_at -= timedelta(days=demo.overdue_days)
             session.commit()
+
+
+MODEL_NOTE = "В модели нет расчёта выручки на 2029 год, добавьте его."
+
+
+def _review_documents(
+    context: SeedContext,
+    demo: DemoApplication,
+    people: tuple[UserRead, UserRead],
+    application_id: UUID,
+    company: str,
+) -> None:
+    session = context.session
+    analyst, applicant = people
+    checklist = documents.list_items(session, analyst, application_id, "ru")
+    received = {item.requirement.code: item for item in checklist.items if item.versions}
+    returned = "financial_model" if demo.outcome == "review:2" else None
+    for code, item in received.items():
+        if code != returned:
+            documents.accept_item(
+                session, analyst, item.id, documents.AcceptRequest(document_id=item.versions[0].id)
+            )
+    if returned is None or returned not in received:
+        return
+    results = documents.return_items(
+        session,
+        analyst,
+        application_id,
+        documents.ReturnRequest(
+            items=[documents.ReturnedItem(id=received[returned].id, note=MODEL_NOTE)]
+        ),
+    )
+    model = next(
+        file for file in files_for(_figures(demo, company), demo.source) if file.kind == returned
+    )
+    upload_document(
+        session,
+        context.storage,
+        applicant,
+        application_id,
+        NewUpload(kind=DocumentKind(model.kind), filename=model.filename, content=model.content),
+    )
+    request_id = results[0].info_request_id
+    if request_id is not None:
+        applications.respond_to_info_request(
+            session,
+            applicant,
+            application_id,
+            request_id,
+            applications.InfoRequestRespond(
+                response_message="Добавили расчёт на 2029 год, новая версия модели загружена."
+            ),
+        )
 
 
 def _holidays(session: Session, admin: UserRead) -> None:

@@ -13,7 +13,7 @@ from app.core.errors import AppError
 from app.core.i18n.translator import Locale, negotiate_locale
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
-from app.modules.documents import checklist, service
+from app.modules.documents import checklist, review, service
 from app.modules.documents.models import DocumentKind
 from app.modules.documents.schemas import DocumentRead
 from app.modules.documents.validation import MAX_UPLOAD_BYTES
@@ -79,6 +79,24 @@ def list_document_items(
     locale: Annotated[Locale, Depends(request_locale)],
 ) -> checklist.ItemList:
     return checklist.list_items(session, user, application_id, locale)
+
+
+class ReviewResults(BaseModel):
+    items: list[review.ReviewResult]
+
+
+@router.post("/document-items/{item_id}/accept")
+def accept_document_item(
+    item_id: UUID, payload: review.AcceptRequest, user: CurrentUser, session: DbSession
+) -> review.ReviewResult:
+    return review.accept_item(session, user, item_id, payload)
+
+
+@router.post("/applications/{application_id}/document-items/return")
+def return_document_items(
+    application_id: UUID, payload: review.ReturnRequest, user: CurrentUser, session: DbSession
+) -> ReviewResults:
+    return ReviewResults(items=review.return_items(session, user, application_id, payload))
 
 
 @router.post("/applications/{application_id}/documents", status_code=status.HTTP_201_CREATED)
