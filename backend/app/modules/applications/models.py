@@ -211,6 +211,7 @@ class Vote(IdMixin, CreatedMixin, Base):
     round_id: Mapped[UUID] = mapped_column(ForeignKey("voting_rounds.id"))
     voter_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     choice: Mapped[str] = mapped_column(String(10))
+    reason_code: Mapped[str | None] = mapped_column(String(40))
     comment: Mapped[str | None] = mapped_column(Text)
 
 

@@ -410,7 +410,8 @@
         "withdrawn": "{number} арызы кайтарылып алынды",
         "deadline_approaching": "{number} арызы боюнча чечим мөөнөтү жакындап калды",
         "stage_due_soon": "{number} арызы боюнча этаптын мөөнөтү жакындап калды",
-        "stage_overdue": "{number} арызы боюнча этаптын мөөнөтү өтүп кетти"
+        "stage_overdue": "{number} арызы боюнча этаптын мөөнөтү өтүп кетти",
+        "returned": "Башкарма {number} арызын кайра иштеп чыгууга кайтарды"
       }
     },
     "decision-queue": {

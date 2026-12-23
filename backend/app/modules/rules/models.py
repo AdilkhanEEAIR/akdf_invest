@@ -57,3 +57,13 @@ class RuleEvaluation(IdMixin, CreatedMixin, Base):
     results: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
     input_snapshot: Mapped[dict[str, Any]] = mapped_column(JSON)
     triggered_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+
+
+class RejectionReason(IdMixin, Base):
+    __tablename__ = "rejection_reasons"
+
+    code: Mapped[str] = mapped_column(String(40), unique=True)
+    name_ru: Mapped[str] = mapped_column(String(200))
+    name_ky: Mapped[str] = mapped_column(String(200))
+    name_en: Mapped[str] = mapped_column(String(200))
+    position: Mapped[int]

@@ -291,8 +291,13 @@ def send_to_committee(
 
 
 @router.get("/{application_id}/decision")
-def read_decision(application_id: UUID, user: CurrentUser, session: DbSession) -> DecisionRead:
-    return DecisionRead.model_validate(review_service.get_decision(session, user, application_id))
+def read_decision(
+    application_id: UUID, user: CurrentUser, session: DbSession, locale: RequestLocale
+) -> DecisionRead:
+    decision = review_service.get_decision(session, user, application_id)
+    read = DecisionRead.model_validate(decision)
+    read.reasons = voting_service.decision_reasons(session, decision, locale)
+    return read
 
 
 @router.post("/{application_id}/decision", status_code=status.HTTP_201_CREATED)
@@ -318,3 +323,15 @@ def cast_vote(
     session: DbSession,
 ) -> voting_service.VotingRead:
     return voting_service.cast_vote(session, user, application_id, payload)
+
+
+@router.post("/{application_id}/return")
+def return_application(
+    application_id: UUID,
+    payload: voting_service.ReturnCreate,
+    user: CurrentUser,
+    session: DbSession,
+    locale: RequestLocale,
+) -> ApplicationRead:
+    application = voting_service.return_application(session, user, application_id, payload)
+    return stage_service.application_read(session, application, user, locale)

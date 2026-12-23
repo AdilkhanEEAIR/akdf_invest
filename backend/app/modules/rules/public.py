@@ -30,7 +30,7 @@ from app.modules.rules.evaluation_service import (
     store_evaluation,
 )
 from app.modules.rules.models import FundProfile, Region, Sector
-from app.modules.rules.public_service import RegionItem, SectorItem
+from app.modules.rules.public_service import RegionItem, SectorItem, rejection_reasons
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.rules.router import router
 from app.modules.rules.schemas import FundProfileConfig, RulesText, RulesTextItem
@@ -149,6 +149,7 @@ __all__ = [
     "read_profile",
     "reference_ids",
     "region_name",
+    "rejection_reasons",
     "router",
     "save_profile",
     "sector_catalog",

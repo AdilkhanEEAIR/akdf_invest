@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock, events
 from app.core.errors import AppError
+from app.core.i18n.translator import Locale
 from app.modules.applications.models import (
     Application,
     Conclusion,
@@ -22,10 +23,11 @@ from app.modules.applications.state_machine import SYSTEM, TransitionContext, ap
 from app.modules.applications.voting import RoundResult, VoteChoice, tally
 from app.modules.applications.voting_rounds import close_round, open_round
 from app.modules.audit.public import AuditEvent, record
-from app.modules.rules.public import active_profile
+from app.modules.rules.public import active_profile, rejection_reasons
 from app.modules.users.public import NotificationType, UserRead, UserRole, full_names, staff_ids
 
 STAFF = frozenset({UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN})
+OTHER_REASON = "other"
 NO_QUORUM_NOTE = "Кворум недостижим: слишком много самоотводов."
 
 
@@ -46,19 +48,31 @@ class VoteCreate(BaseModel):
 
     choice: VoteChoice
     comment: str | None = Field(default=None, max_length=2000)
+    reason_code: str | None = Field(default=None, max_length=40)
 
     @model_validator(mode="after")
-    def _comment_explains_the_choice(self) -> Self:
-        if self.choice in {VoteChoice.AGAINST, VoteChoice.RECUSED} and not self.comment:
+    def _explains_the_choice(self) -> Self:
+        if (self.choice == VoteChoice.AGAINST) != (self.reason_code is not None):
+            msg = "a reason is required for a vote against and only for it"
+            raise ValueError(msg)
+        needs_comment = self.choice == VoteChoice.RECUSED or self.reason_code == OTHER_REASON
+        if needs_comment and not self.comment:
             msg = "a comment is required"
             raise ValueError(msg)
         return self
+
+
+class ReturnCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    reason: str = Field(max_length=2000)
 
 
 class VoteRead(BaseModel):
     voter_id: UUID
     full_name: str
     choice: VoteChoice
+    reason_code: str | None
     comment: str | None
     created_at: datetime
 
@@ -188,6 +202,7 @@ def _round_read(session: Session, current: VotingRound, user: UserRead) -> Round
                 voter_id=vote.voter_id,
                 full_name=names.get(vote.voter_id, ""),
                 choice=VoteChoice(vote.choice),
+                reason_code=vote.reason_code,
                 comment=vote.comment,
                 created_at=vote.created_at,
             )
@@ -234,6 +249,8 @@ def cast_vote(
     current = open_round(session, application.id)
     if current is None:
         raise AppError("voting.closed", 409)
+    if data.reason_code is not None and data.reason_code not in _reason_names(session, "ru"):
+        raise AppError("validation.failed", 422)
     _lock(session, current)
     members = [member.user_id for member in _members(current)]
     if user.id not in members:
@@ -242,7 +259,13 @@ def cast_vote(
     if user.id in votes:
         raise AppError("voting.already_voted", 409)
     session.add(
-        Vote(round_id=current.id, voter_id=user.id, choice=data.choice, comment=data.comment)
+        Vote(
+            round_id=current.id,
+            voter_id=user.id,
+            choice=data.choice,
+            reason_code=data.reason_code,
+            comment=data.comment,
+        )
     )
     session.flush()
     record(
@@ -255,6 +278,43 @@ def cast_vote(
         _finish(session, application, current, result, user)
     session.commit()
     return _view(session, user, application)
+
+
+def return_application(
+    session: Session, user: UserRead, application_id: UUID, data: ReturnCreate
+) -> Application:
+    if user.role != UserRole.BOARD:
+        raise AppError("auth.forbidden", 403)
+    application = get_accessible_application(session, user, application_id)
+    current = open_round(session, application.id)
+    if current is not None:
+        _lock(session, current)
+        if user.id not in {member.user_id for member in _members(current)}:
+            raise AppError("voting.not_member", 403)
+    apply_transition(
+        session,
+        application,
+        "T10",
+        actor_of(user),
+        TransitionContext(return_reason=data.reason),
+    )
+    if current is not None:
+        close_round(current, RoundResult.RETURNED)
+    application.version += 1
+    notify_event(session, application, NotificationType.RETURNED)
+    session.commit()
+    return application
+
+
+def _reason_names(session: Session, locale: Locale) -> dict[str, str]:
+    return {reason.code: reason.name for reason in rejection_reasons(session, locale)}
+
+
+def decision_reasons(session: Session, decision: Decision, locale: Locale) -> list[str]:
+    if decision.voting_round_id is None or decision.outcome != DecisionOutcome.REJECTED:
+        return []
+    given = {vote.reason_code for vote in _votes(session, decision.voting_round_id)}
+    return [name for code, name in _reason_names(session, locale).items() if code in given]
 
 
 def _finish(
@@ -270,6 +330,7 @@ def _finish(
             session, application, "T10", SYSTEM, TransitionContext(return_reason=NO_QUORUM_NOTE)
         )
         application.version += 1
+        notify_event(session, application, NotificationType.RETURNED)
         return
     approved = result == RoundResult.APPROVED
     proposal = Proposal.model_validate(current.proposal)

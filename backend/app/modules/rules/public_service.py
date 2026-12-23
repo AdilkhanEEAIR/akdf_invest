@@ -1,13 +1,14 @@
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, ErrorDetail
 from app.core.i18n.translator import Locale
 from app.modules.rules.engine import EvaluationResult, RuleInput, evaluate
 from app.modules.rules.evaluation_service import active_profile
-from app.modules.rules.models import FundProfile
+from app.modules.rules.models import FundProfile, RejectionReason
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.rules.schemas import RulesText, RulesTextItem
 
@@ -139,3 +140,13 @@ def precheck(session: Session, request: PrecheckRequest, locale: Locale) -> Eval
         sector_code=known[request.sector_id],
     )
     return evaluate(config, data, locale)
+
+
+class ReasonItem(BaseModel):
+    code: str
+    name: str
+
+
+def rejection_reasons(session: Session, locale: Locale) -> list[ReasonItem]:
+    rows = session.scalars(select(RejectionReason).order_by(RejectionReason.position))
+    return [ReasonItem(code=row.code, name=str(getattr(row, f"name_{locale}"))) for row in rows]

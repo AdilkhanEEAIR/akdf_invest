@@ -228,7 +228,7 @@ TRANSITIONS = MappingProxyType(
                 "T10",
                 frozenset({Status.COMMITTEE}),
                 Status.IN_REVIEW,
-                frozenset({SYSTEM_ROLE}),
+                frozenset({"board", SYSTEM_ROLE}),
                 (return_reason_present,),
             ),
             Transition(

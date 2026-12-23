@@ -60,6 +60,7 @@ class NotificationType(StrEnum):
     DEADLINE_APPROACHING = "application.deadline_approaching"
     STAGE_DUE_SOON = "application.stage_due_soon"
     STAGE_OVERDUE = "application.stage_overdue"
+    RETURNED = "application.returned"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

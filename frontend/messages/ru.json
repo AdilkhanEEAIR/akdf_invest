@@ -410,7 +410,8 @@
         "withdrawn": "Заявка {number} отозвана",
         "deadline_approaching": "Срок решения по заявке {number} подходит",
         "stage_due_soon": "Срок этапа по заявке {number} подходит",
-        "stage_overdue": "Срок этапа по заявке {number} прошёл"
+        "stage_overdue": "Срок этапа по заявке {number} прошёл",
+        "returned": "Правление вернуло заявку {number} на доработку"
       }
     },
     "decision-queue": {

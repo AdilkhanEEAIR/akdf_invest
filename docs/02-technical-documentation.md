@@ -1303,12 +1303,12 @@ erDiagram
 | GET | `/applications/{id}/stages` | analyst, board, admin | | `{route: [{code, name, status, working_days}], items: [StageRecord], current}` (с P2-C2 плана 07) | `auth.forbidden` для заявителя, `resource.not_found` |
 | POST | `/applications/{id}/stages/advance` | analyst | `{version, note?}` | `Application` с новой `version` (с P2-C2) | `application.stage_invalid`, `application.version_conflict` |
 | POST | `/applications/{id}/stages/return` | analyst | `{version, note}`, причина не короче 10 символов | `Application` с новой `version` (с P2-C2) | `application.stage_invalid`, `application.version_conflict` |
-| GET | `/applications/{id}/decision` | applicant свои, analyst, board, admin | | `Decision` или 404 | `resource.not_found` |
+| GET | `/applications/{id}/decision` | applicant свои, analyst, board, admin | | `Decision` или 404. `reasons` — названия причин отказа на языке запроса, у голосования (с P3-C7) | `resource.not_found` |
 | POST | `/applications/{id}/decision` | board | `{outcome, rationale, approved_amount?, approved_share_percent?, conditions?}` | 201 `Decision` | `application.invalid_transition` |
 | GET | `/applications/{id}/voting` | analyst, board, admin | | `{enabled, rounds: [{position, opened_at, closed_at, result, quorum, proposal, members, voted, can_vote, my_vote, votes}]}` (с P3-C6). `votes` равно `null`, пока голоса скрыты | `resource.not_found` |
-| POST | `/applications/{id}/votes` | board из состава круга | `{choice, comment?, reason_code?}` | 201, тот же ответ, что у `GET /voting` (с P3-C6) | `voting.closed`, `voting.not_member`, `voting.already_voted` |
+| POST | `/applications/{id}/votes` | board из состава круга | `{choice, comment?, reason_code?}`: `reason_code` обязателен у `against` и только у него, `comment` обязателен у `recused` и у причины `other` | 201, тот же ответ, что у `GET /voting` (с P3-C6) | `voting.closed`, `voting.not_member`, `voting.already_voted` |
 | POST | `/applications/{id}/return` | board | `{reason}` от 20 символов | `Application` (с P3-C7) | `application.invalid_transition`, `application.incomplete` |
-| GET | `/references/rejection-reasons` | любой вошедший | | `{items: [{code, name}]}` на языке запроса (с P3-C7) | |
+| GET | `/references/rejection-reasons` | public | | `{items: [{code, name}]}` на языке запроса (с P3-C7) | |
 
 Текущий этап в ответах (с P2-C2 плана 07):
 
@@ -1467,6 +1467,7 @@ stateDiagram-v2
 | `application.deadline_approaching` | Задача `deadline.check` | Назначенному аналитику |
 | `application.stage_due_soon` | Задача `deadline.check`, за 2 рабочих дня до срока этапа (с P2-C2 плана 07) | Назначенному аналитику, на этапе комитета всем членам правления |
 | `application.stage_overdue` | Задача `deadline.check`, срок этапа прошёл (с P2-C2 плана 07) | Те же адресаты. Этап на паузе не считается просроченным |
+| `application.returned` | T10: правление или система вернули заявку с комитета (с P3-C7 плана 07) | Назначенному аналитику |
 
 ## 9. Аутентификация и авторизация
 

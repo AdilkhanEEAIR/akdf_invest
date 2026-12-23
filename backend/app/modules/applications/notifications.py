@@ -34,7 +34,11 @@ def notify_event(
             recipients = list(staff_ids(session, UserRole.ANALYST))
         case NotificationType.INFO_REQUESTED | NotificationType.INFO_REQUEST_CANCELLED:
             recipients = list(_applicants(session, application))
-        case NotificationType.INFO_ANSWERED | NotificationType.DEADLINE_APPROACHING:
+        case (
+            NotificationType.INFO_ANSWERED
+            | NotificationType.DEADLINE_APPROACHING
+            | NotificationType.RETURNED
+        ):
             recipients = [application.assigned_analyst_id]
         case NotificationType.SENT_TO_COMMITTEE:
             recipients = list(staff_ids(session, UserRole.BOARD))

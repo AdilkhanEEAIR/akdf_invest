@@ -273,3 +273,4 @@ class DecisionRead(BaseModel):
     approved_share_percent: float | None
     conditions: str | None
     created_at: datetime
+    reasons: list[str] = Field(default_factory=list)

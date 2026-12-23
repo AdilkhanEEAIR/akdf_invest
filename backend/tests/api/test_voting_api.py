@@ -35,10 +35,19 @@ def voting(db_session: Session) -> None:
     db_session.commit()
 
 
-def vote(client: TestClient, application_id: str, choice: str, comment: str | None = None) -> Any:
-    return client.post(
-        url(application_id, "/votes"), json={"choice": choice, "comment": comment}, headers=CLIENT
-    )
+def vote(
+    client: TestClient,
+    application_id: str,
+    choice: str,
+    comment: str | None = None,
+    reason: str | None = "weak_market",
+) -> Any:
+    payload = {
+        "choice": choice,
+        "comment": comment,
+        "reason_code": reason if choice == "against" else None,
+    }
+    return client.post(url(application_id, "/votes"), json=payload, headers=CLIENT)
 
 
 def status(client: TestClient, application_id: str) -> str:
@@ -102,13 +111,14 @@ def test_votes_stay_hidden_until_the_member_votes(
 def test_a_rejection_shows_no_comments_to_the_applicant(
     applicant: TestClient, at_committee: str, members: list[TestClient]
 ) -> None:
-    for member in members[:3]:
-        vote(member, at_committee, "against", "Тайный комментарий")
+    for member, reason in zip(members, ("team_risk", "weak_market", "weak_market"), strict=False):
+        vote(member, at_committee, "against", "Тайный комментарий", reason)
 
     assert status(applicant, at_committee) == "rejected"
-    decision = applicant.get(url(at_committee, "/decision"))
+    decision = applicant.get(url(at_committee, "/decision"), headers={"Accept-Language": "en"})
     history = applicant.get(url(at_committee, "/history"))
     assert decision.json()["rationale"] is None
+    assert decision.json()["reasons"] == ["The market case is weak", "Team risk"]
     assert "Тайный" not in decision.text + history.text
 
 
@@ -136,7 +146,10 @@ def test_rules_for_a_single_vote(
 ) -> None:
     newcomer = staff_login("board", "newcomer@example.test")
 
-    assert vote(members[0], at_committee, "against").status_code == 422
+    assert vote(members[0], at_committee, "against", reason=None).status_code == 422
+    assert vote(members[0], at_committee, "against", reason="other").status_code == 422
+    assert vote(members[0], at_committee, "against", reason="unknown").status_code == 422
+    assert vote(members[0], at_committee, "recused").status_code == 422
     assert vote(members[0], at_committee, "for").status_code == 201
     assert vote(members[0], at_committee, "for").json()["error"]["code"] == "voting.already_voted"
     assert vote(newcomer, at_committee, "for").json()["error"]["code"] == "voting.not_member"
@@ -183,3 +196,68 @@ def test_a_withdrawal_closes_the_round(
         select(VotingRound).where(VotingRound.application_id == UUID(at_committee))
     ).one()
     assert (closed.result, closed.closed_at is not None) == ("withdrawn", True)
+
+
+def test_a_return_opens_a_second_round_and_keeps_the_first(
+    applicant: TestClient,
+    analyst: TestClient,
+    at_committee: str,
+    members: list[TestClient],
+) -> None:
+    secret = "Уточните расчёт выручки по годам"
+    vote(members[0], at_committee, "for")
+
+    short = members[1].post(url(at_committee, "/return"), json={"reason": "Мало"}, headers=CLIENT)
+    foreign = analyst.post(url(at_committee, "/return"), json={"reason": secret}, headers=CLIENT)
+    returned = members[1].post(
+        url(at_committee, "/return"), json={"reason": secret}, headers=CLIENT
+    )
+
+    assert (short.status_code, foreign.status_code, returned.status_code) == (422, 403, 200)
+    assert status(analyst, at_committee) == "in_review"
+    notes = analyst.get("/api/v1/notifications").json()["items"]
+    assert notes[0]["type"] == "application.returned"
+    stages = analyst.get(url(at_committee, "/stages")).json()["items"]
+    assert stages[-2]["note"] == secret
+    seen = [
+        applicant.get(url(at_committee, part)).text for part in ("", "/history", "/info-requests")
+    ] + [applicant.get("/api/v1/notifications").text]
+    assert not any(secret in text for text in seen)
+
+    assert to_committee(analyst, at_committee).status_code == 200
+    rounds = members[0].get(url(at_committee, "/voting")).json()["rounds"]
+    assert [(item["position"], item["result"], item["voted"]) for item in rounds] == [
+        (2, None, 0),
+        (1, "returned", 1),
+    ]
+    assert rounds[0]["can_vote"] is True
+
+
+def test_one_board_member_returns_without_voting(
+    applicant: TestClient, analyst: TestClient, board: TestClient, db_session: Session
+) -> None:
+    application_id = submitted(applicant, db_session)
+    conclude(analyst, application_id)
+    to_committee(analyst, application_id)
+
+    returned = board.post(
+        url(application_id, "/return"),
+        json={"reason": "Нужен расчёт окупаемости по годам"},
+        headers=CLIENT,
+    )
+
+    assert returned.json()["status"] == "in_review"
+    assert to_committee(analyst, application_id).status_code == 200
+    assert (
+        board.post(url(application_id, "/decision"), json=APPROVAL, headers=CLIENT).status_code
+        == 201
+    )
+
+
+def test_rejection_reasons_are_translated(applicant: TestClient) -> None:
+    items = applicant.get(
+        "/api/v1/references/rejection-reasons", headers={"Accept-Language": "ky"}
+    ).json()["items"]
+
+    assert len(items) == 7
+    assert items[-1] == {"code": "other", "name": "Башка"}

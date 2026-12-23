@@ -410,7 +410,8 @@
         "withdrawn": "Application {number} was withdrawn",
         "deadline_approaching": "The decision deadline for application {number} is near",
         "stage_due_soon": "The stage deadline for application {number} is near",
-        "stage_overdue": "The stage deadline for application {number} has passed"
+        "stage_overdue": "The stage deadline for application {number} has passed",
+        "returned": "The board returned application {number} for rework"
       }
     },
     "decision-queue": {

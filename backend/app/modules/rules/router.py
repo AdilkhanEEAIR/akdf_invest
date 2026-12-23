@@ -49,6 +49,15 @@ def list_regions(session: DbSession, *, include_inactive: IncludeInactive = Fals
     return RegionList(items=public_service.regions(session, include_inactive=include_inactive))
 
 
+class ReasonList(BaseModel):
+    items: list[public_service.ReasonItem]
+
+
+@router.get("/references/rejection-reasons")
+def list_rejection_reasons(session: DbSession, locale: RequestLocale) -> ReasonList:
+    return ReasonList(items=public_service.rejection_reasons(session, locale))
+
+
 @router.get("/fund/conditions")
 def fund_conditions(session: DbSession, locale: RequestLocale) -> FundConditions:
     return public_service.fund_conditions(session, locale)
