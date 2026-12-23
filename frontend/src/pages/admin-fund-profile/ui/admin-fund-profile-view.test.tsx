@@ -216,6 +216,22 @@ describe("AdminFundProfileView", () => {
     expect(body.config.holidays).toEqual(["2027-01-07"]);
   });
 
+  it("turns voting off and names the change", async () => {
+    renderView();
+
+    const quorum = await screen.findByLabelText("Кворум, человек");
+    expect(quorum.getAttribute("value")).toBe("3");
+    fireEvent.click(screen.getByLabelText("Решение принимают голосованием"));
+    expect(screen.queryByLabelText("Кворум, человек")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Сохранить (текущая версия 3)" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByText("Голосование выключено")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+
+    await screen.findByText("Профиль сохранён, версия 4");
+    expect((saved[0] as { config: { voting: unknown } }).config.voting).toBeNull();
+  });
+
   it("shows server errors next to the route fields", async () => {
     rejectSave = true;
     renderView();

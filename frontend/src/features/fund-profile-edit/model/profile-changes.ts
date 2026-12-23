@@ -30,7 +30,8 @@ export type ProfileChange =
   | { kind: "rule"; code: string; enabled: boolean }
   | { kind: "texts"; count: number }
   | { kind: "route"; stages: number }
-  | { kind: "holidays"; added: string[]; removed: string[] };
+  | { kind: "holidays"; added: string[]; removed: string[] }
+  | { kind: "voting"; from: number | null; to: number | null };
 
 function parameter(config: ProfileConfig, field: string): number | null {
   const value = config.parameters[field];
@@ -94,6 +95,11 @@ export function profileChanges(before: ProfileState, after: ProfileState): Profi
   const removedDays = [...daysBefore].filter((day) => !daysAfter.has(day));
   if (addedDays.length > 0 || removedDays.length > 0) {
     changes.push({ kind: "holidays", added: addedDays, removed: removedDays });
+  }
+  const quorumBefore = before.config.voting?.quorum ?? null;
+  const quorumAfter = after.config.voting?.quorum ?? null;
+  if (quorumBefore !== quorumAfter) {
+    changes.push({ kind: "voting", from: quorumBefore, to: quorumAfter });
   }
   return changes;
 }

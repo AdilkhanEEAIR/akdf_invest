@@ -8,6 +8,7 @@ import { useApplication } from "@/entities/application";
 import { CommentList, useComments } from "@/entities/comment";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useCurrentSession } from "@/entities/session";
+import { useVoting } from "@/entities/voting";
 import { AssignButton } from "@/features/application-assign";
 import { CommentForm } from "@/features/comment-add";
 import { DocumentReview } from "@/features/document-review";
@@ -28,6 +29,7 @@ import { ReviewPath } from "@/widgets/review-path";
 import { RiskScorePanel } from "@/widgets/risk-score-panel";
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
+import { ClosedRounds } from "@/widgets/voting-panel";
 
 const analystTabs = [
   "summary",
@@ -59,6 +61,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
     application.data?.status === "submitted" || application.data?.status === "in_review",
   );
   const comments = useComments(applicationId);
+  const voting = useVoting(applicationId);
   const [now] = useState(() => new Date());
   const requested = searchParams?.get("tab");
   const tab: AnalystTab = isAnalystTab(requested) ? requested : "summary";
@@ -83,6 +86,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
       <div className="flex flex-col gap-6">
         <ApplicationSummary application={data} />
         <ConclusionEditor application={data} />
+        <ClosedRounds rounds={voting.data?.rounds ?? []} />
       </div>
     ),
     ai: (

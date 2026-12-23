@@ -18,6 +18,7 @@ import { localizedName, useSectors } from "@/entities/reference";
 import {
   Button,
   ConfirmDialog,
+  fieldA11yProps,
   FormError,
   FormField,
   Input,
@@ -37,6 +38,7 @@ import {
 import { HolidaysEditor } from "./holidays-editor";
 import { RouteEditor } from "./route-editor";
 
+const DEFAULT_QUORUM = 3;
 const languages: TextLanguage[] = ["ru", "ky", "en"];
 
 type NumberField = (typeof numberFields)[number];
@@ -69,6 +71,7 @@ const sections = [
   "rules",
   "route",
   "holidays",
+  "voting",
   "texts",
 ] as const;
 const fieldErrorCodes = [
@@ -112,6 +115,8 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
   const [texts, setTexts] = useState<RulesText>(profile.rules_text);
   const [route, setRoute] = useState<ReviewStage[]>(profile.config.review_route ?? []);
   const [holidays, setHolidays] = useState<string[]>(profile.config.holidays ?? []);
+  const [votingOn, setVotingOn] = useState(Boolean(profile.config.voting));
+  const [quorum, setQuorum] = useState(String(profile.config.voting?.quorum ?? DEFAULT_QUORUM));
 
   const [confirming, setConfirming] = useState(false);
   const tConfirm = useTranslations("shared.confirm");
@@ -136,6 +141,7 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
       })),
       review_route: route,
       holidays,
+      voting: votingOn ? { quorum: numberOf(quorum) } : null,
     },
     rules_text: texts,
   };
@@ -194,6 +200,13 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
           added: change.added.length,
           removed: change.removed.length,
         });
+      case "voting":
+        if (change.to === null) {
+          return t("confirm.votingOff");
+        }
+        return change.from === null
+          ? t("confirm.votingOn", { quorum: shown(change.to) })
+          : t("confirm.votingQuorum", { from: shown(change.from), to: shown(change.to) });
     }
   };
   const changes = confirming ? profileChanges(baseline, draft) : [];
@@ -343,6 +356,41 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
         <fieldset id="profile-holidays" className={cn(card, "flex flex-col gap-4")}>
           <legend className={legend}>{t("sections.holidays")}</legend>
           <HolidaysEditor holidays={holidays} onChange={setHolidays} errorOf={errorOf} />
+        </fieldset>
+        <fieldset id="profile-voting" className={cn(card, "flex flex-col gap-4")}>
+          <legend className={legend}>{t("sections.voting")}</legend>
+          <p className="text-sm text-fg-muted">{t("voting.lead")}</p>
+          <label className="flex min-h-11 items-center gap-3 text-sm text-fg">
+            <input
+              type="checkbox"
+              className="size-4 accent-(--bg-accent)"
+              checked={votingOn}
+              onChange={(event) => {
+                setVotingOn(event.target.checked);
+              }}
+            />
+            {t("voting.enabled")}
+          </label>
+          {votingOn ? (
+            <FormField
+              id="profile-quorum"
+              label={t("voting.quorum")}
+              error={errorOf("config.voting.quorum")}
+              className="max-w-48"
+            >
+              <Input
+                {...fieldA11yProps("profile-quorum", errorOf("config.voting.quorum"))}
+                type="number"
+                min={1}
+                max={50}
+                required
+                value={quorum}
+                onChange={(event) => {
+                  setQuorum(event.target.value);
+                }}
+              />
+            </FormField>
+          ) : null}
         </fieldset>
         <fieldset id="profile-texts" className={cn(card, "flex flex-col gap-6")}>
           <legend className={legend}>{t("textsTitle")}</legend>

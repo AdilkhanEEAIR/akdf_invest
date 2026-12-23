@@ -2,9 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { Application } from "@/entities/application";
 import {
   conclusionKeys,
@@ -14,10 +14,13 @@ import {
   useConclusion,
   type Conclusion,
 } from "@/entities/conclusion";
+import { useFundConditions } from "@/entities/fund-profile";
+import { useVoting } from "@/entities/voting";
 import {
   Button,
   FormError,
   FormField,
+  Input,
   LoadingState,
   NativeSelect,
   Textarea,
@@ -27,15 +30,29 @@ import {
 } from "@/shared/ui";
 import {
   createConclusionSchema,
+  proposedShare,
   toConclusionPayload,
   type ConclusionValues,
+  type ProposalLimits,
 } from "../model/conclusion-schema";
 
 const EDITABLE = new Set(["in_review", "info_requested"]);
 const textFields = ["summary", "strengths", "risks", "conditions"] as const;
 
 export function ConclusionEditor({ application }: { application: Application }) {
+  const locale = useLocale();
   const conclusion = useConclusion(application.id);
+  const voting = useVoting(application.id);
+  const conditions = useFundConditions(locale);
+  const limit = conditions.data?.parameters.max_fund_share_percent;
+  const limits = useMemo<ProposalLimits>(
+    () => ({
+      enabled: voting.data?.enabled ?? false,
+      total: application.total_project_cost,
+      maxShare: typeof limit === "number" ? limit : null,
+    }),
+    [voting.data?.enabled, application.total_project_cost, limit],
+  );
 
   if (conclusion.isPending) {
     return <LoadingState rows={3} />;
@@ -43,23 +60,38 @@ export function ConclusionEditor({ application }: { application: Application }) 
   if (!EDITABLE.has(application.status)) {
     return conclusion.data ? <ConclusionView conclusion={conclusion.data} /> : null;
   }
-  return <ConclusionForm applicationId={application.id} conclusion={conclusion.data ?? null} />;
+  if (voting.isPending) {
+    return <LoadingState rows={3} />;
+  }
+  return (
+    <ConclusionForm
+      application={application}
+      conclusion={conclusion.data ?? null}
+      limits={limits}
+    />
+  );
 }
 
 function ConclusionForm({
-  applicationId,
+  application,
   conclusion,
+  limits,
 }: {
-  applicationId: string;
+  application: Application;
   conclusion: Conclusion | null;
+  limits: ProposalLimits;
 }) {
+  const applicationId = application.id;
   const t = useTranslations("features.conclusion-edit");
   const toast = useToast();
   const tToast = useTranslations("shared.toast");
   const tView = useTranslations("entities.conclusion");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
-  const schema = useMemo(() => createConclusionSchema((key) => t(`validation.${key}`)), [t]);
+  const schema = useMemo(
+    () => createConclusionSchema((key) => t(`validation.${key}`), limits),
+    [t, limits],
+  );
   const form = useForm<ConclusionValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -68,16 +100,20 @@ function ConclusionForm({
       strengths: conclusion?.strengths ?? "",
       risks: conclusion?.risks ?? "",
       conditions: conclusion?.conditions ?? "",
+      proposed_amount: conclusion?.proposed_amount ?? application.requested_amount ?? 0,
+      proposed_rationale: conclusion?.proposed_rationale ?? "",
     },
   });
   const save = useMutation({
     mutationFn: (values: ConclusionValues) =>
-      saveConclusion(applicationId, toConclusionPayload(values)),
+      saveConclusion(applicationId, toConclusionPayload(values, limits)),
     onSuccess: (saved) => {
       toast.show({ title: tToast("saved"), tone: "success" });
       queryClient.setQueryData(conclusionKeys.detail(applicationId), saved);
     },
   });
+  const amount = useWatch({ control: form.control, name: "proposed_amount" });
+  const share = proposedShare(amount, limits.total);
   const errorOf = (name: keyof ConclusionValues) => form.formState.errors[name]?.message;
 
   return (
@@ -109,6 +145,39 @@ function ConclusionForm({
           />
         </FormField>
       ))}
+      {limits.enabled ? (
+        <fieldset className="flex flex-col gap-3 rounded-xl bg-sunken p-4">
+          <legend className="float-left w-full font-semibold text-fg">{t("proposal.title")}</legend>
+          <p className="text-sm text-fg-muted">{t("proposal.lead")}</p>
+          <FormField
+            id="proposed_amount"
+            label={t("proposal.amount")}
+            error={errorOf("proposed_amount")}
+          >
+            <Input
+              type="number"
+              min={1}
+              {...fieldA11yProps("proposed_amount", errorOf("proposed_amount"))}
+              {...form.register("proposed_amount", { valueAsNumber: true })}
+            />
+          </FormField>
+          <p className="text-sm text-fg">
+            {t("proposal.share", { share: share === null ? "—" : String(share) })}
+            {limits.maxShare === null ? "" : ` ${t("proposal.limit", { limit: limits.maxShare })}`}
+          </p>
+          <FormField
+            id="proposed_rationale"
+            label={t("proposal.rationale")}
+            error={errorOf("proposed_rationale")}
+          >
+            <Textarea
+              rows={3}
+              {...fieldA11yProps("proposed_rationale", errorOf("proposed_rationale"))}
+              {...form.register("proposed_rationale")}
+            />
+          </FormField>
+        </fieldset>
+      ) : null}
       <FormError message={save.error ? errorMessage(save.error) : undefined} />
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={save.isPending}>

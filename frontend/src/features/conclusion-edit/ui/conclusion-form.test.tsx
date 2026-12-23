@@ -55,11 +55,11 @@ const saved = {
   updated_at: "2026-12-02T10:00:00Z",
 };
 
-function renderEditor(status: Application["status"]) {
+function renderEditor(status: Application["status"], extra: Partial<Application> = {}) {
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider client={new QueryClient()}>
-        <ConclusionEditor application={{ ...application, status }} />
+        <ConclusionEditor application={{ ...application, status, ...extra }} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
@@ -74,11 +74,33 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function respond(voting: boolean) {
+  fetchMock.mockImplementation((input, init) => {
+    const url = input instanceof Request ? input.url : input.toString();
+    if (init?.method === "PUT") {
+      return Promise.resolve(Response.json(saved));
+    }
+    if (url.endsWith("/voting")) {
+      return Promise.resolve(Response.json({ enabled: voting, rounds: [] }));
+    }
+    if (url.endsWith("/fund/conditions")) {
+      return Promise.resolve(
+        Response.json({
+          name: "Default",
+          currency: "USD",
+          decision_deadline_months: 2,
+          parameters: { max_fund_share_percent: 49 },
+          conditions: [],
+        }),
+      );
+    }
+    return Promise.resolve(Response.json(null));
+  });
+}
+
 describe("ConclusionEditor", () => {
   it("asks for conditions when approving with conditions and saves", async () => {
-    fetchMock.mockImplementation((_input, init) =>
-      Promise.resolve(init?.method === "PUT" ? Response.json(saved) : Response.json(null)),
-    );
+    respond(false);
     renderEditor("in_review");
 
     fireEvent.change(await screen.findByLabelText("Рекомендация"), {
@@ -111,6 +133,34 @@ describe("ConclusionEditor", () => {
     expect(await screen.findByText("Рекомендация: Одобрить с условиями")).toBeTruthy();
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: "Сохранить заключение" })).toBeNull();
+    });
+  });
+
+  it("asks for a draft decision within the fund share when the board votes", async () => {
+    respond(true);
+    renderEditor("in_review", { total_project_cost: 1_000_000, requested_amount: 450_000 });
+
+    const amount = await screen.findByLabelText("Сумма, USD");
+    expect(await screen.findByText("Доля фонда: 45% (предел 49%)")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Вывод"), { target: { value: SUMMARY } });
+    fireEvent.change(amount, { target: { value: "600000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Сохранить заключение" }));
+    expect(await screen.findByText("Доля фонда превышает предел профиля")).toBeTruthy();
+    expect(screen.getByText("Обоснование не короче 20 символов")).toBeTruthy();
+
+    fireEvent.change(amount, { target: { value: "400000" } });
+    fireEvent.change(screen.getByLabelText("Обоснование для заявителя"), {
+      target: { value: "Проект создаёт рабочие места." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Сохранить заключение" }));
+
+    expect(await screen.findByText("Заключение сохранено")).toBeTruthy();
+    const call = fetchMock.mock.calls.find(([, init]) => init?.method === "PUT");
+    const body = call?.[1]?.body;
+    expect(typeof body === "string" ? JSON.parse(body) : null).toMatchObject({
+      proposed_amount: 400_000,
+      proposed_share_percent: 40,
+      proposed_rationale: "Проект создаёт рабочие места.",
     });
   });
 });

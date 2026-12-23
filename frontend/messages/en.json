@@ -128,7 +128,8 @@
       },
       "terms": "Amount {amount}, fund share {share}%",
       "rationale": "Rationale",
-      "conditions": "Conditions"
+      "conditions": "Conditions",
+      "reasons": "Reasons for rejection"
     },
     "document": {
       "kinds": {
@@ -170,6 +171,19 @@
         "running": "Running",
         "succeeded": "Done",
         "failed": "Failed"
+      }
+    },
+    "voting": {
+      "amount": "Amount",
+      "share": "Fund share",
+      "rationale": "Rationale",
+      "conditions": "Conditions",
+      "choices": {
+        "for": "For",
+        "against": "Against",
+        "abstain": "Abstain",
+        "recused": "Recuse myself",
+        "none": "Did not vote"
       }
     }
   },
@@ -655,6 +669,22 @@
       "byAnalyst": "Led by the analyst",
       "byBoard": "Decided by the board",
       "lastReturn": "Last return from «{stage}»: {note}"
+    },
+    "voting-panel": {
+      "title": "Voting, round {position}",
+      "progress": "{voted} of {members} voted, quorum {quorum}",
+      "hidden": "Other votes open after yours.",
+      "waiting": "Your vote is recorded. Waiting for the others.",
+      "outsider": "You are not a member of this round, so the votes stay hidden until it ends.",
+      "closedTitle": "Voting results",
+      "roundSummary": "Round {position}: {result}, {date}",
+      "results": {
+        "approved": "approved",
+        "rejected": "rejected",
+        "returned": "returned for rework",
+        "no_quorum": "quorum cannot be reached",
+        "withdrawn": "application withdrawn"
+      }
     }
   },
   "features": {
@@ -1061,7 +1091,18 @@
       "saved": "Conclusion saved",
       "validation": {
         "summaryLength": "At least 50 characters",
-        "conditionsRequired": "State the approval conditions"
+        "conditionsRequired": "State the approval conditions",
+        "amountRange": "The amount must be above zero and within the project cost",
+        "shareLimit": "The fund share exceeds the profile limit",
+        "rationaleLength": "The rationale needs at least 20 characters"
+      },
+      "proposal": {
+        "title": "Draft decision",
+        "lead": "Board members will see it. If approved, the applicant sees the rationale.",
+        "amount": "Amount, USD",
+        "share": "Fund share: {share}%",
+        "limit": "(limit {limit}%)",
+        "rationale": "Rationale for the applicant"
       }
     },
     "send-to-committee": {
@@ -1070,7 +1111,9 @@
         "conclusion": "Save the conclusion first.",
         "rule_evaluation": "There is no rule check result.",
         "open_info_request": "A clarification request is still open.",
-        "review_stages": "First move the application to the last review stage."
+        "review_stages": "First move the application to the last review stage.",
+        "proposal": "Fill in the draft decision in the conclusion and save it.",
+        "quorum": "There are fewer active board members than the quorum: contact the administrator."
       },
       "confirm": {
         "title": "Send application {number} to the committee?",
@@ -1297,7 +1340,8 @@
         "rules": "Rules",
         "texts": "Condition texts",
         "route": "Review route",
-        "holidays": "Non-working days"
+        "holidays": "Non-working days",
+        "voting": "Voting"
       },
       "confirm": {
         "title": "Save the fund profile?",
@@ -1311,7 +1355,10 @@
         "ruleOff": "Rule {code} turned off",
         "texts": "Condition text items changed: {count}",
         "route": "Review route changed: {count, plural, one {# stage} other {# stages}}. Applications already submitted keep their route.",
-        "holidays": "Non-working days: {added} added, {removed} removed."
+        "holidays": "Non-working days: {added} added, {removed} removed.",
+        "votingOn": "Voting is on, quorum {quorum}",
+        "votingOff": "Voting is off",
+        "votingQuorum": "Quorum: {from} → {to}"
       },
       "fieldErrors": {
         "string_too_short": "Fill in this field.",
@@ -1344,6 +1391,11 @@
         "add": "Add a day",
         "remove": "Remove {date}",
         "duplicate": "This day is already listed."
+      },
+      "voting": {
+        "lead": "When voting is off, one board member makes the decision. The change applies to applications that reach the committee later.",
+        "enabled": "The board decides by voting",
+        "quorum": "Quorum, people"
       }
     },
     "portfolio-metrics-edit": {
@@ -1530,6 +1582,34 @@
       "unrequest": "Do not request",
       "unmarkLabel": "Do not return «{name}»",
       "unrequestLabel": "Do not request «{name}»"
+    },
+    "board-vote": {
+      "question": "Approve the investment on these terms?",
+      "reason": "Reason",
+      "chooseReason": "Choose a reason",
+      "comment": "Comment",
+      "commentOptional": "Comment, if needed",
+      "commentHint": "Only fund staff will see it.",
+      "submit": "Vote",
+      "confirmTitle": "Your vote: «{choice}»?",
+      "confirmDescription": "You cannot change the vote after sending it.",
+      "confirm": "Vote",
+      "saved": "Vote recorded",
+      "noQuorum": "The quorum cannot be reached, the application went back to the analyst",
+      "validation": {
+        "choice": "Choose how to vote.",
+        "reason": "Choose a reason.",
+        "comment": "Write a comment."
+      },
+      "return": {
+        "open": "Return for rework",
+        "title": "Return application {number} to the analyst?",
+        "description": "Voting closes without a decision. The analyst sees the reason, the applicant does not.",
+        "reason": "What to rework",
+        "hint": "At least {min} characters",
+        "confirm": "Return",
+        "done": "The application went back to the analyst"
+      }
     }
   },
   "pages": {

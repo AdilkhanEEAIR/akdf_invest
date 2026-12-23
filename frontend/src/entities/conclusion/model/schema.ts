@@ -10,6 +10,9 @@ export const conclusionSchema = z.object({
   strengths: z.string().nullable(),
   risks: z.string().nullable(),
   conditions: z.string().nullable(),
+  proposed_amount: z.number().nullable().optional(),
+  proposed_share_percent: z.number().nullable().optional(),
+  proposed_rationale: z.string().nullable().optional(),
   updated_at: z.string(),
 });
 
@@ -22,4 +25,7 @@ export interface ConclusionPayload {
   strengths: string | null;
   risks: string | null;
   conditions: string | null;
+  proposed_amount?: number;
+  proposed_share_percent?: number;
+  proposed_rationale?: string;
 }

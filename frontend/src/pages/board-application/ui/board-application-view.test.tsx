@@ -3,10 +3,21 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Voting, VotingRound } from "@/entities/voting";
 import { BoardApplicationView } from "./board-application-view";
+
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouter: () => ({ push }),
+  usePathname: () => "/ru/board/applications/a1",
+}));
 
 const fetchMock = vi.fn<typeof fetch>();
 let status = "committee";
+let voting: Voting = { enabled: false, rounds: [] };
+const posted: { url: string; body: unknown }[] = [];
 
 const application = () => ({
   id: "a1",
@@ -64,6 +75,25 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((input, init) => {
     const url = urlOf(input);
+    if (init?.method === "POST" && !url.endsWith("/decision")) {
+      posted.push({ url, body: typeof init.body === "string" ? JSON.parse(init.body) : null });
+      return Promise.resolve(
+        Response.json(url.endsWith("/return") ? { id: "a1", status: "in_review" } : voted()),
+      );
+    }
+    if (url.endsWith("/voting")) {
+      return Promise.resolve(Response.json(voting));
+    }
+    if (url.endsWith("/references/rejection-reasons")) {
+      return Promise.resolve(
+        Response.json({
+          items: [
+            { code: "weak_market", name: "Слабое обоснование рынка" },
+            { code: "other", name: "Другое" },
+          ],
+        }),
+      );
+    }
     if (url.endsWith("/decision")) {
       if (init?.method === "POST") {
         status = "approved";
@@ -106,8 +136,79 @@ beforeEach(() => {
 afterEach(() => {
   fetchMock.mockReset();
   status = "committee";
+  voting = { enabled: false, rounds: [] };
+  posted.length = 0;
+  push.mockReset();
   vi.unstubAllGlobals();
 });
+
+const members = ["Эркин Правленцев", "Айжан Советова", "Бакыт Кворумов"].map((name, index) => ({
+  user_id: `m${String(index + 1)}`,
+  full_name: name,
+}));
+
+function round(extra: Partial<VotingRound> = {}): VotingRound {
+  return {
+    position: 1,
+    opened_at: "2026-12-10T10:00:00Z",
+    closed_at: null,
+    result: null,
+    quorum: 2,
+    proposal: {
+      amount: 450_000,
+      share_percent: 45,
+      conditions: null,
+      rationale: "Проект создаёт рабочие места.",
+    },
+    members,
+    voted: 1,
+    can_vote: true,
+    my_vote: null,
+    votes: null,
+    ...extra,
+  };
+}
+
+function voted(): Voting {
+  return {
+    enabled: true,
+    rounds: [
+      round({
+        voted: 2,
+        can_vote: false,
+        my_vote: "for",
+        votes: [
+          {
+            voter_id: "m2",
+            full_name: "Айжан Советова",
+            choice: "against",
+            reason_code: "weak_market",
+            comment: "Нет договоров",
+            created_at: "2026-12-10T11:00:00Z",
+          },
+          {
+            voter_id: "m1",
+            full_name: "Эркин Правленцев",
+            choice: "for",
+            reason_code: null,
+            comment: null,
+            created_at: "2026-12-10T12:00:00Z",
+          },
+        ],
+      }),
+    ],
+  };
+}
+
+function renderView() {
+  render(
+    <NextIntlClientProvider locale="ru" messages={messages}>
+      <QueryClientProvider client={new QueryClient()}>
+        <BoardApplicationView applicationId="a1" />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
 
 describe("BoardApplicationView", () => {
   it("approves with a rationale and replaces the form with the result", async () => {
@@ -147,5 +248,105 @@ describe("BoardApplicationView", () => {
     await waitFor(() => {
       expect(screen.queryByText(/Осталось/)).toBeNull();
     });
+  });
+
+  it("hides other votes until mine and then shows who voted how", async () => {
+    voting = { enabled: true, rounds: [round()] };
+    renderView();
+
+    const panel = await screen.findByRole("region", { name: "Голосование, круг 1" });
+    expect(within(panel).getByText("Проголосовали 1 из 3, кворум 2")).toBeTruthy();
+    expect(within(panel).queryByText("Айжан Советова")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Принять решение" })).toBeNull();
+    fireEvent.click(within(panel).getByLabelText("За"));
+    fireEvent.click(within(panel).getByRole("button", { name: "Проголосовать" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Ваш голос: «За»?" });
+    expect(within(dialog).getByText("Голос нельзя изменить после отправки.")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Проголосовать" }));
+
+    expect(await screen.findByText("Ваш голос принят. Ждём остальных.")).toBeTruthy();
+    expect(screen.getByText("Айжан Советова")).toBeTruthy();
+    expect(await screen.findByText("Слабое обоснование рынка")).toBeTruthy();
+    expect(posted).toEqual([
+      {
+        url: "/api/v1/applications/a1/votes",
+        body: { choice: "for", reason_code: null, comment: null },
+      },
+    ]);
+  });
+
+  it("asks for a reason against and a comment for a recusal", async () => {
+    voting = { enabled: true, rounds: [round()] };
+    renderView();
+    const panel = await screen.findByRole("region", { name: "Голосование, круг 1" });
+    const send = within(panel).getByRole("button", { name: "Проголосовать" });
+
+    fireEvent.click(send);
+    expect(within(panel).getByText("Выберите вариант голоса.")).toBeTruthy();
+    fireEvent.click(within(panel).getByLabelText("Против"));
+    fireEvent.click(send);
+    expect(within(panel).getByText("Выберите причину.")).toBeTruthy();
+    fireEvent.click(within(panel).getByLabelText("Самоотвод"));
+    fireEvent.click(send);
+    expect(within(panel).getByText("Напишите комментарий.")).toBeTruthy();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(posted).toEqual([]);
+
+    fireEvent.click(within(panel).getByLabelText("Против"));
+    await within(panel).findByRole("option", { name: "Слабое обоснование рынка" });
+    fireEvent.change(within(panel).getByLabelText("Причина"), { target: { value: "weak_market" } });
+    fireEvent.click(send);
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Проголосовать" }),
+    );
+
+    await waitFor(() => {
+      expect(posted[0]?.body).toEqual({
+        choice: "against",
+        reason_code: "weak_market",
+        comment: null,
+      });
+    });
+  });
+
+  it("shows closed rounds under the open one", async () => {
+    voting = {
+      enabled: true,
+      rounds: [
+        round({ position: 2, voted: 0 }),
+        round({
+          closed_at: "2026-12-11T10:00:00Z",
+          result: "returned",
+          can_vote: false,
+          votes: [],
+        }),
+      ],
+    };
+    renderView();
+
+    expect(await screen.findByRole("region", { name: "Голосование, круг 2" })).toBeTruthy();
+    const closed = screen.getByRole("region", { name: "Итоги голосований" });
+    expect(within(closed).getByText(/Круг 1: возвращено на доработку/)).toBeTruthy();
+    expect(within(closed).getAllByText("Не голосовал").length).toBe(3);
+  });
+
+  it("returns the application with a reason and goes back to the queue", async () => {
+    renderView();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Вернуть на доработку" }));
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Вернуть заявку APP-000004 аналитику?",
+    });
+    const confirm = within(dialog).getByRole("button", { name: "Вернуть" });
+    expect(confirm.hasAttribute("disabled")).toBe(true);
+    fireEvent.change(within(dialog).getByLabelText("Что доработать"), {
+      target: { value: "Уточните расчёт выручки по годам" },
+    });
+    fireEvent.click(confirm);
+
+    await waitFor(() => {
+      expect(push.mock.calls[0]?.[0]).toBe("/ru/board/queue");
+    });
+    expect(posted[0]?.body).toEqual({ reason: "Уточните расчёт выручки по годам" });
   });
 });

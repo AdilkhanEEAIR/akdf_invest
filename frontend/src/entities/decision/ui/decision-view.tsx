@@ -44,10 +44,22 @@ export function DecisionView({ decision }: { decision: Decision }) {
           })}
         </p>
       ) : null}
-      <p>
-        <span className="font-medium">{t("rationale")}: </span>
-        {decision.rationale}
-      </p>
+      {decision.rationale ? (
+        <p>
+          <span className="font-medium">{t("rationale")}: </span>
+          {decision.rationale}
+        </p>
+      ) : null}
+      {decision.reasons.length > 0 ? (
+        <div>
+          <p className="font-medium">{t("reasons")}</p>
+          <ul className="list-disc pl-5">
+            {decision.reasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {decision.conditions ? (
         <p>
           <span className="font-medium">{t("conditions")}: </span>

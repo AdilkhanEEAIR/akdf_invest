@@ -12,6 +12,8 @@ const conditionKeys = [
   "rule_evaluation",
   "open_info_request",
   "review_stages",
+  "proposal",
+  "quorum",
 ] as const;
 
 function isCondition(field: string): field is (typeof conditionKeys)[number] {

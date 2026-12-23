@@ -7,6 +7,8 @@ import { useApplication } from "@/entities/application";
 import { ConclusionView, useConclusion } from "@/entities/conclusion";
 import { DecisionView, useDecision } from "@/entities/decision";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
+import { useVoting } from "@/entities/voting";
+import { ReturnToAnalystButton } from "@/features/board-vote";
 import { DecisionForm } from "@/features/decision-make";
 import { Link } from "@/shared/i18n";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
@@ -15,6 +17,7 @@ import { ReportsPanel } from "@/widgets/reports-panel";
 import { ReviewPath } from "@/widgets/review-path";
 import { RiskScorePanel } from "@/widgets/risk-score-panel";
 import { RuleResults } from "@/widgets/rule-results";
+import { ClosedRounds, VotingPanel } from "@/widgets/voting-panel";
 
 export function BoardApplicationView({ applicationId }: { applicationId: string }) {
   const t = useTranslations("pages.board-application");
@@ -26,6 +29,7 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
     application.data?.status === "submitted" || application.data?.status === "in_review",
   );
   const conclusion = useConclusion(applicationId);
+  const voting = useVoting(applicationId);
   const decided =
     application.data?.status === "approved" || application.data?.status === "rejected";
   const decision = useDecision(applicationId, decided);
@@ -45,6 +49,8 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
     );
   }
   const data = application.data;
+  const rounds = voting.data?.rounds ?? [];
+  const openRound = rounds.find((round) => round.closed_at === null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -74,7 +80,23 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
         </div>
         <aside className="flex flex-col gap-4 @min-[80rem]:sticky @min-[80rem]:top-24">
           {decision.data ? <DecisionView decision={decision.data} /> : null}
-          {data.status === "committee" ? <DecisionForm application={data} /> : null}
+          {openRound ? <VotingPanel application={data} round={openRound} /> : null}
+          {data.status === "committee" && voting.isSuccess && !openRound ? (
+            <>
+              <DecisionForm application={data} />
+              <ReturnToAnalystButton application={data} />
+            </>
+          ) : null}
+          {data.status === "committee" && voting.isPending ? <LoadingState rows={4} /> : null}
+          {voting.isError ? (
+            <ErrorState
+              error={voting.error}
+              onRetry={() => {
+                void voting.refetch();
+              }}
+            />
+          ) : null}
+          <ClosedRounds rounds={rounds} />
         </aside>
       </div>
     </div>

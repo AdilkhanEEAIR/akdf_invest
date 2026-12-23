@@ -47,7 +47,9 @@ export function ApplicationCardHeader({
           {snapshotText(application.company_snapshot, "legal_name")} · {assignment}
         </p>
       </div>
-      <div className="flex flex-wrap gap-2 border-t border-line pt-4">{actions}</div>
+      {actions ? (
+        <div className="flex flex-wrap gap-2 border-t border-line pt-4">{actions}</div>
+      ) : null}
     </header>
   );
 }
