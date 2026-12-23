@@ -1,5 +1,6 @@
 from collections import Counter
 from datetime import date
+from itertools import pairwise
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -245,3 +246,31 @@ def test_seed_leaves_open_and_finished_votes(db_session: Session, settings: Sett
     }
     assert board not in open_votes
     assert list(protocols) == ["board_protocol"] * 3
+
+
+def test_seed_gives_finished_stages_a_believable_length(
+    db_session: Session, settings: Settings
+) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+
+    garden = db_session.scalars(
+        select(Application).where(Application.title == "Интенсивный сад")
+    ).one()
+    stages = db_session.scalars(
+        select(ReviewStage)
+        .where(ReviewStage.application_id == garden.id)
+        .order_by(ReviewStage.position)
+    ).all()
+
+    assert garden.submitted_at == stages[0].started_at
+    for earlier, later in pairwise(stages):
+        assert earlier.finished_at == later.started_at
+    assert all(
+        stage.finished_at is not None and (stage.finished_at - stage.started_at).days >= 3
+        for stage in stages
+    )

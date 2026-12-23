@@ -242,7 +242,8 @@
         "adminFundProfile": "Fund profile",
         "adminAi": "AI providers",
         "adminAudit": "Audit log",
-        "portfolio": "Portfolio"
+        "portfolio": "Portfolio",
+        "overview": "Overview"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}"
@@ -692,6 +693,77 @@
         "withdrawn": "application withdrawn"
       },
       "protocol": "Voting protocol"
+    },
+    "management-overview": {
+      "period": {
+        "label": "Period",
+        "month": "Month",
+        "quarter": "Quarter",
+        "year": "Year",
+        "custom": "Custom dates",
+        "from": "From",
+        "to": "To",
+        "apply": "Show",
+        "reversed": "The start date is after the end date."
+      },
+      "open": "open the list: {subject}",
+      "unknown": "Not specified",
+      "empty": "No applications in this period",
+      "emptyHint": "Choose another period.",
+      "columns": {
+        "applications": "Applications",
+        "amount": "Requested",
+        "stage": "Stage",
+        "average": "Average",
+        "norm": "Target",
+        "finished": "Stages",
+        "reason": "Reason",
+        "votes": "Votes",
+        "analyst": "Analyst",
+        "inWork": "In progress",
+        "overdue": "Overdue"
+      },
+      "overdue": {
+        "title": "Overdue",
+        "some": "{count, plural, one {# stage is overdue} other {# stages are overdue}}",
+        "none": "No overdue stages"
+      },
+      "funnel": {
+        "title": "Application path",
+        "note": "Applications submitted in the period. {amount} requested in total.",
+        "submitted": "Submitted",
+        "approved": "Approved"
+      },
+      "durations": {
+        "title": "Stage length, working days",
+        "note": "Stages finished in the period, without pauses. The tick on the bar marks the target.",
+        "late": "over target"
+      },
+      "decisions": {
+        "title": "Decisions",
+        "none": "No decisions in this period.",
+        "small": "{approved} of {total} approved",
+        "share": "{share} approved",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "reasons": {
+        "title": "Rejection reasons",
+        "none": "No rejections with reasons in this period."
+      },
+      "regions": {
+        "title": "Regions",
+        "name": "Region"
+      },
+      "sectors": {
+        "title": "Sectors",
+        "name": "Sector"
+      },
+      "workload": {
+        "title": "Analyst workload",
+        "note": "Applications in review or waiting for clarification right now, regardless of the period.",
+        "unassigned": "Unassigned"
+      }
     }
   },
   "features": {
@@ -1979,6 +2051,30 @@
         "analyst": "Analyst",
         "board": "Board member",
         "admin": "Administrator"
+      }
+    },
+    "management-overview": {
+      "title": "Review overview",
+      "description": "How applications move: what is overdue, how many days a stage takes and how reviews end."
+    },
+    "staff-applications": {
+      "title": "Applications from the overview",
+      "back": "Back to the overview",
+      "boardNote": "This list has applications that reached the committee. The overview counts every application, so its numbers can be higher.",
+      "applied": "List conditions",
+      "remove": "Remove condition: {label}",
+      "reset": "Remove conditions",
+      "empty": "No applications match these conditions",
+      "conditions": {
+        "submitted": "Submitted: {from} – {to}",
+        "decided": "Decided: {from} – {to}",
+        "reached": "Reached “{stage}”",
+        "overdue": "Stage is overdue",
+        "overdueAt": "“{stage}” is overdue",
+        "inWork": "In progress",
+        "unassigned": "No analyst assigned",
+        "analyst": "Analyst: {name}",
+        "reason": "Reason: {name}"
       }
     }
   }

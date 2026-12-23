@@ -2,7 +2,12 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { DeadlineBadge, StatusBadge, type ApplicationListItem } from "@/entities/application";
+import {
+  DeadlineBadge,
+  openStatuses,
+  StatusBadge,
+  type ApplicationListItem,
+} from "@/entities/application";
 import { localizedName, useSectors } from "@/entities/reference";
 import { OverallBadge } from "@/entities/rule-evaluation";
 import { Link } from "@/shared/i18n";
@@ -15,6 +20,7 @@ interface ApplicationTableProps {
   pageSize: number;
   total: number;
   now: Date;
+  cardHref?: string | null;
   onPage: (page: number) => void;
 }
 
@@ -24,6 +30,7 @@ export function ApplicationTable({
   pageSize,
   total,
   now,
+  cardHref = "/analyst/applications",
   onPage,
 }: ApplicationTableProps) {
   const t = useTranslations("widgets.application-table");
@@ -74,12 +81,18 @@ export function ApplicationTable({
                 className="border-t border-line align-top transition-colors duration-(--duration-fast) hover:bg-brand-subtle"
               >
                 <td className="px-4 py-3">
-                  <Link
-                    href={`/analyst/applications/${item.id}`}
-                    className="font-semibold text-fg-brand tabular-nums underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
-                  >
-                    {item.number ?? "—"}
-                  </Link>
+                  {cardHref === null ? (
+                    <span className="font-semibold whitespace-nowrap tabular-nums">
+                      {item.number ?? "—"}
+                    </span>
+                  ) : (
+                    <Link
+                      href={`${cardHref}/${item.id}`}
+                      className="font-semibold whitespace-nowrap text-fg-brand tabular-nums underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
+                    >
+                      {item.number ?? "—"}
+                    </Link>
+                  )}
                   <p className="max-w-56 text-xs text-fg-muted">{item.title ?? "—"}</p>
                 </td>
                 <td className="px-4 py-3">{item.organization_name ?? "—"}</td>
@@ -95,7 +108,11 @@ export function ApplicationTable({
                   <OverallBadge overall={item.rule_overall} />
                 </td>
                 <td className="px-4 py-3">
-                  <DeadlineBadge dueAt={item.decision_due_at} now={now} />
+                  {openStatuses.includes(item.status) ? (
+                    <DeadlineBadge dueAt={item.decision_due_at} now={now} />
+                  ) : (
+                    "—"
+                  )}
                 </td>
               </tr>
             ))}

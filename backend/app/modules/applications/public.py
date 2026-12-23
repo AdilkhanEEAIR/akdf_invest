@@ -1,3 +1,4 @@
+from app.modules.applications.backdating import spread_stages
 from app.modules.applications.documents_provider import (
     DocumentCodesProvider,
     set_documents_providers,
@@ -83,6 +84,7 @@ __all__ = [
     "run_prescreening",
     "send_to_committee",
     "set_documents_providers",
+    "spread_stages",
     "submit",
     "update_draft",
     "withdraw",

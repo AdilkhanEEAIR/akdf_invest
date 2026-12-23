@@ -1,0 +1,69 @@
+from datetime import timedelta
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core import clock
+from app.core.workdays import add_working_days
+from app.modules.applications.models import (
+    Application,
+    ApplicationStatusHistory,
+    ReviewStage,
+    VotingRound,
+)
+from app.modules.rules.public import active_profile
+
+WEIGHTS = {"screening": 5, "concept": 14, "appraisal": 15, "committee": 5}
+
+
+def spread_stages(session: Session, application_id: UUID) -> None:
+    application = session.get_one(Application, application_id)
+    stages = list(
+        session.scalars(
+            select(ReviewStage)
+            .where(ReviewStage.application_id == application_id)
+            .order_by(ReviewStage.position)
+        )
+    )
+    finished = [stage for stage in stages if stage.finished_at is not None]
+    if not finished or application.submitted_at is None:
+        return
+    config = active_profile(session).config
+    norms = {stage.code: stage.working_days for stage in config.review_route}
+    whole = clock.utc_now() - application.submitted_at
+    total = sum(WEIGHTS.get(stage.stage_code, norms.get(stage.stage_code, 1)) for stage in finished)
+    passed = 0
+    for stage in finished:
+        stage.started_at = application.submitted_at + whole * passed / total
+        passed += WEIGHTS.get(stage.stage_code, norms.get(stage.stage_code, 1))
+        stage.finished_at = application.submitted_at + whole * passed / total
+        stage.due_at = add_working_days(
+            stage.started_at,
+            norms.get(stage.stage_code, 1),
+            config.holidays,
+            config.utc_offset_hours,
+        )
+    _follow(session, application, stages)
+    session.commit()
+
+
+def _follow(session: Session, application: Application, stages: list[ReviewStage]) -> None:
+    submitted_at = application.submitted_at
+    committee = next((stage for stage in stages if stage.stage_code == "committee"), None)
+    history = session.scalars(
+        select(ApplicationStatusHistory).where(
+            ApplicationStatusHistory.application_id == application.id
+        )
+    )
+    for entry in history:
+        if submitted_at is not None and entry.transition_code in {"T01", "T02", "T03"}:
+            entry.created_at = submitted_at + timedelta(minutes=entry.position)
+        elif committee is not None and entry.transition_code == "T06":
+            entry.created_at = committee.started_at
+    rounds = session.scalars(
+        select(VotingRound).where(VotingRound.application_id == application.id)
+    )
+    for item in rounds:
+        if committee is not None:
+            item.opened_at = committee.started_at

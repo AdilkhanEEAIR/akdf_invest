@@ -4,6 +4,7 @@ import {
   BookOpen,
   Briefcase,
   Building2,
+  ChartColumn,
   Cpu,
   History,
   Kanban,
@@ -38,9 +39,11 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
   ],
   board: [
     { href: "/board/queue", label: "boardQueue", icon: Scale },
+    { href: "/board/overview", label: "overview", icon: ChartColumn },
     { href: "/board/portfolio", label: "portfolio", icon: Briefcase },
   ],
   admin: [
+    { href: "/admin/overview", label: "overview", icon: ChartColumn },
     { href: "/admin/users", label: "adminUsers", icon: Users },
     { href: "/admin/references", label: "adminReferences", icon: BookOpen },
     { href: "/admin/fund-profile", label: "adminFundProfile", icon: SlidersHorizontal },
@@ -56,6 +59,7 @@ type ItemLabel =
   | "analystApplications"
   | "portfolio"
   | "boardQueue"
+  | "overview"
   | "adminUsers"
   | "adminReferences"
   | "adminFundProfile"
@@ -70,6 +74,7 @@ function isItemLabel(value: string): value is ItemLabel {
     "analystApplications",
     "portfolio",
     "boardQueue",
+    "overview",
     "adminUsers",
     "adminReferences",
     "adminFundProfile",

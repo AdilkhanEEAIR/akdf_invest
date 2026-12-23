@@ -66,6 +66,15 @@ export interface ApplicationQuery {
   assigned_analyst_id?: string;
   rule_overall?: string;
   overdue?: boolean;
+  stage?: string;
+  stage_overdue?: boolean;
+  in_work?: boolean;
+  unassigned?: boolean;
+  rejection_reason?: string;
+  submitted_from?: string;
+  submitted_to?: string;
+  decided_from?: string;
+  decided_to?: string;
   q?: string;
   sort?: string;
 }

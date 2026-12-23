@@ -555,6 +555,7 @@ def _move(
                 request_report(session, analyst, draft.id, ReportKind.BOARD_PROTOCOL, "ru")
             if demo.outcome == "approved":
                 _portfolio_metrics(session, analyst, draft.id, demo.metrics)
+    applications.spread_stages(session, draft.id)
 
 
 RETURN_NOTE = "Нужны подписанные договоры с поставщиками оборудования."

@@ -400,6 +400,11 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
 
     await page.goto("/ru/board/portfolio");
     await expectAccessible(page, "board portfolio");
+    await page.goto("/ru/board/overview");
+    await expectAccessible(page, "board overview");
+    await page.getByRole("region", { name: "Решения" }).getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/board\/applications\?/);
+    await expectAccessible(page, "board applications");
   });
 
   await test.step("the portfolio with the approved project meets WCAG 2.2 AA", async () => {
@@ -423,6 +428,8 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
       ["/ru/admin/fund-profile", "fund profile"],
       ["/ru/admin/ai", "ai"],
       ["/ru/admin/audit", "audit"],
+      ["/ru/admin/overview", "admin overview"],
+      ["/ru/admin/applications", "admin applications"],
     ] as const) {
       await page.goto(path);
       await expectAccessible(page, screen);
