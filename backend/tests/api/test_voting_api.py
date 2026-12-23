@@ -261,3 +261,22 @@ def test_rejection_reasons_are_translated(applicant: TestClient) -> None:
 
     assert len(items) == 7
     assert items[-1] == {"code": "other", "name": "Башка"}
+
+
+def test_the_queue_differs_between_board_members(
+    analyst: TestClient, at_committee: str, members: list[TestClient]
+) -> None:
+    def groups(client: TestClient) -> dict[str, list[str]]:
+        body = client.get("/api/v1/applications/queue").json()
+        return {name: [item["id"] for item in items] for name, items in body.items()}
+
+    vote(members[0], at_committee, "for")
+
+    assert groups(members[0]) == {"waiting": [], "voted": [at_committee], "decided": []}
+    assert groups(members[1]) == {"waiting": [at_committee], "voted": [], "decided": []}
+    waiting = members[1].get("/api/v1/applications/queue").json()["waiting"][0]
+    assert waiting["voting"] == {"voted": 1, "members": 5, "can_vote": True, "my_vote": None}
+    for member in members[1:3]:
+        vote(member, at_committee, "for")
+    assert groups(members[4]) == {"waiting": [], "voted": [], "decided": [at_committee]}
+    assert analyst.get("/api/v1/applications/queue").status_code == 403

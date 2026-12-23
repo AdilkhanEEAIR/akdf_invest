@@ -3,12 +3,14 @@ import { apiRequest } from "@/shared/api";
 import {
   applicationPageSchema,
   applicationSchema,
+  boardQueueSchema,
   pipelineSchema,
   stagesSchema,
   statusHistorySchema,
   type Application,
   type StatusHistoryEntry,
   type ApplicationPage,
+  type BoardQueue,
   type Pipeline,
   type Stages,
   type ApplicationUpdatePayload,
@@ -159,4 +161,12 @@ export function returnStage(id: string, version: number, note: string): Promise<
     body: { version, note },
     schema: applicationSchema,
   });
+}
+
+export function fetchBoardQueue(): Promise<BoardQueue> {
+  return apiRequest("/applications/queue", { schema: boardQueueSchema });
+}
+
+export function useBoardQueue(enabled = true) {
+  return useQuery({ queryKey: applicationKeys.queue(), queryFn: fetchBoardQueue, enabled });
 }

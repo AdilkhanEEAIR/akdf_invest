@@ -1,4 +1,5 @@
 import messages from "@messages/ru.json";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
@@ -30,10 +31,10 @@ function sessionFor(role: UserRole): AuthUserResponse {
   };
 }
 
-function renderInRussian(ui: ReactNode) {
+function renderInRussian(ui: ReactNode, client = new QueryClient()) {
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
-      {ui}
+      <QueryClientProvider client={client}>{ui}</QueryClientProvider>
     </NextIntlClientProvider>,
   );
 }
@@ -75,5 +76,24 @@ describe("CabinetLayout", () => {
     await expect(
       CabinetLayout({ role: "analyst", locale: "ru", children: <p>Содержимое</p> }),
     ).rejects.toMatchObject({ digest: expect.stringContaining("/ru/login") as unknown });
+  });
+
+  it("counts the applications that wait for this board member", async () => {
+    vi.mocked(getServerSession).mockResolvedValue(sessionFor("board"));
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+    });
+    client.setQueryData(["applications", "list", "queue"], {
+      waiting: [{ id: "a1" }, { id: "a2" }],
+      voted: [{ id: "a3" }],
+      decided: [],
+    });
+
+    renderInRussian(
+      await CabinetLayout({ role: "board", locale: "ru", children: <p>Содержимое</p> }),
+      client,
+    );
+
+    expect(screen.getByRole("link", { name: /Ждут вашего решения: 2/ })).toBeTruthy();
   });
 });

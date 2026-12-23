@@ -18,6 +18,7 @@ from app.modules.applications.models import (
     VotingRound,
 )
 from app.modules.applications.notifications import notify_event
+from app.modules.applications.schemas import VotingMark
 from app.modules.applications.service import actor_of, audit_actor, get_accessible_application
 from app.modules.applications.state_machine import SYSTEM, TransitionContext, apply_transition
 from app.modules.applications.voting import RoundResult, VoteChoice, tally
@@ -225,6 +226,30 @@ def _view(session: Session, user: UserRead, application: Application) -> VotingR
         enabled=voting_quorum(session) is not None,
         rounds=[_round_read(session, item, user) for item in _rounds(session, application.id)],
     )
+
+
+def voting_marks(
+    session: Session, application_ids: list[UUID], user_id: UUID
+) -> dict[UUID, VotingMark]:
+    rounds = session.scalars(
+        select(VotingRound).where(
+            VotingRound.application_id.in_(application_ids), VotingRound.closed_at.is_(None)
+        )
+    ).all()
+    votes: dict[UUID, dict[UUID, str]] = {item.id: {} for item in rounds}
+    for vote in session.scalars(select(Vote).where(Vote.round_id.in_(votes))):
+        votes[vote.round_id][vote.voter_id] = vote.choice
+    marks = {}
+    for item in rounds:
+        members = {member.user_id for member in _members(item)}
+        cast = votes[item.id]
+        marks[item.application_id] = VotingMark(
+            voted=len(cast),
+            members=len(members),
+            can_vote=user_id in members and user_id not in cast,
+            my_vote=cast.get(user_id),
+        )
+    return marks
 
 
 def _lock(session: Session, current: VotingRound) -> None:

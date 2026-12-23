@@ -3,9 +3,18 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { analystReportKinds, reportKeys, requestReport, type ReportKind } from "@/entities/report";
+import { useVoting } from "@/entities/voting";
 import { Button, FormError, useErrorMessage } from "@/shared/ui";
 
-export function GenerateReportButtons({ applicationId }: { applicationId: string }) {
+interface GenerateReportButtonsProps {
+  applicationId: string;
+  protocolOnly?: boolean;
+}
+
+export function GenerateReportButtons({
+  applicationId,
+  protocolOnly = false,
+}: GenerateReportButtonsProps) {
   const t = useTranslations("features.report-generate");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
@@ -17,10 +26,20 @@ export function GenerateReportButtons({ applicationId }: { applicationId: string
     },
   });
 
+  const voting = useVoting(applicationId);
+  const finished = voting.data?.rounds.some((round) => round.closed_at !== null) ?? false;
+  const kinds: ReportKind[] = [
+    ...(protocolOnly ? [] : analystReportKinds),
+    ...(finished ? (["board_protocol"] as const) : []),
+  ];
+
+  if (kinds.length === 0) {
+    return null;
+  }
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        {analystReportKinds.map((kind) => (
+        {kinds.map((kind) => (
           <Button
             key={kind}
             type="button"

@@ -86,7 +86,10 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
       <div className="flex flex-col gap-6">
         <ApplicationSummary application={data} />
         <ConclusionEditor application={data} />
-        <ClosedRounds rounds={voting.data?.rounds ?? []} />
+        <ClosedRounds
+          rounds={voting.data?.rounds ?? []}
+          protocolHref={`/analyst/applications/${data.id}/reports`}
+        />
       </div>
     ),
     ai: (

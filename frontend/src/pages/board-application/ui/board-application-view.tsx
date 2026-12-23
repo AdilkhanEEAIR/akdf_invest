@@ -96,7 +96,10 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
               }}
             />
           ) : null}
-          <ClosedRounds rounds={rounds} />
+          <ClosedRounds
+            rounds={rounds}
+            protocolHref={`/board/applications/${data.id}#reports-title`}
+          />
         </aside>
       </div>
     </div>

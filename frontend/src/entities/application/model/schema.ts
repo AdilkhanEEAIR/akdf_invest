@@ -122,7 +122,24 @@ export const applicationListItemSchema = z.object({
   decision_due_at: z.string().nullable(),
   created_at: z.string(),
   current_stage: currentStageSchema.nullable().optional(),
+  voting: z
+    .object({
+      voted: z.number(),
+      members: z.number(),
+      can_vote: z.boolean(),
+      my_vote: z.enum(["for", "against", "abstain", "recused"]).nullable(),
+    })
+    .nullable()
+    .optional(),
 });
+
+export const boardQueueSchema = z.object({
+  waiting: z.array(applicationListItemSchema),
+  voted: z.array(applicationListItemSchema),
+  decided: z.array(applicationListItemSchema),
+});
+
+export type BoardQueue = z.infer<typeof boardQueueSchema>;
 
 export const pipelineSchema = z.object({
   columns: z.array(

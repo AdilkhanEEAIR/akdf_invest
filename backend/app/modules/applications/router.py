@@ -16,7 +16,7 @@ from app.modules.applications import (
     stage_service,
     voting_service,
 )
-from app.modules.applications.list_service import ListFilters, Pipeline
+from app.modules.applications.list_service import BoardQueue, ListFilters, Pipeline
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import (
     ApplicationListItem,
@@ -107,6 +107,11 @@ def return_stage(
 ) -> ApplicationRead:
     application = stage_service.go_back(session, user, application_id, payload)
     return stage_service.application_read(session, application, user, locale)
+
+
+@router.get("/queue")
+def board_queue(user: CurrentUser, session: DbSession, locale: RequestLocale) -> BoardQueue:
+    return list_service.board_queue(session, user, locale)
 
 
 @router.get("/pipeline")

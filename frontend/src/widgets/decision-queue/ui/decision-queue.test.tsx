@@ -11,7 +11,26 @@ function urlOf(input: string | URL | Request): string {
   return input instanceof Request ? input.url : input.toString();
 }
 
-function serve(items: unknown[]) {
+function item(id: string, title: string, extra: Record<string, unknown> = {}) {
+  return {
+    id,
+    number: `APP-${id}`,
+    title,
+    status: "committee",
+    organization_name: "ОсОО «Тест»",
+    sector_id: null,
+    requested_amount: 100_000,
+    assigned_analyst_id: null,
+    assigned_analyst_name: null,
+    rule_overall: "eligible",
+    submitted_at: "2026-11-20T10:00:00Z",
+    decision_due_at: "2027-01-20T10:00:00Z",
+    created_at: "2026-11-20T09:00:00Z",
+    ...extra,
+  };
+}
+
+function serve(queue: { waiting?: unknown[]; voted?: unknown[]; decided?: unknown[] }) {
   fetchMock.mockImplementation((input) => {
     const url = urlOf(input);
     if (url.endsWith("/conclusion")) {
@@ -31,7 +50,7 @@ function serve(items: unknown[]) {
     if (url.includes("/references/")) {
       return Promise.resolve(Response.json({ items: [] }));
     }
-    return Promise.resolve(Response.json({ items, page: 1, page_size: 50, total: items.length }));
+    return Promise.resolve(Response.json({ waiting: [], voted: [], decided: [], ...queue }));
   });
 }
 
@@ -55,106 +74,62 @@ afterEach(() => {
 });
 
 describe("DecisionQueue", () => {
-  it("lists committee applications by deadline with the recommendation", async () => {
-    serve([
-      {
-        id: "a4",
-        number: "APP-000004",
-        title: "Гостевой комплекс",
-        status: "committee",
-        organization_name: "ОсОО «Иссык-Куль Тур»",
-        sector_id: null,
-        requested_amount: 450_000,
-        assigned_analyst_id: "u2",
-        assigned_analyst_name: "Аналитик",
-        rule_overall: "eligible",
-        submitted_at: "2026-11-20T10:00:00Z",
-        decision_due_at: "2027-01-20T10:00:00Z",
-        created_at: "2026-11-20T09:00:00Z",
-      },
-    ]);
+  it("separates my votes from the votes of others and recent decisions", async () => {
+    serve({
+      waiting: [
+        item("1", "Гостевой комплекс", {
+          voting: { voted: 2, members: 5, can_vote: true, my_vote: null },
+        }),
+      ],
+      voted: [
+        item("2", "Склад", { voting: { voted: 1, members: 5, can_vote: false, my_vote: "for" } }),
+      ],
+      decided: [item("3", "Сад", { status: "approved" })],
+    });
     renderQueue();
 
-    expect(
-      (await screen.findByRole("link", { name: "APP-000004 · Гостевой комплекс" })).getAttribute(
-        "href",
-      ),
-    ).toBe("/ru/board/applications/a4");
-    expect(await screen.findByText("Одобрить с условиями")).toBeTruthy();
-    const list = fetchMock.mock.calls
-      .map(([input]) => urlOf(input))
-      .find((url) => url.includes("/applications?"));
-    expect(list).toContain("status=committee");
-    expect(list).toContain("sort=decision_due_at");
+    const mine = await screen.findByRole("region", { name: /Ждут моего голоса/ });
+    const link = within(mine).getByRole("link", { name: "APP-1 · Гостевой комплекс" });
+    expect(link.getAttribute("href")).toBe("/ru/board/applications/1");
+    expect(within(mine).getByText("Проголосовали 2 из 5")).toBeTruthy();
+    expect(await within(mine).findByText("Одобрить с условиями")).toBeTruthy();
+    const others = screen.getByRole("region", { name: /Ждём остальных/ });
+    expect(within(others).getByRole("link", { name: "APP-2 · Склад" })).toBeTruthy();
+    const decided = screen.getByRole("region", { name: /Решены за 30 дней/ });
+    expect(within(decided).getByText("Одобрена")).toBeTruthy();
   });
 
-  it("puts applications due within a week above the rest", async () => {
-    const day = 24 * 60 * 60 * 1000;
-    const base = {
-      status: "committee",
-      organization_name: "ОсОО «Тест»",
-      sector_id: null,
-      requested_amount: 100_000,
-      assigned_analyst_id: null,
-      assigned_analyst_name: null,
-      rule_overall: "eligible",
-      submitted_at: "2026-11-20T10:00:00Z",
-      created_at: "2026-11-20T09:00:00Z",
-    };
-    serve([
-      {
-        ...base,
-        id: "u1",
-        number: "APP-000010",
-        title: "Срочная",
-        decision_due_at: new Date(Date.now() + 2 * day).toISOString(),
-      },
-      {
-        ...base,
-        id: "l1",
-        number: "APP-000011",
-        title: "Плановая",
-        decision_due_at: new Date(Date.now() + 60 * day).toISOString(),
-      },
-    ]);
+  it("uses the stage deadline when it is known", async () => {
+    serve({
+      waiting: [
+        item("1", "Срочная", {
+          current_stage: {
+            code: "committee",
+            name: "Комитет",
+            position: 4,
+            total: 4,
+            due_at: "2020-01-01T10:00:00Z",
+            is_overdue: true,
+            is_paused: false,
+          },
+        }),
+      ],
+    });
     renderQueue();
 
-    const urgent = await screen.findByRole("region", { name: /Срочно/ });
-    expect(within(urgent).getByRole("link", { name: "APP-000010 · Срочная" })).toBeTruthy();
-    expect(within(urgent).queryByRole("link", { name: "APP-000011 · Плановая" })).toBeNull();
-    expect(
-      within(screen.getByRole("region", { name: "Остальные" })).getByRole("link", {
-        name: "APP-000011 · Плановая",
-      }),
-    ).toBeTruthy();
+    expect(await screen.findByText(/Просрочено на/)).toBeTruthy();
   });
 
-  it("hides the group title when there is nothing urgent", async () => {
-    serve([
-      {
-        id: "l2",
-        number: "APP-000012",
-        title: "Плановая",
-        status: "committee",
-        organization_name: "ОсОО «Тест»",
-        sector_id: null,
-        requested_amount: 100_000,
-        assigned_analyst_id: null,
-        assigned_analyst_name: null,
-        rule_overall: "eligible",
-        submitted_at: "2026-11-20T10:00:00Z",
-        decision_due_at: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(),
-        created_at: "2026-11-20T09:00:00Z",
-      },
-    ]);
+  it("says that nothing waits for me when others still vote", async () => {
+    serve({ voted: [item("2", "Склад")] });
     renderQueue();
 
-    const rest = await screen.findByRole("region", { name: "Остальные" });
-    expect(within(rest).getByRole("heading", { name: "Остальные" }).className).toContain("sr-only");
+    expect(await screen.findByText("Сейчас от вас ничего не ждут.")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: /Решены/ })).toBeNull();
   });
 
   it("says when nothing awaits a decision", async () => {
-    serve([]);
+    serve({});
     renderQueue();
 
     expect(await screen.findByText("Заявок на решение нет")).toBeTruthy();

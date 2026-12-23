@@ -35,7 +35,9 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
           <p className="text-fg-muted text-sm">{t("hint")}</p>
           <GenerateReportButtons applicationId={applicationId} />
         </div>
-      ) : null}
+      ) : (
+        <GenerateReportButtons applicationId={applicationId} protocolOnly />
+      )}
       {reports.isPending ? <LoadingState rows={3} /> : null}
       {reports.isError ? (
         <ErrorState

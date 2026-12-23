@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useBoardQueue } from "@/entities/application";
 import type { UserRole } from "@/entities/session";
 import { Link, usePathname } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
@@ -89,6 +90,8 @@ export function CabinetSidebar({ role, onNavigate }: { role: UserRole; onNavigat
   const t = useTranslations("widgets.cabinet-layout");
   const pathname = usePathname();
   const items = navigation[role];
+  const queue = useBoardQueue(role === "board");
+  const waiting = queue.data?.waiting.length ?? 0;
 
   return (
     <nav aria-label={t("navigation")} className="flex flex-col gap-2">
@@ -114,6 +117,12 @@ export function CabinetSidebar({ role, onNavigate }: { role: UserRole; onNavigat
               >
                 <Icon aria-hidden="true" className="size-5 shrink-0" />
                 {isItemLabel(item.label) ? t(`items.${item.label}`) : item.label}
+                {item.label === "boardQueue" && waiting > 0 ? (
+                  <span className="ml-auto min-w-6 rounded-full bg-brand-soft px-2 py-0.5 text-center text-xs font-semibold text-fg-brand tabular-nums">
+                    <span aria-hidden="true">{waiting}</span>
+                    <span className="sr-only">{t("waiting", { count: waiting })}</span>
+                  </span>
+                ) : null}
               </Link>
             </li>
           );

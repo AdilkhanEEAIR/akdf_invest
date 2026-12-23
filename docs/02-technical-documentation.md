@@ -1284,6 +1284,7 @@ erDiagram
 |---|---|---|---|---|---|
 | GET | `/applications` | applicant свои, analyst, board, admin | `status`, `sector_id`, `region_id`, `assigned_analyst_id`, `rule_overall`, `overdue`, `q`, `sort`, `page`, `page_size` | список `ApplicationListItem` | |
 | GET | `/applications/pipeline` | analyst | `mine` | `{columns: [{key, title, status, stage_code, total, items: [ApplicationListItem]}]}`: колонка `new` (`submitted` и `prescreening`), затем этапы маршрута действующего профиля. `title` на языке из `Accept-Language`. Заявка с открытым запросом остаётся в колонке своего этапа, её `current_stage.is_paused` равно `true`. Заявка, чьего этапа нет в действующем маршруте, попадает в первый этап рассмотрения или в комитет по статусу | |
+| GET | `/applications/queue` | board | | `{waiting, voted, decided}`: списки `ApplicationListItem` с полем `voting: {voted, members, can_vote, my_vote}` (с P4-C3). `waiting` — ждут голоса или решения этого члена правления, `voted` — остальные на комитете, `decided` — решения за 30 дней, не больше 10 | `auth.forbidden` |
 | POST | `/applications` | applicant | | 201 `Application` в `draft` | |
 | GET | `/applications/{id}` | по матрице прав | | `Application` | `resource.not_found` |
 | PATCH | `/applications/{id}` | applicant свои | `{version, current_step?, поля разделов 8.2–8.3}`, обязателен только `version` | `Application` с новой `version` | `application.not_editable`, `application.version_conflict`, `application.incomplete` |

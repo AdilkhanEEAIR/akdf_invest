@@ -142,6 +142,13 @@ class ApplicationRead(BaseModel):
     current_stage: CurrentStage | None = None
 
 
+class VotingMark(BaseModel):
+    voted: int
+    members: int
+    can_vote: bool
+    my_vote: str | None
+
+
 class ApplicationListItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -161,6 +168,7 @@ class ApplicationListItem(BaseModel):
     decision_due_at: datetime | None
     created_at: datetime
     current_stage: CurrentStage | None = None
+    voting: VotingMark | None = None
 
 
 class StatusHistoryEntry(BaseModel):

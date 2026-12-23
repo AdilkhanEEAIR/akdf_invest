@@ -1,18 +1,22 @@
 "use client";
 
-import { Clock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { DeadlineBadge, useApplications, type ApplicationListItem } from "@/entities/application";
+import {
+  DeadlineBadge,
+  STAGE_WARNING_DAYS,
+  StatusBadge,
+  useBoardQueue,
+  type ApplicationListItem,
+} from "@/entities/application";
 import { useConclusion } from "@/entities/conclusion";
 import { localizedName, useSectors } from "@/entities/reference";
 import { OverallBadge } from "@/entities/rule-evaluation";
 import { Link } from "@/shared/i18n";
-import { cn, numberFormat } from "@/shared/lib";
+import { numberFormat } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 
-const QUEUE_QUERY = { status: "committee", sort: "decision_due_at", page_size: 50 };
-const URGENT_DAYS = 7;
+const groups = ["waiting", "voted", "decided"] as const;
 
 function Recommendation({ applicationId }: { applicationId: string }) {
   const t = useTranslations("entities.conclusion.recommendations");
@@ -38,9 +42,22 @@ function QueueRow({ item, sector, now }: { item: ApplicationListItem; sector: st
         >
           {item.number ?? "—"} · {item.title ?? "—"}
         </Link>
-        <DeadlineBadge dueAt={item.decision_due_at} now={now} />
+        {item.status === "committee" ? (
+          <DeadlineBadge
+            dueAt={item.current_stage?.due_at ?? item.decision_due_at}
+            now={now}
+            warningDays={STAGE_WARNING_DAYS}
+          />
+        ) : (
+          <StatusBadge status={item.status} />
+        )}
       </div>
       <p className="text-fg-muted">{item.organization_name ?? "—"}</p>
+      {item.voting ? (
+        <p className="font-medium text-fg">
+          {t("votes", { voted: item.voting.voted, members: item.voting.members })}
+        </p>
+      ) : null}
       <dl className="grid gap-3 border-t border-line pt-3 @min-[40rem]:grid-cols-4">
         <div>
           <dt className="text-xs text-fg-muted">{t("amount")}</dt>
@@ -70,7 +87,7 @@ function QueueRow({ item, sector, now }: { item: ApplicationListItem; sector: st
 export function DecisionQueue() {
   const t = useTranslations("widgets.decision-queue");
   const locale = useLocale();
-  const queue = useApplications(QUEUE_QUERY);
+  const queue = useBoardQueue();
   const sectors = useSectors();
   const [now] = useState(() => new Date());
 
@@ -87,7 +104,7 @@ export function DecisionQueue() {
       />
     );
   }
-  if (queue.data.items.length === 0) {
+  if (groups.every((group) => queue.data[group].length === 0)) {
     return <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />;
   }
   const sectorName = (id: string | null) => {
@@ -95,44 +112,41 @@ export function DecisionQueue() {
     return sector ? localizedName(sector, locale) : "—";
   };
 
-  const soon = now.getTime() + URGENT_DAYS * 24 * 60 * 60 * 1000;
-  const isUrgent = (item: ApplicationListItem) =>
-    item.decision_due_at !== null && new Date(item.decision_due_at).getTime() <= soon;
-  const groups = [
-    { id: "urgent", items: queue.data.items.filter(isUrgent) },
-    { id: "later", items: queue.data.items.filter((item) => !isUrgent(item)) },
-  ] as const;
-  const bothGroups = groups.every((group) => group.items.length > 0);
-
   return (
     <div className="flex flex-col gap-8">
       {groups.map((group) =>
-        group.items.length === 0 ? null : (
+        queue.data[group].length === 0 && group !== "waiting" ? null : (
           <section
-            key={group.id}
-            aria-labelledby={`queue-${group.id}`}
-            data-group={group.id}
-            className={cn(
-              "flex flex-col gap-3",
-              group.id === "urgent" && "rounded-2xl bg-warning-soft p-4",
-            )}
+            key={group}
+            aria-labelledby={`queue-${group}`}
+            data-group={group}
+            className="flex flex-col gap-3"
           >
             <h2
-              id={`queue-${group.id}`}
-              className={cn(
-                "flex items-center gap-2 text-sm font-semibold",
-                group.id === "urgent" ? "text-fg-warning" : "text-fg-muted",
-                group.id === "later" && !bothGroups && "sr-only",
-              )}
+              id={`queue-${group}`}
+              className="flex items-center gap-2 text-lg font-semibold text-fg"
             >
-              {group.id === "urgent" ? <Clock aria-hidden="true" className="size-4" /> : null}
-              {t(group.id)}
+              {t(`groups.${group}`)}
+              <span className="min-w-7 rounded-full bg-sunken px-2 py-0.5 text-center text-xs text-fg-muted tabular-nums">
+                {queue.data[group].length}
+              </span>
             </h2>
-            <ul className="flex flex-col gap-3">
-              {group.items.map((item) => (
-                <QueueRow key={item.id} item={item} sector={sectorName(item.sector_id)} now={now} />
-              ))}
-            </ul>
+            {queue.data[group].length === 0 ? (
+              <p className="rounded-xl border border-dashed border-line-field px-4 py-6 text-sm text-fg-muted">
+                {t("nothingWaiting")}
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {queue.data[group].map((item) => (
+                  <QueueRow
+                    key={item.id}
+                    item={item}
+                    sector={sectorName(item.sector_id)}
+                    now={now}
+                  />
+                ))}
+              </ul>
+            )}
           </section>
         ),
       )}

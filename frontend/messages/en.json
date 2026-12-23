@@ -244,7 +244,8 @@
         "adminAudit": "Audit log",
         "portfolio": "Portfolio"
       },
-      "close": "Close menu"
+      "close": "Close menu",
+      "waiting": "Waiting for your decision: {count}"
     },
     "fund-conditions": {
       "title": "Fund conditions",
@@ -435,8 +436,13 @@
       "rules": "Check",
       "emptyTitle": "No applications awaiting a decision",
       "emptyDescription": "Applications sent to committee appear here.",
-      "urgent": "Urgent: decision due within 7 days",
-      "later": "Others"
+      "groups": {
+        "waiting": "Waiting for my vote",
+        "voted": "Waiting for others",
+        "decided": "Decided in the last 30 days"
+      },
+      "votes": "{voted} of {members} voted",
+      "nothingWaiting": "Nothing is waiting for you right now."
     },
     "ai-analysis-panel": {
       "title": "AI analysis",
@@ -684,7 +690,8 @@
         "returned": "returned for rework",
         "no_quorum": "quorum cannot be reached",
         "withdrawn": "application withdrawn"
-      }
+      },
+      "protocol": "Voting protocol"
     }
   },
   "features": {

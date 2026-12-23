@@ -1,3 +1,4 @@
+from datetime import timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -14,6 +15,7 @@ from app.modules.applications.schemas import ApplicationListItem
 from app.modules.applications.service import visible_query
 from app.modules.applications.stage_service import current_view, is_staff
 from app.modules.applications.stages import current_stage
+from app.modules.applications.voting_service import voting_marks
 from app.modules.organizations.public import organization_ids_matching
 from app.modules.rules.public import (
     Overall,
@@ -42,6 +44,8 @@ ACTIVE_STATUSES = (
 )
 NEW_STATUSES = frozenset({ApplicationStatus.SUBMITTED, ApplicationStatus.PRESCREENING})
 NEW_COLUMN = "new"
+RECENT_DAYS = 30
+RECENT_LIMIT = 10
 SORT_COLUMNS = {
     "created_at": Application.created_at,
     "decision_due_at": Application.decision_due_at,
@@ -208,3 +212,34 @@ def pipeline(session: Session, user: UserRead, locale: Locale, *, mine: bool) ->
         for stage in route
     )
     return Pipeline(columns=columns)
+
+
+class BoardQueue(BaseModel):
+    waiting: list[ApplicationListItem]
+    voted: list[ApplicationListItem]
+    decided: list[ApplicationListItem]
+
+
+def board_queue(session: Session, user: UserRead, locale: Locale) -> BoardQueue:
+    if user.role != UserRole.BOARD:
+        raise AppError("auth.forbidden", 403)
+    query = visible_query(user, ApplicationStatus.COMMITTEE)
+    at_committee = list(session.scalars(_ordered(query, "decision_due_at")))
+    since = clock.utc_now() - timedelta(days=RECENT_DAYS)
+    decided = list(
+        session.scalars(
+            visible_query(user, None)
+            .where(Application.decided_at >= since)
+            .order_by(Application.decided_at.desc())
+            .limit(RECENT_LIMIT)
+        )
+    )
+    marks = voting_marks(session, [application.id for application in at_committee], user.id)
+    items = list_items(session, at_committee, locale, staff=True)
+    for item in items:
+        item.voting = marks.get(item.id)
+    return BoardQueue(
+        waiting=[item for item in items if item.voting is None or item.voting.can_vote],
+        voted=[item for item in items if item.voting is not None and not item.voting.can_vote],
+        decided=list_items(session, decided, locale, staff=True),
+    )
