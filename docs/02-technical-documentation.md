@@ -597,7 +597,7 @@ export default AnalystPipelinePage;
 
 Маршруты уведомлений (`/notifications`) лежат в `users/router.py` и подключаются в `app/main.py` напрямую, а не через `users/public.py`: `auth` вызывает `users`, и экспорт маршрутов через публичный интерфейс создал бы цикл импорта. Уведомления создаёт модуль `applications` через `users.public.notify` в той же транзакции, что и переход.
 
-Проверка обязательных документов при подаче: модуль `applications` объявляет в `public.py` протокол `AttachedDocumentsProvider`, модуль `documents` даёт реализацию `attached_kinds`. Связь задаёт `app/wiring.py:connect_modules()`, её вызывают `create_app`, исполнитель задач и команда `seed`. Так `applications` не импортирует `documents`. Обязательные виды берутся из `required_document_kinds` активного профиля фонда (миграция 0012: бизнес-план и финансовая модель).
+Проверка обязательных документов при подаче: модуль `applications` объявляет в `public.py` протокол `AttachedDocumentsProvider`, модуль `documents` даёт реализацию `attached_kinds`. Связь задаёт `app/wiring.py:connect_modules()`, её вызывают `create_app`, исполнитель задач и команда `seed`. Так `applications` не импортирует `documents`. Обязательные виды берутся из `required_document_kinds` активного профиля фонда (миграция 0012: бизнес-план и финансовая модель). С P2-C8 плана 07 обязательные при подаче документы — активные требования справочника с `required_for = submission`. При изменении справочника поле профиля `required_document_kinds` пересобирается из видов этих требований, поэтому публичные условия фонда и проверка T01 не расходятся.
 
 Границы проверяет тест `tests/architecture`: он разбирает импорты и падает, если модуль импортирует из чужого модуля что-либо кроме `public`, или если связь не входит в таблицу.
 
@@ -949,8 +949,42 @@ erDiagram
 | `text_error` | String(50) | NULL, например `no_text_layer` |
 | `page_count` | Integer | NULL |
 | `deleted_at` | UtcDateTime | NULL |
+| `item_id` | Uuid | FK `document_items.id`, NULL у файлов до P2-C8 без пункта (с P2-C8 плана 07) |
+| `version_no` | Integer | NOT NULL, по умолчанию 1, номер версии внутри пункта (с P2-C8) |
 
-Индексы: по (`application_id`, `kind`).
+Индексы: по (`application_id`, `kind`), по `item_id`.
+
+**`document_requirements`** (с P2-C8 плана 07)
+
+| Поле | Тип | Ограничения |
+|---|---|---|
+| `code` | String(40) | NOT NULL, уникален, `^[a-z0-9_]{1,40}$` |
+| `group_code` | String(20) | NOT NULL, CHECK: `application`, `business_plan`, `financial`, `legal`, `permits` |
+| `name_ru`, `name_ky`, `name_en` | String(200) | NOT NULL |
+| `hint_ru`, `hint_ky`, `hint_en` | String(500) | NULL |
+| `kind` | String(30) | NOT NULL, вид документа из таблицы `documents`: по нему ИИ находит бизнес-план и финансовую модель |
+| `required_for` | String(20) | NOT NULL, CHECK: `submission`, `committee`, `optional` |
+| `extensions` | JSON | NOT NULL, список из `pdf`, `xlsx` |
+| `position` | Integer | NOT NULL |
+| `is_active` | Boolean | NOT NULL, по умолчанию `true` |
+
+**`document_items`** (с P2-C8 плана 07)
+
+| Поле | Тип | Ограничения |
+|---|---|---|
+| `application_id` | Uuid | FK `applications.id`, NOT NULL |
+| `requirement_id` | Uuid | FK `document_requirements.id`, NOT NULL |
+| `status` | String(20) | NOT NULL, CHECK: `requested`, `received`, `accepted`, `returned` |
+| `note` | Text | NULL, замечание аналитика при возврате |
+| `reviewed_by_id` | Uuid | FK `users.id`, NULL |
+| `reviewed_at` | UtcDateTime | NULL |
+| `info_request_id` | Uuid | FK `info_requests.id`, NULL, запрос, которым пункт возвращён |
+
+Уникальность: (`application_id`, `requirement_id`).
+
+- Пункты создаёт подписчик события `ApplicationCreated`, которое публикует `applications` при создании черновика. Прямой зависимости `applications` от `documents` нет.
+- Загрузка файла в пункт переводит его из `requested` или `returned` в `received`. Удаление последнего неудалённого файла возвращает пункт в `requested`.
+- Миграция `0029` создаёт справочник по умолчанию (раздел 8.4 документа 01), пункты для существующих заявок и связывает с ними загруженные файлы: каждый файл попадает в пункт с тем же видом, файлы вида `other` в пункт `budget_and_quotes`.
 
 **`document_texts`**
 
@@ -1249,7 +1283,8 @@ erDiagram
 | Метод | Путь | Роль | Запрос | Ответ | Ошибки |
 |---|---|---|---|---|---|
 | GET | `/applications/{id}/documents` | по матрице прав | | `{items: [Document]}` | |
-| POST | `/applications/{id}/documents` | applicant свои, в `draft` и `info_requested` | multipart: `kind`, `file` | 201 `Document` | `document.type_not_allowed`, `document.too_large`, `document.limit_reached`, `application.not_editable` |
+| POST | `/applications/{id}/documents` | applicant свои, в `draft` и `info_requested` | multipart: `item_id` и `file` (с P2-C8); `kind` вместо `item_id` работает до P3-C3 и выбирает пункт этого вида | 201 `Document` | `document.type_not_allowed`, `document.too_large`, `document.limit_reached`, `application.not_editable` |
+| GET | `/applications/{id}/document-items` | по матрице прав | | `{items: [{id, requirement: {code, group_code, name, hint, required_for, extensions, kind}, status, note, versions: [Document]}], ready: {accepted, required}}` (с P2-C8 плана 07). Заявитель не видит `reviewed_by_id` | `resource.not_found` |
 | GET | `/documents/{id}/download` | по матрице прав | | файл | `resource.not_found` |
 | DELETE | `/documents/{id}` | applicant свои, в `draft` и `info_requested` | | 204 | `application.not_editable` |
 | GET | `/jobs/{id}` | создатель задачи, analyst, admin | | `{id, kind, status, attempts, error_code?, finished_at?}` | `resource.not_found` |
@@ -1298,6 +1333,9 @@ erDiagram
 | PATCH | `/admin/references/sectors/{id}` | admin | `{name_*?, is_active?}` | 200 | |
 | POST | `/admin/references/regions` | admin | `{code, name_*, latitude, longitude}` | 201 | `resource.conflict` |
 | PATCH | `/admin/references/regions/{id}` | admin | `{name_*?, latitude?, longitude?, is_active?}` | 200 | |
+| GET | `/admin/references/document-requirements` | admin | | `{items: [DocumentRequirement]}`, включая отключённые (с P2-C8) | |
+| POST | `/admin/references/document-requirements` | admin | `{code, group_code, name_*, hint_*?, kind, required_for, extensions, position}` | 201 `DocumentRequirement` | `resource.conflict` |
+| PATCH | `/admin/references/document-requirements/{id}` | admin | любые поля, кроме `code`, и `is_active` | 200 `DocumentRequirement` | `resource.not_found` |
 | GET | `/admin/ai/providers` | admin | | `{mode, items: [{provider, model, enabled, has_key, limits, usage, cooldown_until, last_error}]}` | |
 | GET | `/admin/ai/calls` | admin | `provider`, `task`, `outcome`, `date_from`, `date_to`, `page`, `page_size` | список `LlmCall` | |
 | GET | `/admin/audit` | admin | `actor_id`, `action`, `entity_type`, `entity_id`, `date_from`, `date_to`, `page`, `page_size` | список `AuditEntry` | |
