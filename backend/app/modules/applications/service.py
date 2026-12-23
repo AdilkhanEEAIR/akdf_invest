@@ -25,6 +25,8 @@ from app.modules.applications.state_machine import (
     TransitionContext,
     apply_transition,
 )
+from app.modules.applications.voting import RoundResult
+from app.modules.applications.voting_rounds import close_open_round
 from app.modules.audit.public import AuditActor, AuditEvent, record
 from app.modules.organizations.public import get_organization
 from app.modules.rules.public import (
@@ -334,6 +336,7 @@ def withdraw(
     open_request = InfoRequestRepository(session).open_for(application.id)
     if open_request is not None:
         open_request.status = InfoRequestStatus.CANCELLED
+    close_open_round(session, application.id, RoundResult.WITHDRAWN)
     application.withdrawal_reason = reason
     application.version += 1
     notify_event(session, application, NotificationType.WITHDRAWN, board_too=from_committee)

@@ -25,8 +25,16 @@ from app.modules.applications.schemas import (
 from app.modules.applications.service import actor_of, audit_actor, get_accessible_application
 from app.modules.applications.stages import review_stages_passed
 from app.modules.applications.state_machine import TransitionContext, apply_transition
+from app.modules.applications.voting_rounds import open_round
+from app.modules.applications.voting_service import (
+    board_members,
+    proposal_ready,
+    start_round,
+    terms_valid,
+    voting_quorum,
+)
 from app.modules.audit.public import AuditEvent, record
-from app.modules.rules.public import active_profile, latest_evaluation
+from app.modules.rules.public import latest_evaluation
 from app.modules.users.public import NotificationType, UserRead, UserRole, get_user
 
 STAFF = frozenset({UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN})
@@ -135,14 +143,21 @@ def assign(session: Session, user: UserRead, application_id: UUID) -> Applicatio
 
 def send_to_committee(session: Session, user: UserRead, application_id: UUID) -> Application:
     application = get_accessible_application(session, user, application_id)
+    conclusion = ReviewRepository(session).conclusion(application.id)
+    quorum = voting_quorum(session)
     context = TransitionContext(
-        has_conclusion=ReviewRepository(session).conclusion(application.id) is not None,
+        has_conclusion=conclusion is not None,
         has_rule_evaluation=latest_evaluation(session, application.id, "ru") is not None,
         has_open_info_request=InfoRequestRepository(session).open_for(application.id) is not None,
         review_stages_passed=review_stages_passed(session, application),
         pending_documents=tuple(pending_documents(session, application.id)),
+        voting_enabled=quorum is not None,
+        proposal_ready=proposal_ready(session, application, conclusion),
+        quorum_reachable=len(board_members(session)) >= (quorum or 0),
     )
     apply_transition(session, application, "T06", actor_of(user), context)
+    if quorum is not None and conclusion is not None:
+        start_round(session, application, conclusion, quorum)
     assign_if_free(application, user)
     application.version += 1
     notify_event(session, application, NotificationType.SENT_TO_COMMITTEE)
@@ -150,24 +165,17 @@ def send_to_committee(session: Session, user: UserRead, application_id: UUID) ->
     return application
 
 
-def _terms_valid(session: Session, application: Application, data: DecisionCreate) -> bool:
-    amount, share = data.approved_amount, data.approved_share_percent
-    if amount is None or share is None:
-        return False
-    limit = active_profile(session).config.parameters.get("max_fund_share_percent")
-    within_limit = not isinstance(limit, float | int) or share <= limit
-    total = application.total_project_cost
-    return within_limit and (total is None or amount <= total)
-
-
 def make_decision(
     session: Session, user: UserRead, application_id: UUID, data: DecisionCreate
 ) -> Decision:
     application = get_accessible_application(session, user, application_id)
+    if user.role == UserRole.BOARD and open_round(session, application.id) is not None:
+        raise AppError("application.voting_enabled", 409)
     approved = data.outcome == DecisionOutcome.APPROVED
     context = TransitionContext(
         rationale=data.rationale,
-        approved_terms_valid=approved and _terms_valid(session, application, data),
+        approved_terms_valid=approved
+        and terms_valid(session, application, data.approved_amount, data.approved_share_percent),
         comment=data.rationale,
     )
     apply_transition(session, application, "T07" if approved else "T08", actor_of(user), context)

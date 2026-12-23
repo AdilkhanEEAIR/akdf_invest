@@ -89,6 +89,12 @@ def check_review_route(route: list[ReviewStageConfig]) -> None:
         raise ValueError(msg)
 
 
+class VotingConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    quorum: int = Field(ge=1, le=50)
+
+
 class FundProfileConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -102,6 +108,7 @@ class FundProfileConfig(BaseModel):
     rules: list[RuleDefinition] = Field(min_length=1)
     review_route: list[ReviewStageConfig] = Field(default_factory=default_review_route)
     holidays: list[date] = Field(default_factory=list)
+    voting: VotingConfig | None = None
     utc_offset_hours: int = Field(default=6, ge=-12, le=14)
 
     @model_validator(mode="after")

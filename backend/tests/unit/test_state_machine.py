@@ -21,6 +21,7 @@ READY = TransitionContext(
     has_rule_evaluation=True,
     has_conclusion=True,
     review_stages_passed=True,
+    return_reason="Кворум недостижим: много самоотводов",
     message="Уточните сумму собственного вклада",
     rationale="Проект соответствует условиям фонда и стратегии",
     approved_terms_valid=True,
@@ -173,6 +174,7 @@ def test_analyst_can_cancel_a_request_without_a_message(
             ["rationale", "approved_terms"],
         ),
         (("T08", ApplicationStatus.COMMITTEE), TransitionContext(), ["rationale"]),
+        (("T10", ApplicationStatus.COMMITTEE), TransitionContext(), ["return_reason"]),
     ],
 )
 def test_unmet_conditions_are_listed(

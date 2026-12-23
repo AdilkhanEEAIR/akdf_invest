@@ -62,5 +62,9 @@
   "errors.auth.token_invalid": "The reset link is invalid, already used or expired",
   "errors.application.stage_invalid": "The review stage cannot be changed in the current state of the application",
   "pipeline.new": "New",
-  "errors.document.version_outdated": "The applicant uploaded a newer version while you were looking. Reload the list and check it"
+  "errors.document.version_outdated": "The applicant uploaded a newer version while you were looking. Reload the list and check it",
+  "errors.application.voting_enabled": "The board is voting on this application: a decision by one person is not accepted",
+  "errors.voting.closed": "Voting is closed or has not started",
+  "errors.voting.not_member": "You are not a member of this voting round",
+  "errors.voting.already_voted": "You have already voted and cannot change your vote"
 }

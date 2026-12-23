@@ -14,6 +14,7 @@ from app.modules.applications import (
     review_service,
     service,
     stage_service,
+    voting_service,
 )
 from app.modules.applications.list_service import ListFilters, Pipeline
 from app.modules.applications.repository import ApplicationRepository
@@ -300,3 +301,20 @@ def make_decision(
 ) -> DecisionRead:
     decision = review_service.make_decision(session, user, application_id, payload)
     return DecisionRead.model_validate(decision)
+
+
+@router.get("/{application_id}/voting")
+def read_voting(
+    application_id: UUID, user: CurrentUser, session: DbSession
+) -> voting_service.VotingRead:
+    return voting_service.read_voting(session, user, application_id)
+
+
+@router.post("/{application_id}/votes", status_code=status.HTTP_201_CREATED)
+def cast_vote(
+    application_id: UUID,
+    payload: voting_service.VoteCreate,
+    user: CurrentUser,
+    session: DbSession,
+) -> voting_service.VotingRead:
+    return voting_service.cast_vote(session, user, application_id, payload)

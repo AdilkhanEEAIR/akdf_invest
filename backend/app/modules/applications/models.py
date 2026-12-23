@@ -16,6 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedMixin, IdMixin, TimestampMixin, enum_check
+from app.modules.applications.voting import RoundResult, VoteChoice
 
 
 class ApplicationStatus(StrEnum):
@@ -177,6 +178,40 @@ class Conclusion(IdMixin, TimestampMixin, Base):
     strengths: Mapped[str | None] = mapped_column(Text)
     risks: Mapped[str | None] = mapped_column(Text)
     conditions: Mapped[str | None] = mapped_column(Text)
+    proposed_amount: Mapped[int | None] = mapped_column(BigInteger)
+    proposed_share_percent: Mapped[float | None]
+    proposed_rationale: Mapped[str | None] = mapped_column(Text)
+
+
+class VotingRound(IdMixin, Base):
+    __tablename__ = "voting_rounds"
+    __table_args__ = (
+        CheckConstraint(enum_check("result", RoundResult), name="result"),
+        UniqueConstraint("application_id", "position"),
+    )
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"))
+    position: Mapped[int]
+    version: Mapped[int]
+    opened_at: Mapped[datetime]
+    closed_at: Mapped[datetime | None]
+    result: Mapped[str | None] = mapped_column(String(20))
+    quorum: Mapped[int]
+    members: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    proposal: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
+class Vote(IdMixin, CreatedMixin, Base):
+    __tablename__ = "votes"
+    __table_args__ = (
+        CheckConstraint(enum_check("choice", VoteChoice), name="choice"),
+        UniqueConstraint("round_id", "voter_id"),
+    )
+
+    round_id: Mapped[UUID] = mapped_column(ForeignKey("voting_rounds.id"))
+    voter_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    choice: Mapped[str] = mapped_column(String(10))
+    comment: Mapped[str | None] = mapped_column(Text)
 
 
 class Decision(IdMixin, CreatedMixin, Base):
@@ -184,9 +219,10 @@ class Decision(IdMixin, CreatedMixin, Base):
     __table_args__ = (CheckConstraint(enum_check("outcome", DecisionOutcome), name="outcome"),)
 
     application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), unique=True)
-    decided_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    decided_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    voting_round_id: Mapped[UUID | None] = mapped_column(ForeignKey("voting_rounds.id"))
     outcome: Mapped[str] = mapped_column(String(10))
-    rationale: Mapped[str] = mapped_column(Text)
+    rationale: Mapped[str | None] = mapped_column(Text)
     approved_amount: Mapped[int | None] = mapped_column(BigInteger)
     approved_share_percent: Mapped[float | None]
     conditions: Mapped[str | None] = mapped_column(Text)

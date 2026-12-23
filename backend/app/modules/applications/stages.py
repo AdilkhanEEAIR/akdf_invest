@@ -112,7 +112,11 @@ def _resume(session: Session, stage: ReviewStage, now: datetime) -> None:
 
 
 def on_transition(
-    session: Session, application: Application, code: str, actor_id: UUID | None
+    session: Session,
+    application: Application,
+    code: str,
+    actor_id: UUID | None,
+    note: str | None = None,
 ) -> None:
     now = clock.utc_now()
     if code == "T01":
@@ -135,6 +139,11 @@ def on_transition(
             _close(stage, StageOutcome.PASSED, actor_id, now, None)
         committee = next(item for item in route if item.status == "committee")
         _open(session, application, committee, actor_id, now)
+    elif code == "T10":
+        if stage is not None:
+            _close(stage, StageOutcome.RETURNED, actor_id, now, note)
+        review = [item for item in route if item.status == "in_review"]
+        _open(session, application, review[-1], actor_id, now)
     elif code in {"T07", "T08", "T09"} and stage is not None:
         _close(stage, StageOutcome.CLOSED, actor_id, now, None)
 

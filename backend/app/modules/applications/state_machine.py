@@ -36,6 +36,11 @@ class TransitionContext:
     invalid_fields: tuple[tuple[str, str], ...] = ()
     missing_documents: tuple[str, ...] = ()
     pending_documents: tuple[str, ...] = ()
+    voting_enabled: bool = False
+    proposal_ready: bool = False
+    quorum_reachable: bool = False
+    by_voting: bool = False
+    return_reason: str | None = None
     consent_accepted: bool = False
     has_rule_evaluation: bool = False
     has_open_info_request: bool = False
@@ -108,7 +113,22 @@ def review_stages_complete(context: TransitionContext) -> list[ErrorDetail]:
     return _condition("review_stages", passed=context.review_stages_passed)
 
 
+def proposal_ready(context: TransitionContext) -> list[ErrorDetail]:
+    return _condition("proposal", passed=not context.voting_enabled or context.proposal_ready)
+
+
+def quorum_reachable(context: TransitionContext) -> list[ErrorDetail]:
+    return _condition("quorum", passed=not context.voting_enabled or context.quorum_reachable)
+
+
+def return_reason_present(context: TransitionContext) -> list[ErrorDetail]:
+    reason = (context.return_reason or "").strip()
+    return _condition("return_reason", passed=len(reason) >= MIN_RATIONALE_LENGTH)
+
+
 def rationale_long_enough(context: TransitionContext) -> list[ErrorDetail]:
+    if context.by_voting:
+        return []
     rationale = (context.rationale or "").strip()
     return _condition("rationale", passed=len(rationale) >= MIN_RATIONALE_LENGTH)
 
@@ -186,6 +206,8 @@ TRANSITIONS = MappingProxyType(
                     no_open_info_request,
                     review_stages_complete,
                     documents_accepted,
+                    proposal_ready,
+                    quorum_reachable,
                 ),
             ),
             Transition(
@@ -201,6 +223,13 @@ TRANSITIONS = MappingProxyType(
                 Status.REJECTED,
                 frozenset({"board"}),
                 (rationale_long_enough,),
+            ),
+            Transition(
+                "T10",
+                frozenset({Status.COMMITTEE}),
+                Status.IN_REVIEW,
+                frozenset({SYSTEM_ROLE}),
+                (return_reason_present,),
             ),
             Transition(
                 "T09",
@@ -248,7 +277,7 @@ def apply_transition(
         raise AppError("application.incomplete", 422, details=problems)
 
     application.status = transition.to_status
-    on_transition(session, application, transition.code, actor.user_id)
+    on_transition(session, application, transition.code, actor.user_id, facts.return_reason)
     record(
         session,
         AuditActor(role=actor.role, user_id=actor.user_id),

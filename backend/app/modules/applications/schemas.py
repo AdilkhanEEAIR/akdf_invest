@@ -223,6 +223,9 @@ class ConclusionWrite(BaseModel):
     strengths: str | None = Field(default=None, max_length=5000)
     risks: str | None = Field(default=None, max_length=5000)
     conditions: str | None = Field(default=None, max_length=5000)
+    proposed_amount: int | None = Field(default=None, gt=0, le=MAX_AMOUNT)
+    proposed_share_percent: float | None = Field(default=None, gt=0, le=100)
+    proposed_rationale: str | None = Field(default=None, min_length=20, max_length=5000)
 
     @model_validator(mode="after")
     def _conditions_for_conditional_approval(self) -> Self:
@@ -242,6 +245,9 @@ class ConclusionRead(BaseModel):
     strengths: str | None
     risks: str | None
     conditions: str | None
+    proposed_amount: int | None
+    proposed_share_percent: float | None
+    proposed_rationale: str | None
     updated_at: datetime
 
 
@@ -259,9 +265,10 @@ class DecisionRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     application_id: UUID
-    decided_by_id: UUID
+    decided_by_id: UUID | None
+    voting_round_id: UUID | None
     outcome: DecisionOutcome
-    rationale: str
+    rationale: str | None
     approved_amount: int | None
     approved_share_percent: float | None
     conditions: str | None

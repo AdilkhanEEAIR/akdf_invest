@@ -49,6 +49,7 @@ const profile = {
     ],
     holidays: ["2027-03-08"],
     utc_offset_hours: 6,
+    voting: { quorum: 3 },
   },
   rules_text: {
     ru: [item("share", "Доля фонда")],
@@ -171,6 +172,7 @@ describe("AdminFundProfileView", () => {
     expect(body.config.review_route).toEqual(profile.config.review_route);
     expect(body.config.holidays).toEqual(["2027-03-08"]);
     expect(body.config.utc_offset_hours).toBe(6);
+    expect(body.config.voting).toEqual({ quorum: 3 });
     expect(body.rules_text.ru[0]?.body).toBe("Доля фонда не больше 40%.");
   });
 
