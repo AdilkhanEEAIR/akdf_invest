@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 import type { Stages } from "@/entities/application";
@@ -127,7 +127,42 @@ describe("ReviewPath", () => {
       "future",
     ]);
     expect(steps[1]?.getAttribute("aria-current")).toBe("step");
-    expect(steps[1]?.textContent).toContain("На паузе · ждём ответ заявителя");
-    expect(steps[3]?.textContent).toContain("5 рабочих дней");
+    expect(steps[1]?.textContent).toBe("Концепция, на паузе");
+    expect(steps[3]?.textContent).toContain("Впереди");
+  });
+
+  it("opens the dates and the last return on request", () => {
+    const client = new QueryClient();
+    client.setQueryData(["applications", "stages", "a1"], {
+      route,
+      items: [
+        record("screening", 1, { finished_at: "2026-12-03T06:00:00Z", outcome: "passed" }),
+        record("concept", 2, {
+          finished_at: "2026-12-04T06:00:00Z",
+          outcome: "returned",
+          note: "Нужен договор аренды",
+        }),
+        record("screening", 3),
+      ],
+      current: current("screening"),
+    } satisfies Stages);
+    render(
+      <NextIntlClientProvider locale="ru" messages={messages}>
+        <QueryClientProvider client={client}>
+          <ReviewPath applicationId="a1" />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const toggle = screen.getByRole("button", { name: "Подробнее" });
+    const note = screen.getByText("Последний возврат с этапа «Концепция»: Нужен договор аренды");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(note.closest("[hidden]")).toBeTruthy();
+
+    fireEvent.click(toggle);
+
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(note.closest("[hidden]")).toBeNull();
+    expect(screen.getByText("Впереди · 20 рабочих дней")).toBeTruthy();
   });
 });

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useApplication } from "@/entities/application";
-import { Link } from "@/shared/i18n";
+import { Breadcrumbs, PageHeader } from "@/shared/ui";
 import { ReportsPanel } from "@/widgets/reports-panel";
 
 export function AnalystReportsView({ applicationId }: { applicationId: string }) {
@@ -12,14 +12,19 @@ export function AnalystReportsView({ applicationId }: { applicationId: string })
   const title = application.data?.title ?? "";
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href={`/analyst/applications/${applicationId}`}
-        className="text-fg-muted w-fit text-sm underline-offset-4 hover:underline"
-      >
-        {t("back")}
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">{t("title", { number, title })}</h1>
+    <div className="flex max-w-[70rem] flex-col gap-6">
+      <PageHeader
+        breadcrumbs={
+          <Breadcrumbs
+            items={[
+              { label: t("board"), href: "/analyst/pipeline" },
+              { label: number || t("card"), href: `/analyst/applications/${applicationId}` },
+            ]}
+            current={t("crumb")}
+          />
+        }
+        title={t("title", { number, title })}
+      />
       <ReportsPanel applicationId={applicationId} canGenerate />
     </div>
   );

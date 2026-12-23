@@ -221,7 +221,7 @@ describe("BoardApplicationView", () => {
     );
 
     expect(await screen.findByText("Рекомендация: Одобрить")).toBeTruthy();
-    expect(screen.getByText("ОсОО «Иссык-Куль Тур» · Аналитик назначен")).toBeTruthy();
+    expect(screen.getByText(/^ОсОО «Иссык-Куль Тур»/)).toBeTruthy();
     expect(await screen.findByText("45% (предел 49%)")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Обоснование"), {
       target: { value: "Проект соответствует стратегии фонда." },

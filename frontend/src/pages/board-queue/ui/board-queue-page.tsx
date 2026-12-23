@@ -6,7 +6,7 @@ export function BoardQueuePage() {
   const t = useTranslations("pages.board-queue");
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex max-w-[70rem] flex-col gap-6">
       <PageHeader title={t("title")} />
       <DecisionQueue />
     </section>

@@ -24,7 +24,7 @@ export function ProfilePage() {
   const { user } = session;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex max-w-[70rem] flex-col gap-6">
       <PageHeader title={t("title")} description={t("description")} />
       <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5">
         <Avatar name={user.full_name} />

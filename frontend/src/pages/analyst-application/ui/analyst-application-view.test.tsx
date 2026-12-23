@@ -162,10 +162,14 @@ describe("AnalystApplicationView", () => {
   it("shows the header and the summary and keeps the tab in the address", async () => {
     renderView();
 
-    expect(
-      await screen.findByRole("heading", { name: "APP-000001 · Переработка плодов" }),
-    ).toBeTruthy();
-    expect(screen.getByText("ОсОО «Ала-Тоо Агро» · Аналитик не назначен")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Переработка плодов" })).toBeTruthy();
+    const crumbs = screen.getByRole("navigation", { name: "Путь к странице" });
+    expect(within(crumbs).getByRole("link", { name: "Доска заявок" }).getAttribute("href")).toBe(
+      "/ru/analyst/pipeline",
+    );
+    expect(within(crumbs).getByText("APP-000001").getAttribute("aria-current")).toBe("page");
+    expect(screen.getByText("ОсОО «Ала-Тоо Агро»")).toBeTruthy();
+    expect(screen.getByText("Аналитик не назначен")).toBeTruthy();
     expect(screen.getByText("Цех по переработке плодов и ягод.")).toBeTruthy();
     expect(screen.getByText("40%")).toBeTruthy();
 
@@ -193,7 +197,7 @@ describe("AnalystApplicationView", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Взять в работу" }));
 
     await waitFor(() => {
-      expect(screen.getByText("ОсОО «Ала-Тоо Агро» · Назначена вам")).toBeTruthy();
+      expect(screen.getByText("Назначена вам")).toBeTruthy();
     });
     expect(screen.queryByRole("button", { name: "Взять в работу" })).toBeNull();
   });

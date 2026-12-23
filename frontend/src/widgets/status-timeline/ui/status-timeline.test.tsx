@@ -3,10 +3,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
-import type { CurrentStage } from "@/entities/application";
 import { StatusTimeline } from "./status-timeline";
 
-function renderTimeline(stage: CurrentStage | null) {
+function renderTimeline() {
   const client = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   });
@@ -26,30 +25,19 @@ function renderTimeline(stage: CurrentStage | null) {
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider client={client}>
-        <StatusTimeline applicationId="a1" stage={stage} />
+        <StatusTimeline applicationId="a1" />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
 }
 
 describe("StatusTimeline", () => {
-  it("names the current stage without terms", () => {
-    renderTimeline({
-      code: null,
-      name: "Концепция",
-      position: 2,
-      total: 4,
-      due_at: null,
-      is_overdue: null,
-      is_paused: null,
-    });
+  it("shows the last status, its author and marks it as current", () => {
+    renderTimeline();
 
-    expect(screen.getByText("Этап 2 из 4: Концепция")).toBeTruthy();
-  });
-
-  it("shows no stage line without a stage", () => {
-    renderTimeline(null);
-
-    expect(screen.queryByText(/^Этап /)).toBeNull();
+    const entry = screen.getByRole("listitem");
+    expect(entry.textContent).toContain("На рассмотрении");
+    expect(entry.textContent).toContain("Система");
+    expect(entry.getAttribute("data-current")).toBe("true");
   });
 });

@@ -1,13 +1,12 @@
 "use client";
 
-import { ArrowLeft, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useProject } from "@/entities/portfolio-project";
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { ExitForm } from "@/features/portfolio-exit";
 import { MetricsEditor } from "@/features/portfolio-metrics-edit";
-import { Link } from "@/shared/i18n";
-import { ErrorState, LoadingState, PageHeader } from "@/shared/ui";
+import { Breadcrumbs, ErrorState, LoadingState, PageHeader } from "@/shared/ui";
 import { numberFormat } from "@/shared/lib";
 
 export function PortfolioProjectView({ projectId }: { projectId: string }) {
@@ -47,14 +46,13 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href="/analyst/portfolio"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:text-fg-brand"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        {t("back")}
-      </Link>
       <PageHeader
+        breadcrumbs={
+          <Breadcrumbs
+            items={[{ label: t("back"), href: "/analyst/portfolio" }]}
+            current={data.application_number ?? data.title}
+          />
+        }
         title={data.title}
         description={
           data.status === "exited"

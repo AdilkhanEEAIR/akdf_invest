@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -8,9 +8,9 @@ import { applicationStatuses, useApplications } from "@/entities/application";
 import { useOverview } from "@/entities/overview";
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { useRejectionReasons } from "@/entities/voting";
-import { Link, usePathname, useRouter } from "@/shared/i18n";
+import { usePathname, useRouter } from "@/shared/i18n";
 import { dateTimeFormat } from "@/shared/lib";
-import { Button, EmptyState, ErrorState, LoadingState, PageHeader } from "@/shared/ui";
+import { Breadcrumbs, Button, EmptyState, ErrorState, LoadingState, PageHeader } from "@/shared/ui";
 import { ApplicationTable } from "@/widgets/application-table";
 import {
   readConditions,
@@ -113,14 +113,16 @@ export function StaffApplicationsView({ role }: { role: "board" | "admin" }) {
 
   return (
     <section className="flex flex-col gap-6">
-      <Link
-        href={`/${role}/overview`}
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:text-fg-brand"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        {t("back")}
-      </Link>
-      <PageHeader title={t("title")} description={role === "board" ? t("boardNote") : undefined} />
+      <PageHeader
+        breadcrumbs={
+          <Breadcrumbs
+            items={[{ label: t("back"), href: `/${role}/overview` }]}
+            current={t("title")}
+          />
+        }
+        title={t("title")}
+        description={role === "board" ? t("boardNote") : undefined}
+      />
       {chips.length > 0 ? (
         <ul aria-label={t("applied")} className="flex flex-wrap gap-2">
           {chips.map((chip) => (

@@ -4,9 +4,11 @@ import type { ReactNode } from "react";
 import { roleHomePath, type UserRole } from "@/entities/session";
 import { Link, redirect } from "@/shared/i18n";
 import { ForbiddenState, buttonVariants } from "@/shared/ui";
+import { getNavMode } from "../api/nav-mode-cookie";
 import { getServerSession } from "../api/server-session";
+import { CabinetFooter } from "./cabinet-footer";
 import { CabinetMobileNav } from "./cabinet-mobile-nav";
-import { CabinetSidebar } from "./cabinet-sidebar";
+import { CabinetRail } from "./cabinet-rail";
 
 interface CabinetLayoutProps {
   role: UserRole | "any";
@@ -39,18 +41,20 @@ export async function CabinetLayout({ role, locale, children }: CabinetLayoutPro
   }
 
   const cabinet = session.user.role;
+  const navMode = await getNavMode();
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)]">
-      <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-66 shrink-0 overflow-y-auto bg-inverse px-4 py-6 @min-[64rem]:block">
-        <CabinetSidebar role={cabinet} />
-      </aside>
-      <main className="min-w-0 flex-1 px-4 py-6 @min-[40rem]:px-8 @min-[64rem]:py-8">
-        <div className="mb-4 @min-[64rem]:hidden">
-          <CabinetMobileNav role={cabinet} />
-        </div>
-        <div className="mx-auto w-full max-w-6xl">{children}</div>
-      </main>
+    <div data-cabinet={cabinet} className="flex min-h-[calc(100vh-4rem-1px)]">
+      <CabinetRail role={cabinet} initialMode={navMode} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main className="w-full flex-1 px-4 py-6 @min-[40rem]:px-8">
+          <div className="mb-4 @min-[64rem]:hidden">
+            <CabinetMobileNav role={cabinet} />
+          </div>
+          <div className="mx-auto w-full max-w-[90rem]">{children}</div>
+        </main>
+        <CabinetFooter />
+      </div>
     </div>
   );
 }

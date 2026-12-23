@@ -12,7 +12,7 @@ import {
   type ProviderStatus,
 } from "@/entities/llm-provider";
 import { cn, dateTimeFormat } from "@/shared/lib";
-import { EmptyState, ErrorState, LoadingState, NativeSelect, Pager } from "@/shared/ui";
+import { EmptyState, ErrorState, LoadingState, NativeSelect, Pager, PageHeader } from "@/shared/ui";
 
 const START: CallFilters = { provider: "", task: "", outcome: "", page: 1 };
 const providerColumns = ["model", "state", "minute", "day", "error"] as const;
@@ -98,9 +98,7 @@ export function AdminAiView() {
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="providers-title" className="flex flex-col gap-3">
-        <h1 id="providers-title" className="text-3xl font-semibold tracking-tight text-fg">
-          {t("title")}
-        </h1>
+        <PageHeader titleId="providers-title" title={t("title")} />
         {providers.data ? (
           <p className="inline-flex w-fit items-center gap-2 rounded-full bg-sunken px-3 py-1 text-sm text-fg">
             <Cpu aria-hidden="true" className="size-4 text-fg-brand" />

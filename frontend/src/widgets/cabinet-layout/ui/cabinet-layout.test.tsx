@@ -1,20 +1,26 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthUserResponse, UserRole } from "@/entities/session";
+import { closeAssistant, useAssistantOpen } from "@/features/assistant-chat";
+import { TooltipProvider } from "@/shared/ui";
+import { getNavMode } from "../api/nav-mode-cookie";
 import { getServerSession } from "../api/server-session";
 import { CabinetLayout } from "./cabinet-layout";
 
+let pathname = "/ru/analyst/pipeline";
+
 vi.mock("../api/server-session", () => ({ getServerSession: vi.fn() }));
+vi.mock("../api/nav-mode-cookie", () => ({ getNavMode: vi.fn() }));
 vi.mock("next-intl/server", () => ({
   getTranslations: () => Promise.resolve((key: string) => `shared.states.${key}`),
 }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  usePathname: () => "/ru/analyst/pipeline",
+  usePathname: () => pathname,
 }));
 
 function sessionFor(role: UserRole): AuthUserResponse {
@@ -34,13 +40,18 @@ function sessionFor(role: UserRole): AuthUserResponse {
 function renderInRussian(ui: ReactNode, client = new QueryClient()) {
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
-      <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+      <QueryClientProvider client={client}>
+        <TooltipProvider>{ui}</TooltipProvider>
+      </QueryClientProvider>
     </NextIntlClientProvider>,
   );
 }
 
 beforeEach(() => {
   vi.mocked(getServerSession).mockReset();
+  vi.mocked(getNavMode).mockResolvedValue("wide");
+  closeAssistant();
+  pathname = "/ru/analyst/pipeline";
 });
 
 describe("CabinetLayout", () => {
@@ -55,6 +66,67 @@ describe("CabinetLayout", () => {
     expect(screen.getByRole("navigation", { name: "Разделы кабинета" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Доска заявок" }).getAttribute("href")).toBe(
       "/ru/analyst/pipeline",
+    );
+  });
+
+  it.each([
+    ["analyst", "/ru/analyst/applications/a1", "Доска заявок"],
+    ["analyst", "/ru/analyst/applications", "Список заявок"],
+    ["board", "/ru/board/applications/a1", "Очередь на решение"],
+  ] as const)("marks the section that the breadcrumbs lead to: %s %s", async (role, path, name) => {
+    pathname = path;
+    vi.mocked(getServerSession).mockResolvedValue(sessionFor(role));
+    renderInRussian(await CabinetLayout({ role, locale: "ru", children: <p>Содержимое</p> }));
+
+    const marked = screen
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("aria-current") === "page");
+    expect(marked.map((link) => link.textContent)).toEqual([name]);
+  });
+
+  it("collapses the menu, keeps the names for readers and remembers the choice", async () => {
+    vi.mocked(getServerSession).mockResolvedValue(sessionFor("analyst"));
+    renderInRussian(
+      await CabinetLayout({ role: "analyst", locale: "ru", children: <p>Содержимое</p> }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Свернуть меню/ }));
+
+    expect(document.querySelector("aside")?.getAttribute("data-nav")).toBe("narrow");
+    expect(document.cookie).toContain("cabinet-nav=narrow");
+    expect(screen.getByRole("link", { name: "Доска заявок" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Развернуть меню/ }));
+
+    expect(document.querySelector("aside")?.getAttribute("data-nav")).toBe("wide");
+  });
+
+  it("opens the assistant from the menu", async () => {
+    function State() {
+      return <output>{useAssistantOpen() ? "открыт" : "закрыт"}</output>;
+    }
+    vi.mocked(getServerSession).mockResolvedValue(sessionFor("analyst"));
+    renderInRussian(await CabinetLayout({ role: "analyst", locale: "ru", children: <State /> }));
+
+    const [fromMenu] = screen.getAllByRole("button", { name: "Помощник" });
+    expect(fromMenu).toBeTruthy();
+    if (fromMenu) {
+      fireEvent.click(fromMenu);
+    }
+
+    await waitFor(() => {
+      expect(screen.getByText("открыт")).toBeTruthy();
+    });
+  });
+
+  it("keeps the prototype notice in the cabinet footer", async () => {
+    vi.mocked(getServerSession).mockResolvedValue(sessionFor("admin"));
+    renderInRussian(
+      await CabinetLayout({ role: "admin", locale: "ru", children: <p>Содержимое</p> }),
+    );
+
+    expect(screen.getByRole("contentinfo").textContent).toContain(
+      "Прототип, не официальный сервис фонда.",
     );
   });
 

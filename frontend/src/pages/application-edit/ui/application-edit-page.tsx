@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Breadcrumbs, PageHeader } from "@/shared/ui";
 import { ApplicationEditView } from "./application-edit-view";
 
 interface ApplicationEditPageProps {
@@ -9,8 +10,13 @@ export async function ApplicationEditPage({ params }: ApplicationEditPageProps) 
   const [{ id }, t] = await Promise.all([params, getTranslations("pages.application-edit")]);
 
   return (
-    <section className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+    <section className="flex max-w-[70rem] flex-col gap-6">
+      <PageHeader
+        breadcrumbs={
+          <Breadcrumbs items={[{ label: t("back"), href: "/applicant" }]} current={t("crumb")} />
+        }
+        title={t("title")}
+      />
       <ApplicationEditView applicationId={id} />
     </section>
   );

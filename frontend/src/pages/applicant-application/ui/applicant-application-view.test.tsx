@@ -151,12 +151,14 @@ describe("ApplicantApplicationView", () => {
     serve(application());
     renderView();
 
-    expect(await screen.findByRole("heading", { name: "APP-000001 · Малая ГЭС" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Малая ГЭС" })).toBeTruthy();
     expect(await screen.findByText("Лента статусов")).toBeTruthy();
     expect(await screen.findByText("Заявитель")).toBeTruthy();
     expect(screen.getAllByText("Система")).toHaveLength(1);
     expect(await screen.findByText("Доля фонда 40% не превышает предел 49%")).toBeTruthy();
-    expect(screen.getByText("12 февраля 2027 г.")).toBeTruthy();
+    expect(screen.getByText("Решение до 12 февр. 2027 г.")).toBeTruthy();
+    expect(screen.getByText("доля фонда").nextElementSibling?.textContent).toBe("40%");
+    expect(screen.getByText("свой вклад").nextElementSibling?.textContent).toBe("60%");
     expect(await screen.findByText("Энергетика")).toBeTruthy();
   });
 

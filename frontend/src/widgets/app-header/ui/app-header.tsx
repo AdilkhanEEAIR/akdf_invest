@@ -21,7 +21,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
       >
         {t("skip")}
       </a>
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 @min-[40rem]:px-6 large:h-auto large:flex-wrap large:gap-3 large:py-2">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 group-has-data-cabinet/app:max-w-none @min-[40rem]:px-6 large:h-auto large:flex-wrap large:gap-3 large:py-2">
         <Link
           href="/"
           aria-label={t("home")}
@@ -30,7 +30,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
           <Logo className="h-10 @min-[40rem]:h-11" />
         </Link>
         <nav aria-label={t("nav.label")} className="hidden flex-1 justify-center @min-[64rem]:flex">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-1 group-has-data-cabinet/app:hidden">
             {navLinks.map((link) => (
               <li key={link.key}>
                 <Link

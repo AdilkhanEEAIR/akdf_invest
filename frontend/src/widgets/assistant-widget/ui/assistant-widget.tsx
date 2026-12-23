@@ -8,6 +8,10 @@ import { useEffect, useRef, useState } from "react";
 import {
   ASSISTANT_MUTATION_KEY,
   AssistantChat,
+  assistantOpener,
+  closeAssistant,
+  openAssistant,
+  useAssistantOpen,
   type Attachment,
   type ChatMessage,
 } from "@/features/assistant-chat";
@@ -16,7 +20,7 @@ import { Button } from "@/shared/ui";
 
 export function AssistantWidget() {
   const t = useTranslations("widgets.assistant-widget");
-  const [open, setOpen] = useState(false);
+  const open = useAssistantOpen();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [document, setDocument] = useState<Attachment | null>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -27,9 +31,12 @@ export function AssistantWidget() {
     if (open) {
       opened.current = true;
     } else if (opened.current) {
-      launcher.current?.focus();
+      opened.current = false;
+      (assistantOpener() ?? launcher.current)?.focus();
     }
   }, [open]);
+
+  useEffect(() => closeAssistant, []);
 
   return (
     <div className="fixed right-4 bottom-4 z-[1100] flex flex-col items-end">
@@ -50,7 +57,7 @@ export function AssistantWidget() {
             transition={{ duration: duration.base, ease: ease.out }}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
-                setOpen(false);
+                closeAssistant();
               }
             }}
           >
@@ -73,7 +80,7 @@ export function AssistantWidget() {
                 size="icon-sm"
                 aria-label={t("close")}
                 onClick={() => {
-                  setOpen(false);
+                  closeAssistant();
                 }}
               >
                 <X aria-hidden="true" className="size-5" />
@@ -98,9 +105,9 @@ export function AssistantWidget() {
             exit={{ opacity: 0, scale: 0.9, transition: { duration: exitDuration(duration.fast) } }}
             transition={{ duration: duration.base, ease: ease.out }}
             onClick={() => {
-              setOpen(true);
+              openAssistant();
             }}
-            className="grid size-14 place-items-center rounded-full bg-brand text-fg-on-brand shadow-lg transition-colors duration-(--duration-fast) ease-out hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+            className="grid size-14 place-items-center rounded-full bg-brand group-has-data-cabinet/app:hidden text-fg-on-brand shadow-lg transition-colors duration-(--duration-fast) ease-out hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
           >
             <MessageCircleMore aria-hidden="true" className="size-6" />
           </motion.button>

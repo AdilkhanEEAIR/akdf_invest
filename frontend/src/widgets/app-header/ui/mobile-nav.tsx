@@ -34,7 +34,7 @@ export function MobileNav() {
         <Button
           variant="ghost"
           size="icon"
-          className="@min-[64rem]:hidden"
+          className="group-has-data-cabinet/app:@min-[40rem]:hidden @min-[64rem]:hidden"
           aria-label={t("openMenu")}
         >
           <MenuIcon aria-hidden="true" className="size-5" />
@@ -92,28 +92,30 @@ export function MobileNav() {
                     </Link>
                   </div>
                 ) : null}
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.key}
-                    href={link.href}
-                    className="rounded-lg px-3 py-3 text-base font-medium text-fg transition-colors duration-(--duration-fast) hover:bg-brand-subtle hover:text-fg-brand"
-                    onClick={() => {
-                      setOpen(false);
-                    }}
-                  >
-                    {t(`nav.${link.key}`)}
-                  </Link>
-                ))}
-                <Button asChild variant="outline" className="mt-4">
-                  <Link
-                    href="/precheck"
-                    onClick={() => {
-                      setOpen(false);
-                    }}
-                  >
-                    {t("checkProject")}
-                  </Link>
-                </Button>
+                <div className="flex flex-col gap-2 group-has-data-cabinet/app:hidden">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.key}
+                      href={link.href}
+                      className="rounded-lg px-3 py-3 text-base font-medium text-fg transition-colors duration-(--duration-fast) hover:bg-brand-subtle hover:text-fg-brand"
+                      onClick={() => {
+                        setOpen(false);
+                      }}
+                    >
+                      {t(`nav.${link.key}`)}
+                    </Link>
+                  ))}
+                  <Button asChild variant="outline" className="mt-4">
+                    <Link
+                      href="/precheck"
+                      onClick={() => {
+                        setOpen(false);
+                      }}
+                    >
+                      {t("checkProject")}
+                    </Link>
+                  </Button>
+                </div>
                 <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4 @min-[40rem]:hidden">
                   <div className="flex items-center justify-between gap-3 text-sm text-fg-muted">
                     {t("theme")}

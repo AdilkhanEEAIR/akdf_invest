@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -20,8 +19,8 @@ import { StageActions } from "@/features/stage-advance";
 import { Link, usePathname, useRouter } from "@/shared/i18n";
 import { buttonVariants, EmptyState, ErrorState, LoadingState, TabPanel, Tabs } from "@/shared/ui";
 import {
-  ApplicationCardHeader,
   ApplicationFormData,
+  ApplicationPassport,
   ApplicationSummary,
 } from "@/widgets/application-card";
 import { AiAnalysisPanel } from "@/widgets/ai-analysis-panel";
@@ -127,36 +126,36 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
     history: <StatusTimeline applicationId={data.id} />,
   };
 
+  const analyst = data.assigned_analyst_id;
+  let assignment = t("assignment.none");
+  if (analyst) {
+    assignment = t(analyst === userId ? "assignment.you" : "assignment.other");
+  }
+
   return (
-    <div className="flex flex-col gap-6">
-      <Link
-        href="/analyst/pipeline"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:text-fg-brand"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        {t("back")}
-      </Link>
-      <ApplicationCardHeader
+    <div className="flex max-w-[70rem] flex-col gap-6">
+      <ApplicationPassport
         application={data}
-        currentUserId={userId}
+        parent={{ label: t("back"), href: "/analyst/pipeline" }}
         now={now}
-        actions={
-          <>
-            <AssignButton application={data} currentUserId={userId} />
-            <RerunRulesButton applicationId={data.id} />
-            <SendToCommitteeButton application={data} />
-            <Link
-              href={`/analyst/applications/${data.id}/reports`}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              {t("openReports")}
-            </Link>
-          </>
+        assignment={assignment}
+        path={
+          data.current_stage ? (
+            <ReviewPath applicationId={data.id} actions={<StageActions application={data} />} />
+          ) : null
         }
       />
-      {data.current_stage ? (
-        <ReviewPath applicationId={data.id} actions={<StageActions application={data} />} />
-      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <AssignButton application={data} currentUserId={userId} />
+        <SendToCommitteeButton application={data} />
+        <Link
+          href={`/analyst/applications/${data.id}/reports`}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          {t("openReports")}
+        </Link>
+        <RerunRulesButton applicationId={data.id} />
+      </div>
       <AnalystInfoRequest application={data} />
       <Tabs
         label={t("tabsLabel")}

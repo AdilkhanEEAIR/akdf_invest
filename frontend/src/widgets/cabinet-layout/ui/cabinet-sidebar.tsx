@@ -20,11 +20,14 @@ import { useBoardQueue } from "@/entities/application";
 import type { UserRole } from "@/entities/session";
 import { Link, usePathname } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
+import type { NavMode } from "../model/nav-mode";
+import { labelClass, navItemClass, NavTooltip } from "./nav-item";
 
 interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
+  cards?: string;
 }
 
 const navigation: Record<UserRole, readonly NavItem[]> = {
@@ -33,12 +36,17 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/applicant/company", label: "applicantCompany", icon: Building2 },
   ],
   analyst: [
-    { href: "/analyst/pipeline", label: "analystPipeline", icon: Kanban },
+    {
+      href: "/analyst/pipeline",
+      label: "analystPipeline",
+      icon: Kanban,
+      cards: "/analyst/applications/",
+    },
     { href: "/analyst/applications", label: "analystApplications", icon: List },
     { href: "/analyst/portfolio", label: "portfolio", icon: Briefcase },
   ],
   board: [
-    { href: "/board/queue", label: "boardQueue", icon: Scale },
+    { href: "/board/queue", label: "boardQueue", icon: Scale, cards: "/board/applications/" },
     { href: "/board/overview", label: "overview", icon: ChartColumn },
     { href: "/board/portfolio", label: "portfolio", icon: Briefcase },
   ],
@@ -83,15 +91,33 @@ function isItemLabel(value: string): value is ItemLabel {
   ].includes(value);
 }
 
-function isActive(pathname: string, href: string, items: readonly NavItem[]): boolean {
-  if (pathname === href) {
+function isActive(pathname: string, item: NavItem, items: readonly NavItem[]): boolean {
+  if (pathname === item.href) {
     return true;
   }
-  const longer = items.some((item) => item.href !== href && item.href.startsWith(href));
-  return !longer && pathname.startsWith(`${href}/`);
+  const owner = items.find((other) => other.cards && pathname.startsWith(other.cards));
+  if (owner) {
+    return owner === item;
+  }
+  const longer = items.some(
+    (other) => other.href !== item.href && other.href.startsWith(item.href),
+  );
+  return !longer && pathname.startsWith(`${item.href}/`);
 }
 
-export function CabinetSidebar({ role, onNavigate }: { role: UserRole; onNavigate?: () => void }) {
+const badgeClass: Record<NavMode, string> = {
+  auto: "absolute top-0.5 right-0.5 px-1.5 @min-[80rem]:static @min-[80rem]:ml-auto @min-[80rem]:px-2",
+  wide: "ml-auto px-2",
+  narrow: "absolute top-0.5 right-0.5 px-1.5",
+};
+
+interface CabinetSidebarProps {
+  role: UserRole;
+  mode?: NavMode;
+  onNavigate?: () => void;
+}
+
+export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSidebarProps) {
   const t = useTranslations("widgets.cabinet-layout");
   const pathname = usePathname();
   const items = navigation[role];
@@ -100,35 +126,38 @@ export function CabinetSidebar({ role, onNavigate }: { role: UserRole; onNavigat
 
   return (
     <nav aria-label={t("navigation")} className="flex flex-col gap-2">
-      <p className="px-3 text-xs font-semibold tracking-[0.08em] text-fg-on-inverse-muted uppercase">
-        {t(`roles.${role}`)}
+      <p className="min-h-4 px-3 text-xs font-semibold tracking-[0.08em] text-fg-on-inverse-muted uppercase">
+        <span className={labelClass[mode]}>{t(`roles.${role}`)}</span>
       </p>
       <ul className="flex flex-col gap-1">
         {items.map((item) => {
-          const active = isActive(pathname, item.href, items);
+          const active = isActive(pathname, item, items);
           const Icon = item.icon;
+          const label = isItemLabel(item.label) ? t(`items.${item.label}`) : item.label;
           return (
             <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                onClick={onNavigate}
-                className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-(--duration-fast) ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-highlight",
-                  active
-                    ? "bg-surface text-fg-brand"
-                    : "text-fg-on-inverse-muted hover:bg-fg-on-inverse/10 hover:text-fg-on-inverse",
-                )}
-              >
-                <Icon aria-hidden="true" className="size-5 shrink-0" />
-                {isItemLabel(item.label) ? t(`items.${item.label}`) : item.label}
-                {item.label === "boardQueue" && waiting > 0 ? (
-                  <span className="ml-auto min-w-6 rounded-full bg-brand-soft px-2 py-0.5 text-center text-xs font-semibold text-fg-brand tabular-nums">
-                    <span aria-hidden="true">{waiting}</span>
-                    <span className="sr-only">{t("waiting", { count: waiting })}</span>
-                  </span>
-                ) : null}
-              </Link>
+              <NavTooltip mode={mode} label={label}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={onNavigate}
+                  className={navItemClass(active)}
+                >
+                  <Icon aria-hidden="true" className="size-5 shrink-0" />
+                  <span className={labelClass[mode]}>{label}</span>
+                  {item.label === "boardQueue" && waiting > 0 ? (
+                    <span
+                      className={cn(
+                        "min-w-5 rounded-full bg-brand-soft py-0.5 text-center text-xs font-semibold text-fg-brand tabular-nums",
+                        badgeClass[mode],
+                      )}
+                    >
+                      <span aria-hidden="true">{waiting}</span>
+                      <span className="sr-only">{t("waiting", { count: waiting })}</span>
+                    </span>
+                  ) : null}
+                </Link>
+              </NavTooltip>
             </li>
           );
         })}

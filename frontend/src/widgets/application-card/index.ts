@@ -1,3 +1,3 @@
-export { ApplicationCardHeader } from "./ui/application-card-header";
 export { ApplicationFormData } from "./ui/application-form-data";
+export { ApplicationPassport } from "./ui/application-passport";
 export { ApplicationSummary } from "./ui/application-summary";

@@ -6,7 +6,7 @@ export function ApplicantOverviewPage() {
   const t = useTranslations("pages.applicant-overview");
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex max-w-[70rem] flex-col gap-6">
       <PageHeader title={t("title")} />
       <ApplicantOverviewView />
     </section>

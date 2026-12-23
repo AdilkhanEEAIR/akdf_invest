@@ -1,9 +1,22 @@
 "use client";
 
-import { Check, CirclePause, Clock, TriangleAlert } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  CirclePause,
+  Clock,
+  TriangleAlert,
+  type LucideIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
-import { useStages, type RouteStage, type StageRecord, type Stages } from "@/entities/application";
+import { useId, useState, type ReactNode } from "react";
+import {
+  StageProgress,
+  useStages,
+  type RouteStage,
+  type StageRecord,
+  type Stages,
+} from "@/entities/application";
 import { cn, dateTimeFormat } from "@/shared/lib";
 import { Skeleton } from "@/shared/ui";
 
@@ -46,26 +59,41 @@ const markers: Record<StepState, string> = {
   current: "bg-brand text-fg-on-brand",
   overdue: "bg-danger-soft text-fg-danger",
   paused: "bg-warning-soft text-fg-warning",
-  future: "bg-sunken text-fg-muted",
+  future: "border border-line text-fg-muted",
   closed: "bg-sunken text-fg-muted",
 };
 
+const names: Record<StepState, string> = {
+  passed: "text-fg",
+  current: "font-semibold text-fg-brand",
+  overdue: "font-semibold text-fg-danger",
+  paused: "font-semibold text-fg-warning",
+  future: "text-fg-muted",
+  closed: "text-fg",
+};
+
+const icons: Partial<Record<StepState, LucideIcon>> = {
+  passed: Check,
+  current: Clock,
+  overdue: TriangleAlert,
+  paused: CirclePause,
+};
+
+function isActive(state: StepState): boolean {
+  return state === "current" || state === "overdue" || state === "paused";
+}
+
 function Marker({ state, number }: { state: StepState; number: number }) {
-  const icon = {
-    passed: <Check aria-hidden="true" className="size-4" />,
-    overdue: <TriangleAlert aria-hidden="true" className="size-4" />,
-    paused: <CirclePause aria-hidden="true" className="size-4" />,
-    current: <Clock aria-hidden="true" className="size-4" />,
-  } as const;
+  const Icon = icons[state];
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+        "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
         markers[state],
       )}
     >
-      {state === "future" || state === "closed" ? number : icon[state]}
+      {Icon ? <Icon className="size-3.5" /> : number}
     </span>
   );
 }
@@ -80,10 +108,12 @@ export function ReviewPath({
   const t = useTranslations("widgets.review-path");
   const locale = useLocale();
   const stages = useStages(applicationId);
+  const detailsId = useId();
+  const [open, setOpen] = useState(false);
   const date = dateTimeFormat(locale, { day: "numeric", month: "short" });
 
   if (stages.isPending) {
-    return <Skeleton className="h-24 w-full rounded-2xl" />;
+    return <Skeleton className="h-12 w-full" />;
   }
   if (stages.isError || stages.data.route.length === 0) {
     return null;
@@ -91,8 +121,18 @@ export function ReviewPath({
   const steps = stepsOf(stages.data);
   const returned = stages.data.items.filter((item) => item.outcome === "returned").at(-1);
 
-  function detail(step: Step): string {
-    const { record, state, stage } = step;
+  function lineNote({ record, state }: Step): string {
+    if (state === "paused") {
+      return `, ${t("linePaused")}`;
+    }
+    if (record && (state === "current" || state === "overdue")) {
+      const due = date.format(new Date(record.due_at));
+      return `, ${t(state === "overdue" ? "lineOverdue" : "lineDue", { date: due })}`;
+    }
+    return "";
+  }
+
+  function detail({ record, state, stage }: Step): string {
     switch (state) {
       case "passed":
         return record?.finished_at
@@ -115,63 +155,80 @@ export function ReviewPath({
 
   return (
     <section
-      aria-labelledby="review-path-title"
-      className="flex flex-col gap-4 rounded-2xl border-2 border-line-card bg-surface p-5 shadow-sm"
+      aria-labelledby={`${detailsId}-title`}
+      className="flex flex-col gap-4 border-y border-line py-4"
     >
-      <h2 id="review-path-title" className="text-base font-semibold text-fg">
+      <h2 id={`${detailsId}-title`} className="sr-only">
         {t("title")}
       </h2>
-      <ol className="flex flex-col gap-3 md:grid md:auto-cols-fr md:grid-flow-col md:gap-4">
-        {steps.map((step, index) => {
-          const active =
-            step.state === "current" || step.state === "overdue" || step.state === "paused";
-          return (
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        {stages.data.current ? (
+          <StageProgress stage={stages.data.current} className="w-full @min-[48rem]:hidden" />
+        ) : null}
+        <ol className="hidden flex-wrap items-center gap-y-2 @min-[48rem]:flex">
+          {steps.map((step, index) => (
             <li
               key={step.stage.code}
-              aria-current={active ? "step" : undefined}
+              aria-current={isActive(step.state) ? "step" : undefined}
               data-state={step.state}
-              className={cn(
-                "flex items-start gap-3 rounded-xl p-2 md:flex-col md:gap-2",
-                active && "bg-brand-subtle",
-              )}
+              className="flex items-center gap-2 text-sm"
             >
+              {index > 0 ? (
+                <span aria-hidden="true" className="mx-2 h-px w-4 bg-line-field @min-[80rem]:w-8" />
+              ) : null}
               <Marker state={step.state} number={index + 1} />
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span
-                  className={cn(
-                    "text-sm font-semibold",
-                    step.state === "future" ? "text-fg-muted" : "text-fg",
-                  )}
-                >
-                  {step.stage.name}
-                </span>
-                <span
-                  className={cn(
-                    "text-xs",
-                    step.state === "overdue" ? "font-medium text-fg-danger" : "text-fg-muted",
-                    step.state === "paused" && "font-medium text-fg-warning",
-                  )}
-                >
-                  {t(`states.${step.state}`)} · {detail(step)}
-                </span>
-                {active ? (
-                  <span className="text-xs text-fg-muted">
-                    {t(step.stage.status === "committee" ? "byBoard" : "byAnalyst")}
-                  </span>
-                ) : null}
-              </div>
+              <span className={names[step.state]}>
+                {step.stage.name}
+                {lineNote(step)}
+                {isActive(step.state) ? null : (
+                  <span className="sr-only">, {t(`states.${step.state}`)}</span>
+                )}
+              </span>
             </li>
-          );
-        })}
-      </ol>
-      {returned?.note ? (
-        <p className="rounded-xl bg-sunken px-3 py-2 text-sm text-fg-muted">
-          {t("lastReturn", { stage: returned.name, note: returned.note })}
-        </p>
-      ) : null}
-      {actions ? (
-        <div className="flex flex-wrap gap-2 border-t border-line pt-4">{actions}</div>
-      ) : null}
+          ))}
+        </ol>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={detailsId}
+          className="inline-flex min-h-8 items-center gap-1 rounded text-sm font-medium text-fg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
+          {t(open ? "less" : "more")}
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              "size-4 transition-transform duration-(--duration-fast)",
+              open && "rotate-180",
+            )}
+          />
+        </button>
+      </div>
+      <div id={detailsId} hidden={!open} className="flex flex-col gap-3">
+        <dl className="grid gap-x-6 gap-y-3 @min-[48rem]:grid-cols-4">
+          {steps.map((step) => (
+            <div key={step.stage.code} className="flex flex-col gap-0.5 text-sm">
+              <dt className="font-medium text-fg">{step.stage.name}</dt>
+              <dd className="text-fg-muted">
+                {t(`states.${step.state}`)} · {detail(step)}
+              </dd>
+              {isActive(step.state) ? (
+                <dd className="text-fg-muted">
+                  {t(step.stage.status === "committee" ? "byBoard" : "byAnalyst")}
+                </dd>
+              ) : null}
+            </div>
+          ))}
+        </dl>
+        {returned?.note ? (
+          <p className="text-sm text-fg">
+            {t("lastReturn", { stage: returned.name, note: returned.note })}
+          </p>
+        ) : null}
+      </div>
+      {actions}
     </section>
   );
 }

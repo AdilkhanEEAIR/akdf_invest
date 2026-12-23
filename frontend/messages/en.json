@@ -67,6 +67,9 @@
     },
     "confirm": {
       "cancel": "Cancel"
+    },
+    "breadcrumbs": {
+      "label": "Breadcrumbs"
     }
   },
   "entities": {
@@ -91,6 +94,12 @@
       "deadline": {
         "left": "{days} days left",
         "overdue": "Overdue by {days} days"
+      },
+      "stage": {
+        "position": "Stage {position} of {total}: {name}",
+        "positionDue": "Stage {position} of {total}: {name}, due {date}",
+        "positionOverdue": "Stage {position} of {total}: {name}, was due {date}",
+        "positionPaused": "Stage {position} of {total}: {name}, paused"
       }
     },
     "rule-evaluation": {
@@ -262,7 +271,12 @@
         "overview": "Overview"
       },
       "close": "Close menu",
-      "waiting": "Waiting for your decision: {count}"
+      "waiting": "Waiting for your decision: {count}",
+      "collapse": "Collapse menu",
+      "expand": "Expand menu",
+      "assistant": "Assistant",
+      "disclaimer": "A prototype, not an official service of the fund. All data is synthetic.",
+      "conditions": "Fund conditions"
     },
     "fund-conditions": {
       "title": "Fund conditions",
@@ -351,8 +365,7 @@
         "analyst": "Analyst",
         "board": "Board member",
         "admin": "Administrator"
-      },
-      "stage": "Stage {position} of {total}: {name}"
+      }
     },
     "application-pipeline": {
       "empty": "No applications",
@@ -379,19 +392,8 @@
       "next": "Next"
     },
     "application-card": {
-      "unassigned": "No analyst assigned",
-      "assignedToYou": "Assigned to you",
-      "assignedToOther": "Assigned to another analyst",
       "summary": {
-        "sector": "Sector",
-        "region": "Region of implementation",
-        "requested": "Requested amount",
-        "cost": "Project cost",
-        "share": "Fund share",
-        "term": "Investment term, months",
         "jobs": "New jobs",
-        "submitted": "Submitted",
-        "due": "Decision due",
         "description": "Project description",
         "goals": "Goals and expected results"
       },
@@ -423,7 +425,20 @@
           "exit_strategy": "Exit strategy"
         }
       },
-      "assigned": "Analyst assigned"
+      "passport": {
+        "draft": "Draft",
+        "untitled": "Untitled",
+        "submitted": "Submitted {date}",
+        "decisionDue": "Decision due {date}",
+        "decisionOverdue": "Decision was due {date}",
+        "figures": "Key figures of the application",
+        "requested": "requested",
+        "cost": "project cost",
+        "share": "fund share",
+        "own": "own contribution",
+        "term": "investment term",
+        "months": "{count} mo."
+      }
     },
     "notifications-bell": {
       "label": "Notifications, {count} unread",
@@ -810,7 +825,12 @@
       "workingDays": "{days, plural, one {# working day} other {# working days}}",
       "byAnalyst": "Led by the analyst",
       "byBoard": "Decided by the board",
-      "lastReturn": "Last return from “{stage}”: {note}"
+      "lastReturn": "Last return from “{stage}”: {note}",
+      "more": "Details",
+      "less": "Hide details",
+      "lineDue": "due {date}",
+      "lineOverdue": "was due {date}",
+      "linePaused": "paused"
     },
     "voting-panel": {
       "title": "Voting, round {position}",
@@ -1971,27 +1991,19 @@
       }
     },
     "application-edit": {
-      "title": "Financing application"
+      "title": "Financing application",
+      "back": "My applications",
+      "crumb": "Draft"
     },
     "company-profile": {
       "title": "Company profile",
       "lead": "This data is filled into every new application. Changes on the Company step of the wizard are saved here as well."
     },
     "applicant-application": {
-      "draft": "Draft",
-      "untitled": "Untitled",
       "continue": "Continue filling in",
       "withdrawalReason": "Reason for withdrawal: {reason}",
-      "facts": {
-        "sector": "Sector",
-        "requested": "Requested amount",
-        "cost": "Project cost",
-        "term": "Investment term, months",
-        "submitted": "Submitted",
-        "due": "Decision due"
-      },
       "documents": "Documents",
-      "back": "All applications"
+      "back": "My applications"
     },
     "analyst-applications": {
       "title": "Application list",
@@ -2016,7 +2028,12 @@
       "noComments": "No comments yet",
       "openComparison": "Open comparison",
       "openReports": "Committee documents",
-      "back": "Application board"
+      "back": "Application board",
+      "assignment": {
+        "none": "No analyst assigned",
+        "you": "Assigned to you",
+        "other": "Assigned to another analyst"
+      }
     },
     "board-application": {
       "conclusion": "Analyst conclusion",
@@ -2024,18 +2041,22 @@
       "back": "Decision queue"
     },
     "analyst-comparison": {
-      "back": "← Back to the application",
       "title": "Form versus documents {number}",
       "disclaimer": "Code compares the numbers, AI writes the explanations of discrepancies. The result must be checked by an analyst.",
       "inProgress": "The comparison is running, the table updates automatically…",
       "failed": "The comparison failed.",
       "noData": "Nothing to compare yet: the business plan text and the indicator extraction are needed.",
       "summary": "Discrepancies: {count}. Tolerance {tolerance}%.",
-      "noMismatches": "No discrepancies. Tolerance {tolerance}%."
+      "noMismatches": "No discrepancies. Tolerance {tolerance}%.",
+      "board": "Application board",
+      "card": "Application",
+      "crumb": "Comparison"
     },
     "analyst-reports": {
-      "back": "← Back to the application",
-      "title": "Documents for {number} · {title}"
+      "title": "Documents for {number} · {title}",
+      "board": "Application board",
+      "card": "Application",
+      "crumb": "Committee documents"
     },
     "admin-references": {
       "title": "References",
@@ -2127,7 +2148,7 @@
       "title": "Fund portfolio"
     },
     "portfolio-project": {
-      "back": "← Back to the portfolio",
+      "back": "Portfolio",
       "active": "The project is active",
       "exited": "Exited on {date}: {note}",
       "organization": "Company",
@@ -2195,7 +2216,7 @@
     },
     "staff-applications": {
       "title": "Applications from the overview",
-      "back": "Back to the overview",
+      "back": "Overview",
       "boardNote": "This list has applications that reached the committee. The overview counts every application, so its numbers can be higher.",
       "applied": "List conditions",
       "remove": "Remove condition: {label}",

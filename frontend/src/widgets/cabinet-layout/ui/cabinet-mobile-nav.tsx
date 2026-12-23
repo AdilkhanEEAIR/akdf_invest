@@ -1,11 +1,12 @@
 "use client";
 
-import { Menu as MenuIcon, X } from "lucide-react";
+import { Menu as MenuIcon, MessageCircleMore, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import type { UserRole } from "@/entities/session";
+import { openAssistant } from "@/features/assistant-chat";
 import { duration, ease, exitDuration } from "@/shared/lib";
 import { Button } from "@/shared/ui";
 import { CabinetSidebar } from "./cabinet-sidebar";
@@ -16,12 +17,25 @@ export function CabinetMobileNav({ role }: { role: UserRole }) {
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>
-        <Button variant="outline" size="sm" className="@min-[64rem]:hidden">
-          <MenuIcon aria-hidden="true" />
-          {t(`roles.${role}`)}
+      <div className="flex items-center justify-between gap-3">
+        <Dialog.Trigger asChild>
+          <Button variant="outline" size="sm">
+            <MenuIcon aria-hidden="true" />
+            {t(`roles.${role}`)}
+          </Button>
+        </Dialog.Trigger>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          aria-label={t("assistant")}
+          onClick={(event) => {
+            openAssistant(event.currentTarget);
+          }}
+        >
+          <MessageCircleMore aria-hidden="true" className="size-5" />
         </Button>
-      </Dialog.Trigger>
+      </div>
       <AnimatePresence>
         {open ? (
           <Dialog.Portal forceMount>

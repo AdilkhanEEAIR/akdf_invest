@@ -1,8 +1,9 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { openAssistant } from "@/features/assistant-chat";
 import { AssistantWidget } from "./assistant-widget";
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -208,6 +209,23 @@ describe("AssistantWidget", () => {
       message: "Какие отрасли в приоритете?",
       history: [],
     });
+  });
+
+  it("opens from another button and gives the focus back to it", async () => {
+    renderWidget();
+    const button = document.createElement("button");
+    document.body.append(button);
+
+    act(() => {
+      openAssistant(button);
+    });
+    expect(screen.getByRole("dialog", { name: "Помощник фонда" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Закрыть" }));
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(button);
+    });
+    button.remove();
   });
 
   it("points to the conditions page when the assistant is down", async () => {

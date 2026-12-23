@@ -67,6 +67,9 @@
     },
     "confirm": {
       "cancel": "Отмена"
+    },
+    "breadcrumbs": {
+      "label": "Путь к странице"
     }
   },
   "entities": {
@@ -91,6 +94,12 @@
       "deadline": {
         "left": "Осталось {days} дн.",
         "overdue": "Просрочено на {days} дн."
+      },
+      "stage": {
+        "position": "Этап {position} из {total}: {name}",
+        "positionDue": "Этап {position} из {total}: {name}, до {date}",
+        "positionOverdue": "Этап {position} из {total}: {name}, срок был {date}",
+        "positionPaused": "Этап {position} из {total}: {name}, на паузе"
       }
     },
     "rule-evaluation": {
@@ -262,7 +271,12 @@
         "overview": "Сводка"
       },
       "close": "Закрыть меню",
-      "waiting": "Ждут вашего решения: {count}"
+      "waiting": "Ждут вашего решения: {count}",
+      "collapse": "Свернуть меню",
+      "expand": "Развернуть меню",
+      "assistant": "Помощник",
+      "disclaimer": "Прототип, не официальный сервис фонда. Все данные синтетические.",
+      "conditions": "Условия фонда"
     },
     "fund-conditions": {
       "title": "Условия фонда",
@@ -351,8 +365,7 @@
         "analyst": "Аналитик",
         "board": "Член правления",
         "admin": "Администратор"
-      },
-      "stage": "Этап {position} из {total}: {name}"
+      }
     },
     "application-pipeline": {
       "empty": "Заявок нет",
@@ -379,19 +392,8 @@
       "next": "Вперёд"
     },
     "application-card": {
-      "unassigned": "Аналитик не назначен",
-      "assignedToYou": "Назначена вам",
-      "assignedToOther": "Назначена другому аналитику",
       "summary": {
-        "sector": "Отрасль",
-        "region": "Регион реализации",
-        "requested": "Запрашиваемая сумма",
-        "cost": "Стоимость проекта",
-        "share": "Доля фонда",
-        "term": "Срок инвестиции, месяцев",
         "jobs": "Новые рабочие места",
-        "submitted": "Дата подачи",
-        "due": "Срок решения",
         "description": "Описание проекта",
         "goals": "Цели и ожидаемый результат"
       },
@@ -423,7 +425,20 @@
           "exit_strategy": "Способ выхода"
         }
       },
-      "assigned": "Аналитик назначен"
+      "passport": {
+        "draft": "Черновик",
+        "untitled": "Без названия",
+        "submitted": "Подана {date}",
+        "decisionDue": "Решение до {date}",
+        "decisionOverdue": "Срок решения прошёл {date}",
+        "figures": "Главные цифры заявки",
+        "requested": "запрошено",
+        "cost": "стоимость проекта",
+        "share": "доля фонда",
+        "own": "свой вклад",
+        "term": "срок инвестиции",
+        "months": "{count} мес."
+      }
     },
     "notifications-bell": {
       "label": "Уведомления, непрочитанных: {count}",
@@ -810,7 +825,12 @@
       "workingDays": "{days, plural, one {# рабочий день} few {# рабочих дня} other {# рабочих дней}}",
       "byAnalyst": "Ведёт аналитик",
       "byBoard": "Решает правление",
-      "lastReturn": "Последний возврат с этапа «{stage}»: {note}"
+      "lastReturn": "Последний возврат с этапа «{stage}»: {note}",
+      "more": "Подробнее",
+      "less": "Скрыть подробности",
+      "lineDue": "до {date}",
+      "lineOverdue": "срок был {date}",
+      "linePaused": "на паузе"
     },
     "voting-panel": {
       "title": "Голосование, круг {position}",
@@ -1971,27 +1991,19 @@
       }
     },
     "application-edit": {
-      "title": "Заявка на финансирование"
+      "title": "Заявка на финансирование",
+      "back": "Мои заявки",
+      "crumb": "Черновик"
     },
     "company-profile": {
       "title": "Профиль компании",
       "lead": "Эти данные подставляются в каждую новую заявку. Изменения на шаге «Компания» мастера сохраняются здесь же."
     },
     "applicant-application": {
-      "draft": "Черновик",
-      "untitled": "Без названия",
       "continue": "Продолжить заполнение",
       "withdrawalReason": "Причина отзыва: {reason}",
-      "facts": {
-        "sector": "Отрасль",
-        "requested": "Запрашиваемая сумма",
-        "cost": "Стоимость проекта",
-        "term": "Срок инвестиции, месяцев",
-        "submitted": "Дата подачи",
-        "due": "Срок решения"
-      },
       "documents": "Документы",
-      "back": "Все заявки"
+      "back": "Мои заявки"
     },
     "analyst-applications": {
       "title": "Список заявок",
@@ -2016,7 +2028,12 @@
       "noComments": "Комментариев пока нет",
       "openComparison": "Открыть сравнение",
       "openReports": "Документы для комитета",
-      "back": "Доска заявок"
+      "back": "Доска заявок",
+      "assignment": {
+        "none": "Аналитик не назначен",
+        "you": "Назначена вам",
+        "other": "Назначена другому аналитику"
+      }
     },
     "board-application": {
       "conclusion": "Заключение аналитика",
@@ -2024,18 +2041,22 @@
       "back": "Очередь на решение"
     },
     "analyst-comparison": {
-      "back": "← К карточке заявки",
       "title": "Сравнение формы и документов {number}",
       "disclaimer": "Числа сравнивает код, объяснения расхождений пишет ИИ. Результат требует проверки аналитиком.",
       "inProgress": "Сверка выполняется, таблица обновится автоматически…",
       "failed": "Сверка завершилась с ошибкой.",
       "noData": "Сравнивать пока нечего: нужен извлечённый текст бизнес-плана и готовое извлечение показателей.",
       "summary": "Расхождений: {count}. Допуск {tolerance}%.",
-      "noMismatches": "Расхождений нет. Допуск {tolerance}%."
+      "noMismatches": "Расхождений нет. Допуск {tolerance}%.",
+      "board": "Доска заявок",
+      "card": "Заявка",
+      "crumb": "Сравнение"
     },
     "analyst-reports": {
-      "back": "← К карточке заявки",
-      "title": "Документы по заявке {number} · {title}"
+      "title": "Документы по заявке {number} · {title}",
+      "board": "Доска заявок",
+      "card": "Заявка",
+      "crumb": "Документы для комитета"
     },
     "admin-references": {
       "title": "Справочники",
@@ -2127,7 +2148,7 @@
       "title": "Портфель фонда"
     },
     "portfolio-project": {
-      "back": "← К портфелю",
+      "back": "Портфель",
       "active": "Проект активен",
       "exited": "Выход {date}: {note}",
       "organization": "Компания",
@@ -2195,7 +2216,7 @@
     },
     "staff-applications": {
       "title": "Заявки из сводки",
-      "back": "К сводке",
+      "back": "Сводка",
       "boardNote": "Здесь заявки, дошедшие до комитета. Сводка считает все заявки, поэтому её числа могут быть больше.",
       "applied": "Условия списка",
       "remove": "Убрать условие: {label}",

@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useApplication } from "@/entities/application";
@@ -10,9 +9,8 @@ import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useVoting } from "@/entities/voting";
 import { ReturnToAnalystButton } from "@/features/board-vote";
 import { DecisionForm } from "@/features/decision-make";
-import { Link } from "@/shared/i18n";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
-import { ApplicationCardHeader, ApplicationSummary } from "@/widgets/application-card";
+import { ApplicationPassport, ApplicationSummary } from "@/widgets/application-card";
 import { ReportsPanel } from "@/widgets/reports-panel";
 import { ReviewPath } from "@/widgets/review-path";
 import { RiskScorePanel } from "@/widgets/risk-score-panel";
@@ -53,16 +51,13 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
   const openRound = rounds.find((round) => round.closed_at === null);
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link
-        href="/board/queue"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:text-fg-brand"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        {t("back")}
-      </Link>
-      <ApplicationCardHeader application={data} currentUserId={null} now={now} actions={null} />
-      {data.current_stage ? <ReviewPath applicationId={data.id} /> : null}
+    <div className="flex max-w-[70rem] flex-col gap-6">
+      <ApplicationPassport
+        application={data}
+        parent={{ label: t("back"), href: "/board/queue" }}
+        now={now}
+        path={data.current_stage ? <ReviewPath applicationId={data.id} /> : null}
+      />
       <div className="grid items-start gap-6 @min-[80rem]:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-8">
           <ApplicationSummary application={data} />

@@ -9,7 +9,7 @@ export function AppFooter() {
   const t = useTranslations("widgets.app-footer");
 
   return (
-    <footer className="bg-inverse text-fg-on-inverse">
+    <footer className="bg-inverse text-fg-on-inverse group-has-data-cabinet/app:hidden">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 @min-[40rem]:px-6 @min-[48rem]:grid-cols-[1fr_auto_auto]">
         <div className="flex max-w-md flex-col gap-4">
           <Logo tone="inverse" label={t("logo")} className="h-13" />

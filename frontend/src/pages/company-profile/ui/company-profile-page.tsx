@@ -8,7 +8,7 @@ export function CompanyProfilePage() {
   return (
     <section className="flex flex-col gap-6">
       <PageHeader title={t("title")} description={t("lead")} />
-      <div className="max-w-3xl rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs">
+      <div className="max-w-[47.5rem] rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs">
         <CompanyEditForm mode="profile" />
       </div>
     </section>

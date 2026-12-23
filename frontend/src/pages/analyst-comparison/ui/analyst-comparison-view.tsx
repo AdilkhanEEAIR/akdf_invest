@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowLeft, ScanText } from "lucide-react";
+import { ScanText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useComparison } from "@/entities/ai-analysis";
 import { useApplication } from "@/entities/application";
 import { RunAnalysisButton } from "@/features/ai-analysis-run";
-import { Link } from "@/shared/i18n";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
+import { Breadcrumbs, EmptyState, ErrorState, LoadingState, PageHeader } from "@/shared/ui";
 import { ComparisonTable } from "@/widgets/comparison-table";
 
 export function AnalystComparisonView({ applicationId }: { applicationId: string }) {
@@ -33,20 +32,22 @@ export function AnalystComparisonView({ applicationId }: { applicationId: string
 
   return (
     <div className="flex flex-col gap-4">
-      <Link
-        href={`/analyst/applications/${applicationId}?tab=ai`}
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:text-fg-brand"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        {t("back")}
-      </Link>
-      <div className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-fg">{t("title", { number })}</h1>
-        <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-fg-info">
-          <ScanText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {t("disclaimer")}
-        </p>
-      </div>
+      <PageHeader
+        breadcrumbs={
+          <Breadcrumbs
+            items={[
+              { label: t("board"), href: "/analyst/pipeline" },
+              { label: number || t("card"), href: `/analyst/applications/${applicationId}?tab=ai` },
+            ]}
+            current={t("crumb")}
+          />
+        }
+        title={t("title", { number })}
+      />
+      <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-fg-info">
+        <ScanText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        {t("disclaimer")}
+      </p>
       {view.status === "pending" || view.status === "running" ? (
         <p role="status" className="text-fg-muted text-sm">
           {t("inProgress")}
