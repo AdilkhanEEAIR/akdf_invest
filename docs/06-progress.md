@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 58 | 18 | 40 |
+| [План развития процесса](07-process-plan.md) | 58 | 40 | 18 |
 
 ## 1. Основной план
 
@@ -210,28 +210,28 @@
 | P1-C8 | `feat(rules): add review route and working calendar` | `88122b1` | 2026-12-21 | готово |
 | P2-C1 | `feat(applications): track review stages` | `509ed2d` | 2026-12-21 | готово |
 | P2-C2 | `feat(applications): add stage routes and deadline notices` | `b4924e9` | 2026-12-21 | готово |
-| P2-C3 | `feat(application-card): show the review path` | | | не начато |
-| P2-C4 | `feat(application-pipeline): group by review stage` | | | не начато |
-| P2-C5 | `feat(fund-profile-edit): edit review route` | | | не начато |
-| P2-C6 | `feat(seed): spread demo applications over stages` | | | не начато |
-| P2-C7 | `docs: describe the document checklist` | | | не начато |
-| P2-C8 | `feat(documents): add document checklist` | | | не начато |
-| P3-C1 | `feat(documents): accept or return each document` | | | не начато |
-| P3-C2 | `feat(document-review): review documents one by one` | | | не начато |
-| P3-C3 | `feat(document-upload): upload into checklist items` | | | не начато |
-| P3-C4 | `feat(reference-manage): edit document requirements` | | | не начато |
-| P3-C5 | `docs: describe board voting and protocol` | | | не начато |
-| P3-C6 | `feat(applications): decide by board voting` | | | не начато |
-| P3-C7 | `feat(applications): return an application for rework` | | | не начато |
-| P3-C8 | `feat(reports): generate the board protocol` | | | не начато |
-| P4-C1 | `feat(board-vote): add voting screen` | | | не начато |
-| P4-C2 | `feat(seed): add board members and open votes` | | | не начато |
-| P4-C3 | `feat(decision-queue): show votes waiting for me` | | | не начато |
-| P4-C4 | `docs: describe the management overview` | | | не начато |
-| P4-C5 | `feat(applications): add management overview` | | | не начато |
-| P4-C6 | `feat(management-overview): add overview page` | | | не начато |
-| P4-C7 | `feat(reports): export the overview to Excel` | | | не начато |
-| P4-C8 | `docs: describe plan completeness and model checks` | | | не начато |
+| P2-C3 | `feat(application-card): show the review path` | `f9df072` | 2026-12-23 | готово |
+| P2-C4 | `feat(application-pipeline): group by review stage` | `ab96ae3` | 2026-12-23 | готово |
+| P2-C5 | `feat(fund-profile-edit): edit review route` | `68eeaa1` | 2026-12-23 | готово |
+| P2-C6 | `feat(seed): spread demo applications over stages` | `201d1a4` | 2026-12-23 | готово |
+| P2-C7 | `docs: describe the document checklist` | `f1cfa30` | 2026-12-23 | готово |
+| P2-C8 | `feat(documents): add document checklist` | `89e8eb4` | 2026-12-23 | готово |
+| P3-C1 | `feat(documents): accept or return each document` | `5c7faf4` | 2026-12-23 | готово |
+| P3-C2 | `feat(document-review): review documents one by one` | `35b2c92` | 2026-12-23 | готово |
+| P3-C3 | `feat(document-upload): upload into checklist items` | `195281a` | 2026-12-23 | готово |
+| P3-C4 | `feat(reference-manage): edit document requirements` | `084330a` | 2026-12-23 | готово |
+| P3-C5 | `docs: describe board voting and protocol` | `731f7f5` | 2026-12-23 | готово |
+| P3-C6 | `feat(applications): decide by board voting` | `2a79814` | 2026-12-23 | готово |
+| P3-C7 | `feat(applications): return an application for rework` | `e422ad8` | 2026-12-23 | готово |
+| P3-C8 | `feat(reports): generate the board protocol` | `1e7d0e6` | 2026-12-23 | готово |
+| P4-C1 | `feat(board-vote): add voting screen` | `a1334f8` | 2026-12-23 | готово |
+| P4-C2 | `feat(seed): add board members and open votes` | `5f2319b` | 2026-12-23 | готово |
+| P4-C3 | `feat(decision-queue): show votes waiting for me` | `927501b` | 2026-12-23 | готово |
+| P4-C4 | `docs: describe the management overview` | `b1d81e3` | 2026-12-23 | готово |
+| P4-C5 | `feat(applications): add management overview` | `9b3b4f3` | 2026-12-23 | готово |
+| P4-C6 | `feat(management-overview): add overview page` | `2830dbf` | 2026-12-23 | готово |
+| P4-C7 | `feat(reports): export the overview to Excel` | `eb5038a` | 2026-12-23 | готово |
+| P4-C8 | `docs: describe plan completeness and model checks` | `14ca75e` | 2026-12-23 | готово |
 | P5-C1 | `feat(documents): check the financial model file` | | | не начато |
 | P5-C2 | `feat(ai): read the model and run stress cases` | | | не начато |
 | P5-C3 | `feat(ai): check business plan completeness` | | | не начато |
