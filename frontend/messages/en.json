@@ -86,10 +86,9 @@
         "withdrawn": "Withdrawn"
       },
       "list": {
-        "draft": "Draft",
         "untitled": "Untitled",
-        "submittedAt": "Submitted",
-        "decisionDueAt": "Decision due"
+        "submitted": "submitted {date}",
+        "decisionDue": "decision by {date}"
       },
       "deadline": {
         "left": "{days} days left",
@@ -100,6 +99,17 @@
         "positionDue": "Stage {position} of {total}: {name}, due {date}",
         "positionOverdue": "Stage {position} of {total}: {name}, was due {date}",
         "positionPaused": "Stage {position} of {total}: {name}, paused"
+      },
+      "next": {
+        "draft": "Continue filling in",
+        "submitted": "Nothing to do, the fund rules are being checked",
+        "prescreening": "Nothing to do, the fund rules are being checked",
+        "in_review": "Nothing to do, an analyst is studying the application",
+        "info_requested": "Answer the analyst’s question",
+        "committee": "Nothing to do, the board is deciding",
+        "approved": "View the decision",
+        "rejected": "View the decision",
+        "withdrawn": "The application was withdrawn"
       }
     },
     "rule-evaluation": {
@@ -355,7 +365,10 @@
         "equity": "equity participation",
         "loan": "loan",
         "grant": "grant"
-      }
+      },
+      "passed": "{passed} of {total} met",
+      "showRules": "Show the rules",
+      "hideRules": "Hide the rules"
     },
     "status-timeline": {
       "title": "Status timeline",
@@ -1080,6 +1093,11 @@
         "futureDate": "The date cannot be in the future",
         "alreadyExists": "This value is already in use",
         "notFound": "Value not found, choose another one"
+      },
+      "groups": {
+        "registration": "Registration",
+        "contacts": "Contacts",
+        "about": "About the company"
       }
     },
     "application-wizard": {
@@ -1309,7 +1327,6 @@
       "due": "Answer by, optional",
       "send": "Send the request",
       "close": "Cancel",
-      "questionTitle": "The fund asks for a clarification",
       "dueBy": "Answer by {date}",
       "answerLabel": "Your answer",
       "sendAnswer": "Send the answer",
@@ -1317,7 +1334,9 @@
         "title": "Cancel the information request?",
         "description": "The applicant will be notified that the request is cancelled. If they have started answering, the answer will not be saved.",
         "action": "Cancel request"
-      }
+      },
+      "toAnswer": "Answer",
+      "closedTitle": "Questions and answers"
     },
     "conclusion-edit": {
       "title": "Analyst conclusion",
@@ -1410,7 +1429,9 @@
       },
       "note": "What to fix: {note}",
       "newVersion": "Upload a new version",
-      "full": "5 versions uploaded. Delete one to add another."
+      "full": "5 versions uploaded. Delete one to add another.",
+      "accepted": "Accepted: {count}",
+      "committeeLocked": "Uploading opens when the analyst asks for these files."
     },
     "ai-analysis-run": {
       "runAll": "Run analysis again",
@@ -1924,10 +1945,18 @@
     },
     "applicant-overview": {
       "title": "My applications",
+      "leadAnswer": "{count, plural, one {Your answer is needed on # application} other {Your answer is needed on # applications}}",
+      "leadDraft": "{count, plural, one {You have an unfinished draft} other {You have # unfinished drafts}}",
+      "leadCalm": "Nothing is expected from you now",
       "emptyTitle": "No applications yet",
-      "emptyDescription": "Create your first application: the wizard guides you step by step and the draft saves itself.",
-      "needAnswer": "Answer required",
-      "all": "All applications: {total}"
+      "emptyDescription": "You will need a business plan and a financial model. The draft saves itself, so you can come back to it any day.",
+      "precheck": "Check the project first",
+      "needAnswer": "Your answer is needed",
+      "answer": "Answer",
+      "answerTo": "Answer: {title}",
+      "answerDue": "Answer by {date}",
+      "active": "Applications in progress",
+      "finished": "Finished"
     },
     "analyst-pipeline": {
       "title": "Application board",
@@ -2000,10 +2029,15 @@
       "lead": "This data is filled into every new application. Changes on the Company step of the wizard are saved here as well."
     },
     "applicant-application": {
-      "continue": "Continue filling in",
       "withdrawalReason": "Reason for withdrawal: {reason}",
       "documents": "Documents",
-      "back": "My applications"
+      "back": "My applications",
+      "now": "Now",
+      "draftHint": "The application has not been sent to the fund yet",
+      "decisionDue": "Decision by {date}",
+      "decisionOverdue": "The decision was due {date}",
+      "documentsDraft": "Files will appear once the draft is filled in.",
+      "about": "About the project"
     },
     "analyst-applications": {
       "title": "Application list",
@@ -2197,7 +2231,6 @@
     },
     "profile": {
       "title": "Profile",
-      "description": "Your account name, interface language and password.",
       "account": "Name and language",
       "accountHint": "How fund staff see you and which language the cabinet opens in.",
       "password": "Password",

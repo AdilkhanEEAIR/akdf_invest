@@ -2,17 +2,16 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { openStatuses, useApplication } from "@/entities/application";
+import { useApplication } from "@/entities/application";
 import { DecisionView, useDecision } from "@/entities/decision";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
-import { WithdrawApplication } from "@/features/application-withdraw";
 import { DocumentChecklist } from "@/features/document-upload";
-import { ApplicantInfoResponse } from "@/features/info-request";
-import { Link } from "@/shared/i18n";
-import { Button, ErrorState, LoadingState } from "@/shared/ui";
-import { ApplicationPassport } from "@/widgets/application-card";
+import { ClosedInfoRequests } from "@/features/info-request";
+import { ErrorState, LoadingState } from "@/shared/ui";
+import { ApplicationPassport, ApplicationSummary } from "@/widgets/application-card";
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
+import { NowPanel } from "./now-panel";
 
 export function ApplicantApplicationView({ applicationId }: { applicationId: string }) {
   const t = useTranslations("pages.applicant-application");
@@ -43,8 +42,10 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
   }
   const data = application.data;
 
+  const draft = data.status === "draft";
+
   return (
-    <div className="flex max-w-[70rem] flex-col gap-8">
+    <div className="grid max-w-[70rem] gap-x-7 gap-y-8 @min-[78rem]:grid-cols-[minmax(0,1fr)_18.75rem] @min-[78rem]:grid-rows-[auto_1fr]">
       <ApplicationPassport
         application={data}
         parent={{ label: t("back"), href: "/applicant" }}
@@ -54,35 +55,41 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
             ? t("withdrawalReason", { reason: data.withdrawal_reason })
             : undefined
         }
-        actions={
-          data.status === "draft" ? (
-            <Button asChild>
-              <Link href={`/applicant/applications/${data.id}/edit`}>{t("continue")}</Link>
-            </Button>
-          ) : undefined
-        }
       />
-
-      {decision.data ? <DecisionView decision={decision.data} /> : null}
-      {data.status === "draft" ? null : <ApplicantInfoResponse application={data} />}
-
-      {data.status === "draft" ? null : (
-        <section
-          aria-labelledby="documents-title"
-          className="flex flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs"
-        >
+      <div className="@min-[78rem]:col-start-2 @min-[78rem]:row-span-2 @min-[78rem]:row-start-1">
+        <div className="@min-[78rem]:sticky @min-[78rem]:top-24">
+          <NowPanel application={data} now={now} />
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-col gap-10">
+        {decision.data ? <DecisionView decision={decision.data} /> : null}
+        <section aria-labelledby="documents-title" className="flex flex-col gap-4">
           <h2 id="documents-title" className="text-lg font-semibold text-fg">
             {t("documents")}
           </h2>
-          <DocumentChecklist applicationId={data.id} editable={data.status === "info_requested"} />
+          {draft ? (
+            <p className="text-sm text-fg-muted">{t("documentsDraft")}</p>
+          ) : (
+            <DocumentChecklist
+              applicationId={data.id}
+              editable={data.status === "info_requested"}
+            />
+          )}
         </section>
-      )}
-
-      <StatusTimeline applicationId={data.id} />
-
-      {evaluation.data ? <RuleResults evaluation={evaluation.data} /> : null}
-
-      {openStatuses.includes(data.status) ? <WithdrawApplication application={data} /> : null}
+        {evaluation.data ? <RuleResults evaluation={evaluation.data} brief /> : null}
+        {draft ? null : (
+          <>
+            <section aria-labelledby="about-title" className="flex flex-col gap-4">
+              <h2 id="about-title" className="text-lg font-semibold text-fg">
+                {t("about")}
+              </h2>
+              <ApplicationSummary application={data} heading="h3" />
+            </section>
+            <ClosedInfoRequests applicationId={data.id} />
+            <StatusTimeline applicationId={data.id} />
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -7,7 +7,7 @@ export function CabinetFooter() {
   const t = useTranslations("widgets.cabinet-layout");
 
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line px-4 py-4 text-xs text-fg-muted @min-[40rem]:px-8">
+    <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line px-4 py-4 text-xs text-fg-muted group-has-data-bottom-bar/app:pb-24 @min-[40rem]:px-8 @min-[48rem]:group-has-data-bottom-bar/app:pb-4">
       <p>{t("disclaimer")}</p>
       <Link
         href={{ pathname: "/", hash: "fund-conditions" }}

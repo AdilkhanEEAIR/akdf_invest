@@ -85,8 +85,13 @@ export function ProfileForm({ user }: { user: SessionUser }) {
           ))}
         </NativeSelect>
       </FormField>
-      <div className="flex items-center gap-3">
-        <Button type="submit" loading={save.isPending} disabled={!form.formState.isDirty}>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="submit"
+          className="w-full @min-[40rem]:w-auto"
+          loading={save.isPending}
+          disabled={!form.formState.isDirty}
+        >
           {t("save")}
         </Button>
         {save.isSuccess && !form.formState.isDirty ? (

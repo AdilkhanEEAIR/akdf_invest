@@ -82,8 +82,8 @@ export function PasswordChangeForm() {
           {...form.register("repeat")}
         />
       </FormField>
-      <div className="flex items-center gap-3">
-        <Button type="submit" loading={change.isPending}>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" className="w-full @min-[40rem]:w-auto" loading={change.isPending}>
           {t("changePassword")}
         </Button>
         {change.isSuccess ? (

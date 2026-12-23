@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApplicantApplicationView } from "./applicant-application-view";
@@ -155,7 +155,13 @@ describe("ApplicantApplicationView", () => {
     expect(await screen.findByText("Лента статусов")).toBeTruthy();
     expect(await screen.findByText("Заявитель")).toBeTruthy();
     expect(screen.getAllByText("Система")).toHaveLength(1);
-    expect(await screen.findByText("Доля фонда 40% не превышает предел 49%")).toBeTruthy();
+    expect(await screen.findByText("Выполнено 1 из 1")).toBeTruthy();
+    expect(screen.queryByText("Доля фонда 40% не превышает предел 49%")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Показать правила" }));
+    expect(screen.getByText("Доля фонда 40% не превышает предел 49%")).toBeTruthy();
+    const now = screen.getByRole("region", { name: "Сейчас" });
+    expect(within(now).getByText("Делать ничего не нужно, заявку изучает аналитик")).toBeTruthy();
+    expect(within(now).getByText("Решение до 12 февраля 2027 г.")).toBeTruthy();
     expect(screen.getByText("Решение до 12 февр. 2027 г.")).toBeTruthy();
     expect(screen.getByText("доля фонда").nextElementSibling?.textContent).toBe("40%");
     expect(screen.getByText("свой вклад").nextElementSibling?.textContent).toBe("60%");
@@ -191,5 +197,7 @@ describe("ApplicantApplicationView", () => {
     await waitFor(() => {
       expect(screen.queryByText("Результат проверки")).toBeNull();
     });
+    expect(screen.queryByText("Лента статусов")).toBeNull();
+    expect(screen.getByText("Файлы появятся после заполнения черновика.")).toBeTruthy();
   });
 });

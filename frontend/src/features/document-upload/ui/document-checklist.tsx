@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { MessageSquareWarning, Upload } from "lucide-react";
+import { ChevronDown, CircleCheck, MessageSquareWarning, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -25,7 +25,6 @@ interface DocumentChecklistProps {
 }
 
 export function DocumentChecklist({ applicationId, editable }: DocumentChecklistProps) {
-  const t = useTranslations("features.document-upload");
   const checklist = useDocumentItems(applicationId);
 
   if (checklist.isPending) {
@@ -42,14 +41,39 @@ export function DocumentChecklist({ applicationId, editable }: DocumentChecklist
     );
   }
   return (
+    <Checklist applicationId={applicationId} items={checklist.data.items} editable={editable} />
+  );
+}
+
+function needsApplicant(item: DocumentItem): boolean {
+  return item.status === "returned" || item.status === "requested";
+}
+
+interface ChecklistProps extends DocumentChecklistProps {
+  items: DocumentItem[];
+}
+
+function Checklist({ applicationId, items, editable }: ChecklistProps) {
+  const t = useTranslations("features.document-upload");
+  const [first] = useState(() => new Set(items.filter(needsApplicant).map((item) => item.id)));
+  const shown = items.filter(
+    (item) => editable || item.requirement.required_for !== "optional" || item.versions.length > 0,
+  );
+  const accepted = shown.filter((item) => item.status === "accepted");
+  const waiting = shown.filter((item) => item.status !== "accepted");
+  const ordered = [
+    ...waiting.filter((item) => first.has(item.id)),
+    ...waiting.filter((item) => !first.has(item.id)),
+  ];
+  const slot = (item: DocumentItem) => (
+    <ItemSlot key={item.id} applicationId={applicationId} item={item} editable={editable} />
+  );
+
+  return (
     <div className="flex flex-col gap-8">
       {requiredFor.map((stage) => {
-        const items = checklist.data.items.filter(
-          (item) =>
-            item.requirement.required_for === stage &&
-            (editable || stage !== "optional" || item.versions.length > 0),
-        );
-        if (items.length === 0) {
+        const group = ordered.filter((item) => item.requirement.required_for === stage);
+        if (group.length === 0) {
           return null;
         }
         return (
@@ -62,19 +86,30 @@ export function DocumentChecklist({ applicationId, editable }: DocumentChecklist
               <h3 id={`documents-${stage}`} className="text-base font-semibold text-fg">
                 {t(`stages.${stage}.title`)}
               </h3>
-              <p className="text-sm text-fg-muted">{t(`stages.${stage}.lead`)}</p>
+              {editable ? (
+                <p className="text-sm text-fg-muted">{t(`stages.${stage}.lead`)}</p>
+              ) : null}
+              {!editable && stage === "committee" ? (
+                <p className="text-sm text-fg-muted">{t("committeeLocked")}</p>
+              ) : null}
             </div>
-            {items.map((item) => (
-              <ItemSlot
-                key={item.id}
-                applicationId={applicationId}
-                item={item}
-                editable={editable}
-              />
-            ))}
+            <div className="flex flex-col">{group.map(slot)}</div>
           </section>
         );
       })}
+      {accepted.length > 0 ? (
+        <details className="group/accepted">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg py-1 font-semibold text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand [&::-webkit-details-marker]:hidden">
+            <CircleCheck aria-hidden="true" className="size-5 text-fg-success" />
+            {t("accepted", { count: accepted.length })}
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 text-fg-muted transition-transform duration-(--duration-fast) group-open/accepted:rotate-180"
+            />
+          </summary>
+          <div className="mt-3 flex flex-col">{accepted.map(slot)}</div>
+        </details>
+      ) : null}
     </div>
   );
 }
@@ -109,7 +144,7 @@ function ItemSlot({ applicationId, item, editable }: ItemSlotProps) {
 
   return (
     <article
-      className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4"
+      className="flex flex-col gap-3 border-t border-line py-4 last:pb-0"
       aria-labelledby={`${inputId}-title`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">

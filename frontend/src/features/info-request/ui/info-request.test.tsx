@@ -1,12 +1,12 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Application } from "@/entities/application";
 import { AnalystInfoRequest } from "./analyst-info-request";
-import { ApplicantInfoResponse } from "./applicant-info-response";
+import { ApplicantInfoResponse, ClosedInfoRequests } from "./applicant-info-response";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -155,10 +155,13 @@ describe("ApplicantInfoResponse", () => {
       request({ status: "answered" }),
     );
     renderWith(
-      <ApplicantInfoResponse application={{ ...application, status: "info_requested" }} />,
+      <>
+        <ApplicantInfoResponse applicationId="a1" />
+        <ClosedInfoRequests applicationId="a1" />
+      </>,
     );
 
-    expect(await screen.findByText("Фонд просит уточнить")).toBeTruthy();
+    expect((await screen.findAllByText("Уточните срок поставки оборудования"))[0]).toBeTruthy();
     expect(screen.getByText("Ответить до 10 января 2027 г.")).toBeTruthy();
     expect(screen.getByText("Ответ раньше")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Ваш ответ"), { target: { value: "Поставка в марте" } });
@@ -167,5 +170,45 @@ describe("ApplicantInfoResponse", () => {
     await waitFor(() => {
       expect(bodyOf("/r1/respond")).toEqual({ response_message: "Поставка в марте" });
     });
+  });
+
+  it("puts the cursor into the answer when opened from the overview", async () => {
+    window.history.replaceState(null, "", "#info-response");
+    serve([request({})], null);
+    renderWith(<ApplicantInfoResponse applicationId="a1" />);
+
+    const field = await screen.findByLabelText("Ваш ответ");
+    expect(document.activeElement).toBe(field);
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("keeps a link to the answer at hand while the form is off screen", async () => {
+    let report: (visible: boolean) => void = () => undefined;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+          report = (visible) => {
+            callback([{ isIntersecting: visible }]);
+          };
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    serve([request({})], null);
+    renderWith(<ApplicantInfoResponse applicationId="a1" />);
+    await screen.findByLabelText("Ваш ответ");
+
+    act(() => {
+      report(false);
+    });
+    expect(screen.getByRole("link", { name: "Ответить" }).getAttribute("href")).toBe(
+      "#info-response",
+    );
+    act(() => {
+      report(true);
+    });
+    expect(screen.queryByRole("link", { name: "Ответить" })).toBeNull();
   });
 });

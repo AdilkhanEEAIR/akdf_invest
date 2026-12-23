@@ -38,7 +38,11 @@ export function PageHeader({
             </div>
           ) : null}
         </div>
-        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? (
+          <div className="flex w-full flex-wrap items-center gap-2 @min-[40rem]:w-auto">
+            {actions}
+          </div>
+        ) : null}
       </div>
     </header>
   );

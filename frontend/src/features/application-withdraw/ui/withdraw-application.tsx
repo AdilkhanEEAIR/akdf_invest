@@ -32,12 +32,13 @@ export function WithdrawApplication({ application }: { application: Application 
   });
 
   return (
-    <div className="flex flex-col gap-2 self-start">
+    <div className="flex flex-col gap-2 border-t border-line pt-3">
       <ConfirmButton
-        variant="outline"
+        variant="ghost"
+        className="self-start px-0 text-fg-danger hover:bg-transparent hover:text-fg-danger hover:underline"
         tone="danger"
         pending={withdrawal.isPending}
-        title={t("confirmTitle", { number: application.number ?? "" })}
+        title={t("confirmTitle", { number: application.number ?? application.title ?? "" })}
         description={t("warning")}
         confirmLabel={withdrawal.isPending ? t("withdrawing") : t("confirm")}
         onConfirm={() => {

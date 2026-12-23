@@ -79,7 +79,9 @@ export function ApplicationPassport({
             <UpdatedMark value={application.status}>
               <StatusBadge status={application.status} />
             </UpdatedMark>
-            <span className="@min-[40rem]:hidden">{number}</span>
+            {application.number ? (
+              <span className="@min-[40rem]:hidden">{application.number}</span>
+            ) : null}
             {application.submitted_at ? (
               <span>{t("submitted", { date: format.short(application.submitted_at) })}</span>
             ) : null}
@@ -103,7 +105,7 @@ export function ApplicationPassport({
             <div
               key={key}
               className={cn(
-                "flex min-w-0 flex-col-reverse justify-end @min-[48rem]:border-l @min-[48rem]:border-line @min-[48rem]:px-5 @min-[48rem]:first:border-l-0 @min-[48rem]:first:pl-0",
+                "flex min-w-0 flex-col-reverse justify-end @min-[48rem]:border-l @min-[48rem]:border-line @min-[48rem]:px-4 @min-[48rem]:first:border-l-0 @min-[48rem]:first:pl-0",
                 key === "requested" && "col-span-2",
               )}
             >

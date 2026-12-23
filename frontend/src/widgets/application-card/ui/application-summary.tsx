@@ -4,7 +4,15 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Application } from "@/entities/application";
 import { formatters } from "./format";
 
-export function ApplicationSummary({ application }: { application: Application }) {
+interface ApplicationSummaryProps {
+  application: Application;
+  heading?: "h2" | "h3";
+}
+
+export function ApplicationSummary({
+  application,
+  heading: Heading = "h2",
+}: ApplicationSummaryProps) {
   const t = useTranslations("widgets.application-card.summary");
   const locale = useLocale();
   const format = formatters(locale);
@@ -16,19 +24,15 @@ export function ApplicationSummary({ application }: { application: Application }
           {format.number(application.new_jobs_count)}
         </span>
       </p>
-      <div className="grid gap-4 @min-[64rem]:grid-cols-2">
-        <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-5">
-          <h2 className="text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
-            {t("description")}
-          </h2>
+      <div className="grid gap-x-8 gap-y-5 @min-[64rem]:grid-cols-2">
+        <section className="flex flex-col gap-1.5">
+          <Heading className="font-semibold text-fg">{t("description")}</Heading>
           <p className="text-sm leading-relaxed whitespace-pre-line text-fg">
             {application.description ?? "—"}
           </p>
         </section>
-        <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-5">
-          <h2 className="text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
-            {t("goals")}
-          </h2>
+        <section className="flex flex-col gap-1.5">
+          <Heading className="font-semibold text-fg">{t("goals")}</Heading>
           <p className="text-sm leading-relaxed whitespace-pre-line text-fg">
             {application.goals ?? "—"}
           </p>

@@ -2,11 +2,16 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import type { ComponentProps } from "react";
 import { applicationKeys, createApplication } from "@/entities/application";
 import { useRouter } from "@/shared/i18n";
 import { Button, FormError, useErrorMessage } from "@/shared/ui";
 
-export function NewApplicationButton() {
+interface NewApplicationButtonProps {
+  variant?: ComponentProps<typeof Button>["variant"];
+}
+
+export function NewApplicationButton({ variant = "default" }: NewApplicationButtonProps) {
   const t = useTranslations("features.application-create");
   const errorMessage = useErrorMessage();
   const router = useRouter();
@@ -21,9 +26,10 @@ export function NewApplicationButton() {
   });
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex w-full flex-col gap-2 @min-[40rem]:w-auto">
       <Button
         type="button"
+        variant={variant}
         disabled={creation.isPending}
         onClick={() => {
           creation.mutate();

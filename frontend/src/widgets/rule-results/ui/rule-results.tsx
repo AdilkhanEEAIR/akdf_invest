@@ -2,8 +2,10 @@
 
 import { Check, Minus, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import type { EvaluationResult, RuleResult, RuleValue } from "@/entities/rule-evaluation";
 import { localizedName, useSectors } from "@/entities/reference";
+import { Button } from "@/shared/ui";
 import { cn, countryName, isCountryCode, numberFormat } from "@/shared/lib";
 import { ThresholdBar } from "./rule-bars";
 
@@ -62,12 +64,19 @@ function ratioOf(result: RuleResult): number | null {
 interface RuleResultsProps {
   evaluation: EvaluationResult;
   animateBars?: boolean;
+  brief?: boolean;
 }
 
-export function RuleResults({ evaluation, animateBars = false }: RuleResultsProps) {
+export function RuleResults({ evaluation, animateBars = false, brief = false }: RuleResultsProps) {
   const t = useTranslations("widgets.rule-results");
   const locale = useLocale();
   const sectors = useSectors();
+  const [expanded, setExpanded] = useState(false);
+  const passed = evaluation.results.filter((result) => result.status === "pass").length;
+  const visible =
+    brief && !expanded
+      ? evaluation.results.filter((result) => result.status === "fail")
+      : evaluation.results;
   const sectorNames = new Map(
     (sectors.data ?? []).map((sector) => [sector.code, localizedName(sector, locale)]),
   );
@@ -106,8 +115,14 @@ export function RuleResults({ evaluation, animateBars = false }: RuleResultsProp
   return (
     <section aria-labelledby="rule-results-title" className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
-        <span className={cn("grid size-14 shrink-0 place-items-center rounded-full", overall.box)}>
-          <OverallIcon aria-hidden="true" className="size-7" />
+        <span
+          className={cn(
+            "grid shrink-0 place-items-center rounded-full",
+            brief ? "size-10" : "size-14",
+            overall.box,
+          )}
+        >
+          <OverallIcon aria-hidden="true" className={brief ? "size-5" : "size-7"} />
         </span>
         <div className="flex flex-col gap-0.5">
           <h2
@@ -119,10 +134,15 @@ export function RuleResults({ evaluation, animateBars = false }: RuleResultsProp
           <p role="status" className="text-xl font-semibold text-fg">
             {t(`overall.${evaluation.overall}`)}
           </p>
+          {brief ? (
+            <p className="text-sm text-fg-muted">
+              {t("passed", { passed, total: evaluation.results.length })}
+            </p>
+          ) : null}
         </div>
       </div>
-      <ul className="flex flex-col">
-        {evaluation.results.map((result) => {
+      <ul id="rule-results-list" className="flex flex-col empty:hidden">
+        {visible.map((result) => {
           const tone = ruleTone(result);
           const StatusIcon = statusIcons[tone];
           const ratio = ratioOf(result);
@@ -140,7 +160,9 @@ export function RuleResults({ evaluation, animateBars = false }: RuleResultsProp
                   {t(`status.${tone}`)}
                 </span>
                 <p className="font-semibold text-fg">
-                  <span className="mr-1.5 text-xs font-medium text-fg-muted">{result.code}</span>
+                  {brief ? null : (
+                    <span className="mr-1.5 text-xs font-medium text-fg-muted">{result.code}</span>
+                  )}
                   {isOneOf(ruleNames, result.code) ? t(`rules.${result.code}`) : null}
                 </p>
               </div>
@@ -168,6 +190,20 @@ export function RuleResults({ evaluation, animateBars = false }: RuleResultsProp
           );
         })}
       </ul>
+      {brief ? (
+        <Button
+          type="button"
+          variant="link"
+          className="h-auto self-start px-0 py-1"
+          aria-expanded={expanded}
+          aria-controls="rule-results-list"
+          onClick={() => {
+            setExpanded((value) => !value);
+          }}
+        >
+          {t(expanded ? "hideRules" : "showRules")}
+        </Button>
+      ) : null}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompanyEditForm } from "./company-edit-form";
@@ -89,6 +89,11 @@ describe("CompanyEditForm", () => {
     const employees = await screen.findByLabelText("Число сотрудников");
     await screen.findByRole("option", { name: "Бишкек" });
     expect(screen.getByLabelText<HTMLInputElement>("ИНН").value).toBe("01234567890123");
+    const registration = screen.getByRole("group", { name: "Регистрация" });
+    expect(within(registration).getByLabelText("Юридический адрес")).toBeTruthy();
+    expect(
+      within(screen.getByRole("group", { name: "Контакты" })).getByLabelText("Телефон"),
+    ).toBeTruthy();
     const region = screen.getByLabelText<HTMLSelectElement>("Регион регистрации");
     expect(region.selectedOptions[0]?.textContent).toBe("Бишкек");
     fireEvent.change(employees, { target: { value: "40" } });
@@ -119,7 +124,11 @@ describe("CompanyEditForm", () => {
     );
     renderForm();
 
-    fireEvent.click(await screen.findByRole("button", { name: "Сохранить" }));
+    const save = await screen.findByRole<HTMLButtonElement>("button", { name: "Сохранить" });
+    expect(save.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("ИНН"), { target: { value: "11112222333344" } });
+    expect(save.disabled).toBe(false);
+    fireEvent.click(save);
 
     expect(await screen.findByText("Это значение уже используется")).toBeTruthy();
     expect(screen.getByLabelText("ИНН").getAttribute("aria-invalid")).toBe("true");

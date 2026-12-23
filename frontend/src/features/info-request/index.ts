@@ -1,2 +1,6 @@
 export { AnalystInfoRequest } from "./ui/analyst-info-request";
-export { ApplicantInfoResponse } from "./ui/applicant-info-response";
+export {
+  ApplicantInfoResponse,
+  ClosedInfoRequests,
+  INFO_RESPONSE_ID,
+} from "./ui/applicant-info-response";

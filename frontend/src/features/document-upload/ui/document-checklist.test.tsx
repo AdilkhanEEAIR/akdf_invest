@@ -146,6 +146,29 @@ describe("DocumentChecklist", () => {
     expect(within(full).queryByLabelText(/Выбрать файл/)).toBeNull();
   });
 
+  it("puts what is missing first and folds what is accepted", async () => {
+    const list = [
+      item("model", "Финансовая модель", "submission", { status: "received" }),
+      item("business_plan", "Бизнес-план", "submission", { status: "returned", note: "Нет цен" }),
+      item("charter", "Устав", "committee", { status: "accepted" }),
+    ];
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(Response.json({ items: list, ready: { accepted: 1, required: 3 } })),
+    );
+    renderChecklist();
+
+    const submission = await screen.findByRole("region", { name: "Обязательно для подачи" });
+    expect(
+      within(submission)
+        .getAllByRole("heading", { level: 4 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["Бизнес-план", "Финансовая модель"]);
+    expect(screen.queryByRole("region", { name: "Понадобится к комитету" })).toBeNull();
+    const fold = screen.getByText("Принято 1").closest("details");
+    expect(fold?.open).toBe(false);
+    expect(fold?.textContent).toContain("Устав");
+  });
+
   it("uploads into the item and deletes a version", async () => {
     renderChecklist();
 
@@ -207,6 +230,8 @@ describe("DocumentChecklist", () => {
     renderChecklist(false);
 
     expect(await screen.findByRole("article", { name: "Бизнес-план" })).toBeTruthy();
+    expect(screen.queryByText(/Можно загрузить сейчас/)).toBeNull();
+    expect(screen.getByText(/Загрузка откроется, когда аналитик/)).toBeTruthy();
     expect(screen.queryByLabelText(/Выбрать файл/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Удалить" })).toBeNull();
     expect(screen.queryByRole("article", { name: "Права на участок" })).toBeNull();

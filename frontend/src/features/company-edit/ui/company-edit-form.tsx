@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 import {
   createOrganizationFieldsSchema,
@@ -33,23 +33,27 @@ import {
 
 type FieldName = FieldPath<OrganizationFieldsValues>;
 
-const textFields = [
-  { name: "legal_name", type: "text", autoComplete: "organization" },
-  { name: "inn", type: "text", autoComplete: "off" },
-  { name: "registration_date", type: "date", autoComplete: "off" },
-  { name: "address", type: "text", autoComplete: "street-address" },
-  { name: "director_full_name", type: "text", autoComplete: "off" },
-  { name: "contact_phone", type: "tel", autoComplete: "tel" },
-  { name: "contact_email", type: "email", autoComplete: "email" },
-  { name: "website", type: "url", autoComplete: "url" },
+const inputs = {
+  legal_name: { type: "text", autoComplete: "organization" },
+  inn: { type: "text", autoComplete: "off" },
+  registration_date: { type: "date", autoComplete: "off" },
+  address: { type: "text", autoComplete: "street-address" },
+  director_full_name: { type: "text", autoComplete: "off" },
+  contact_phone: { type: "tel", autoComplete: "tel" },
+  contact_email: { type: "email", autoComplete: "email" },
+  website: { type: "url", autoComplete: "url" },
+} as const;
+
+const groups = [
+  {
+    code: "registration",
+    fields: ["legal_name", "legal_form", "inn", "registration_date", "region_id", "address"],
+  },
+  { code: "contacts", fields: ["director_full_name", "contact_phone", "contact_email"] },
+  { code: "about", fields: ["employees_count", "website"] },
 ] as const;
 
-const fieldNames: readonly string[] = [
-  ...textFields.map((field) => field.name),
-  "legal_form",
-  "region_id",
-  "employees_count",
-];
+const fieldNames: readonly string[] = groups.flatMap((group) => group.fields);
 
 function isFieldName(name: string): name is FieldName {
   return fieldNames.includes(name);
@@ -142,10 +146,48 @@ function CompanyFields({ organization, regions, mode, onSaved }: CompanyFieldsPr
   const fieldErrors =
     isApiError(save.error) && save.error.details.some((d) => isFieldName(d.field));
 
+  const renderField = (name: (typeof groups)[number]["fields"][number]) => {
+    const a11y = fieldA11yProps(name, errorOf(name));
+    let control: ReactNode;
+    if (name === "legal_form") {
+      control = (
+        <NativeSelect {...a11y} {...form.register(name)}>
+          {legalForms.map((legalForm) => (
+            <option key={legalForm} value={legalForm}>
+              {t(`legalForms.${legalForm}`)}
+            </option>
+          ))}
+        </NativeSelect>
+      );
+    } else if (name === "region_id") {
+      control = (
+        <NativeSelect {...a11y} {...form.register(name)}>
+          <option value="">{t("chooseRegion")}</option>
+          {activeOptions(regions, locale).map((region) => (
+            <option key={region.id} value={region.id}>
+              {region.name}
+            </option>
+          ))}
+        </NativeSelect>
+      );
+    } else if (name === "employees_count") {
+      control = (
+        <Input type="number" min={0} {...a11y} {...form.register(name, { valueAsNumber: true })} />
+      );
+    } else {
+      control = <Input {...inputs[name]} {...a11y} {...form.register(name)} />;
+    }
+    return (
+      <FormField key={name} id={name} label={t(`fields.${name}`)} error={errorOf(name)}>
+        {control}
+      </FormField>
+    );
+  };
+
   return (
     <form
       noValidate
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-8"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
           save.mutate(values);
@@ -153,59 +195,18 @@ function CompanyFields({ organization, regions, mode, onSaved }: CompanyFieldsPr
       }}
     >
       <FormError message={save.error && !fieldErrors ? errorMessage(save.error) : undefined} />
-      <div className="grid gap-4 @min-[40rem]:grid-cols-2">
-        <FormField id="legal_form" label={t("fields.legal_form")}>
-          <NativeSelect id="legal_form" {...form.register("legal_form")}>
-            {legalForms.map((legalForm) => (
-              <option key={legalForm} value={legalForm}>
-                {t(`legalForms.${legalForm}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField id="region_id" label={t("fields.region_id")} error={errorOf("region_id")}>
-          <NativeSelect
-            {...fieldA11yProps("region_id", errorOf("region_id"))}
-            {...form.register("region_id")}
-          >
-            <option value="">{t("chooseRegion")}</option>
-            {activeOptions(regions, locale).map((region) => (
-              <option key={region.id} value={region.id}>
-                {region.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        {textFields.map((field) => (
-          <FormField
-            key={field.name}
-            id={field.name}
-            label={t(`fields.${field.name}`)}
-            error={errorOf(field.name)}
-          >
-            <Input
-              type={field.type}
-              autoComplete={field.autoComplete}
-              {...fieldA11yProps(field.name, errorOf(field.name))}
-              {...form.register(field.name)}
-            />
-          </FormField>
-        ))}
-        <FormField
-          id="employees_count"
-          label={t("fields.employees_count")}
-          error={errorOf("employees_count")}
-        >
-          <Input
-            type="number"
-            min={0}
-            {...fieldA11yProps("employees_count", errorOf("employees_count"))}
-            {...form.register("employees_count", { valueAsNumber: true })}
-          />
-        </FormField>
-      </div>
+      {groups.map((group) => (
+        <fieldset key={group.code} className="min-w-0">
+          <legend className="mb-3 font-semibold text-fg">{t(`groups.${group.code}`)}</legend>
+          <div className="grid gap-4 @min-[40rem]:grid-cols-2">{group.fields.map(renderField)}</div>
+        </fieldset>
+      ))}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={save.isPending}>
+        <Button
+          type="submit"
+          className="w-full @min-[40rem]:w-auto"
+          disabled={save.isPending || (mode === "profile" && !form.formState.isDirty)}
+        >
           {save.isPending ? t("saving") : t(mode === "wizard" ? "saveAndContinue" : "save")}
         </Button>
         {saved && mode === "profile" ? (
