@@ -573,7 +573,8 @@
       "kinds": {
         "excel_export": "Excel export",
         "memorandum": "Investment memorandum",
-        "presentation": "Presentation"
+        "presentation": "Presentation",
+        "board_protocol": "Board protocol"
       }
     },
     "portfolio-dashboard": {
@@ -1153,7 +1154,8 @@
       "kinds": {
         "excel_export": "Excel",
         "memorandum": "Memorandum",
-        "presentation": "Presentation"
+        "presentation": "Presentation",
+        "board_protocol": "Board protocol"
       }
     },
     "user-manage": {

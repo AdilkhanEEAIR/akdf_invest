@@ -19,6 +19,7 @@ from app.modules.reports.public import (
     build_excel_template,
     build_memorandum_template,
     build_presentation_template,
+    build_protocol_template,
 )
 from app.modules.scoring.public import MIN_ROC_AUC, train_and_register
 from app.seed import seed
@@ -151,6 +152,7 @@ def _build_report_templates(args: argparse.Namespace, stdout: TextIO) -> int:
     build_excel_template(output / "export.xlsx")
     build_memorandum_template(output / "memorandum.docx")
     build_presentation_template(output / "presentation.pptx")
+    build_protocol_template(output / "board_protocol.docx")
     stdout.write(f"Report templates written to {output}\n")
     return 0
 

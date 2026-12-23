@@ -303,6 +303,66 @@ def build_memorandum_template(path: Path) -> None:
     document.save(str(path))
 
 
+def build_protocol_template(path: Path) -> None:
+    document = Document()
+    document.styles["Normal"].font.size = Pt(10.5)
+    document.add_heading(_label("protocol.title"), level=0)
+    document.add_paragraph(_marker("application.number") + " · " + _marker("project.title"))
+    document.add_paragraph(_marker("meta.disclaimer")).runs[0].italic = True
+    _pairs(
+        document,
+        (
+            ("fields.fund_name", "meta.fund_name"),
+            ("fields.legal_name", "company.legal_name"),
+            ("protocol.round", "voting.position"),
+            ("protocol.opened_at", "voting.opened_at"),
+            ("protocol.closed_at", "voting.closed_at"),
+            ("protocol.members_count", "voting.members_count"),
+            ("protocol.quorum", "voting.quorum"),
+        ),
+    )
+    document.add_heading(_label("protocol.question_title"), level=1)
+    document.add_paragraph(_label("protocol.question"))
+    _pairs(
+        document,
+        (
+            ("protocol.amount", "voting.amount"),
+            ("protocol.share", "voting.share_percent"),
+            ("columns.conclusion_conditions", "voting.conditions"),
+            ("protocol.rationale", "voting.rationale"),
+        ),
+    )
+    document.add_heading(_label("protocol.votes"), level=1)
+    _grid(
+        document,
+        ["protocol.member", "protocol.choice", "protocol.explanation", "protocol.signature"],
+        ["{{#voting.votes}}{{name}}", "{{choice}}", "{{explanation}}", ""],
+    )
+    document.add_heading(_label("protocol.result"), level=1)
+    document.add_paragraph(_marker("voting.result")).runs[0].bold = True
+    _pairs(
+        document,
+        (
+            ("protocol.in_favour", "voting.in_favour"),
+            ("protocol.against", "voting.against"),
+            ("protocol.abstained", "voting.abstained"),
+            ("protocol.recused", "voting.recused"),
+            ("protocol.silent", "voting.silent"),
+            ("protocol.reasons", "voting.reasons"),
+        ),
+    )
+    document.add_paragraph(
+        _label("fields.generated_at")
+        + ": "
+        + _marker("meta.generated_at")
+        + " · "
+        + _marker("meta.generated_by")
+    )
+    document.sections[0].footer.paragraphs[0].text = _marker("meta.disclaimer")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    document.save(str(path))
+
+
 SLIDE_WIDTH = Inches(13.333)
 SLIDE_HEIGHT = Inches(7.5)
 MARGIN = Inches(0.6)

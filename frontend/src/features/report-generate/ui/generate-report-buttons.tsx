@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { reportKeys, reportKinds, requestReport, type ReportKind } from "@/entities/report";
+import { analystReportKinds, reportKeys, requestReport, type ReportKind } from "@/entities/report";
 import { Button, FormError, useErrorMessage } from "@/shared/ui";
 
 export function GenerateReportButtons({ applicationId }: { applicationId: string }) {
@@ -20,7 +20,7 @@ export function GenerateReportButtons({ applicationId }: { applicationId: string
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        {reportKinds.map((kind) => (
+        {analystReportKinds.map((kind) => (
           <Button
             key={kind}
             type="button"

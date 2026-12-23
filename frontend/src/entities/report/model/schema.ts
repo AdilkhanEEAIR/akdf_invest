@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const reportKinds = ["excel_export", "memorandum", "presentation"] as const;
+export const analystReportKinds = ["excel_export", "memorandum", "presentation"] as const;
+export const reportKinds = [...analystReportKinds, "board_protocol"] as const;
 
 export const reportSchema = z.object({
   id: z.string(),

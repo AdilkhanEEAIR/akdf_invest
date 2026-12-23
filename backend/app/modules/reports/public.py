@@ -4,6 +4,7 @@ from app.modules.reports.template_builder import (
     build_excel_template,
     build_memorandum_template,
     build_presentation_template,
+    build_protocol_template,
 )
 
 __all__ = [
@@ -11,6 +12,7 @@ __all__ = [
     "build_excel_template",
     "build_memorandum_template",
     "build_presentation_template",
+    "build_protocol_template",
     "register_jobs",
     "router",
 ]

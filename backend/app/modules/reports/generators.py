@@ -30,6 +30,12 @@ GENERATORS: dict[ReportKind, Generator] = {
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         render_word,
     ),
+    ReportKind.BOARD_PROTOCOL: Generator(
+        "board_protocol.docx",
+        "docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        render_word,
+    ),
     ReportKind.PRESENTATION: Generator(
         "presentation.pptx",
         "pptx",

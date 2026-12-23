@@ -573,7 +573,8 @@
       "kinds": {
         "excel_export": "Выгрузка в Excel",
         "memorandum": "Инвестиционный меморандум",
-        "presentation": "Презентация"
+        "presentation": "Презентация",
+        "board_protocol": "Протокол правления"
       }
     },
     "portfolio-dashboard": {
@@ -1153,7 +1154,8 @@
       "kinds": {
         "excel_export": "Excel",
         "memorandum": "Меморандум",
-        "presentation": "Презентация"
+        "presentation": "Презентация",
+        "board_protocol": "Протокол правления"
       }
     },
     "user-manage": {

@@ -6,11 +6,23 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.i18n.translator import Locale
+from app.core.workdays import local_date
 from app.modules.ai.public import AnalysisKind, current_result
-from app.modules.applications.public import application_record, conclusion_record
+from app.modules.applications.public import (
+    VoteChoice,
+    application_record,
+    closed_round_record,
+    conclusion_record,
+)
 from app.modules.reports.labels import LabelSet
 from app.modules.reports.render import Context
-from app.modules.rules.public import latest_evaluation, profile_info, region_name, sector_name
+from app.modules.rules.public import (
+    active_profile,
+    latest_evaluation,
+    profile_info,
+    region_name,
+    sector_name,
+)
 from app.modules.scoring.public import score_summary
 
 
@@ -127,6 +139,45 @@ def _risk(session: Session, application_id: UUID, labels: LabelSet) -> Context:
     }
 
 
+def _voting(session: Session, request: ReportRequest, labels: LabelSet) -> Context | None:
+    locale = _locale(request.locale)
+    record = closed_round_record(session, request.application_id, locale)
+    if record is None:
+        return None
+    offset = active_profile(session).config.utc_offset_hours
+    choices = [vote.choice for vote in record.votes]
+    reasons = dict.fromkeys(vote.reason for vote in record.votes if vote.reason)
+    return {
+        "position": record.position,
+        "opened_at": local_date(record.opened_at, offset),
+        "closed_at": local_date(record.closed_at, offset),
+        "quorum": record.quorum,
+        "members_count": len(record.votes),
+        "result": labels.text("voting_result", record.result.value),
+        "amount": record.proposal.amount,
+        "share_percent": record.proposal.share_percent,
+        "conditions": record.proposal.conditions,
+        "rationale": record.proposal.rationale,
+        "reasons": list(reasons),
+        "in_favour": choices.count(VoteChoice.FOR),
+        "against": choices.count(VoteChoice.AGAINST),
+        "abstained": choices.count(VoteChoice.ABSTAIN),
+        "recused": choices.count(VoteChoice.RECUSED),
+        "silent": choices.count(None),
+        "votes": [
+            {
+                "name": vote.full_name,
+                "choice": labels.text("vote_choice", vote.choice.value if vote.choice else "none"),
+                "explanation": ". ".join(
+                    part.rstrip(".") for part in (vote.reason, vote.comment) if part
+                )
+                or "—",
+            }
+            for vote in record.votes
+        ],
+    }
+
+
 def build_context(session: Session, request: ReportRequest, labels: LabelSet) -> Context:
     application = application_record(session, request.application_id)
     if application is None:
@@ -193,6 +244,7 @@ def build_context(session: Session, request: ReportRequest, labels: LabelSet) ->
             "risks": conclusion.risks if conclusion else None,
             "conditions": conclusion.conditions if conclusion else None,
         },
+        "voting": _voting(session, request, labels),
         "meta": {
             "generated_at": clock.utc_now().replace(microsecond=0),
             "generated_by": request.generated_by,

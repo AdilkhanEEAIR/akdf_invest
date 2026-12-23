@@ -12,6 +12,7 @@ from app.core.storage import FileStorage
 from app.modules.applications.public import (
     ApplicationStatus,
     application_record,
+    closed_round_record,
     get_accessible_application,
 )
 from app.modules.audit.public import AuditActor, AuditEvent, record
@@ -24,6 +25,7 @@ from app.modules.users.public import UserRead, UserRole, get_user
 
 REPORT_GENERATE = "report.generate"
 REPORT_ATTEMPTS = 3
+PROTOCOL_AUTHORS = frozenset({UserRole.ANALYST, UserRole.BOARD})
 VIEWERS = frozenset({UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN})
 
 
@@ -60,11 +62,14 @@ def list_reports(session: Session, user: UserRead, application_id: UUID) -> list
 def request_report(
     session: Session, user: UserRead, application_id: UUID, kind: ReportKind, locale: str
 ) -> tuple[GeneratedReport, Job]:
-    if user.role != UserRole.ANALYST:
+    protocol = kind == ReportKind.BOARD_PROTOCOL
+    if user.role not in (PROTOCOL_AUTHORS if protocol else {UserRole.ANALYST}):
         raise AppError("auth.forbidden", 403)
     application = get_accessible_application(session, user, application_id)
     if application.status in (ApplicationStatus.DRAFT, ApplicationStatus.WITHDRAWN):
         raise AppError("application.invalid_transition", 409)
+    if protocol and closed_round_record(session, application_id, "ru") is None:
+        raise AppError("report.not_ready", 409)
     report = GeneratedReport(
         application_id=application_id,
         kind=kind.value,
@@ -120,7 +125,13 @@ def generate_report(session: Session, files: ReportFiles, report_id: UUID) -> di
     application = application_record(session, report.application_id)
     number = application.number if application and application.number else "application"
     report.storage_key = files.storage.save(content)
-    report.filename = f"{number}-{report.kind}.{generator.extension}"
+    voting = context["voting"]
+    suffix = (
+        f"-{voting['position']}"
+        if report.kind == ReportKind.BOARD_PROTOCOL and isinstance(voting, dict)
+        else ""
+    )
+    report.filename = f"{number}-{report.kind}{suffix}.{generator.extension}"
     report.size_bytes = len(content)
     report.status = ReportStatus.READY
     record(

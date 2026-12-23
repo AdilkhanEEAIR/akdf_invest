@@ -6,4 +6,10 @@ export {
   requestReport,
   useReports,
 } from "./api/report-api";
-export { reportKinds, reportSchema, type Report, type ReportKind } from "./model/schema";
+export {
+  analystReportKinds,
+  reportKinds,
+  reportSchema,
+  type Report,
+  type ReportKind,
+} from "./model/schema";

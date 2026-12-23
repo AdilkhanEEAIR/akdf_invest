@@ -12,6 +12,7 @@ class ReportKind(StrEnum):
     EXCEL_EXPORT = "excel_export"
     MEMORANDUM = "memorandum"
     PRESENTATION = "presentation"
+    BOARD_PROTOCOL = "board_protocol"
 
 
 class ReportStatus(StrEnum):

@@ -372,3 +372,50 @@ def _finish(
             {"outcome": application.status, "round": current.position},
         ),
     )
+
+
+class ProtocolVote(BaseModel):
+    full_name: str
+    choice: VoteChoice | None
+    reason: str | None
+    comment: str | None
+
+
+class RoundRecord(BaseModel):
+    position: int
+    opened_at: datetime
+    closed_at: datetime
+    result: RoundResult
+    quorum: int
+    proposal: Proposal
+    votes: list[ProtocolVote]
+
+
+def closed_round_record(
+    session: Session, application_id: UUID, locale: Locale
+) -> RoundRecord | None:
+    closed = next((item for item in _rounds(session, application_id) if item.closed_at), None)
+    if closed is None or closed.closed_at is None or closed.result is None:
+        return None
+    votes = {vote.voter_id: vote for vote in _votes(session, closed.id)}
+    reasons = _reason_names(session, locale)
+    rows = []
+    for member in _members(closed):
+        vote = votes.get(member.user_id)
+        rows.append(
+            ProtocolVote(
+                full_name=member.full_name,
+                choice=VoteChoice(vote.choice) if vote else None,
+                reason=reasons.get(vote.reason_code or "") if vote else None,
+                comment=vote.comment if vote else None,
+            )
+        )
+    return RoundRecord(
+        position=closed.position,
+        opened_at=closed.opened_at,
+        closed_at=closed.closed_at,
+        result=RoundResult(closed.result),
+        quorum=closed.quorum,
+        proposal=Proposal.model_validate(closed.proposal),
+        votes=rows,
+    )

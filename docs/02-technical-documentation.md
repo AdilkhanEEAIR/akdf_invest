@@ -661,7 +661,7 @@ export default AnalystPipelinePage;
 | `risk.model_missing` | 409 или 404 | Активной модели риска нет |
 | `risk.input_missing` | 409 | В заявке не хватает данных для признаков модели риска |
 | `ai.input_missing` | 409 | Ни один выбранный вид анализа нельзя запустить: нет извлечённого текста бизнес-плана, для сверки нет результата извлечения |
-| `report.not_ready` | 409 | Файл отчёта ещё формируется |
+| `report.not_ready` | 409 | Файл отчёта ещё формируется, или для протокола нет закрытого круга голосования |
 | `internal.error` | 500 | Необработанная ошибка |
 
 ## 6. Модель данных
@@ -1162,7 +1162,7 @@ erDiagram
 | Поле | Тип | Ограничения |
 |---|---|---|
 | `application_id` | Uuid | FK `applications.id`, NOT NULL |
-| `kind` | String(20) | NOT NULL, CHECK: `excel_export`, `memorandum`, `presentation` |
+| `kind` | String(20) | NOT NULL, CHECK: `excel_export`, `memorandum`, `presentation`, `board_protocol` (с P3-C8 плана 07) |
 | `status` | String(20) | NOT NULL, CHECK: `pending`, `ready`, `failed` |
 | `locale` | String(2) | NOT NULL |
 | `storage_key` | String(100) | NULL до готовности |
@@ -2009,6 +2009,7 @@ sequenceDiagram
 | Файл | Отчёт | Библиотека | Содержимое |
 |---|---|---|---|
 | `export.xlsx` | `excel_export` | openpyxl | Листы `Application`, `Rules`, `Comparison`, `Risk` с заголовками и форматами |
+| `board_protocol.docx` | `board_protocol` | python-docx | Протокол последнего закрытого круга голосования: состав, кворум, проект решения, таблица голосов с местом для подписи, итог (с P3-C8). Создают аналитик и член правления |
 | `memorandum.docx` | `memorandum` | python-docx | Разделы: компания, проект, финансы, проверка по правилам, оценка риска, резюме, заключение |
 | `presentation.pptx` | `presentation` | python-pptx | Семь слайдов: титул, компания, проект, финансы, проверка по правилам, риск и резюме, заключение |
 | `mapping.toml` | все | стандартная библиотека | Соответствие меток и источников, подписи разделов по языкам |
