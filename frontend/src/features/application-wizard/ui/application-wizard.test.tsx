@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApplicationWizard } from "./application-wizard";
@@ -75,6 +75,26 @@ const references = {
   },
 };
 
+const documents = {
+  items: ["Бизнес-план", "Финансовая модель"].map((name, index) => ({
+    id: `d${String(index)}`,
+    requirement: {
+      code: `c${String(index)}`,
+      group_code: "business_plan",
+      name,
+      hint: null,
+      required_for: "submission",
+      extensions: ["pdf"],
+      kind: "business_plan",
+    },
+    status: "requested",
+    note: null,
+    reviewed_at: null,
+    versions: [],
+  })),
+  ready: { accepted: 0, required: 2 },
+};
+
 function urlOf(input: string | URL | Request): string {
   return input instanceof Request ? input.url : input.toString();
 }
@@ -88,6 +108,9 @@ function serve(...applicationResponses: Response[]) {
     }
     if (url.includes("/references/regions")) {
       return Promise.resolve(Response.json(references.regions));
+    }
+    if (url.endsWith("/document-items")) {
+      return Promise.resolve(Response.json(documents));
     }
     if (url.endsWith("/fund/conditions")) {
       return Promise.resolve(
@@ -117,11 +140,13 @@ function renderWizard() {
       <QueryClientProvider client={new QueryClient()}>
         <ApplicationWizard
           applicationId="a1"
-          companyStep={(onDone) => (
-            <button type="button" onClick={onDone}>
-              Компания сохранена
-            </button>
-          )}
+          companyStep={({ onDone, renderActions }) =>
+            renderActions(
+              <button type="button" onClick={onDone}>
+                Компания сохранена
+              </button>,
+            )
+          }
           documentsStep={<p>Загрузчик документов</p>}
           renderRuleResults={(evaluation) => <p>Итог проверки: {evaluation.overall}</p>}
         />
@@ -148,29 +173,42 @@ describe("ApplicationWizard", () => {
     );
     renderWizard();
 
-    expect(await screen.findByText("Шаг 1 из 5")).toBeTruthy();
-    expect(screen.getByText("1. Компания").getAttribute("aria-current")).toBe("step");
+    expect(await screen.findByText("Шаг 1 из 5: Компания")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Новая заявка" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("Сохраняется автоматически");
+    expect(document.querySelector("[aria-current=step]")?.textContent).toBe("1Компания");
+    const needs = screen.getByRole("region", { name: "Что понадобится дальше" });
+    expect(await within(needs).findByText("Бизнес-план и Финансовая модель")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Назад" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Компания сохранена" }));
 
-    expect(await screen.findByText("Шаг 2 из 5")).toBeTruthy();
+    expect(await screen.findByText("Шаг 2 из 5: Проект")).toBeTruthy();
     expect(lastPatch()).toEqual({ version: 1, current_step: "project" });
-    fireEvent.click(screen.getByRole("button", { name: "Назад" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Назад" }));
 
-    expect(await screen.findByText("Шаг 1 из 5")).toBeTruthy();
+    expect(await screen.findByText("Шаг 1 из 5: Компания")).toBeTruthy();
     expect(lastPatch()).toEqual({ version: 2, current_step: "company" });
   });
 
   it("lets the user jump back to a passed step", async () => {
     serve(
-      Response.json(application({ current_step: "finance", version: 4 })),
-      Response.json(application({ version: 5 })),
+      Response.json(application({ current_step: "finance", version: 4, title: "Теплицы" })),
+      Response.json(application({ version: 5, title: "Теплицы" })),
     );
     renderWizard();
 
-    fireEvent.click(await screen.findByRole("button", { name: "1. Компания" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Теплицы" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Подходит ли проект" })).toBeTruthy();
+    const toggle = screen.getByRole("button", { name: "Шаг 3 из 5: Финансы" });
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Проверка и отправка" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Компания" }));
 
-    expect(await screen.findByText("Шаг 1 из 5")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "5. Проверка и отправка" })).toBeNull();
+    expect(await screen.findByText("Шаг 1 из 5: Компания")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Шаг 1 из 5: Компания" }).getAttribute("aria-expanded"),
+    ).toBe("false");
   });
 
   it("offers to reload the page on a version conflict", async () => {
@@ -197,6 +235,25 @@ describe("ApplicationWizard", () => {
     expect(screen.getByRole("status").textContent).toBe("Ошибка сохранения");
   });
 
+  it("offers to repeat a save that did not reach the server", async () => {
+    serve(
+      Response.json(application()),
+      Response.json(
+        { error: { code: "internal.error", message: "Сервис временно недоступен", details: [] } },
+        { status: 503 },
+      ),
+      Response.json(application({ current_step: "project", version: 2 })),
+    );
+    renderWizard();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Компания сохранена" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Повторить" }));
+
+    expect(await screen.findByText("Шаг 2 из 5: Проект")).toBeTruthy();
+    expect(lastPatch()).toEqual({ version: 1, current_step: "project" });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("shows the number and the deadline of a submitted application", async () => {
     serve(
       Response.json(
@@ -211,6 +268,8 @@ describe("ApplicationWizard", () => {
 
     expect(await screen.findByText("Заявка APP-000007 подана")).toBeTruthy();
     expect(screen.getByText("Решение будет принято до 12 февраля 2027 г.")).toBeTruthy();
-    expect(screen.queryByText("Шаг 1 из 5")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: "Новая заявка" })).toBeTruthy();
+    expect(screen.getByText("APP-000007")).toBeTruthy();
+    expect(screen.queryByText(/Шаг 1 из 5/)).toBeNull();
   });
 });

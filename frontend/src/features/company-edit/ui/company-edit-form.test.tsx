@@ -109,6 +109,26 @@ describe("CompanyEditForm", () => {
     expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ employees_count: 40 }));
   });
 
+  it("hands its button to the wizard and keeps it ready on an untouched form", async () => {
+    respondWith(() => Response.json(organization));
+    render(
+      <NextIntlClientProvider locale="ru" messages={messages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <CompanyEditForm
+            mode="wizard"
+            renderActions={(submit) => <div data-testid="wizard-actions">{submit}</div>}
+          />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const actions = await screen.findByTestId("wizard-actions");
+    const submit = within(actions).getByRole<HTMLButtonElement>("button", {
+      name: "Сохранить и продолжить",
+    });
+    expect(submit.disabled).toBe(false);
+  });
+
   it("puts a taken INN next to the field", async () => {
     respondWith(() =>
       Response.json(

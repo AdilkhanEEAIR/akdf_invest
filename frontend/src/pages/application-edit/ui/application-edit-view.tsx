@@ -9,9 +9,11 @@ export function ApplicationEditView({ applicationId }: { applicationId: string }
   return (
     <ApplicationWizard
       applicationId={applicationId}
-      companyStep={(onDone) => <CompanyEditForm mode="wizard" onSaved={onDone} />}
+      companyStep={({ onDone, renderActions }) => (
+        <CompanyEditForm mode="wizard" onSaved={onDone} renderActions={renderActions} />
+      )}
       documentsStep={<DocumentChecklist applicationId={applicationId} editable />}
-      renderRuleResults={(evaluation) => <RuleResults evaluation={evaluation} />}
+      renderRuleResults={(evaluation) => <RuleResults evaluation={evaluation} brief />}
     />
   );
 }

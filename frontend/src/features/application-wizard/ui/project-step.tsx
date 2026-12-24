@@ -27,6 +27,7 @@ import {
 } from "../model/project-schema";
 import type { WizardSaver } from "../model/use-application-save";
 import { useAutosave } from "../model/use-autosave";
+import { StepActions, primaryActionClass } from "./step-actions";
 
 type FieldName = FieldPath<ProjectValues>;
 
@@ -48,6 +49,7 @@ function isFieldName(name: string): name is FieldName {
 interface ProjectStepProps {
   application: Application;
   saver: WizardSaver;
+  onBack?: (() => void) | undefined;
 }
 
 export function ProjectStep(props: ProjectStepProps) {
@@ -83,7 +85,7 @@ interface ProjectFormProps extends ProjectStepProps {
   regions: ReferenceOption[];
 }
 
-function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps) {
+function ProjectForm({ application, saver, onBack, sectors, regions }: ProjectFormProps) {
   const t = useTranslations("features.application-wizard.project");
   const today = new Date().toISOString().slice(0, 10);
   const schema = useMemo(
@@ -125,79 +127,87 @@ function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps)
     </FormField>
   );
 
+  const legend = "mb-3 font-semibold text-fg";
+
   return (
     <form
       noValidate
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-8"
       onSubmit={(event) => {
         void form.handleSubmit(submit)(event);
       }}
     >
-      <FormField id="title" label={t("fields.title")} error={errorOf("title")}>
-        <Input {...fieldA11yProps("title", errorOf("title"))} {...form.register("title")} />
-      </FormField>
-      <div className="grid gap-4 @min-[40rem]:grid-cols-2">
-        {select("sector_id", sectors)}
-        {select("project_region_id", regions)}
-      </div>
-      <FormField id="description" label={t("fields.description")} error={errorOf("description")}>
-        <Textarea
-          rows={6}
-          {...fieldA11yProps("description", errorOf("description"), true)}
-          {...form.register("description")}
-        />
-        <p id="description-hint" className="text-xs text-fg-muted">
-          {t("descriptionCount", { count: description.trim().length, min: DESCRIPTION_MIN })}
-        </p>
-      </FormField>
-      <FormField id="goals" label={t("fields.goals")} error={errorOf("goals")}>
-        <Textarea
-          rows={3}
-          {...fieldA11yProps("goals", errorOf("goals"))}
-          {...form.register("goals")}
-        />
-      </FormField>
-      <div className="grid gap-4 @min-[40rem]:grid-cols-3">
-        <FormField
-          id="new_jobs_count"
-          label={t("fields.new_jobs_count")}
-          error={errorOf("new_jobs_count")}
-        >
-          <Input
-            type="number"
-            min={0}
-            {...fieldA11yProps("new_jobs_count", errorOf("new_jobs_count"))}
-            {...form.register("new_jobs_count", { valueAsNumber: true })}
+      <fieldset className="flex min-w-0 flex-col gap-4">
+        <legend className={legend}>{t("groups.about")}</legend>
+        <FormField id="title" label={t("fields.title")} error={errorOf("title")}>
+          <Input {...fieldA11yProps("title", errorOf("title"))} {...form.register("title")} />
+        </FormField>
+        <div className="grid gap-4 @min-[40rem]:grid-cols-2 @min-[80rem]:grid-cols-1">
+          {select("sector_id", sectors)}
+          {select("project_region_id", regions)}
+        </div>
+        <FormField id="description" label={t("fields.description")} error={errorOf("description")}>
+          <Textarea
+            rows={6}
+            {...fieldA11yProps("description", errorOf("description"), true)}
+            {...form.register("description")}
+          />
+          <p id="description-hint" className="text-xs text-fg-muted">
+            {t("descriptionCount", { count: description.trim().length, min: DESCRIPTION_MIN })}
+          </p>
+        </FormField>
+        <FormField id="goals" label={t("fields.goals")} error={errorOf("goals")}>
+          <Textarea
+            rows={3}
+            {...fieldA11yProps("goals", errorOf("goals"))}
+            {...form.register("goals")}
           />
         </FormField>
-        <FormField
-          id="planned_start_date"
-          label={t("fields.planned_start_date")}
-          error={errorOf("planned_start_date")}
-        >
-          <Input
-            type="date"
-            min={today}
-            {...fieldA11yProps("planned_start_date", errorOf("planned_start_date"))}
-            {...form.register("planned_start_date")}
-          />
-        </FormField>
-        <FormField
-          id="implementation_months"
-          label={t("fields.implementation_months")}
-          error={errorOf("implementation_months")}
-        >
-          <Input
-            type="number"
-            min={1}
-            max={84}
-            {...fieldA11yProps("implementation_months", errorOf("implementation_months"))}
-            {...form.register("implementation_months", { valueAsNumber: true })}
-          />
-        </FormField>
-      </div>
-      <fieldset className="flex flex-col gap-3 rounded-lg border p-4">
-        <legend className="px-1 text-sm font-semibold">{t("prohibitedTitle")}</legend>
+      </fieldset>
+      <fieldset className="min-w-0">
+        <legend className={legend}>{t("groups.schedule")}</legend>
+        <div className="grid gap-4 @min-[40rem]:grid-cols-3 @min-[80rem]:grid-cols-1">
+          <FormField
+            id="new_jobs_count"
+            label={t("fields.new_jobs_count")}
+            error={errorOf("new_jobs_count")}
+          >
+            <Input
+              type="number"
+              min={0}
+              {...fieldA11yProps("new_jobs_count", errorOf("new_jobs_count"))}
+              {...form.register("new_jobs_count", { valueAsNumber: true })}
+            />
+          </FormField>
+          <FormField
+            id="planned_start_date"
+            label={t("fields.planned_start_date")}
+            error={errorOf("planned_start_date")}
+          >
+            <Input
+              type="date"
+              min={today}
+              {...fieldA11yProps("planned_start_date", errorOf("planned_start_date"))}
+              {...form.register("planned_start_date")}
+            />
+          </FormField>
+          <FormField
+            id="implementation_months"
+            label={t("fields.implementation_months")}
+            error={errorOf("implementation_months")}
+          >
+            <Input
+              type="number"
+              min={1}
+              max={84}
+              {...fieldA11yProps("implementation_months", errorOf("implementation_months"))}
+              {...form.register("implementation_months", { valueAsNumber: true })}
+            />
+          </FormField>
+        </div>
+      </fieldset>
+      <fieldset className="flex min-w-0 flex-col">
+        <legend className={legend}>{t("prohibitedTitle")}</legend>
         {prohibitedFlagNames.map((flag) => {
           const error = errorOf(`prohibited.${flag}`);
           return (
@@ -207,21 +217,26 @@ function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps)
               aria-labelledby={`${flag}-label`}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${flag}-error` : undefined}
-              className="flex flex-col gap-1"
+              className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 border-t border-line py-3 first-of-type:border-t-0 first-of-type:pt-0"
             >
-              <p id={`${flag}-label`} className="text-sm">
+              <p id={`${flag}-label`} className="text-sm text-fg">
                 {t(`prohibited.${flag}`)}
               </p>
-              <div className="flex gap-4">
+              <div className="flex gap-5">
                 {(["no", "yes"] as const).map((value) => (
-                  <label key={value} className="flex items-center gap-2 text-sm">
-                    <input type="radio" value={value} {...form.register(`prohibited.${flag}`)} />
+                  <label key={value} className="flex min-h-6 items-center gap-2 text-sm text-fg">
+                    <input
+                      type="radio"
+                      value={value}
+                      className="size-4 accent-(--bg-accent)"
+                      {...form.register(`prohibited.${flag}`)}
+                    />
                     {t(`answers.${value}`)}
                   </label>
                 ))}
               </div>
               {error ? (
-                <p id={`${flag}-error`} className="text-sm text-fg-danger">
+                <p id={`${flag}-error`} className="w-full text-sm text-fg-danger">
                   {error}
                 </p>
               ) : null}
@@ -229,9 +244,11 @@ function ProjectForm({ application, saver, sectors, regions }: ProjectFormProps)
           );
         })}
       </fieldset>
-      <Button type="submit" className="self-start" disabled={saver.isPending}>
-        {saver.isPending ? t("saving") : t("next")}
-      </Button>
+      <StepActions onBack={onBack} disabled={saver.isPending}>
+        <Button type="submit" className={primaryActionClass} disabled={saver.isPending}>
+          {saver.isPending ? t("saving") : t("next")}
+        </Button>
+      </StepActions>
     </form>
   );
 }

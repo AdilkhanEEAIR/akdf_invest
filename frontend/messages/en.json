@@ -1102,7 +1102,7 @@
     },
     "application-wizard": {
       "stepsLabel": "Application steps",
-      "progress": "Step {current} of {total}",
+      "progress": "Step {current} of {total}: {name}",
       "steps": {
         "company": "Company",
         "project": "Project",
@@ -1148,6 +1148,10 @@
           "pastDate": "The date cannot be earlier than today",
           "choose": "Answer yes or no",
           "server": "Check this field"
+        },
+        "groups": {
+          "about": "About the project",
+          "schedule": "Schedule and jobs"
         }
       },
       "finance": {
@@ -1178,37 +1182,9 @@
         },
         "choose": "Choose from the list",
         "share": "Fund share",
-        "ownShare": "Own contribution",
         "limits": {
           "requested_amount": "From {min} to {max}",
           "own_contribution": "At least {value}% of the project cost"
-        },
-        "hintsTitle": "Fund rule hints",
-        "hints": {
-          "R-002": {
-            "pass": "The fund finances through equity participation",
-            "fail": "The fund gives no loans or grants: the rule will not be met"
-          },
-          "R-003": {
-            "pass": "Fund share of {actual}% is within {limit}%",
-            "fail": "Fund share of {actual}% exceeds the {limit}% limit: the rule will not be met"
-          },
-          "R-004": {
-            "pass": "Term of {actual} months is within {limit} months",
-            "fail": "Term of {actual} months exceeds the {limit} month limit: the rule will not be met"
-          },
-          "R-007": {
-            "pass": "The amount of {actual} USD is not below the minimum of {limit} USD",
-            "fail": "The amount of {actual} USD is below the minimum of {limit} USD: the rule will not be met"
-          },
-          "R-008": {
-            "pass": "The amount of {actual} USD does not exceed the maximum of {limit} USD",
-            "fail": "The amount of {actual} USD exceeds the maximum of {limit} USD: the rule will not be met"
-          },
-          "R-009": {
-            "pass": "Own contribution of {actual}% meets the required {limit}%",
-            "fail": "Own contribution of {actual}% is below the required {limit}%: the rule will not be met"
-          }
         },
         "next": "Save and continue",
         "saving": "Saving…",
@@ -1225,12 +1201,18 @@
           "profitNotLess": "Profit must be less than revenue",
           "noteRequired": "Explain the exit strategy",
           "server": "Check this field"
+        },
+        "groups": {
+          "money": "Project money",
+          "indicators": "Indicators",
+          "exit": "Fund exit from the project"
         }
       },
       "saveStatus": {
         "saving": "Saving…",
         "saved": "Saved",
-        "error": "Saving failed"
+        "error": "Saving failed",
+        "idle": "Saved automatically"
       },
       "reload": "Reload the page",
       "review": {
@@ -1249,7 +1231,15 @@
         "fixStep": "Fix: {step}",
         "consent": "I confirm the data is accurate, synthetic and contains no real personal data",
         "submit": "Submit the application",
-        "submitting": "Submitting…"
+        "submitting": "Submitting…",
+        "editStep": "Edit: {step}",
+        "fix": "Fix",
+        "notUploaded": "not uploaded",
+        "otherFiles": "Other documents",
+        "missingTitle": "Left to do before submitting",
+        "missingFields": "{step}: some fields are not filled in",
+        "missingFiles": "Documents: no files for {names}",
+        "missingDocuments": "Documents: required files are missing"
       },
       "submitted": {
         "title": "Application {number} has been submitted",
@@ -1258,7 +1248,68 @@
         "toCard": "Open the card"
       },
       "documentsLead": "Upload the files. They are saved as soon as they are uploaded. Use fictional data only.",
-      "documentsNext": "Continue"
+      "documentsNext": "Continue",
+      "retry": "Retry",
+      "header": {
+        "back": "My applications",
+        "draft": "Draft",
+        "untitled": "New application",
+        "loading": "Financing application"
+      },
+      "fit": {
+        "title": "Does the project fit",
+        "summary": "{passed} of {total} {total, plural, one {condition} other {conditions}} met",
+        "empty": "Enter the amounts and the term: the fund conditions are checked at once.",
+        "listLabel": "Fund conditions",
+        "met": "Met",
+        "unmet": "Not met",
+        "months": "{count} mo.",
+        "rules": {
+          "type": "Financing type",
+          "amount": "Requested amount",
+          "share": "Fund share",
+          "own": "Own contribution",
+          "term": "Investment term"
+        },
+        "type": {
+          "pass": "the fund takes equity in the project",
+          "fail": "the fund gives no loans or grants"
+        },
+        "share": {
+          "pass": "no more than {max}%",
+          "fail": "must be {max}% or less, reduce the request by {gap}"
+        },
+        "own": {
+          "pass": "at least {min}%",
+          "fail": "{min}% needed, {gap} short"
+        },
+        "term": {
+          "pass": "no more than {max} mo.",
+          "fail": "must be {max} mo. or less, shorten by {gap} mo."
+        },
+        "amount": {
+          "range": "from {min} to {max}",
+          "min": "at least {min}",
+          "max": "no more than {max}",
+          "low": "must be at least {min}, {gap} short",
+          "high": "must be {max} or less, reduce by {gap}"
+        }
+      },
+      "needs": {
+        "title": "What you will need next",
+        "project": "Title, sector, region and a description of {min} characters or more",
+        "finance": "Project cost, the request to the fund and your own contribution",
+        "financeLimits": "Request from {min} to {max}. Fund share up to {share}%, own contribution from {own}%",
+        "documents": "A business plan and a financial model"
+      },
+      "files": {
+        "title": "Required files",
+        "summary": "{uploaded} of {required} required uploaded",
+        "uploaded": "uploaded",
+        "notUploaded": "not uploaded",
+        "later": "Other documents can be added later, when the analyst asks for them.",
+        "needed": "To continue, upload {names}"
+      }
     },
     "application-create": {
       "create": "New application",
@@ -2018,11 +2069,6 @@
         },
         "note": "These are the same rules the analyst uses for the full application."
       }
-    },
-    "application-edit": {
-      "title": "Financing application",
-      "back": "My applications",
-      "crumb": "Draft"
     },
     "company-profile": {
       "title": "Company profile",

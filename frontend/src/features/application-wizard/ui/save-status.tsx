@@ -15,17 +15,16 @@ export function SaveStatusIndicator({ status }: { status: SaveStatus }) {
       aria-live="polite"
       data-status={status}
       className={cn(
-        "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-sm whitespace-nowrap",
-        status === "idle" && "invisible",
-        status === "saving" && "bg-sunken text-fg-muted",
-        status === "saved" && "bg-success-soft text-fg-success",
-        status === "error" && "bg-danger-soft text-fg-danger",
+        "inline-flex min-h-8 items-center gap-1.5 text-sm whitespace-nowrap",
+        (status === "idle" || status === "saving") && "text-fg-muted",
+        status === "saved" && "text-fg-success",
+        status === "error" && "font-medium text-fg-danger",
       )}
     >
       {status === "saving" ? <Spinner className="size-3.5" /> : null}
       {status === "saved" ? <CircleCheck aria-hidden="true" className="size-4" /> : null}
       {status === "error" ? <TriangleAlert aria-hidden="true" className="size-4" /> : null}
-      {status === "idle" ? "" : t(status)}
+      {t(status)}
     </p>
   );
 }

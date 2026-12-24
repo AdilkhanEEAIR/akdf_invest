@@ -105,6 +105,16 @@ describe("ApplicationEditView", () => {
     expect(within(now).getByLabelText("Выбрать файл: Бизнес-план")).toBeTruthy();
     const later = screen.getByRole("region", { name: "Понадобится к комитету" });
     expect(within(later).getByLabelText("Выбрать файл: Устав")).toBeTruthy();
-    expect(screen.getByText("Шаг 4 из 5")).toBeTruthy();
+    expect(screen.getByText("Шаг 4 из 5: Документы")).toBeTruthy();
+    const files = screen.getByRole("region", { name: "Обязательные файлы" });
+    expect(within(files).getByRole("status").textContent).toBe("Загружено 0 из 2 обязательных");
+    expect(within(files).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByRole("heading", { level: 1, name: "Проект" })).toBeTruthy();
+    expect(
+      screen.getByText("Чтобы продолжить, загрузите «Бизнес-план» и «Финансовая модель»"),
+    ).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Продолжить" }).disabled).toBe(
+      true,
+    );
   });
 });

@@ -18,6 +18,7 @@ import {
 } from "@/entities/organization";
 import { activeOptions, useRegions, type Region } from "@/entities/reference";
 import { isApiError } from "@/shared/api";
+import { cn } from "@/shared/lib";
 import {
   Button,
   ErrorState,
@@ -62,9 +63,10 @@ function isFieldName(name: string): name is FieldName {
 interface CompanyEditFormProps {
   mode: "profile" | "wizard";
   onSaved?: ((organization: Organization) => void) | undefined;
+  renderActions?: ((submit: ReactNode) => ReactNode) | undefined;
 }
 
-export function CompanyEditForm({ mode, onSaved }: CompanyEditFormProps) {
+export function CompanyEditForm({ mode, onSaved, renderActions }: CompanyEditFormProps) {
   const organization = useMyOrganization();
   const regions = useRegions();
 
@@ -88,6 +90,7 @@ export function CompanyEditForm({ mode, onSaved }: CompanyEditFormProps) {
       regions={regions.data}
       mode={mode}
       onSaved={onSaved}
+      renderActions={renderActions}
     />
   );
 }
@@ -97,7 +100,13 @@ interface CompanyFieldsProps extends CompanyEditFormProps {
   regions: Region[];
 }
 
-function CompanyFields({ organization, regions, mode, onSaved }: CompanyFieldsProps) {
+function CompanyFields({
+  organization,
+  regions,
+  mode,
+  onSaved,
+  renderActions,
+}: CompanyFieldsProps) {
   const t = useTranslations("features.company-edit");
   const toast = useToast();
   const tToast = useTranslations("shared.toast");
@@ -184,6 +193,16 @@ function CompanyFields({ organization, regions, mode, onSaved }: CompanyFieldsPr
     );
   };
 
+  const submit = (
+    <Button
+      type="submit"
+      className="w-full @min-[40rem]:w-auto"
+      disabled={save.isPending || (mode === "profile" && !form.formState.isDirty)}
+    >
+      {save.isPending ? t("saving") : t(mode === "wizard" ? "saveAndContinue" : "save")}
+    </Button>
+  );
+
   return (
     <form
       noValidate
@@ -198,23 +217,28 @@ function CompanyFields({ organization, regions, mode, onSaved }: CompanyFieldsPr
       {groups.map((group) => (
         <fieldset key={group.code} className="min-w-0">
           <legend className="mb-3 font-semibold text-fg">{t(`groups.${group.code}`)}</legend>
-          <div className="grid gap-4 @min-[40rem]:grid-cols-2">{group.fields.map(renderField)}</div>
+          <div
+            className={cn(
+              "grid gap-4 @min-[40rem]:grid-cols-2",
+              mode === "wizard" && "@min-[80rem]:grid-cols-1",
+            )}
+          >
+            {group.fields.map(renderField)}
+          </div>
         </fieldset>
       ))}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="submit"
-          className="w-full @min-[40rem]:w-auto"
-          disabled={save.isPending || (mode === "profile" && !form.formState.isDirty)}
-        >
-          {save.isPending ? t("saving") : t(mode === "wizard" ? "saveAndContinue" : "save")}
-        </Button>
-        {saved && mode === "profile" ? (
-          <p role="status" className="text-sm text-fg-muted">
-            {t("saved")}
-          </p>
-        ) : null}
-      </div>
+      {renderActions ? (
+        renderActions(submit)
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          {submit}
+          {saved && mode === "profile" ? (
+            <p role="status" className="text-sm text-fg-muted">
+              {t("saved")}
+            </p>
+          ) : null}
+        </div>
+      )}
     </form>
   );
 }

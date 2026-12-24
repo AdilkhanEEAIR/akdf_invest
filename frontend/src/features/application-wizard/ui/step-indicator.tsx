@@ -1,7 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useId, useState } from "react";
 import type { WizardStep } from "@/entities/application";
 import { cn } from "@/shared/lib";
 import { activeSteps, stepIndex, type ActiveStep } from "../model/steps";
@@ -12,30 +13,79 @@ interface StepIndicatorProps {
   onSelect: (step: ActiveStep) => void;
 }
 
+const markers = {
+  done: "bg-success-soft text-fg-success",
+  current: "bg-brand text-fg-on-brand",
+  next: "border border-line text-fg-muted",
+} as const;
+
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand";
+
 export function StepIndicator({ current, disabled, onSelect }: StepIndicatorProps) {
   const t = useTranslations("features.application-wizard");
+  const listId = useId();
+  const [openAt, setOpenAt] = useState<WizardStep | null>(null);
+  const open = openAt === current;
   const currentIndex = stepIndex(current);
 
   return (
-    <nav aria-label={t("stepsLabel")} className="flex w-full flex-col gap-3">
-      <p className="text-sm font-medium text-fg-muted tabular-nums">
-        {t("progress", { current: currentIndex + 1, total: activeSteps.length })}
-      </p>
-      <ol className="grid gap-x-3 gap-y-4 @min-[40rem]:grid-cols-5">
+    <nav aria-label={t("stepsLabel")} className="flex flex-col gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => {
+          setOpenAt(open ? null : current);
+        }}
+        className={cn("flex flex-col gap-2 rounded-lg text-left @min-[80rem]:hidden", focusRing)}
+      >
+        <span className="flex items-center justify-between gap-3 text-sm font-medium text-fg">
+          {t("progress", {
+            current: currentIndex + 1,
+            total: activeSteps.length,
+            name: t(`steps.${current}`),
+          })}
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              "size-4 shrink-0 text-fg-muted transition-transform duration-(--duration-fast)",
+              open && "rotate-180",
+            )}
+          />
+        </span>
+        <span aria-hidden="true" className="flex gap-1.5">
+          {activeSteps.map((step, index) => (
+            <span
+              key={step}
+              data-segment={index <= currentIndex ? "reached" : "ahead"}
+              className={cn(
+                "h-1.5 flex-1 rounded-full",
+                index <= currentIndex ? "bg-brand" : "bg-line",
+              )}
+            />
+          ))}
+        </span>
+      </button>
+      <ol
+        id={listId}
+        className={cn("flex-col gap-0.5 @min-[80rem]:flex", open ? "flex" : "hidden")}
+      >
         {activeSteps.map((step, index) => {
-          const label = `${String(index + 1)}. ${t(`steps.${step}`)}`;
           const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "next";
+          const marker = (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                markers[state],
+              )}
+            >
+              {state === "done" ? <Check className="size-3.5" /> : index + 1}
+            </span>
+          );
           return (
-            <li key={step} data-state={state} className="flex flex-col gap-2">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "h-1.5 rounded-full transition-colors duration-(--duration-base) ease-out",
-                  state === "done" && "bg-brand",
-                  state === "current" && "bg-highlight",
-                  state === "next" && "bg-sunken",
-                )}
-              />
+            <li key={step} data-state={state}>
               {state === "done" ? (
                 <button
                   type="button"
@@ -43,20 +93,24 @@ export function StepIndicator({ current, disabled, onSelect }: StepIndicatorProp
                   onClick={() => {
                     onSelect(step);
                   }}
-                  className="inline-flex items-center gap-1.5 self-start rounded-sm text-left text-sm font-medium text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand disabled:opacity-60"
+                  className={cn(
+                    "flex min-h-9 w-full items-center gap-2.5 rounded-lg text-left text-sm text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-fg-brand hover:decoration-current disabled:opacity-60",
+                    focusRing,
+                  )}
                 >
-                  {label}
-                  <Check aria-hidden="true" className="size-4" />
+                  {marker}
+                  {t(`steps.${step}`)}
                 </button>
               ) : (
                 <span
                   aria-current={state === "current" ? "step" : undefined}
                   className={cn(
-                    "text-sm",
+                    "flex min-h-9 items-center gap-2.5 text-sm",
                     state === "current" ? "font-semibold text-fg" : "text-fg-muted",
                   )}
                 >
-                  {label}
+                  {marker}
+                  {t(`steps.${step}`)}
                 </span>
               )}
             </li>

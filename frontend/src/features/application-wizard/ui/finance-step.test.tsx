@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Application } from "@/entities/application";
@@ -96,8 +96,10 @@ describe("FinanceStep", () => {
     fill("Общая стоимость проекта, USD", "1000000");
     fill("Запрашиваемая сумма, USD", "550000");
 
-    expect(await screen.findByText(/Доля фонда 55,00% превышает предел 49%/)).toBeTruthy();
-    expect(screen.getByText("55,00%")).toBeTruthy();
+    const rules = within(await screen.findByRole("list", { name: "Условия фонда" }));
+    expect(rules.getByText("55%")).toBeTruthy();
+    expect(rules.getByText(/^нужно не больше 49%, уменьшите запрос на 60.000.\$$/)).toBeTruthy();
+    expect(rules.getByText("фонд входит в капитал проекта")).toBeTruthy();
   });
 
   it("shows the limits of the profile and warns about a small own contribution", async () => {
@@ -109,8 +111,36 @@ describe("FinanceStep", () => {
     fill("Запрашиваемая сумма, USD", "150000");
     fill("Собственный вклад, USD", "500000");
 
-    expect(await screen.findByText(/Сумма 150.000 USD меньше минимума 200.000 USD/)).toBeTruthy();
-    expect(screen.getByText(/Собственный вклад 50,00% меньше требуемых 51%/)).toBeTruthy();
+    expect(
+      await screen.findByText(/^нужно не меньше 200.000.\$, не хватает 50.000.\$$/),
+    ).toBeTruthy();
+    expect(screen.getByText(/^нужно 51%, не хватает 10.000.\$$/)).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("Выполнено 2 из 4 условий");
+    expect(
+      screen.getByRole("link", { name: "Выполнено 2 из 4 условий" }).getAttribute("href"),
+    ).toBe("#wizard-aside");
+  });
+
+  it("asks for the numbers before it checks anything and goes back on request", async () => {
+    const onBack = vi.fn();
+    render(
+      <NextIntlClientProvider locale="ru" messages={messages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <FinanceStep
+            application={application}
+            saver={{ save: vi.fn(), autosave, registerPending: vi.fn(), isPending: false }}
+            onBack={onBack}
+          />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const panel = screen.getByRole("region", { name: "Подходит ли проект" });
+    expect(within(panel).getByRole("status").textContent).toMatch(/^Введите суммы и срок/);
+    expect(await within(panel).findByText("Форма финансирования")).toBeTruthy();
+    expect(within(panel).getByRole("status").textContent).toBe("Выполнено 1 из 1 условия");
+    fireEvent.click(screen.getByRole("button", { name: "Назад" }));
+    expect(onBack).toHaveBeenCalledOnce();
   });
 
   it("does not move on when the sources do not add up", async () => {

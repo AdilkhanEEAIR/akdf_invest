@@ -18,10 +18,10 @@ const application: Application = {
   title: "Малая ГЭС",
   sector_id: "s-energy",
   project_region_id: "r-naryn",
-  description: "Описание",
-  goals: "Цели",
+  description: "Станция на горной реке даёт области собственную электроэнергию. ".repeat(4),
+  goals: "Дать области собственную электроэнергию и новые рабочие места.",
   new_jobs_count: 25,
-  planned_start_date: "2027-06-01",
+  planned_start_date: "2099-06-01",
   implementation_months: 30,
   prohibited_flags: {
     defense_dual_use: false,
@@ -50,6 +50,41 @@ const application: Application = {
 
 const names = (ru: string) => ({ name_ru: ru, name_ky: ru, name_en: ru, is_active: true });
 
+function file(code: string, name: string, filename: string | null) {
+  return {
+    id: code,
+    requirement: {
+      code,
+      group_code: "business_plan",
+      name,
+      hint: null,
+      required_for: "submission",
+      extensions: ["pdf", "xlsx"],
+      kind: "business_plan",
+    },
+    status: "received",
+    note: null,
+    reviewed_at: null,
+    versions: filename
+      ? [
+          {
+            id: `${code}-1`,
+            application_id: "a1",
+            kind: "business_plan",
+            original_filename: filename,
+            mime_type: "application/pdf",
+            size_bytes: 10,
+            text_status: "extracted",
+            text_error: null,
+            page_count: 1,
+            created_at: "2026-12-12T10:00:00Z",
+            version_no: 1,
+          },
+        ]
+      : [],
+  };
+}
+
 const responses: Record<string, unknown> = {
   "/organizations/me": {
     id: "o1",
@@ -73,6 +108,13 @@ const responses: Record<string, unknown> = {
     items: [
       { id: "r-naryn", code: "naryn", latitude: 41, longitude: 76, ...names("Нарынская область") },
     ],
+  },
+  "/document-items": {
+    items: [
+      file("plan", "Бизнес-план", "plan.pdf"),
+      file("model", "Финансовая модель", "model.xlsx"),
+    ],
+    ready: { accepted: 0, required: 2 },
   },
   "/precheck": {
     overall: "not_eligible",
@@ -105,13 +147,13 @@ function serve(submit: Response) {
   });
 }
 
-function renderStep(onEdit = vi.fn()) {
+function renderStep(onEdit = vi.fn(), shown: Application = application) {
   const queryClient = new QueryClient();
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider client={queryClient}>
         <ReviewStep
-          application={application}
+          application={shown}
           onEdit={onEdit}
           renderRuleResults={(evaluation) => <p>Итог: {evaluation.overall}</p>}
         />
@@ -121,8 +163,11 @@ function renderStep(onEdit = vi.fn()) {
   return { onEdit, queryClient };
 }
 
+const completeFiles = responses["/document-items"];
+
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
+  responses["/document-items"] = completeFiles;
 });
 
 afterEach(() => {
@@ -138,11 +183,32 @@ describe("ReviewStep", () => {
     expect(await screen.findByText("ОсОО «Нарын Энерджи»")).toBeTruthy();
     expect(screen.getByText("Энергетика")).toBeTruthy();
     expect(screen.getByText("60%")).toBeTruthy();
-    expect(screen.getByText("1 июня 2027 г.")).toBeTruthy();
+    expect(screen.getByText("1 июня 2099 г.")).toBeTruthy();
+    expect(await screen.findByText("model.xlsx")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Документы" })).toBeTruthy();
     expect(await screen.findByText("Итог: not_eligible")).toBeTruthy();
     expect(screen.getByText(/Есть невыполненные правила/)).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("button", { name: "Изменить" })[2] ?? document.body);
+    fireEvent.click(screen.getByRole("button", { name: "Изменить: Финансы" }));
     expect(onEdit).toHaveBeenCalledWith("finance");
+  });
+
+  it("lists what is left and holds the submission until it is done", async () => {
+    responses["/document-items"] = {
+      items: [file("plan", "Бизнес-план", "plan.pdf"), file("model", "Финансовая модель", null)],
+      ready: { accepted: 0, required: 2 },
+    };
+    serve(Response.json(application));
+    const { onEdit } = renderStep(vi.fn(), { ...application, payback_months: null });
+
+    expect(await screen.findByText("Документы: нет файлов «Финансовая модель»")).toBeTruthy();
+    expect(screen.getByText("Финансы: заполнены не все поля")).toBeTruthy();
+    expect(screen.queryByText(/^Проект: /)).toBeNull();
+    const submit = screen.getByRole<HTMLButtonElement>("button", { name: "Отправить заявку" });
+    expect(submit.disabled).toBe(true);
+    expect(submit.getAttribute("aria-describedby")).toBe("review-missing");
+    fireEvent.click(screen.getByRole("button", { name: "Исправить: Документы" }));
+    expect(onEdit).toHaveBeenCalledWith("documents");
+    expect(fetchMock.mock.calls.some(([input]) => urlOf(input).endsWith("/submit"))).toBe(false);
   });
 
   it("explains a refused submission and points to the step to fix", async () => {

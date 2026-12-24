@@ -7,19 +7,21 @@ import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { exitStrategies, financingTypes, type Application } from "@/entities/application";
 import { numberParameter, useFundConditions } from "@/entities/fund-profile";
 import { isApiError } from "@/shared/api";
-import { cn, numberFormat } from "@/shared/lib";
+import { numberFormat } from "@/shared/lib";
 import { Button, FormField, Input, NativeSelect, Textarea, fieldA11yProps } from "@/shared/ui";
 import {
   createFinanceSchema,
   financeAutosaveChanges,
-  sharePercent,
   toFinanceChanges,
   toFinanceDefaults,
   type FinanceValues,
 } from "../model/finance-schema";
-import { ruleHints, type RuleHint } from "../model/rule-hints";
+import { ruleHints } from "../model/rule-hints";
 import type { WizardSaver } from "../model/use-application-save";
 import { useAutosave } from "../model/use-autosave";
+import { FitPanel } from "./fit-panel";
+import { StepActions, primaryActionClass } from "./step-actions";
+import { StepShell } from "./step-shell";
 
 type FieldName = FieldPath<FinanceValues>;
 
@@ -52,10 +54,12 @@ function isFieldName(name: string): name is FieldName {
 interface FinanceStepProps {
   application: Application;
   saver: WizardSaver;
+  onBack?: (() => void) | undefined;
 }
 
-export function FinanceStep({ application, saver }: FinanceStepProps) {
+export function FinanceStep({ application, saver, onBack }: FinanceStepProps) {
   const t = useTranslations("features.application-wizard.finance");
+  const tFit = useTranslations("features.application-wizard.fit");
   const locale = useLocale();
   const conditions = useFundConditions(locale);
   const schema = useMemo(() => createFinanceSchema((key) => t(`validation.${key}`)), [t]);
@@ -80,8 +84,6 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
       "exit_strategy",
     ],
   });
-  const share = sharePercent(requested, total);
-  const ownShare = sharePercent(own, total);
   const hints = conditions.data
     ? ruleHints(
         {
@@ -94,10 +96,6 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
         conditions.data.parameters,
       )
     : [];
-  const percent = numberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
   const whole = numberFormat(locale, { maximumFractionDigits: 2 });
   const parameters = conditions.data?.parameters;
   const minAmount = numberParameter(parameters, "min_investment_amount");
@@ -146,98 +144,85 @@ export function FinanceStep({ application, saver }: FinanceStepProps) {
     </FormField>
   );
 
-  const hintText = (hint: RuleHint) => {
-    if (hint.code === "R-002") {
-      return t(hint.passed ? "hints.R-002.pass" : "hints.R-002.fail");
-    }
-    const isShare = hint.code === "R-003" || hint.code === "R-009";
-    const values = {
-      actual: (isShare ? percent : whole).format(Number(hint.actual)),
-      limit: whole.format(Number(hint.limit)),
-    };
-    return t(hint.passed ? `hints.${hint.code}.pass` : `hints.${hint.code}.fail`, values);
-  };
+  const legend = "mb-3 font-semibold text-fg";
+  const columns = "grid gap-4 @min-[40rem]:grid-cols-2 @min-[80rem]:grid-cols-1";
 
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-4"
-      onSubmit={(event) => {
-        void form.handleSubmit(submit)(event);
-      }}
-    >
-      <FormField id="financing_type" label={t("fields.financing_type")}>
-        <NativeSelect id="financing_type" {...form.register("financing_type")}>
-          {financingTypes.map((type) => (
-            <option key={type} value={type}>
-              {t(`financingTypes.${type}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </FormField>
-      <div className="grid gap-4 @min-[40rem]:grid-cols-2">{moneyFields.map(numberInput)}</div>
-      <p className="text-sm">
-        {t("share")}:{" "}
-        <span className="font-semibold">{share === null ? "—" : `${percent.format(share)}%`}</span>
-        <span aria-hidden="true" className="mx-2 text-fg-muted">
-          ·
-        </span>
-        {t("ownShare")}:{" "}
-        <span className="font-semibold">
-          {ownShare === null ? "—" : `${percent.format(ownShare)}%`}
-        </span>
-      </p>
-      {hints.length > 0 ? (
-        <ul aria-label={t("hintsTitle")} className="flex flex-col gap-2">
-          {hints.map((hint) => (
-            <li
-              key={hint.code}
-              className={cn(
-                "rounded-md border px-3 py-2 text-sm",
-                hint.passed
-                  ? "border-data-success/40 bg-success-soft text-fg-success"
-                  : "border-highlight/60 bg-warning-soft text-fg-warning",
-              )}
-            >
-              <span className="font-mono text-xs">{hint.code}</span> {hintText(hint)}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <div className="grid gap-4 @min-[40rem]:grid-cols-2">{indicatorFields.map(numberInput)}</div>
-      <FormField
-        id="exit_strategy"
-        label={t("fields.exit_strategy")}
-        error={errorOf("exit_strategy")}
+    <StepShell step="finance" aside={<FitPanel hints={hints} />}>
+      <form
+        noValidate
+        className="flex flex-col gap-8"
+        onSubmit={(event) => {
+          void form.handleSubmit(submit)(event);
+        }}
       >
-        <NativeSelect
-          {...fieldA11yProps("exit_strategy", errorOf("exit_strategy"))}
-          {...form.register("exit_strategy")}
+        <fieldset className="flex min-w-0 flex-col gap-4">
+          <legend className={legend}>{t("groups.money")}</legend>
+          <FormField id="financing_type" label={t("fields.financing_type")}>
+            <NativeSelect id="financing_type" {...form.register("financing_type")}>
+              {financingTypes.map((type) => (
+                <option key={type} value={type}>
+                  {t(`financingTypes.${type}`)}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <div className={columns}>{moneyFields.map(numberInput)}</div>
+        </fieldset>
+        <fieldset className="min-w-0">
+          <legend className={legend}>{t("groups.indicators")}</legend>
+          <div className={columns}>{indicatorFields.map(numberInput)}</div>
+        </fieldset>
+        <fieldset className="flex min-w-0 flex-col gap-4">
+          <legend className={legend}>{t("groups.exit")}</legend>
+          <FormField
+            id="exit_strategy"
+            label={t("fields.exit_strategy")}
+            error={errorOf("exit_strategy")}
+          >
+            <NativeSelect
+              {...fieldA11yProps("exit_strategy", errorOf("exit_strategy"))}
+              {...form.register("exit_strategy")}
+            >
+              <option value="">{t("choose")}</option>
+              {exitStrategies.map((strategy) => (
+                <option key={strategy} value={strategy}>
+                  {t(`exitStrategies.${strategy}`)}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          {exitStrategy === "other" ? (
+            <FormField
+              id="exit_strategy_note"
+              label={t("fields.exit_strategy_note")}
+              error={errorOf("exit_strategy_note")}
+            >
+              <Textarea
+                rows={3}
+                {...fieldA11yProps("exit_strategy_note", errorOf("exit_strategy_note"))}
+                {...form.register("exit_strategy_note")}
+              />
+            </FormField>
+          ) : null}
+        </fieldset>
+        <StepActions
+          onBack={onBack}
+          disabled={saver.isPending}
+          summary={
+            hints.length > 0
+              ? tFit("summary", {
+                  passed: hints.filter((hint) => hint.passed).length,
+                  total: hints.length,
+                })
+              : undefined
+          }
         >
-          <option value="">{t("choose")}</option>
-          {exitStrategies.map((strategy) => (
-            <option key={strategy} value={strategy}>
-              {t(`exitStrategies.${strategy}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </FormField>
-      {exitStrategy === "other" ? (
-        <FormField
-          id="exit_strategy_note"
-          label={t("fields.exit_strategy_note")}
-          error={errorOf("exit_strategy_note")}
-        >
-          <Textarea
-            rows={3}
-            {...fieldA11yProps("exit_strategy_note", errorOf("exit_strategy_note"))}
-            {...form.register("exit_strategy_note")}
-          />
-        </FormField>
-      ) : null}
-      <Button type="submit" className="self-start" disabled={saver.isPending}>
-        {saver.isPending ? t("saving") : t("next")}
-      </Button>
-    </form>
+          <Button type="submit" className={primaryActionClass} disabled={saver.isPending}>
+            {saver.isPending ? t("saving") : t("next")}
+          </Button>
+        </StepActions>
+      </form>
+    </StepShell>
   );
 }

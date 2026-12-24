@@ -60,6 +60,11 @@ export function useApplicationSave(application: Application) {
     goTo: (step: WizardStep) => {
       mutation.mutate(withPending({ current_step: step }));
     },
+    retry: () => {
+      if (mutation.variables) {
+        mutation.mutate({ ...mutation.variables, ...(pending.current?.() ?? {}) });
+      }
+    },
     status,
     error: mutation.error,
   };

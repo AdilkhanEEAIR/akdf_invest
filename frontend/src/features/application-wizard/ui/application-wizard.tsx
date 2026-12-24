@@ -1,28 +1,63 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { motion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { ArrowRight } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { useApplication, type Application } from "@/entities/application";
 import type { EvaluationResult } from "@/entities/rule-evaluation";
 import { isApiError } from "@/shared/api";
-import { duration, ease } from "@/shared/lib";
-import { Button, ErrorState, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
-import { nextStep, previousStep, stepIndex } from "../model/steps";
-import { useApplicationSave } from "../model/use-application-save";
+import {
+  Breadcrumbs,
+  Button,
+  ErrorState,
+  FormError,
+  LoadingState,
+  PageHeader,
+  useErrorMessage,
+} from "@/shared/ui";
+import { nextStep, previousStep } from "../model/steps";
+import { useApplicationSave, type WizardSaver } from "../model/use-application-save";
+import { DocumentsProgress, useRequiredDocuments } from "./documents-progress";
 import { FinanceStep } from "./finance-step";
+import { NextNeeds } from "./next-needs";
 import { ProjectStep } from "./project-step";
 import { ReviewStep } from "./review-step";
 import { SaveStatusIndicator } from "./save-status";
-import { SubmittedNotice } from "./submitted-notice";
+import { StepActions, primaryActionClass } from "./step-actions";
 import { StepIndicator } from "./step-indicator";
+import { StepEntrance, StepShell } from "./step-shell";
+import { SubmittedNotice } from "./submitted-notice";
+
+export interface CompanyStepContext {
+  onDone: () => void;
+  renderActions: (submit: ReactNode) => ReactNode;
+}
 
 interface ApplicationWizardProps {
   applicationId: string;
-  companyStep: (onDone: () => void) => ReactNode;
+  companyStep: (context: CompanyStepContext) => ReactNode;
   documentsStep: ReactNode;
   renderRuleResults: (evaluation: EvaluationResult) => ReactNode;
+}
+
+interface WizardHeaderProps {
+  title: string;
+  crumb: string;
+  status?: ReactNode;
+}
+
+function WizardHeader({ title, crumb, status }: WizardHeaderProps) {
+  const t = useTranslations("features.application-wizard.header");
+
+  return (
+    <PageHeader
+      breadcrumbs={
+        <Breadcrumbs items={[{ label: t("back"), href: "/applicant" }]} current={crumb} />
+      }
+      title={title}
+      actions={status}
+    />
+  );
 }
 
 export function ApplicationWizard({
@@ -31,27 +66,44 @@ export function ApplicationWizard({
   documentsStep,
   renderRuleResults,
 }: ApplicationWizardProps) {
+  const t = useTranslations("features.application-wizard.header");
   const application = useApplication(applicationId);
 
   if (application.isPending) {
-    return <LoadingState rows={6} />;
+    return (
+      <>
+        <WizardHeader title={t("loading")} crumb={t("draft")} />
+        <LoadingState rows={6} />
+      </>
+    );
   }
   if (application.isError) {
     return (
-      <ErrorState
-        error={application.error}
-        onRetry={() => {
-          void application.refetch();
-        }}
-      />
+      <>
+        <WizardHeader title={t("loading")} crumb={t("draft")} />
+        <ErrorState
+          error={application.error}
+          onRetry={() => {
+            void application.refetch();
+          }}
+        />
+      </>
     );
   }
+  const named = application.data.title?.trim();
+  const title = named === undefined || named === "" ? t("untitled") : named;
   if (application.data.status !== "draft") {
-    return <SubmittedNotice application={application.data} />;
+    return (
+      <>
+        <WizardHeader title={title} crumb={application.data.number ?? t("draft")} />
+        <SubmittedNotice application={application.data} />
+      </>
+    );
   }
   return (
     <WizardBody
       application={application.data}
+      title={title}
       companyStep={companyStep}
       documentsStep={documentsStep}
       renderRuleResults={renderRuleResults}
@@ -59,43 +111,45 @@ export function ApplicationWizard({
   );
 }
 
-interface WizardBodyProps {
+interface WizardBodyProps extends Omit<ApplicationWizardProps, "applicationId"> {
   application: Application;
-  companyStep: (onDone: () => void) => ReactNode;
-  documentsStep: ReactNode;
-  renderRuleResults: (evaluation: EvaluationResult) => ReactNode;
+  title: string;
 }
 
 function WizardBody({
   application,
+  title,
   companyStep,
   documentsStep,
   renderRuleResults,
 }: WizardBodyProps) {
   const t = useTranslations("features.application-wizard");
   const errorMessage = useErrorMessage();
-  const { saver, goTo, status, error } = useApplicationSave(application);
+  const { saver, goTo, retry, status, error } = useApplicationSave(application);
   const step = application.current_step;
   const next = nextStep(step);
   const previous = previousStep(step);
-  const conflict = isApiError(error) && error.code === "application.version_conflict";
-  const index = stepIndex(step);
-  const [shown, setShown] = useState({ index, direction: 0 });
-  if (shown.index !== index) {
-    setShown({ index, direction: index > shown.index ? 1 : -1 });
+  const [firstStep] = useState(step);
+  const [moved, setMoved] = useState(false);
+  if (!moved && step !== firstStep) {
+    setMoved(true);
   }
+  const back = previous
+    ? () => {
+        goTo(previous);
+      }
+    : undefined;
+  const conflict = isApiError(error) && error.code === "application.version_conflict";
+  const lost = isApiError(error) && (error.status === 0 || error.status >= 500);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col-reverse gap-4 rounded-xl border-2 border-line-card bg-surface p-5 shadow-xs @min-[40rem]:flex-row @min-[40rem]:items-start @min-[40rem]:justify-between">
-        <StepIndicator
-          current={application.current_step}
-          disabled={saver.isPending}
-          onSelect={goTo}
-        />
-        <SaveStatusIndicator status={status} />
-      </div>
-      {conflict ? (
+    <>
+      <WizardHeader
+        title={title}
+        crumb={t("header.draft")}
+        status={<SaveStatusIndicator status={status} />}
+      />
+      {error && (conflict || lost) ? (
         <div
           role="alert"
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft p-4 text-sm text-fg-danger"
@@ -106,74 +160,137 @@ function WizardBody({
             size="sm"
             variant="outline"
             onClick={() => {
-              window.location.reload();
+              if (conflict) {
+                window.location.reload();
+              } else {
+                retry();
+              }
             }}
           >
-            {t("reload")}
+            {t(conflict ? "reload" : "retry")}
           </Button>
         </div>
       ) : (
         <FormError message={error ? errorMessage(error) : undefined} />
       )}
-      <motion.section
-        key={step}
-        aria-labelledby="wizard-step-title"
-        className="flex flex-col gap-5 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs"
-        initial={shown.direction === 0 ? false : { opacity: 0, x: shown.direction * 24 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: duration.base, ease: ease.out }}
-      >
-        <h2 id="wizard-step-title" className="text-2xl font-semibold tracking-tight text-fg">
-          {t(`steps.${step}`)}
-        </h2>
-        {step === "company"
-          ? companyStep(() => {
-              if (next) {
-                goTo(next);
-              }
-            })
-          : null}
-        {step === "project" ? <ProjectStep application={application} saver={saver} /> : null}
-        {step === "finance" ? <FinanceStep application={application} saver={saver} /> : null}
-        {step === "documents" ? (
-          <div className="flex flex-col gap-4">
-            <p className="text-sm text-fg-muted">{t("documentsLead")}</p>
-            {documentsStep}
-            <Button
-              type="button"
-              className="self-start"
-              disabled={saver.isPending}
-              onClick={() => {
-                goTo("review");
-              }}
-            >
-              {t("documentsNext")}
-              <ArrowRight aria-hidden="true" />
-            </Button>
+      <StepEntrance value={moved}>
+        <div className="grid gap-x-7 gap-y-5 @min-[64rem]:grid-cols-[minmax(0,1fr)_16rem] @min-[80rem]:grid-cols-[11rem_minmax(0,1fr)_16rem]">
+          <div className="@min-[64rem]:col-span-2 @min-[80rem]:sticky @min-[80rem]:top-24 @min-[80rem]:col-span-1 @min-[80rem]:self-start">
+            <StepIndicator current={step} disabled={saver.isPending} onSelect={goTo} />
           </div>
-        ) : null}
-        {step === "review" ? (
-          <ReviewStep
-            application={application}
-            onEdit={goTo}
-            renderRuleResults={renderRuleResults}
-          />
-        ) : null}
-      </motion.section>
-      {previous ? (
+          {step === "company" ? (
+            <StepShell
+              key="company"
+              step="company"
+              aside={<NextNeeds applicationId={application.id} step="company" />}
+            >
+              {companyStep({
+                onDone: () => {
+                  if (next) {
+                    goTo(next);
+                  }
+                },
+                renderActions: (submit) => <StepActions>{submit}</StepActions>,
+              })}
+            </StepShell>
+          ) : null}
+          {step === "project" ? (
+            <StepShell
+              key="project"
+              step="project"
+              aside={<NextNeeds applicationId={application.id} step="project" />}
+            >
+              <ProjectStep application={application} saver={saver} onBack={back} />
+            </StepShell>
+          ) : null}
+          {step === "finance" ? (
+            <FinanceStep application={application} saver={saver} onBack={back} />
+          ) : null}
+          {step === "documents" ? (
+            <StepShell
+              key="documents"
+              step="documents"
+              aside={<DocumentsProgress applicationId={application.id} />}
+            >
+              <DocumentsStep
+                applicationId={application.id}
+                saver={saver}
+                onBack={back}
+                onNext={() => {
+                  goTo("review");
+                }}
+              >
+                {documentsStep}
+              </DocumentsStep>
+            </StepShell>
+          ) : null}
+          {step === "review" ? (
+            <StepShell key="review" step="review">
+              <ReviewStep
+                application={application}
+                onEdit={goTo}
+                onBack={back}
+                renderRuleResults={renderRuleResults}
+              />
+            </StepShell>
+          ) : null}
+        </div>
+      </StepEntrance>
+    </>
+  );
+}
+
+interface DocumentsStepProps {
+  applicationId: string;
+  saver: WizardSaver;
+  onBack: (() => void) | undefined;
+  onNext: () => void;
+  children: ReactNode;
+}
+
+function DocumentsStep({ applicationId, saver, onBack, onNext, children }: DocumentsStepProps) {
+  const t = useTranslations("features.application-wizard");
+  const files = useRequiredDocuments(applicationId);
+
+  const locale = useLocale();
+  const missing = files?.missing ?? [];
+
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-sm text-fg-muted">{t("documentsLead")}</p>
+      {children}
+      {missing.length > 0 ? (
+        <p id="documents-missing" className="text-sm font-medium text-fg-warning">
+          {t("files.needed", {
+            names: new Intl.ListFormat(locale, { type: "conjunction" }).format(
+              missing.map((item) => `«${item.requirement.name}»`),
+            ),
+          })}
+        </p>
+      ) : null}
+      <StepActions
+        onBack={onBack}
+        disabled={saver.isPending}
+        summary={
+          files
+            ? t("files.summary", {
+                uploaded: files.required.length - missing.length,
+                required: files.required.length,
+              })
+            : undefined
+        }
+      >
         <Button
           type="button"
-          variant="ghost"
-          className="self-start"
-          disabled={saver.isPending}
-          onClick={() => {
-            goTo(previous);
-          }}
+          className={primaryActionClass}
+          disabled={saver.isPending || missing.length > 0}
+          aria-describedby={missing.length > 0 ? "documents-missing" : undefined}
+          onClick={onNext}
         >
-          <ArrowLeft aria-hidden="true" />
-          {t("back")}
+          {t("documentsNext")}
+          <ArrowRight aria-hidden="true" />
         </Button>
-      ) : null}
+      </StepActions>
     </div>
   );
 }

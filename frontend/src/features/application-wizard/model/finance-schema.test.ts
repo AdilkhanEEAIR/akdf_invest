@@ -76,9 +76,9 @@ describe("fund share and rule hints", () => {
     );
 
     expect(hints.map((hint) => [hint.code, hint.passed, hint.actual])).toEqual([
-      ["R-002", false, "loan"],
-      ["R-003", false, 55],
-      ["R-004", false, 96],
+      ["type", false, null],
+      ["share", false, 55],
+      ["term", false, 96],
     ]);
   });
 
@@ -95,8 +95,8 @@ describe("fund share and rule hints", () => {
     );
 
     expect(hints.map((hint) => [hint.code, hint.passed])).toEqual([
-      ["R-002", true],
-      ["R-003", true],
+      ["type", true],
+      ["share", true],
     ]);
   });
 
@@ -117,18 +117,15 @@ describe("fund share and rule hints", () => {
       ruleHints({ ...input, ...changes }, limits).map((hint) => [hint.code, hint.passed]);
 
     expect(passed({})).toEqual([
-      ["R-007", false],
-      ["R-008", true],
-      ["R-009", false],
+      ["amount", false],
+      ["own", false],
     ]);
     expect(passed({ requested_amount: 200_000, own_contribution: 510_000 })).toEqual([
-      ["R-007", true],
-      ["R-008", true],
-      ["R-009", true],
+      ["amount", true],
+      ["own", true],
     ]);
     expect(passed({ requested_amount: 20_000_001, own_contribution: Number.NaN })).toEqual([
-      ["R-007", true],
-      ["R-008", false],
+      ["amount", false],
     ]);
   });
 });
