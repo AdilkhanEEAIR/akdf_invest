@@ -18,6 +18,7 @@ export interface RegionCount {
 interface PortfolioMapProps {
   regions: RegionCount[];
   mode?: "map" | "table";
+  heading?: "h2" | "h3";
 }
 
 function subscribe(callback: () => void) {
@@ -29,7 +30,11 @@ function subscribe(callback: () => void) {
   };
 }
 
-export function PortfolioMap({ regions, mode = "map" }: PortfolioMapProps) {
+export function PortfolioMap({
+  regions,
+  mode = "map",
+  heading: Heading = "h3",
+}: PortfolioMapProps) {
   const t = useTranslations("widgets.portfolio-map");
   const locale = useLocale();
   const references = useRegions();
@@ -58,9 +63,9 @@ export function PortfolioMap({ regions, mode = "map" }: PortfolioMapProps) {
 
   return (
     <section aria-labelledby="portfolio-map-title" className="flex flex-col gap-2">
-      <h3 id="portfolio-map-title" className="text-lg font-semibold text-fg">
+      <Heading id="portfolio-map-title" className="text-lg font-semibold text-fg">
         {t("title")}
-      </h3>
+      </Heading>
       {showTable ? (
         <>
           {mode === "map" ? <p className="text-sm text-fg-muted">{t("fallback")}</p> : null}

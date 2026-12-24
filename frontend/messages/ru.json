@@ -227,6 +227,19 @@
         "recused": "Самоотвод",
         "none": "Не голосовал"
       }
+    },
+    "portfolio-project": {
+      "quarter": "{roman} кв. {year}",
+      "lag": "{metric, select, revenue {выручка} net_profit {чистая прибыль} other {рабочие места}} в {quarter} ниже плана на {deviation}%",
+      "metrics": {
+        "revenue": "Выручка",
+        "net_profit": "Чистая прибыль",
+        "jobs": "Рабочие места"
+      },
+      "statuses": {
+        "active": "Активный",
+        "exited": "Завершён"
+      }
     }
   },
   "widgets": {
@@ -812,33 +825,28 @@
     },
     "portfolio-dashboard": {
       "empty": "Одобренных проектов пока нет",
-      "invested": "Инвестировано",
-      "projects": "Проекты",
-      "projectsValue": "{total}: активных {active}, завершённых {exited}",
-      "jobs": "Рабочие места",
-      "jobsValue": "{planned} по плану, {fact} по факту",
-      "signals": "Проекты с сигналами",
-      "bySector": "По отраслям",
-      "byRegion": "По регионам",
-      "projectsShort": "{count, plural, one {# проект} few {# проекта} other {# проектов}}",
-      "list": "Проекты портфеля",
+      "lagging": "Отстают от плана",
+      "onPlan": "Все проекты идут по плану",
+      "figures": "Портфель в цифрах",
+      "invested": "вложено",
+      "active": "активные проекты",
+      "activeValue": "{active} из {total}",
+      "jobs": "рабочие места по факту и плану",
+      "jobsValue": "{fact} из {planned}",
+      "list": "Все проекты",
+      "share": "доля {value}%",
+      "behind": "{count, plural, one {отстаёт # показатель} few {отстают # показателя} many {отстают # показателей} other {отстают # показателя}}",
+      "notBehind": "отставаний нет",
       "columns": {
         "project": "Проект",
         "sector": "Отрасль",
-        "invested": "Инвестиции и доля",
+        "invested": "Вложено и доля",
         "status": "Статус",
-        "signals": "Сигналы"
+        "plan": "К плану"
       },
-      "statuses": {
-        "active": "Активный",
-        "exited": "Выход"
-      },
-      "signal": "{metric} {period}: {deviation}% к плану",
-      "metrics": {
-        "revenue": "Выручка",
-        "net_profit": "Чистая прибыль",
-        "jobs": "Рабочие места"
-      }
+      "bySector": "По отраслям",
+      "byRegion": "По регионам",
+      "projectsShort": "{count, plural, one {# проект} few {# проекта} other {# проектов}}"
     },
     "portfolio-map": {
       "title": "Карта проектов",
@@ -1801,29 +1809,29 @@
       }
     },
     "portfolio-metrics-edit": {
-      "title": "План и факт по кварталам",
-      "period": "Квартал",
-      "plan": "План",
-      "fact": "Факт",
+      "title": "План и факт",
+      "edit": "Внести данные",
+      "empty": "Данных по кварталам нет",
+      "columns": {
+        "period": "Квартал",
+        "metric": "Показатель",
+        "plan": "План",
+        "fact": "Факт",
+        "deviation": "Отклонение"
+      },
       "cell": {
         "plan": "{metric}, план, {period}",
         "fact": "{metric}, факт, {period}"
       },
-      "newPeriod": "Новый квартал в формате 2027-Q1",
+      "behind": "ниже порога",
+      "newPeriod": "Квартал",
       "addPeriod": "Добавить квартал",
-      "save": "Сохранить план и факт",
-      "readOnly": "Проект завершён, значения только для чтения",
-      "metrics": {
-        "revenue": "Выручка",
-        "net_profit": "Чистая прибыль",
-        "jobs": "Рабочие места"
-      }
+      "save": "Сохранить",
+      "cancel": "Отменить"
     },
     "portfolio-exit": {
-      "title": "Зафиксировать выход",
       "date": "Дата выхода",
       "note": "Комментарий",
-      "submit": "Зафиксировать выход",
       "confirm": {
         "title": "Зафиксировать выход из проекта «{title}»?",
         "description": "Проект перейдёт в завершённые, план и факт станут доступны только для чтения.",
@@ -2513,23 +2521,19 @@
     },
     "portfolio-project": {
       "back": "Портфель",
-      "active": "Проект активен",
+      "more": "Ещё",
+      "exit": "Зафиксировать выход",
+      "application": "Заявка {number}",
+      "applicationUnnumbered": "Исходная заявка",
+      "figures": "Главные цифры проекта",
+      "invested": "вложено",
+      "share": "доля фонда",
+      "jobs": "рабочих мест по плану",
+      "investedAt": "дата вложения",
+      "exitPlanned": "плановый выход",
       "exited": "Выход {date}: {note}",
-      "organization": "Компания",
-      "application": "Заявка",
-      "sector": "Отрасль",
-      "region": "Регион",
-      "invested": "Инвестиции",
-      "share": "Доля фонда",
-      "jobs": "Рабочие места по плану",
-      "dates": "Инвестиция и плановый выход",
-      "signalsTitle": "Факт ниже плана больше чем на {threshold}%",
-      "signal": "{metric}, {period}: план {plan}, факт {fact} ({deviation}%)",
-      "metrics": {
-        "revenue": "Выручка",
-        "net_profit": "Чистая прибыль",
-        "jobs": "Рабочие места"
-      }
+      "lagging": "Отстаёт от плана",
+      "threshold": "Показываем показатели, где факт ниже плана больше чем на {threshold}%."
     },
     "public-results": {
       "title": "Результаты портфеля фонда",

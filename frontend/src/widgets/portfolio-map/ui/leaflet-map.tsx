@@ -28,7 +28,7 @@ export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
       scrollWheelZoom
       zoomControl={false}
       attributionControl={false}
-      className="portfolio-map h-80 w-full rounded-lg"
+      className="portfolio-map h-70 w-full @min-[48rem]:h-80 rounded-lg"
     >
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

@@ -1,13 +1,15 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
+import { ChevronDown, LogOut, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useProject } from "@/entities/portfolio-project";
+import { useState } from "react";
+import { LagText, ProjectStatus, useProject } from "@/entities/portfolio-project";
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
-import { ExitForm } from "@/features/portfolio-exit";
+import { ExitDialog } from "@/features/portfolio-exit";
 import { MetricsEditor } from "@/features/portfolio-metrics-edit";
-import { Breadcrumbs, ErrorState, LoadingState, PageHeader } from "@/shared/ui";
-import { numberFormat } from "@/shared/lib";
+import { Link } from "@/shared/i18n";
+import { dateTimeFormat, numberFormat } from "@/shared/lib";
+import { Breadcrumbs, Button, ErrorState, LoadingState, Menu, PageHeader } from "@/shared/ui";
 
 export function PortfolioProjectView({ projectId }: { projectId: string }) {
   const t = useTranslations("pages.portfolio-project");
@@ -15,7 +17,14 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
   const project = useProject(projectId);
   const sectors = useSectors();
   const regions = useRegions();
+  const [exiting, setExiting] = useState(false);
   const numbers = numberFormat(locale, { maximumFractionDigits: 1 });
+  const money = numberFormat(locale, {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  });
+  const short = dateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
 
   if (project.isPending) {
     return <LoadingState rows={6} />;
@@ -31,72 +40,118 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
     );
   }
   const data = project.data;
+  const day = (value: string) => short.format(new Date(`${value}T00:00:00Z`));
   const sector = (sectors.data ?? []).find((item) => item.id === data.sector_id);
   const region = (regions.data ?? []).find((item) => item.id === data.region_id);
-  const facts = [
-    [t("organization"), data.organization_name ?? "—"],
-    [t("application"), data.application_number ?? "—"],
-    [t("sector"), sector ? localizedName(sector, locale) : "—"],
-    [t("region"), region ? localizedName(region, locale) : "—"],
-    [t("invested"), `${numbers.format(data.invested_amount)} USD`],
-    [t("share"), `${numbers.format(data.fund_share_percent)}%`],
-    [t("jobs"), numbers.format(data.planned_jobs)],
-    [t("dates"), `${data.investment_date} → ${data.planned_exit_date}`],
+  const about = [
+    data.organization_name,
+    sector ? localizedName(sector, locale) : null,
+    region ? localizedName(region, locale) : null,
+  ].filter((item) => item !== null);
+  const figures = [
+    ["invested", money.format(data.invested_amount)],
+    ["share", `${numbers.format(data.fund_share_percent)}%`],
+    ["jobs", numbers.format(data.planned_jobs)],
+    ["investedAt", day(data.investment_date)],
+    ["exitPlanned", day(data.planned_exit_date)],
   ] as const;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        breadcrumbs={
-          <Breadcrumbs
-            items={[{ label: t("back"), href: "/analyst/portfolio" }]}
-            current={data.application_number ?? data.title}
-          />
-        }
-        title={data.title}
-        description={
-          data.status === "exited"
-            ? t("exited", { date: data.exited_at ?? "", note: data.exit_note ?? "" })
-            : t("active")
-        }
-      />
-      <dl className="grid gap-px overflow-hidden rounded-xl border-2 border-line-card bg-line shadow-xs @min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-4">
-        {facts.map(([label, value]) => (
-          <div key={label} className="flex flex-col-reverse gap-1 bg-surface p-4">
-            <dt className="text-sm text-fg-muted">{label}</dt>
-            <dd className="font-semibold text-fg tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {data.signals.length > 0 ? (
-        <section
-          role="status"
-          className="flex flex-col gap-2 rounded-2xl bg-warning-soft p-5 text-sm text-fg-warning"
-        >
-          <p className="flex items-center gap-2 font-semibold">
-            <TriangleAlert aria-hidden="true" className="size-4" />
-            {t("signalsTitle", { threshold: numbers.format(data.signal_threshold_percent) })}
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-5">
+        <PageHeader
+          breadcrumbs={
+            <Breadcrumbs
+              items={[{ label: t("back"), href: "/analyst/portfolio" }]}
+              current={data.title}
+            />
+          }
+          title={data.title}
+          description={about.join(" · ")}
+          meta={
+            <>
+              <ProjectStatus status={data.status} />
+              <Link
+                href={`/analyst/applications/${data.application_id}`}
+                className="rounded-sm text-fg-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+              >
+                {data.application_number
+                  ? t("application", { number: data.application_number })
+                  : t("applicationUnnumbered")}
+              </Link>
+            </>
+          }
+          actions={
+            data.status === "active" ? (
+              <Menu
+                trigger={
+                  <Button variant="outline">
+                    {t("more")}
+                    <ChevronDown aria-hidden="true" />
+                  </Button>
+                }
+                items={[
+                  {
+                    id: "exit",
+                    label: t("exit"),
+                    icon: <LogOut />,
+                    onSelect: () => {
+                      setExiting(true);
+                    },
+                  },
+                ]}
+              />
+            ) : undefined
+          }
+        />
+        {data.status === "exited" ? (
+          <p className="max-w-2xl break-words text-fg">
+            {t("exited", {
+              date: data.exited_at ? day(data.exited_at) : "—",
+              note: data.exit_note ?? "—",
+            })}
           </p>
-          <ul className="list-disc pl-11">
+        ) : null}
+        <dl
+          aria-label={t("figures")}
+          className="grid grid-cols-2 gap-x-4 gap-y-3 @min-[48rem]:flex @min-[48rem]:gap-0"
+        >
+          {figures.map(([key, value]) => (
+            <div
+              key={key}
+              className="flex min-w-0 flex-col-reverse justify-end first:col-span-2 @min-[48rem]:border-l @min-[48rem]:border-line @min-[48rem]:px-4 @min-[48rem]:first:border-l-0 @min-[48rem]:first:pl-0"
+            >
+              <dt className="text-sm text-fg-muted">{t(key)}</dt>
+              <dd className="text-xl font-semibold text-fg tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {data.signals.length > 0 ? (
+        <section aria-labelledby="project-lagging" className="flex flex-col gap-2">
+          <h2
+            id="project-lagging"
+            className="flex items-center gap-2 text-lg font-semibold text-fg"
+          >
+            <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-fg-warning" />
+            {t("lagging")}
+          </h2>
+          <ul className="flex flex-col gap-1 text-fg">
             {data.signals.map((signal) => (
-              <li key={`${signal.metric}-${signal.period}`}>
-                {t("signal", {
-                  metric: t(`metrics.${signal.metric}`),
-                  period: signal.period,
-                  plan: numbers.format(signal.plan_value),
-                  fact: numbers.format(signal.fact_value),
-                  deviation: numbers.format(signal.deviation_percent),
-                })}
+              <li key={`${signal.metric}-${signal.period}`} className="first-letter:uppercase">
+                <LagText signal={signal} />
               </li>
             ))}
           </ul>
+          <p className="text-sm text-fg-muted">
+            {t("threshold", { threshold: numbers.format(data.signal_threshold_percent) })}
+          </p>
         </section>
       ) : null}
-      <MetricsEditor
-        key={data.metrics.map((row) => `${row.period}${row.metric}`).join()}
-        project={data}
-      />
-      <ExitForm project={data} />
+      <MetricsEditor project={data} />
+      {data.status === "active" ? (
+        <ExitDialog project={data} open={exiting} onOpenChange={setExiting} />
+      ) : null}
     </div>
   );
 }

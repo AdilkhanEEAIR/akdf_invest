@@ -1,1 +1,1 @@
-export { ExitForm } from "./ui/exit-form";
+export { ExitDialog } from "./ui/exit-dialog";

@@ -2,10 +2,9 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState, type SyntheticEvent } from "react";
+import { useState } from "react";
 import { exitProject, portfolioKeys, type ProjectDetail } from "@/entities/portfolio-project";
 import {
-  Button,
   ConfirmDialog,
   FormError,
   FormField,
@@ -15,7 +14,15 @@ import {
   useToast,
 } from "@/shared/ui";
 
-export function ExitForm({ project }: { project: ProjectDetail }) {
+const MIN_NOTE = 3;
+
+interface ExitDialogProps {
+  project: ProjectDetail;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function ExitDialog({ project, open, onOpenChange }: ExitDialogProps) {
   const t = useTranslations("features.portfolio-exit");
   const toast = useToast();
   const tToast = useTranslations("shared.toast");
@@ -23,36 +30,36 @@ export function ExitForm({ project }: { project: ProjectDetail }) {
   const queryClient = useQueryClient();
   const [date, setDate] = useState("");
   const [note, setNote] = useState("");
-  const [confirming, setConfirming] = useState(false);
   const exit = useMutation({
-    mutationFn: () => exitProject(project.id, { exited_at: date, exit_note: note }),
+    mutationFn: () => exitProject(project.id, { exited_at: date, exit_note: note.trim() }),
     onSuccess: (saved) => {
       toast.show({ title: tToast("exitSaved"), tone: "success" });
+      onOpenChange(false);
       queryClient.setQueryData(portfolioKeys.project(project.id), saved);
       void queryClient.invalidateQueries({ queryKey: portfolioKeys.all });
     },
   });
-
-  if (project.status === "exited") {
-    return null;
-  }
-
-  const submit = (event: SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setConfirming(true);
-  };
+  const ready = date >= project.investment_date && note.trim().length >= MIN_NOTE;
 
   return (
-    <form
-      onSubmit={submit}
-      className="flex max-w-2xl flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs"
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      tone="danger"
+      title={t("confirm.title", { title: project.title })}
+      description={t("confirm.description")}
+      confirmLabel={t("confirm.action")}
+      cancelLabel={t("confirm.cancel")}
+      pending={exit.isPending}
+      confirmDisabled={!ready}
+      onConfirm={() => {
+        exit.mutate();
+      }}
     >
-      <h2 className="text-lg font-semibold text-fg">{t("title")}</h2>
       <FormField id="exit-date" label={t("date")}>
         <Input
           id="exit-date"
           type="date"
-          required
           min={project.investment_date}
           value={date}
           onChange={(event) => {
@@ -63,8 +70,7 @@ export function ExitForm({ project }: { project: ProjectDetail }) {
       <FormField id="exit-note" label={t("note")}>
         <Textarea
           id="exit-note"
-          required
-          minLength={3}
+          maxLength={2000}
           value={note}
           onChange={(event) => {
             setNote(event.target.value);
@@ -72,25 +78,6 @@ export function ExitForm({ project }: { project: ProjectDetail }) {
         />
       </FormField>
       <FormError message={exit.error ? errorMessage(exit.error) : undefined} />
-      <Button type="submit" variant="outline" className="w-fit" loading={exit.isPending}>
-        {t("submit")}
-      </Button>
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title={t("confirm.title", { title: project.title })}
-        description={t("confirm.description")}
-        confirmLabel={t("confirm.action")}
-        cancelLabel={t("confirm.cancel")}
-        pending={exit.isPending}
-        onConfirm={() => {
-          exit.mutate(undefined, {
-            onSettled: () => {
-              setConfirming(false);
-            },
-          });
-        }}
-      />
-    </form>
+    </ConfirmDialog>
   );
 }

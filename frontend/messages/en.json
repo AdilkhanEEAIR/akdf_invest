@@ -227,6 +227,19 @@
         "recused": "Recuse myself",
         "none": "Did not vote"
       }
+    },
+    "portfolio-project": {
+      "quarter": "Q{number} {year}",
+      "lag": "{metric, select, revenue {revenue} net_profit {net profit} other {jobs}} in {quarter} {metric, select, jobs {are} other {is}} {deviation}% below plan",
+      "metrics": {
+        "revenue": "Revenue",
+        "net_profit": "Net profit",
+        "jobs": "Jobs"
+      },
+      "statuses": {
+        "active": "Active",
+        "exited": "Completed"
+      }
     }
   },
   "widgets": {
@@ -812,33 +825,28 @@
     },
     "portfolio-dashboard": {
       "empty": "No approved projects yet",
-      "invested": "Invested",
-      "projects": "Projects",
-      "projectsValue": "{total}: {active} active, {exited} exited",
-      "jobs": "Jobs",
-      "jobsValue": "{planned} planned, {fact} actual",
-      "signals": "Projects with signals",
-      "bySector": "By sector",
-      "byRegion": "By region",
-      "projectsShort": "{count, plural, one {# project} other {# projects}}",
-      "list": "Portfolio projects",
+      "lagging": "Behind plan",
+      "onPlan": "All projects are on plan",
+      "figures": "Portfolio in figures",
+      "invested": "invested",
+      "active": "active projects",
+      "activeValue": "{active} of {total}",
+      "jobs": "jobs, actual and planned",
+      "jobsValue": "{fact} of {planned}",
+      "list": "All projects",
+      "share": "share {value}%",
+      "behind": "{count, plural, one {# metric behind} other {# metrics behind}}",
+      "notBehind": "nothing behind",
       "columns": {
         "project": "Project",
         "sector": "Sector",
-        "invested": "Investment and share",
+        "invested": "Invested and share",
         "status": "Status",
-        "signals": "Signals"
+        "plan": "Against plan"
       },
-      "statuses": {
-        "active": "Active",
-        "exited": "Exited"
-      },
-      "signal": "{metric} {period}: {deviation}% against plan",
-      "metrics": {
-        "revenue": "Revenue",
-        "net_profit": "Net profit",
-        "jobs": "Jobs"
-      }
+      "bySector": "By sector",
+      "byRegion": "By region",
+      "projectsShort": "{count, plural, one {# project} other {# projects}}"
     },
     "portfolio-map": {
       "title": "Project map",
@@ -1801,29 +1809,29 @@
       }
     },
     "portfolio-metrics-edit": {
-      "title": "Plan and actual by quarter",
-      "period": "Quarter",
-      "plan": "Plan",
-      "fact": "Actual",
+      "title": "Plan and actual",
+      "edit": "Enter data",
+      "empty": "No quarterly data yet",
+      "columns": {
+        "period": "Quarter",
+        "metric": "Metric",
+        "plan": "Plan",
+        "fact": "Actual",
+        "deviation": "Deviation"
+      },
       "cell": {
         "plan": "{metric}, plan, {period}",
         "fact": "{metric}, actual, {period}"
       },
-      "newPeriod": "New quarter like 2027-Q1",
+      "behind": "below the threshold",
+      "newPeriod": "Quarter",
       "addPeriod": "Add quarter",
-      "save": "Save plan and actual",
-      "readOnly": "The project has ended, values are read only",
-      "metrics": {
-        "revenue": "Revenue",
-        "net_profit": "Net profit",
-        "jobs": "Jobs"
-      }
+      "save": "Save",
+      "cancel": "Cancel"
     },
     "portfolio-exit": {
-      "title": "Record the exit",
       "date": "Exit date",
       "note": "Comment",
-      "submit": "Record the exit",
       "confirm": {
         "title": "Record the exit from “{title}”?",
         "description": "The project moves to exited, and plan and fact become read-only.",
@@ -2513,23 +2521,19 @@
     },
     "portfolio-project": {
       "back": "Portfolio",
-      "active": "The project is active",
-      "exited": "Exited on {date}: {note}",
-      "organization": "Company",
-      "application": "Application",
-      "sector": "Sector",
-      "region": "Region",
-      "invested": "Investment",
-      "share": "Fund share",
-      "jobs": "Planned jobs",
-      "dates": "Investment and planned exit",
-      "signalsTitle": "Actual values are more than {threshold}% below plan",
-      "signal": "{metric}, {period}: plan {plan}, actual {fact} ({deviation}%)",
-      "metrics": {
-        "revenue": "Revenue",
-        "net_profit": "Net profit",
-        "jobs": "Jobs"
-      }
+      "more": "More",
+      "exit": "Record the exit",
+      "application": "Application {number}",
+      "applicationUnnumbered": "Source application",
+      "figures": "Key project figures",
+      "invested": "invested",
+      "share": "fund share",
+      "jobs": "planned jobs",
+      "investedAt": "investment date",
+      "exitPlanned": "planned exit",
+      "exited": "Exit {date}: {note}",
+      "lagging": "Behind plan",
+      "threshold": "Metrics are listed when the actual value is more than {threshold}% below plan."
     },
     "public-results": {
       "title": "Fund portfolio results",

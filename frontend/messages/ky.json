@@ -227,6 +227,19 @@
         "recused": "Өзүн четтетүү",
         "none": "Добуш берген жок"
       }
+    },
+    "portfolio-project": {
+      "quarter": "{year}-ж. {roman} кварталы",
+      "lag": "{metric, select, revenue {түшкөн акча} net_profit {таза пайда} other {жумуш орундары}}, {quarter}: пландан {deviation}% төмөн",
+      "metrics": {
+        "revenue": "Түшкөн акча",
+        "net_profit": "Таза пайда",
+        "jobs": "Жумуш орундары"
+      },
+      "statuses": {
+        "active": "Активдүү",
+        "exited": "Аяктады"
+      }
     }
   },
   "widgets": {
@@ -812,33 +825,28 @@
     },
     "portfolio-dashboard": {
       "empty": "Жактырылган долбоорлор азырынча жок",
-      "invested": "Инвестицияланды",
-      "projects": "Долбоорлор",
-      "projectsValue": "{total}: активдүү {active}, аяктаган {exited}",
-      "jobs": "Жумуш орундары",
-      "jobsValue": "пландагы {planned}, иш жүзүндө {fact}",
-      "signals": "Сигналы бар долбоорлор",
-      "bySector": "Тармактар боюнча",
-      "byRegion": "Аймактар боюнча",
-      "projectsShort": "{count} долбоор",
-      "list": "Портфелдин долбоорлору",
+      "lagging": "Пландан артта калгандар",
+      "onPlan": "Бардык долбоорлор план боюнча жүрүүдө",
+      "figures": "Портфель сандарда",
+      "invested": "салынды",
+      "active": "активдүү долбоорлор",
+      "activeValue": "{total} ичинен {active}",
+      "jobs": "жумуш орундары, факт жана план",
+      "jobsValue": "{planned} ичинен {fact}",
+      "list": "Бардык долбоорлор",
+      "share": "үлүшү {value}%",
+      "behind": "{count} көрсөткүч артта",
+      "notBehind": "артта калуу жок",
       "columns": {
         "project": "Долбоор",
         "sector": "Тармак",
-        "invested": "Инвестиция жана үлүш",
-        "status": "Абалы",
-        "signals": "Сигналдар"
+        "invested": "Салынган сумма жана үлүш",
+        "status": "Статусу",
+        "plan": "Планга карата"
       },
-      "statuses": {
-        "active": "Активдүү",
-        "exited": "Чыгуу"
-      },
-      "signal": "{metric} {period}: планга карата {deviation}%",
-      "metrics": {
-        "revenue": "Түшкөн акча",
-        "net_profit": "Таза пайда",
-        "jobs": "Жумуш орундары"
-      }
+      "bySector": "Тармактар боюнча",
+      "byRegion": "Аймактар боюнча",
+      "projectsShort": "{count} долбоор"
     },
     "portfolio-map": {
       "title": "Долбоорлордун картасы",
@@ -1801,29 +1809,29 @@
       }
     },
     "portfolio-metrics-edit": {
-      "title": "Чейректер боюнча план жана факт",
-      "period": "Чейрек",
-      "plan": "План",
-      "fact": "Факт",
+      "title": "План жана факт",
+      "edit": "Маалымат киргизүү",
+      "empty": "Кварталдар боюнча маалымат жок",
+      "columns": {
+        "period": "Квартал",
+        "metric": "Көрсөткүч",
+        "plan": "План",
+        "fact": "Факт",
+        "deviation": "Четтөө"
+      },
       "cell": {
         "plan": "{metric}, план, {period}",
         "fact": "{metric}, факт, {period}"
       },
-      "newPeriod": "Жаңы чейрек 2027-Q1 форматында",
-      "addPeriod": "Чейрек кошуу",
-      "save": "Планды жана фактыны сактоо",
-      "readOnly": "Долбоор аяктады, маанилер окуу үчүн гана",
-      "metrics": {
-        "revenue": "Түшкөн акча",
-        "net_profit": "Таза пайда",
-        "jobs": "Жумуш орундары"
-      }
+      "behind": "чектен төмөн",
+      "newPeriod": "Квартал",
+      "addPeriod": "Квартал кошуу",
+      "save": "Сактоо",
+      "cancel": "Жокко чыгаруу"
     },
     "portfolio-exit": {
-      "title": "Чыгууну белгилөө",
       "date": "Чыгуу күнү",
       "note": "Түшүндүрмө",
-      "submit": "Чыгууну белгилөө",
       "confirm": {
         "title": "«{title}» долбоорунан чыгууну бекитесизби?",
         "description": "Долбоор аякталгандарга өтөт, план жана факт окуу үчүн гана калат.",
@@ -2513,23 +2521,19 @@
     },
     "portfolio-project": {
       "back": "Портфель",
-      "active": "Долбоор активдүү",
+      "more": "Дагы",
+      "exit": "Чыгууну каттоо",
+      "application": "{number} арызы",
+      "applicationUnnumbered": "Баштапкы арыз",
+      "figures": "Долбоордун негизги сандары",
+      "invested": "салынды",
+      "share": "фонддун үлүшү",
+      "jobs": "план боюнча жумуш орундары",
+      "investedAt": "салынган күнү",
+      "exitPlanned": "пландалган чыгуу",
       "exited": "Чыгуу {date}: {note}",
-      "organization": "Компания",
-      "application": "Арыз",
-      "sector": "Тармак",
-      "region": "Аймак",
-      "invested": "Инвестиция",
-      "share": "Фонддун үлүшү",
-      "jobs": "Пландагы жумуш орундары",
-      "dates": "Инвестиция жана пландуу чыгуу",
-      "signalsTitle": "Факт пландан {threshold}% ашык төмөн",
-      "signal": "{metric}, {period}: план {plan}, факт {fact} ({deviation}%)",
-      "metrics": {
-        "revenue": "Түшкөн акча",
-        "net_profit": "Таза пайда",
-        "jobs": "Жумуш орундары"
-      }
+      "lagging": "Пландан артта",
+      "threshold": "Факт пландан {threshold}% ашык төмөн болгон көрсөткүчтөр көрсөтүлөт."
     },
     "public-results": {
       "title": "Фонддун портфелинин натыйжалары",

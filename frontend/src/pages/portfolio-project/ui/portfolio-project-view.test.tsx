@@ -42,7 +42,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
 }));
 
-let detail = {
+const initial = {
   ...garden,
   signal_threshold_percent: 20,
   metrics: [
@@ -55,6 +55,12 @@ let detail = {
     },
   ],
 };
+
+let detail: Omit<typeof initial, "status" | "exited_at" | "exit_note"> & {
+  status: string;
+  exited_at: string | null;
+  exit_note: string | null;
+} = initial;
 
 function urlOf(input: string | URL | Request): string {
   return input instanceof Request ? input.url : input.toString();
@@ -73,6 +79,14 @@ beforeEach(() => {
       };
       return Promise.resolve(Response.json(detail));
     }
+    if (init?.method === "POST" && typeof init.body === "string") {
+      detail = {
+        ...detail,
+        ...(JSON.parse(init.body) as { exited_at: string; exit_note: string }),
+        status: "exited",
+      };
+      return Promise.resolve(Response.json(detail));
+    }
     if (url.includes("/portfolio/projects/")) {
       return Promise.resolve(Response.json(detail));
     }
@@ -83,36 +97,58 @@ beforeEach(() => {
 afterEach(() => {
   fetchMock.mockReset();
   sent.length = 0;
+  detail = initial;
   vi.unstubAllGlobals();
 });
 
-describe("PortfolioProjectView", () => {
-  it("shows the signal and clears it when the fact is corrected", async () => {
-    render(
-      <NextIntlClientProvider locale="ru" messages={messages}>
-        <QueryClientProvider client={new QueryClient()}>
-          <PortfolioProjectView projectId="p1" />
-        </QueryClientProvider>
-      </NextIntlClientProvider>,
-    );
+function renderProject() {
+  render(
+    <NextIntlClientProvider locale="ru" messages={messages}>
+      <QueryClientProvider client={new QueryClient()}>
+        <PortfolioProjectView projectId="p1" />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
 
-    expect(
-      await screen.findByText("Выручка, 2026-Q3: план 220 000, факт 140 000 (-36,4%)"),
-    ).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Выручка, факт, 2026-Q3"), {
+const plain = (element: Element | null) => (element?.textContent ?? "").replace(/\s/g, " ");
+
+describe("PortfolioProjectView", () => {
+  it("reads plan and fact first and links to the application", async () => {
+    renderProject();
+
+    expect(await screen.findByText("выручка в III кв. 2026 ниже плана на 36%")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Заявка APP-000008" }).getAttribute("href")).toBe(
+      "/ru/analyst/applications/a1",
+    );
+    const row = screen.getByRole("rowheader", { name: "Выручка" }).closest("tr");
+    expect(row?.getAttribute("data-behind")).toBe("true");
+    expect(plain(row)).toContain("220 000 $");
+    expect(plain(row)).toContain("140 000 $");
+    expect(plain(row)).toContain("-36,4%");
+    expect(screen.queryByRole("spinbutton")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Сохранить" })).toBeNull();
+  });
+
+  it("sends only the changed values and closes the fields", async () => {
+    renderProject();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Внести данные" }));
+    const save = screen.getByRole("button", { name: "Сохранить" });
+    expect(save.hasAttribute("disabled")).toBe(true);
+    fireEvent.change(screen.getByLabelText("Выручка, факт, III кв. 2026"), {
       target: { value: "215000" },
     });
-    fireEvent.change(screen.getByLabelText("Новый квартал в формате 2027-Q1"), {
-      target: { value: "2027-q1" },
-    });
+    expect(screen.getByLabelText<HTMLSelectElement>("Квартал").value).toBe("2026-Q4");
+    fireEvent.change(screen.getByLabelText("Квартал"), { target: { value: "2027-Q1" } });
     fireEvent.click(screen.getByRole("button", { name: "Добавить квартал" }));
-    fireEvent.change(screen.getByLabelText("Рабочие места, план, 2027-Q1"), {
+    fireEvent.change(screen.getByLabelText("Рабочие места, план, I кв. 2027"), {
       target: { value: "25" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить план и факт" }));
+    fireEvent.click(save);
 
     await waitFor(() => {
-      expect(screen.queryByText(/Факт ниже плана/)).toBeNull();
+      expect(screen.queryByRole("spinbutton")).toBeNull();
     });
     expect(sent).toEqual([
       {
@@ -122,36 +158,55 @@ describe("PortfolioProjectView", () => {
         ],
       },
     ]);
-    expect(screen.getByRole("button", { name: "Зафиксировать выход" })).toBeTruthy();
+    expect(screen.queryByText(/ниже плана на/)).toBeNull();
   });
 
-  it("asks for confirmation before recording the exit", async () => {
-    render(
-      <NextIntlClientProvider locale="ru" messages={messages}>
-        <QueryClientProvider client={new QueryClient()}>
-          <PortfolioProjectView projectId="p1" />
-        </QueryClientProvider>
-      </NextIntlClientProvider>,
+  it("drops the entered values on cancel", async () => {
+    renderProject();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Внести данные" }));
+    fireEvent.change(screen.getByLabelText("Выручка, план, III кв. 2026"), {
+      target: { value: "1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Отменить" }));
+
+    expect(plain(screen.getByRole("rowheader", { name: "Выручка" }).closest("tr"))).toContain(
+      "220 000 $",
     );
-    const posted = () =>
-      fetchMock.mock.calls.some(
+    expect(sent).toEqual([]);
+  });
+
+  it("offers the investment quarter when there is no data", async () => {
+    detail = { ...detail, signals: [], metrics: [] };
+    renderProject();
+
+    expect(await screen.findByText("Данных по кварталам нет")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Внести данные" }));
+    expect(screen.getByLabelText("Выручка, план, IV кв. 2026")).toBeTruthy();
+  });
+
+  it("records the exit in a dialog", async () => {
+    renderProject();
+    const exits = () =>
+      fetchMock.mock.calls.filter(
         ([input, init]) => init?.method === "POST" && urlOf(input).includes("/exit"),
       );
 
-    fireEvent.change(await screen.findByLabelText("Дата выхода"), {
-      target: { value: "2027-06-01" },
-    });
-    fireEvent.change(screen.getByLabelText("Комментарий"), {
+    fireEvent.keyDown(await screen.findByRole("button", { name: "Ещё" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Зафиксировать выход" }));
+    const dialog = within(await screen.findByRole("alertdialog"));
+    const confirm = dialog.getByRole("button", { name: "Зафиксировать" });
+    fireEvent.change(dialog.getByLabelText("Дата выхода"), { target: { value: "2026-06-01" } });
+    fireEvent.change(dialog.getByLabelText("Комментарий"), {
       target: { value: "Выкуп доли основателем" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Зафиксировать выход" }));
+    expect(confirm.hasAttribute("disabled")).toBe(true);
+    fireEvent.change(dialog.getByLabelText("Дата выхода"), { target: { value: "2027-06-01" } });
+    fireEvent.click(confirm);
 
-    const dialog = await screen.findByRole("alertdialog");
-    expect(posted()).toBe(false);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Зафиксировать" }));
-
-    await waitFor(() => {
-      expect(posted()).toBe(true);
-    });
+    expect(await screen.findByText(/^Выход 1 июн/)).toBeTruthy();
+    expect(exits().length).toBe(1);
+    expect(screen.queryByRole("button", { name: "Ещё" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Внести данные" })).toBeNull();
   });
 });

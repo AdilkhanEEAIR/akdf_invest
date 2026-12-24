@@ -1,11 +1,20 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PortfolioDashboard } from "./portfolio-dashboard";
 
+const push = vi.fn();
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePathname: () => "/ru/analyst/portfolio",
+  useRouter: () => ({ push, replace: vi.fn(), prefetch: vi.fn() }),
+}));
+
 const fetchMock = vi.fn<typeof fetch>();
+let lagging = true;
 
 const garden = {
   id: "p1",
@@ -60,7 +69,10 @@ beforeEach(() => {
     if (url.includes("/portfolio/projects")) {
       return Promise.resolve(
         Response.json({
-          items: [garden, { ...garden, id: "p2", title: "Цех упаковки", signals: [] }],
+          items: [
+            lagging ? garden : { ...garden, signals: [] },
+            { ...garden, id: "p2", title: "Цех упаковки", signals: [] },
+          ],
           page: 1,
           page_size: 100,
           total: 2,
@@ -90,31 +102,64 @@ beforeEach(() => {
 
 afterEach(() => {
   fetchMock.mockReset();
+  push.mockReset();
+  lagging = true;
   vi.unstubAllGlobals();
 });
 
-describe("PortfolioDashboard", () => {
-  it("shows totals, distributions and the lagging project", async () => {
-    render(
-      <NextIntlClientProvider locale="ru" messages={messages}>
-        <QueryClientProvider client={new QueryClient()}>
-          <PortfolioDashboard
-            projectHref={(id) => `/analyst/portfolio/${id}`}
-            link={(href, label) => <a href={href}>{label}</a>}
-          />
-        </QueryClientProvider>
-      </NextIntlClientProvider>,
-    );
+function renderDashboard(cardHref?: string) {
+  render(
+    <NextIntlClientProvider locale="ru" messages={messages}>
+      <QueryClientProvider client={new QueryClient()}>
+        <PortfolioDashboard {...(cardHref ? { cardHref } : {})} map={<p>Карта</p>} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
 
-    expect(await screen.findByText("800 000 USD")).toBeTruthy();
-    expect(screen.getByText("2: активных 2, завершённых 0")).toBeTruthy();
-    expect(screen.getByText("50 по плану, 44 по факту")).toBeTruthy();
-    expect(await screen.findByText("Чуйская область")).toBeTruthy();
-    const row = screen.getByRole("link", { name: "Интенсивный сад" }).closest("tr");
-    expect(row?.getAttribute("data-signals")).toBe("true");
-    expect(within(row ?? document.body).getByText("Выручка 2026-Q3: -36,4% к плану")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Интенсивный сад" }).getAttribute("href")).toBe(
-      "/analyst/portfolio/p1",
+const plain = (element: Element | null) => (element?.textContent ?? "").replace(/\s/g, " ");
+
+describe("PortfolioDashboard", () => {
+  it("puts lagging projects first and the map last", async () => {
+    renderDashboard("/analyst/portfolio");
+
+    const lagging = await screen.findByRole("region", { name: "Отстают от плана" });
+    expect(within(lagging).getByText("выручка в III кв. 2026 ниже плана на 36%")).toBeTruthy();
+    expect(
+      within(lagging).getByRole("link", { name: "Интенсивный сад" }).getAttribute("href"),
+    ).toBe("/ru/analyst/portfolio/p1");
+    const table = screen.getByRole("table", { name: "Все проекты" });
+    const map = screen.getByText("Карта");
+    expect(lagging.compareDocumentPosition(table)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByRole("heading", { name: "По регионам" }).compareDocumentPosition(map)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
+    expect(await screen.findByText("Чуйская область")).toBeTruthy();
+  });
+
+  it("shows the figures and marks the lagging row", async () => {
+    renderDashboard("/analyst/portfolio");
+
+    const table = within(await screen.findByRole("table", { name: "Все проекты" }));
+    expect(plain(screen.getByText("вложено").parentElement)).toContain("800 000 $");
+    expect(screen.getByText("2 из 2")).toBeTruthy();
+    expect(screen.getByText("44 из 50")).toBeTruthy();
+    const row = table.getByRole("link", { name: "Интенсивный сад" }).closest("tr");
+    expect(row?.getAttribute("data-signals")).toBe("true");
+    expect(within(row ?? document.body).getByText("отстаёт 1 показатель")).toBeTruthy();
+    const calm = table.getByRole("link", { name: "Цех упаковки" }).closest("tr");
+    expect(within(calm ?? document.body).getByText("отставаний нет")).toBeTruthy();
+
+    fireEvent.click(within(calm ?? document.body).getByText("отставаний нет"));
+    expect(push.mock.calls[0]?.[0]).toBe("/ru/analyst/portfolio/p2");
+  });
+
+  it("says that everything is on plan and has no links for the board", async () => {
+    lagging = false;
+    renderDashboard();
+
+    expect(await screen.findByText("Все проекты идут по плану")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Отстают от плана" })).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

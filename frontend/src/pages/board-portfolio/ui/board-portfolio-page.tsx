@@ -9,7 +9,7 @@ import { PortfolioMap } from "@/widgets/portfolio-map";
 export function BoardPortfolioPage() {
   const t = useTranslations("pages.portfolio");
   const summary = useSummary();
-  const map = summary.data ? <PortfolioMap regions={summary.data.by_region} /> : null;
+  const map = summary.data ? <PortfolioMap heading="h2" regions={summary.data.by_region} /> : null;
   return (
     <section className="flex flex-col gap-6">
       <PageHeader title={t("title")} />
