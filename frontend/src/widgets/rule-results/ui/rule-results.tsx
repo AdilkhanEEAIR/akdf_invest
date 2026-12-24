@@ -65,9 +65,15 @@ interface RuleResultsProps {
   evaluation: EvaluationResult;
   animateBars?: boolean;
   brief?: boolean;
+  dense?: boolean;
 }
 
-export function RuleResults({ evaluation, animateBars = false, brief = false }: RuleResultsProps) {
+export function RuleResults({
+  evaluation,
+  animateBars = false,
+  brief = false,
+  dense = false,
+}: RuleResultsProps) {
   const t = useTranslations("widgets.rule-results");
   const locale = useLocale();
   const sectors = useSectors();
@@ -146,6 +152,36 @@ export function RuleResults({ evaluation, animateBars = false, brief = false }: 
           const tone = ruleTone(result);
           const StatusIcon = statusIcons[tone];
           const ratio = ratioOf(result);
+          if (dense && (tone === "pass" || tone === "not_applicable")) {
+            return (
+              <li
+                key={result.code}
+                data-status={tone}
+                className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-line py-2.5 text-sm"
+              >
+                <span className="flex min-w-0 flex-1 basis-48 items-center gap-2 font-medium text-fg">
+                  <StatusIcon
+                    aria-hidden="true"
+                    className={cn(
+                      "size-4 shrink-0",
+                      tone === "pass" ? "text-fg-success" : "text-fg-muted",
+                    )}
+                  />
+                  <span className="sr-only">{t(`status.${tone}`)}: </span>
+                  {isOneOf(ruleNames, result.code) ? t(`rules.${result.code}`) : result.code}
+                </span>
+                {result.unit === "flags" ? null : (
+                  <span className="text-fg-muted tabular-nums">
+                    {t("actual")}:{" "}
+                    <span className="text-fg">{format(result.actual, result.unit)}</span>
+                    {" · "}
+                    {t("threshold")}:{" "}
+                    <span className="text-fg">{format(result.threshold, result.unit)}</span>
+                  </span>
+                )}
+              </li>
+            );
+          }
           return (
             <li key={result.code} className="flex flex-col gap-2 border-t border-line py-4">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

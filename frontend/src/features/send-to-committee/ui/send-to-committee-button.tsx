@@ -50,7 +50,6 @@ export function SendToCommitteeButton({ application }: { application: Applicatio
   return (
     <div className="flex flex-col gap-1">
       <ConfirmButton
-        variant="secondary"
         pending={sending.isPending}
         disabled={pending.length > 0}
         title={t("confirm.title", { number: application.number ?? "" })}

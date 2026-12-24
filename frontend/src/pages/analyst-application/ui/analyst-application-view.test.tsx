@@ -70,6 +70,52 @@ const evaluation = {
   ],
 };
 
+const route = [
+  { code: "screening", name: "Первичный отбор", status: "in_review", working_days: 5 },
+  { code: "concept", name: "Концепция", status: "in_review", working_days: 10 },
+  { code: "committee", name: "Комитет", status: "committee", working_days: 5 },
+];
+
+function stagesAt(code: string) {
+  const position = route.findIndex((stage) => stage.code === code) + 1;
+  return {
+    route,
+    items: [],
+    current: {
+      code,
+      name: route[position - 1]?.name ?? "",
+      position,
+      total: route.length,
+      due_at: "2099-12-20T17:59:59Z",
+      is_overdue: false,
+      is_paused: false,
+    },
+  };
+}
+
+const conclusion = {
+  id: "k1",
+  application_id: "a1",
+  author_id: "u-me",
+  recommendation: "approve",
+  summary: "Проект устойчивый",
+  strengths: null,
+  risks: null,
+  conditions: null,
+  proposed_amount: null,
+  proposed_share_percent: null,
+  proposed_rationale: null,
+  created_at: "2026-12-02T09:00:00Z",
+  updated_at: "2026-12-02T09:00:00Z",
+};
+
+const card: { analyst: string | null; stage: string; accepted: number; conclusion: boolean } = {
+  analyst: null,
+  stage: "screening",
+  accepted: 2,
+  conclusion: false,
+};
+
 function urlOf(input: string | URL | Request): string {
   return input instanceof Request ? input.url : input.toString();
 }
@@ -133,9 +179,35 @@ beforeEach(() => {
     if (
       url.includes("/references/") ||
       url.endsWith("/history") ||
-      url.endsWith("/info-requests")
+      url.endsWith("/info-requests") ||
+      url.endsWith("/ai-analysis")
     ) {
       return Promise.resolve(Response.json({ items: [] }));
+    }
+    if (url.endsWith("/document-items")) {
+      return Promise.resolve(
+        Response.json({ items: [], ready: { accepted: card.accepted, required: 5 } }),
+      );
+    }
+    if (url.endsWith("/stages")) {
+      return Promise.resolve(Response.json(stagesAt(card.stage)));
+    }
+    if (url.endsWith("/conclusion")) {
+      return Promise.resolve(Response.json(card.conclusion ? conclusion : null));
+    }
+    if (url.endsWith("/voting")) {
+      return Promise.resolve(Response.json({ enabled: false, rounds: [] }));
+    }
+    if (url.endsWith("/risk-score")) {
+      return Promise.resolve(
+        Response.json(
+          { error: { code: "resource.not_found", message: "not found", details: [] } },
+          { status: 404 },
+        ),
+      );
+    }
+    if (url.endsWith("/applications/a1")) {
+      return Promise.resolve(Response.json({ ...application, assigned_analyst_id: card.analyst }));
     }
     return Promise.resolve(Response.json(application));
   });
@@ -145,17 +217,22 @@ afterEach(() => {
   fetchMock.mockReset();
   replace.mockReset();
   search = "";
+  Object.assign(card, { analyst: null, stage: "screening", accepted: 2, conclusion: false });
   vi.unstubAllGlobals();
 });
 
 function renderView() {
-  render(
+  return render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider client={new QueryClient()}>
         <AnalystApplicationView applicationId="a1" />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
+}
+
+async function panel() {
+  return within(await screen.findByRole("region", { name: "До комитета" }));
 }
 
 describe("AnalystApplicationView", () => {
@@ -172,18 +249,41 @@ describe("AnalystApplicationView", () => {
     expect(screen.getByText("Аналитик не назначен")).toBeTruthy();
     expect(screen.getByText("Цех по переработке плодов и ягод.")).toBeTruthy();
     expect(screen.getByText("40%")).toBeTruthy();
+    const lines = within(screen.getByRole("list", { name: "Итог проверок" }));
+    expect(
+      (await lines.findByText("Проект подходит под условия фонда, выполнено 1 из 1"))
+        .closest("a")
+        ?.getAttribute("href"),
+    ).toBe("/ru/analyst/applications/a1?tab=rules");
+    expect(lines.getByText("Оценки риска пока нет")).toBeTruthy();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Резюме",
+      "Анкета",
+      "Документы 2/5",
+      "ИИ-анализ",
+      "Правила",
+      "Риск",
+      "Комментарии 1",
+      "История",
+    ]);
 
-    fireEvent.click(screen.getByRole("tab", { name: "Проверка по правилам" }));
-
+    fireEvent.click(screen.getByRole("tab", { name: "Правила" }));
     expect(replace).toHaveBeenCalledWith("/ru/analyst/applications/a1?tab=rules");
+    fireEvent.change(screen.getByLabelText("Раздел карточки"), { target: { value: "risk" } });
+    expect(replace).toHaveBeenLastCalledWith("/ru/analyst/applications/a1?tab=risk");
   });
 
-  it("opens the tab from the address and reruns the check", async () => {
+  it("opens the tab from the address and reruns the check from the menu", async () => {
     search = "tab=rules";
+    card.analyst = "u-me";
     renderView();
 
-    expect(await screen.findByText("Доля фонда 40% не превышает предел 49%")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Перезапустить проверку" }));
+    expect(await screen.findByText("Проект подходит под условия фонда")).toBeTruthy();
+    expect(screen.getByText("Доля фонда")).toBeTruthy();
+    const more = screen.getByRole("button", { name: "Ещё" });
+    fireEvent.keyDown(more, { key: "Enter" });
+    expect(screen.queryByRole("menuitem", { name: "Вернуть на прошлый этап" })).toBeNull();
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Перезапустить проверку" }));
     fireEvent.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Проверить" }),
     );
@@ -191,19 +291,52 @@ describe("AnalystApplicationView", () => {
     expect(await screen.findByText("Проект не подходит под условия фонда")).toBeTruthy();
   });
 
-  it("takes the application into work", async () => {
+  it("takes the application into work and then offers the next stage", async () => {
     renderView();
 
-    fireEvent.click(await screen.findByRole("button", { name: "Взять в работу" }));
+    fireEvent.click(await (await panel()).findByRole("button", { name: "Взять в работу" }));
+    card.analyst = "u-me";
 
     await waitFor(() => {
       expect(screen.getByText("Назначена вам")).toBeTruthy();
     });
     expect(screen.queryByRole("button", { name: "Взять в работу" })).toBeNull();
+    expect(await (await panel()).findByRole("button", { name: "Перевести дальше" })).toBeTruthy();
+    expect((await panel()).getByText("Этап «Первичный отбор» не последний")).toBeTruthy();
+    expect((await panel()).getByText("Документы: ещё 3")).toBeTruthy();
+    expect((await panel()).queryByRole("button", { name: "Передать на комитет" })).toBeNull();
+  });
+
+  it("names what is left on the last stage one step at a time", async () => {
+    Object.assign(card, { analyst: "u-me", stage: "concept" });
+    renderView();
+
+    const accept = await (await panel()).findByRole("link", { name: "Принять документы" });
+    expect(accept.getAttribute("href")).toBe("/ru/analyst/applications/a1?tab=documents");
+    expect((await panel()).getByText("Последний этап рассмотрения")).toBeTruthy();
+    expect((await panel()).queryByRole("button", { name: "Перевести дальше" })).toBeNull();
+  });
+
+  it("asks for the conclusion and then hands the application to the committee", async () => {
+    Object.assign(card, { analyst: "u-me", stage: "concept", accepted: 5 });
+    const { unmount } = renderView();
+
+    const write = await (await panel()).findByRole("link", { name: "Написать заключение" });
+    expect(write.getAttribute("href")).toBe("/ru/analyst/applications/a1#conclusion");
+    unmount();
+
+    card.conclusion = true;
+    renderView();
+    expect(
+      await (await panel()).findByRole("button", { name: "Передать на комитет" }),
+    ).toBeTruthy();
+    expect((await panel()).getByText("Заключение готово")).toBeTruthy();
+    expect((await panel()).getByText("Документы приняты: 5")).toBeTruthy();
   });
 
   it("shows internal comments and adds a new one", async () => {
     search = "tab=comments";
+    card.analyst = "u-me";
     renderView();
 
     expect(await screen.findByText("Проверить договоры")).toBeTruthy();
@@ -219,6 +352,7 @@ describe("AnalystApplicationView", () => {
         ),
       ).toBe(true);
     });
-    expect(screen.getByRole("button", { name: "Запросить уточнение" })).toBeTruthy();
+    fireEvent.click(await (await panel()).findByRole("button", { name: "Запросить уточнение" }));
+    expect(await screen.findByRole("dialog", { name: "Запросить уточнение" })).toBeTruthy();
   });
 });

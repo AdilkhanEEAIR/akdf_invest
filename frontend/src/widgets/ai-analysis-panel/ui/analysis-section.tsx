@@ -44,7 +44,7 @@ export function AnalysisSection({
   return (
     <Card aria-labelledby={titleId}>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle id={titleId} className="text-base">
+        <CardTitle id={titleId} className="scroll-mt-24 text-base">
           {t(`kinds.${kind}`)}
         </CardTitle>
         <div className="flex items-center gap-2">

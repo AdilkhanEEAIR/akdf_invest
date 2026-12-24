@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Application } from "@/entities/application";
-import { AnalystInfoRequest } from "./analyst-info-request";
+import { InfoRequestHistory, InfoRequestSheet, PendingInfoRequest } from "./analyst-info-request";
 import { ApplicantInfoResponse, ClosedInfoRequests } from "./applicant-info-response";
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -94,31 +94,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("AnalystInfoRequest", () => {
-  it("shows nothing for a decided application without requests", async () => {
-    serve([], null);
-    renderWith(<AnalystInfoRequest application={{ ...application, status: "approved" }} />);
-
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalled();
-    });
-    await waitFor(() => {
-      expect(screen.queryByRole("heading", { name: "Запросы уточнений" })).toBeNull();
-    });
-  });
-
-  it("asks the applicant a question with a deadline", async () => {
+describe("analyst info request", () => {
+  it("asks the applicant a question with a deadline from the side sheet", async () => {
     serve([], request({}));
-    renderWith(<AnalystInfoRequest application={application} />);
+    const onOpenChange = vi.fn();
+    renderWith(<InfoRequestSheet application={application} open onOpenChange={onOpenChange} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Запросить уточнение" }));
-    fireEvent.change(screen.getByLabelText("Что нужно уточнить"), {
+    const sheet = within(await screen.findByRole("dialog", { name: "Запросить уточнение" }));
+    fireEvent.change(sheet.getByLabelText("Что нужно уточнить"), {
       target: { value: "Уточните срок поставки оборудования" },
     });
-    fireEvent.change(screen.getByLabelText("Ответить до, необязательно"), {
+    fireEvent.change(sheet.getByLabelText("Ответить до, необязательно"), {
       target: { value: "2027-01-10" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Отправить запрос" }));
+    fireEvent.click(sheet.getByRole("button", { name: "Отправить запрос" }));
 
     await waitFor(() => {
       expect(bodyOf("/info-requests")).toEqual({
@@ -126,13 +115,18 @@ describe("AnalystInfoRequest", () => {
         due_at: "2027-01-10T23:59:59Z",
       });
     });
+    await waitFor(() => {
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
   });
 
-  it("cancels the open request", async () => {
+  it("shows the open question with its deadline and cancels it", async () => {
     serve([request({})], request({ status: "cancelled" }));
-    renderWith(<AnalystInfoRequest application={{ ...application, status: "info_requested" }} />);
+    renderWith(<PendingInfoRequest applicationId="a1" />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Отменить запрос" }));
+    expect(await screen.findByText("Ждём ответ заявителя до 10 января")).toBeTruthy();
+    expect(screen.getByText("Уточните срок поставки оборудования")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Отменить запрос" }));
     fireEvent.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", {
         name: "Отменить запрос",
@@ -144,7 +138,14 @@ describe("AnalystInfoRequest", () => {
         true,
       );
     });
-    expect(screen.queryByRole("button", { name: "Запросить уточнение" })).toBeNull();
+  });
+
+  it("keeps earlier questions in the history", async () => {
+    serve([request({ status: "answered", response_message: "Поставка в марте" })], null);
+    renderWith(<InfoRequestHistory applicationId="a1" />);
+
+    expect(await screen.findByRole("heading", { name: "Запросы уточнений" })).toBeTruthy();
+    expect(screen.getByText("Поставка в марте")).toBeTruthy();
   });
 });
 

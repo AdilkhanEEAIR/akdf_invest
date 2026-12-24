@@ -1,1 +1,1 @@
-export { RerunRulesButton } from "./ui/rerun-rules-button";
+export { RerunRulesDialog, RunRulesButton } from "./ui/rerun-rules";

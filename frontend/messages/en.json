@@ -689,6 +689,19 @@
           "financial_plan": "Financial plan",
           "risks": "Risks"
         }
+      },
+      "kindsLabel": "Kinds of analysis",
+      "states": {
+        "weaknesses": "{count, plural, =0 {no weak points} one {# weak point} other {# weak points}}",
+        "findings": "{count, plural, =0 {no remarks} one {# remark} other {# remarks}}",
+        "irrBelow": "IRR below the threshold",
+        "sections": "{present} of {total} sections",
+        "signals": "{count, plural, =0 {no signals} one {# signal} other {# signals}}",
+        "indicators": "indicators found: {count}",
+        "mismatches": "{count, plural, =0 {no discrepancies} one {# discrepancy} other {# discrepancies}}",
+        "failed": "error",
+        "running": "running",
+        "none": "not started"
       }
     },
     "comparison-table": {
@@ -697,9 +710,8 @@
         "field": "Indicator",
         "form": "In the form",
         "document": "In the documents",
-        "status": "Status",
-        "explanation": "Explanation",
-        "quote": "Quote"
+        "status": "Deviation",
+        "explanation": "Explanation"
       },
       "statuses": {
         "match": "Matches",
@@ -758,14 +770,12 @@
       }
     },
     "reports-panel": {
-      "title": "Generated documents",
+      "title": "Files for the committee",
       "hint": "The file is built in the background from the application, the rule check, the risk score, the AI analysis and the conclusion. Missing sections say “no data”.",
-      "empty": "No documents yet",
+      "empty": "No files yet",
       "listLabel": "Generated files",
       "statuses": {
-        "pending": "Generating…",
-        "ready": "Ready",
-        "failed": "Failed"
+        "pending": "Generating…"
       },
       "download": "Download {name}",
       "kinds": {
@@ -773,7 +783,18 @@
         "memorandum": "Investment memorandum",
         "presentation": "Presentation",
         "board_protocol": "Board protocol"
-      }
+      },
+      "downloadShort": "Download",
+      "inside": {
+        "excel_export": "A workbook with the application data, rule check and calculations",
+        "memorandum": "A document for the committee: project, check, risk and conclusion",
+        "presentation": "Slides for the board meeting",
+        "board_protocol": "Voting results and the board decision"
+      },
+      "madeAt": "Generated {date}{size}",
+      "failedAt": "Could not be generated {date}",
+      "never": "Not generated yet",
+      "older": "Earlier versions: {count}"
     },
     "portfolio-dashboard": {
       "empty": "No approved projects yet",
@@ -1376,13 +1397,13 @@
       }
     },
     "rule-evaluation-rerun": {
-      "rerun": "Rerun the rule check",
-      "running": "Checking…",
       "confirm": {
         "title": "Check the application again?",
         "description": "The rules run against the current fund profile and the new result replaces the one on the card. The previous one stays in the check history.",
         "action": "Check"
-      }
+      },
+      "run": "Run the check",
+      "cancel": "Cancel"
     },
     "comment-add": {
       "label": "Internal comment, the applicant cannot see it",
@@ -1390,13 +1411,12 @@
     },
     "info-request": {
       "title": "Clarification requests",
-      "open": "Open request",
       "cancel": "Cancel the request",
       "ask": "Request a clarification",
       "message": "What needs clarifying",
       "due": "Answer by, optional",
       "send": "Send the request",
-      "close": "Cancel",
+      "close": "Close",
       "dueBy": "Answer by {date}",
       "answerLabel": "Your answer",
       "sendAnswer": "Send the answer",
@@ -1406,7 +1426,10 @@
         "action": "Cancel request"
       },
       "toAnswer": "Answer",
-      "closedTitle": "Questions and answers"
+      "closedTitle": "Questions and answers",
+      "askHint": "The applicant will see the question in their cabinet and can upload more files.",
+      "waiting": "Awaiting the applicant’s answer",
+      "waitingUntil": "Awaiting the applicant’s answer by {date}"
     },
     "conclusion-edit": {
       "title": "Analyst conclusion",
@@ -1524,7 +1547,13 @@
         "memorandum": "Memorandum",
         "presentation": "Presentation",
         "board_protocol": "Board protocol"
-      }
+      },
+      "modes": {
+        "first": "Generate",
+        "again": "Generate again",
+        "retry": "Retry"
+      },
+      "label": "{action}: {kind}"
     },
     "user-manage": {
       "createTitle": "New fund staff member",
@@ -1866,8 +1895,6 @@
       "advanceDescription": "The “{current}” stage will close. The new stage gets {days, plural, one {# working day} other {# working days}}.",
       "advanceConfirm": "Move",
       "advanced": "The application moved to “{stage}”",
-      "lastStage": "This is the last review stage: next, the application can go to the committee.",
-      "return": "Return to the previous stage",
       "returnTitle": "Return the application to “{stage}”?",
       "returnDescription": "The previous stage starts again with a new deadline. The reason stays in the stage history; the applicant does not see it.",
       "returnConfirm": "Return",
@@ -1875,7 +1902,8 @@
       "note": "Reason for the return",
       "noteHint": "At least {min} characters",
       "conflict": "Someone changed the application while you were viewing it. Reload the data and try again.",
-      "reload": "Reload data"
+      "reload": "Reload data",
+      "cancel": "Cancel"
     },
     "document-review": {
       "empty": "This application has no document checklist.",
@@ -2120,15 +2148,15 @@
       "tabsLabel": "Card sections",
       "tabs": {
         "summary": "Summary",
-        "form": "Form data",
+        "form": "Form",
         "documents": "Documents",
-        "rules": "Rule check",
+        "rules": "Rules",
         "comments": "Comments",
         "history": "History",
         "ai": "AI analysis",
-        "risk": "Risk score"
+        "risk": "Risk"
       },
-      "noEvaluation": "The rule check has not run yet",
+      "noEvaluation": "The check has not run yet",
       "noComments": "No comments yet",
       "openComparison": "Open comparison",
       "openReports": "Committee documents",
@@ -2137,6 +2165,72 @@
         "none": "No analyst assigned",
         "you": "Assigned to you",
         "other": "Assigned to another analyst"
+      },
+      "tabCount": {
+        "documents": "Documents {accepted}/{required}",
+        "comments": "Comments {count}"
+      },
+      "section": "Card section",
+      "more": {
+        "open": "More",
+        "rerun": "Rerun the check",
+        "return": "Return to the previous stage"
+      },
+      "panel": {
+        "title": {
+          "work": "Before the committee",
+          "committee": "At committee",
+          "decided": "Decision made",
+          "closed": "Not in progress"
+        },
+        "conditions": "Conditions for the committee",
+        "met": "Met",
+        "unmet": "Not met",
+        "loading": "Checking the conditions",
+        "rules": {
+          "met": "Rule check done",
+          "unmet": "No rule check yet"
+        },
+        "stage": {
+          "met": "Last review stage",
+          "unmet": "Stage “{stage}” is not the last one"
+        },
+        "documents": {
+          "met": "Documents accepted: {count}",
+          "unmet": "Documents: {count} more"
+        },
+        "conclusion": {
+          "met": "Conclusion is ready",
+          "unmet": "Conclusion is not ready"
+        },
+        "acceptDocuments": "Accept documents",
+        "writeConclusion": "Write the conclusion",
+        "voted": "{voted} of {members} voted",
+        "awaitingBoard": "Awaiting the board decision",
+        "decided": {
+          "approved": "The board approved the application",
+          "rejected": "The board rejected the application"
+        },
+        "openFiles": "Application documents",
+        "withdrawn": "The applicant withdrew the application",
+        "checking": "The automatic check is running",
+        "ask": "Request clarification"
+      },
+      "lines": {
+        "label": "Check results",
+        "names": {
+          "rules": "Rules",
+          "risk": "Risk",
+          "model": "Model"
+        },
+        "rules": "{overall}, {passed} of {total} met",
+        "noRules": "The check has not run yet",
+        "risk": "{band}, probability of a problem outcome {percent}%",
+        "noRisk": "No risk score yet",
+        "modelAbove": "Project IRR {irr}%, not below the {minimum}% threshold",
+        "modelBelow": "Project IRR {irr}%, below the {minimum}% threshold",
+        "modelUnclear": "Model indicators were not calculated",
+        "noModel": "The financial model has not been read yet"
       }
     },
     "board-application": {
@@ -2145,19 +2239,23 @@
       "back": "Decision queue"
     },
     "analyst-comparison": {
-      "title": "Form versus documents {number}",
+      "title": "Form and document comparison",
       "disclaimer": "Code compares the numbers, AI writes the explanations of discrepancies. The result must be checked by an analyst.",
       "inProgress": "The comparison is running, the table updates automatically…",
       "failed": "The comparison failed.",
       "noData": "Nothing to compare yet: the business plan text and the indicator extraction are needed.",
-      "summary": "Discrepancies: {count}. Tolerance {tolerance}%.",
-      "noMismatches": "No discrepancies. Tolerance {tolerance}%.",
+      "summary": "{count} of {total} indicators differ, tolerance {tolerance}%",
+      "noMismatches": "No discrepancies, tolerance {tolerance}%",
       "board": "Application board",
       "card": "Application",
-      "crumb": "Comparison"
+      "crumb": "Comparison",
+      "scope": "Which indicators to show",
+      "all": "All",
+      "onlyDifferent": "Discrepancies only",
+      "toAnalysis": "Open the AI analysis"
     },
     "analyst-reports": {
-      "title": "Documents for {number} · {title}",
+      "title": "Committee documents",
       "board": "Application board",
       "card": "Application",
       "crumb": "Committee documents"

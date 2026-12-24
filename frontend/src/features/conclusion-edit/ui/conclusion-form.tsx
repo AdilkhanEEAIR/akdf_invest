@@ -119,14 +119,14 @@ function ConclusionForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-3 rounded-lg border p-4"
+      className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
           save.mutate(values);
         })(event);
       }}
     >
-      <h2 className="font-semibold">{t("title")}</h2>
+      <h2 className="text-lg font-semibold text-fg">{t("title")}</h2>
       <FormField id="recommendation" label={tView("recommendation")}>
         <NativeSelect id="recommendation" {...form.register("recommendation")}>
           {recommendations.map((value) => (
@@ -139,7 +139,8 @@ function ConclusionForm({
       {textFields.map((name) => (
         <FormField key={name} id={name} label={tView(name)} error={errorOf(name)}>
           <Textarea
-            rows={name === "summary" ? 5 : 3}
+            rows={name === "summary" ? 4 : 2}
+            className="[field-sizing:content]"
             {...fieldA11yProps(name, errorOf(name))}
             {...form.register(name)}
           />
@@ -180,7 +181,7 @@ function ConclusionForm({
       ) : null}
       <FormError message={save.error ? errorMessage(save.error) : undefined} />
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" variant="outline" disabled={save.isPending}>
           {t("save")}
         </Button>
         {save.isSuccess ? (

@@ -154,7 +154,9 @@ async function openSection(name: string) {
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
-  const card = (await screen.findByText(name)).closest("[data-slot=card]");
+  const card = (await screen.findByText(name, { selector: "[data-slot=card-title]" })).closest(
+    "[data-slot=card]",
+  );
   if (!(card instanceof HTMLElement)) {
     throw new Error(name);
   }

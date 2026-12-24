@@ -1,17 +1,32 @@
 "use client";
 
-import { Download, FileText } from "lucide-react";
+import {
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Presentation,
+  ScrollText,
+  type LucideIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatSize } from "@/entities/document";
-import { reportDownloadUrl, useReports, type Report } from "@/entities/report";
-import { GenerateReportButtons } from "@/features/report-generate";
-import { cn, dateTimeFormat } from "@/shared/lib";
-import { buttonVariants, EmptyState, ErrorState, LoadingState } from "@/shared/ui";
+import {
+  analystReportKinds,
+  reportDownloadUrl,
+  useReports,
+  type Report,
+  type ReportKind,
+} from "@/entities/report";
+import { useVoting } from "@/entities/voting";
+import { GenerateReportButton } from "@/features/report-generate";
+import { dateTimeFormat } from "@/shared/lib";
+import { buttonVariants, ErrorState, LoadingState, Spinner } from "@/shared/ui";
 
-const statusStyles: Record<Report["status"], string> = {
-  pending: "bg-info-soft text-fg-info",
-  ready: "bg-success-soft text-fg-success",
-  failed: "bg-danger-soft text-fg-danger",
+const icons: Record<ReportKind, LucideIcon> = {
+  excel_export: FileSpreadsheet,
+  memorandum: FileText,
+  presentation: Presentation,
+  board_protocol: ScrollText,
 };
 
 interface ReportsPanelProps {
@@ -23,75 +38,146 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
   const t = useTranslations("widgets.reports-panel");
   const locale = useLocale();
   const reports = useReports(applicationId);
+  const voting = useVoting(applicationId);
   const dates = dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const finished = voting.data?.rounds.some((round) => round.closed_at !== null) ?? false;
+
+  if (reports.isPending) {
+    return <LoadingState rows={3} />;
+  }
+  if (reports.isError) {
+    return (
+      <ErrorState
+        error={reports.error}
+        onRetry={() => {
+          void reports.refetch();
+        }}
+      />
+    );
+  }
+  const all = [...reports.data].sort((first, second) =>
+    second.created_at.localeCompare(first.created_at),
+  );
+  const latest = new Map<ReportKind, Report>();
+  for (const report of all) {
+    if (!latest.has(report.kind)) {
+      latest.set(report.kind, report);
+    }
+  }
+  const older = all.filter(
+    (report) => latest.get(report.kind) !== report && report.status === "ready",
+  );
+  const generating = (kind: ReportKind) => (kind === "board_protocol" ? finished : canGenerate);
+  const kinds: ReportKind[] = [...analystReportKinds, "board_protocol"];
+  const shown = kinds.filter((kind) => latest.has(kind) || generating(kind));
+  const nothing = analystReportKinds.every((kind) => !latest.has(kind));
+
+  const download = (report: Report) =>
+    report.status === "ready" && report.filename ? (
+      <a
+        href={reportDownloadUrl(report.id)}
+        className={buttonVariants({ variant: "outline", size: "sm" })}
+        download={report.filename}
+        aria-label={t("download", { name: report.filename })}
+      >
+        <Download aria-hidden="true" />
+        {t("downloadShort")}
+      </a>
+    ) : null;
 
   return (
     <section aria-labelledby="reports-title" className="flex flex-col gap-4">
-      <h2 id="reports-title" className="text-2xl font-semibold tracking-tight text-fg">
-        {t("title")}
-      </h2>
-      {canGenerate ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-fg-muted text-sm">{t("hint")}</p>
-          <GenerateReportButtons applicationId={applicationId} />
-        </div>
-      ) : (
-        <GenerateReportButtons applicationId={applicationId} protocolOnly />
-      )}
-      {reports.isPending ? <LoadingState rows={3} /> : null}
-      {reports.isError ? (
-        <ErrorState
-          error={reports.error}
-          onRetry={() => {
-            void reports.refetch();
-          }}
-        />
-      ) : null}
-      {reports.data?.length === 0 ? <EmptyState title={t("empty")} /> : null}
-      {reports.data && reports.data.length > 0 ? (
-        <ul
-          className="flex flex-col divide-y divide-line rounded-xl border-2 border-line-card bg-surface shadow-xs"
-          aria-label={t("listLabel")}
-        >
-          {reports.data.map((report) => (
-            <li key={report.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-              <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-1">
+        <h2 id="reports-title" className="text-lg font-semibold text-fg">
+          {t("title")}
+        </h2>
+        {canGenerate ? <p className="max-w-2xl text-sm text-fg-muted">{t("hint")}</p> : null}
+      </div>
+      {shown.length === 0 ? <p className="text-sm text-fg-muted">{t("empty")}</p> : null}
+      <ul aria-label={t("listLabel")} className="flex flex-col border-b border-line empty:hidden">
+        {shown.map((kind) => {
+          const report = latest.get(kind);
+          const Icon = icons[kind];
+          const first = !report;
+          const primary = first && (nothing ? kind === "memorandum" : kind !== "board_protocol");
+          return (
+            <li
+              key={kind}
+              data-kind={kind}
+              className="flex flex-col gap-3 border-t border-line py-4 @min-[48rem]:flex-row @min-[48rem]:items-center @min-[48rem]:justify-between"
+            >
+              <div className="flex min-w-0 items-start gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-fg-brand">
-                  <FileText aria-hidden="true" className="size-5" />
+                  <Icon aria-hidden="true" className="size-5" />
                 </span>
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-semibold text-fg">{t(`kinds.${report.kind}`)}</span>
-                  <span className="text-fg-muted text-xs">
-                    {dates.format(new Date(report.created_at))}
-                    {report.size_bytes !== null
-                      ? ` · ${formatSize(report.size_bytes, locale)}`
-                      : ""}
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="font-semibold text-fg">{t(`kinds.${kind}`)}</span>
+                  <span className="text-sm text-fg-muted">{t(`inside.${kind}`)}</span>
+                  <span className="text-xs text-fg-muted">
+                    {report
+                      ? report.status === "failed"
+                        ? t("failedAt", { date: dates.format(new Date(report.created_at)) })
+                        : t("madeAt", {
+                            date: dates.format(new Date(report.created_at)),
+                            size:
+                              report.size_bytes === null
+                                ? ""
+                                : ` · ${formatSize(report.size_bytes, locale)}`,
+                          })
+                      : t("never")}
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <span
-                  className={cn(
-                    "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                    statusStyles[report.status],
-                  )}
-                >
-                  {t(`statuses.${report.status}`)}
-                </span>
-                {report.status === "ready" && report.filename ? (
-                  <a
-                    href={reportDownloadUrl(report.id)}
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
-                    download={report.filename}
+              <div className="flex shrink-0 flex-wrap items-start gap-2 pl-13 @min-[48rem]:pl-0">
+                {report?.status === "pending" ? (
+                  <p
+                    role="status"
+                    className="inline-flex min-h-9 items-center gap-2 text-sm text-fg-muted"
                   >
-                    <Download aria-hidden="true" />
-                    {t("download", { name: report.filename })}
-                  </a>
-                ) : null}
+                    <Spinner className="text-fg-brand" />
+                    {t("statuses.pending")}
+                  </p>
+                ) : (
+                  <>
+                    {report ? download(report) : null}
+                    {generating(kind) ? (
+                      <GenerateReportButton
+                        applicationId={applicationId}
+                        kind={kind}
+                        mode={first ? "first" : report.status === "failed" ? "retry" : "again"}
+                        variant={primary ? "default" : first ? "outline" : "ghost"}
+                      />
+                    ) : null}
+                  </>
+                )}
               </div>
             </li>
-          ))}
-        </ul>
+          );
+        })}
+      </ul>
+      {older.length > 0 ? (
+        <details className="group/older">
+          <summary className="cursor-pointer list-none rounded py-1 text-sm font-medium text-fg-brand underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand [&::-webkit-details-marker]:hidden">
+            {t("older", { count: older.length })}
+          </summary>
+          <ul className="mt-2 flex flex-col">
+            {older.map((report) => (
+              <li
+                key={report.id}
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-2.5 text-sm"
+              >
+                <span className="text-fg">
+                  {t(`kinds.${report.kind}`)}
+                  <span className="text-fg-muted">
+                    {" · "}
+                    {dates.format(new Date(report.created_at))}
+                  </span>
+                </span>
+                {download(report)}
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
     </section>
   );

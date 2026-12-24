@@ -7,9 +7,10 @@ import { ReportsPanel } from "./reports-panel";
 
 const fetchMock = vi.fn<typeof fetch>();
 let reports: unknown[] = [];
+let rounds: unknown[] = [];
 const posted: unknown[] = [];
 
-const report = (status: string) => ({
+const report = (status: string, overrides: Record<string, unknown> = {}) => ({
   id: "r1",
   application_id: "a1",
   kind: "presentation",
@@ -20,6 +21,7 @@ const report = (status: string) => ({
   job_id: "j1",
   created_at: "2026-12-13T09:00:00Z",
   updated_at: "2026-12-13T09:00:05Z",
+  ...overrides,
 });
 
 function urlOf(input: string | URL | Request): string {
@@ -29,7 +31,11 @@ function urlOf(input: string | URL | Request): string {
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((input, init) => {
-    if (urlOf(input).endsWith("/reports") && init?.method === "POST") {
+    const url = urlOf(input);
+    if (url.endsWith("/voting")) {
+      return Promise.resolve(Response.json({ enabled: true, rounds }));
+    }
+    if (url.endsWith("/reports") && init?.method === "POST") {
       posted.push(typeof init.body === "string" ? JSON.parse(init.body) : null);
       reports = [report("pending")];
       return Promise.resolve(Response.json({ report_id: "r1", job_id: "j1" }, { status: 202 }));
@@ -41,6 +47,7 @@ beforeEach(() => {
 afterEach(() => {
   fetchMock.mockReset();
   reports = [];
+  rounds = [];
   posted.length = 0;
   vi.unstubAllGlobals();
 });
@@ -55,37 +62,106 @@ function renderPanel(canGenerate = true) {
   );
 }
 
+function row(kind: string) {
+  const item = screen
+    .getAllByRole("listitem")
+    .find((candidate) => candidate.getAttribute("data-kind") === kind);
+  if (!item) {
+    throw new Error(kind);
+  }
+  return within(item);
+}
+
 describe("ReportsPanel", () => {
+  it("lists the three files and makes the memorandum the first step", async () => {
+    renderPanel();
+
+    const list = await screen.findByRole("list", { name: "Сформированные файлы" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+    expect(row("memorandum").getByText("Ещё не формировался")).toBeTruthy();
+    expect(
+      row("memorandum")
+        .getByRole("button", { name: "Сформировать: Меморандум" })
+        .getAttribute("data-variant"),
+    ).toBe("default");
+    expect(
+      row("excel_export")
+        .getByRole("button", { name: "Сформировать: Excel" })
+        .getAttribute("data-variant"),
+    ).toBe("outline");
+  });
+
   it("starts a presentation and links the file when it is ready", async () => {
     renderPanel();
 
-    expect(await screen.findByText("Документов пока нет")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Excel" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Меморандум" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Презентация" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Сформировать: Презентация" }));
 
     expect(await screen.findByText("Формируется…")).toBeTruthy();
     expect(posted).toEqual([{ kind: "presentation", locale: "ru" }]);
+    expect(row("excel_export").getByRole("button", { name: "Сформировать: Excel" })).toBeTruthy();
     reports = [report("ready")];
-
     const link = await screen.findByRole(
       "link",
       { name: "Скачать APP-000001-presentation.pptx" },
       { timeout: 4000 },
     );
     expect(link.getAttribute("href")).toBe("/api/v1/reports/r1/download");
-    const item = within(screen.getByRole("list", { name: "Сформированные файлы" }));
-    expect(item.getByText("Презентация")).toBeTruthy();
-    expect(item.getByText("Готов")).toBeTruthy();
+    expect(row("presentation").getByText(/^Сформирован 13 дек\. 2026/)).toBeTruthy();
+    expect(
+      row("presentation")
+        .getByRole("button", { name: "Сформировать заново: Презентация" })
+        .getAttribute("data-variant"),
+    ).toBe("ghost");
   });
 
-  it("only lists files for viewers", async () => {
+  it("offers to repeat a failed file and folds the earlier versions", async () => {
+    reports = [
+      report("failed", { id: "r3", created_at: "2026-12-15T09:00:00Z" }),
+      report("ready", { id: "r2", created_at: "2026-12-14T09:00:00Z" }),
+    ];
+    renderPanel();
+
+    expect(await screen.findByText(/^Не удалось сформировать 15 дек\. 2026/)).toBeTruthy();
+    expect(
+      row("presentation").getByRole("button", { name: "Повторить: Презентация" }),
+    ).toBeTruthy();
+    const older = screen.getByText("Прежние версии: 1").closest("details");
+    expect(older?.open).toBe(false);
+    expect(
+      within(older ?? document.body)
+        .getByRole("link", { name: "Скачать APP-000001-presentation.pptx" })
+        .getAttribute("href"),
+    ).toBe("/api/v1/reports/r2/download");
+  });
+
+  it("only lists ready files for viewers and adds the protocol after the vote", async () => {
     reports = [report("ready")];
+    rounds = [
+      {
+        position: 1,
+        opened_at: "2026-12-10T09:00:00Z",
+        closed_at: "2026-12-12T09:00:00Z",
+        result: "approved",
+        quorum: 3,
+        proposal: { amount: 400000, share_percent: 40, conditions: null, rationale: "Проект" },
+        members: [],
+        voted: 3,
+        can_vote: false,
+        my_vote: null,
+        votes: null,
+      },
+    ];
     renderPanel(false);
 
     expect(await screen.findByRole("link", { name: /Скачать/ })).toBeTruthy();
     await waitFor(() => {
-      expect(screen.queryByRole("button")).toBeNull();
+      expect(
+        screen.getAllByRole("button").map((button) => button.getAttribute("aria-label")),
+      ).toEqual(["Сформировать: Протокол правления"]);
     });
+    expect(screen.getAllByRole("listitem").map((item) => item.getAttribute("data-kind"))).toEqual([
+      "presentation",
+      "board_protocol",
+    ]);
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Application } from "@/entities/application";
 import {
@@ -10,31 +10,34 @@ import {
   InfoRequestList,
   useInfoRequests,
 } from "@/entities/info-request";
+import { dateTimeFormat } from "@/shared/lib";
 import {
   Button,
   ConfirmButton,
   FormError,
   FormField,
   Input,
+  Sheet,
   Textarea,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
 import { refreshAfterInfoRequest } from "../model/refresh";
 
-export function AnalystInfoRequest({ application }: { application: Application }) {
+interface InfoRequestSheetProps {
+  application: Application;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function InfoRequestSheet({ application, open, onOpenChange }: InfoRequestSheetProps) {
   const t = useTranslations("features.info-request");
   const toast = useToast();
   const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
-  const requests = useInfoRequests(application.id);
-  const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [dueDate, setDueDate] = useState("");
-  const refresh = () => {
-    refreshAfterInfoRequest(queryClient, application.id);
-  };
   const creation = useMutation({
     mutationFn: () =>
       createInfoRequest(application.id, {
@@ -43,115 +46,118 @@ export function AnalystInfoRequest({ application }: { application: Application }
       }),
     onSuccess: () => {
       toast.show({ title: tToast("requestSent"), tone: "success" });
-      setOpen(false);
+      onOpenChange(false);
       setMessage("");
       setDueDate("");
-      refresh();
+      refreshAfterInfoRequest(queryClient, application.id);
     },
   });
-  const pending = requests.data?.find((request) => request.status === "open");
-  const cancellation = useMutation({
-    mutationFn: (requestId: string) => cancelInfoRequest(application.id, requestId),
-    onSuccess: refresh,
-  });
-  const error = creation.error ?? cancellation.error;
-  const canAsk = !pending && application.status === "in_review";
-  const hasRequests = (requests.data?.length ?? 0) > 0;
-
-  if (!pending && !canAsk && !open && !hasRequests && !error) {
-    return null;
-  }
 
   return (
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("ask")}
+      description={t("askHint")}
+      closeLabel={t("close")}
+    >
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (message.trim()) {
+            creation.mutate();
+          }
+        }}
+      >
+        <FormError message={creation.error ? errorMessage(creation.error) : undefined} />
+        <FormField id="info-request-message" label={t("message")}>
+          <Textarea
+            id="info-request-message"
+            rows={5}
+            maxLength={4000}
+            value={message}
+            onChange={(event) => {
+              setMessage(event.target.value);
+            }}
+          />
+        </FormField>
+        <FormField id="info-request-due" label={t("due")}>
+          <Input
+            id="info-request-due"
+            type="date"
+            value={dueDate}
+            onChange={(event) => {
+              setDueDate(event.target.value);
+            }}
+          />
+        </FormField>
+        <Button type="submit" disabled={creation.isPending || !message.trim()}>
+          {t("send")}
+        </Button>
+      </form>
+    </Sheet>
+  );
+}
+
+export function PendingInfoRequest({ applicationId }: { applicationId: string }) {
+  const t = useTranslations("features.info-request");
+  const locale = useLocale();
+  const errorMessage = useErrorMessage();
+  const queryClient = useQueryClient();
+  const requests = useInfoRequests(applicationId);
+  const pending = requests.data?.find((request) => request.status === "open");
+  const cancellation = useMutation({
+    mutationFn: (requestId: string) => cancelInfoRequest(applicationId, requestId),
+    onSuccess: () => {
+      refreshAfterInfoRequest(queryClient, applicationId);
+    },
+  });
+  const date = dateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+
+  if (!pending) {
+    return null;
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-xl bg-warning-soft p-3 text-sm">
+      <p className="font-semibold text-fg-warning">
+        {pending.due_at
+          ? t("waitingUntil", { date: date.format(new Date(pending.due_at)) })
+          : t("waiting")}
+      </p>
+      <p className="line-clamp-4 break-words text-fg">{pending.message}</p>
+      <FormError message={cancellation.error ? errorMessage(cancellation.error) : undefined} />
+      <ConfirmButton
+        variant="outline"
+        size="sm"
+        className="self-start"
+        pending={cancellation.isPending}
+        title={t("cancelConfirm.title")}
+        description={t("cancelConfirm.description")}
+        confirmLabel={t("cancelConfirm.action")}
+        onConfirm={() => {
+          cancellation.mutate(pending.id);
+        }}
+      >
+        {t("cancel")}
+      </ConfirmButton>
+    </div>
+  );
+}
+
+export function InfoRequestHistory({ applicationId }: { applicationId: string }) {
+  const t = useTranslations("features.info-request");
+  const requests = useInfoRequests(applicationId);
+
+  if (!requests.data || requests.data.length === 0) {
+    return null;
+  }
+  return (
     <section aria-labelledby="info-requests-title" className="flex flex-col gap-3">
-      <h2 id="info-requests-title" className="font-semibold">
+      <h2 id="info-requests-title" className="text-lg font-semibold text-fg">
         {t("title")}
       </h2>
-      <FormError message={error ? errorMessage(error) : undefined} />
-      {pending ? (
-        <div className="flex flex-col gap-2 rounded-lg border border-highlight/60 bg-warning-soft p-3 text-sm">
-          <p>
-            <span className="font-medium">{t("open")}: </span>
-            {pending.message}
-          </p>
-          <ConfirmButton
-            variant="outline"
-            size="sm"
-            className="self-start"
-            pending={cancellation.isPending}
-            title={t("cancelConfirm.title")}
-            description={t("cancelConfirm.description")}
-            confirmLabel={t("cancelConfirm.action")}
-            onConfirm={() => {
-              cancellation.mutate(pending.id);
-            }}
-          >
-            {t("cancel")}
-          </ConfirmButton>
-        </div>
-      ) : null}
-      {canAsk && !open ? (
-        <Button
-          type="button"
-          variant="outline"
-          className="self-start"
-          onClick={() => {
-            setOpen(true);
-          }}
-        >
-          {t("ask")}
-        </Button>
-      ) : null}
-      {open ? (
-        <form
-          className="flex flex-col gap-3 rounded-lg border p-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (message.trim()) {
-              creation.mutate();
-            }
-          }}
-        >
-          <FormField id="info-request-message" label={t("message")}>
-            <Textarea
-              id="info-request-message"
-              rows={3}
-              maxLength={4000}
-              value={message}
-              onChange={(event) => {
-                setMessage(event.target.value);
-              }}
-            />
-          </FormField>
-          <FormField id="info-request-due" label={t("due")}>
-            <Input
-              id="info-request-due"
-              type="date"
-              value={dueDate}
-              onChange={(event) => {
-                setDueDate(event.target.value);
-              }}
-            />
-          </FormField>
-          <div className="flex gap-2">
-            <Button type="submit" disabled={creation.isPending || !message.trim()}>
-              {t("send")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setOpen(false);
-              }}
-            >
-              {t("close")}
-            </Button>
-          </div>
-        </form>
-      ) : null}
-      {requests.data && requests.data.length > 0 ? (
-        <InfoRequestList requests={requests.data} />
-      ) : null}
+      <InfoRequestList requests={requests.data} />
     </section>
   );
 }

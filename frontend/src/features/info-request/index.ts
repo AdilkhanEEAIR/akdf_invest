@@ -1,4 +1,8 @@
-export { AnalystInfoRequest } from "./ui/analyst-info-request";
+export {
+  InfoRequestHistory,
+  InfoRequestSheet,
+  PendingInfoRequest,
+} from "./ui/analyst-info-request";
 export {
   ApplicantInfoResponse,
   ClosedInfoRequests,

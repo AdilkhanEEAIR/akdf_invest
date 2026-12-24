@@ -76,6 +76,29 @@ describe("RuleResults", () => {
     expect(share.getByText("49%")).toBeTruthy();
   });
 
+  it("folds the met rules into one line each for the analyst", () => {
+    render(
+      <NextIntlClientProvider locale="ru" messages={messages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <RuleResults evaluation={evaluation} dense />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const [met, failed] = screen.getAllByRole("listitem");
+    expect(met?.getAttribute("data-status")).toBe("pass");
+    expect(met?.textContent).toContain("Форма финансирования");
+    expect(met?.textContent).toContain("Факт:");
+    expect(
+      within(met ?? document.body).queryByText("Запрошено участие фонда в капитале"),
+    ).toBeNull();
+    expect(
+      within(failed ?? document.body).getByText(
+        "Доля фонда 60% превышает предел 49% от стоимости проекта",
+      ),
+    ).toBeTruthy();
+  });
+
   it("names codes and marks a warning separately from a failure", () => {
     renderResults();
 

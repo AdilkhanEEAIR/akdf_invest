@@ -23,7 +23,8 @@ export function AnalystReportsView({ applicationId }: { applicationId: string })
             current={t("crumb")}
           />
         }
-        title={t("title", { number, title })}
+        title={t("title")}
+        description={title || undefined}
       />
       <ReportsPanel applicationId={applicationId} canGenerate />
     </div>

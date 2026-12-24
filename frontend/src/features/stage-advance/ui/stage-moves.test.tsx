@@ -4,7 +4,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Application, Stages } from "@/entities/application";
-import { StageActions } from "./stage-actions";
+import { AdvanceStageButton, ReturnStageDialog } from "./stage-moves";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -76,41 +76,36 @@ function stagesAt(code: string): Stages {
   };
 }
 
-function renderActions(stages: Stages) {
+function renderAt(code: string, returning = false, onOpenChange = vi.fn()) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Number.POSITIVE_INFINITY } },
   });
-  client.setQueryData(["applications", "stages", "a1"], stages);
+  client.setQueryData(["applications", "stages", "a1"], stagesAt(code));
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider client={client}>
-        <StageActions application={application} />
+        <AdvanceStageButton application={application} />
+        <ReturnStageDialog application={application} open={returning} onOpenChange={onOpenChange} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
+  return onOpenChange;
 }
 
-describe("StageActions", () => {
-  it("offers no return from the first stage", () => {
-    renderActions(stagesAt("screening"));
-
-    expect(screen.getByRole("button", { name: "Перевести дальше" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Вернуть на прошлый этап" })).toBeNull();
-  });
-
-  it("stops moving forward on the last review stage", () => {
-    renderActions(stagesAt("appraisal"));
+describe("stage moves", () => {
+  it("moves forward only while a review stage is ahead", () => {
+    renderAt("appraisal");
 
     expect(screen.queryByRole("button", { name: "Перевести дальше" })).toBeNull();
-    expect(screen.getByText(/последний этап рассмотрения/)).toBeTruthy();
   });
 
-  it("asks for a reason before a return", async () => {
+  it("asks for a reason before a return and closes when it is done", async () => {
     fetchMock.mockResolvedValue(Response.json({ ...application, version: 5 }));
-    renderActions(stagesAt("concept"));
+    const onOpenChange = renderAt("concept", true);
 
-    fireEvent.click(screen.getByRole("button", { name: "Вернуть на прошлый этап" }));
-    const dialog = await screen.findByRole("alertdialog");
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Вернуть заявку на этап «Первичный отбор»?",
+    });
     const confirm = within(dialog).getByRole("button", { name: "Вернуть" });
     expect(confirm.hasAttribute("disabled")).toBe(true);
 
@@ -120,7 +115,7 @@ describe("StageActions", () => {
     fireEvent.click(confirm);
 
     await vi.waitFor(() => {
-      expect(fetchMock).toHaveBeenCalled();
+      expect(onOpenChange).toHaveBeenCalledWith(false);
     });
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     const body = init?.body;
@@ -138,11 +133,13 @@ describe("StageActions", () => {
         { status: 409 },
       ),
     );
-    renderActions(stagesAt("screening"));
+    renderAt("screening");
 
     fireEvent.click(screen.getByRole("button", { name: "Перевести дальше" }));
     fireEvent.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Перевести" }),
+      within(
+        await screen.findByRole("alertdialog", { name: "Перевести заявку на этап «Концепция»?" }),
+      ).getByRole("button", { name: "Перевести" }),
     );
 
     expect((await screen.findByRole("alert")).textContent).toContain("кто-то ещё");

@@ -1,1 +1,1 @@
-export { GenerateReportButtons } from "./ui/generate-report-buttons";
+export { GenerateReportButton } from "./ui/generate-report-button";

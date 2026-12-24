@@ -12,11 +12,21 @@ import {
 } from "@/entities/ai-analysis";
 import { useDocumentItems, WorkbookCheckView } from "@/entities/document";
 import { RunAnalysisButton } from "@/features/ai-analysis-run";
+import { cn } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 import { AnalysisSection } from "./analysis-section";
 import { ClassificationView, ExtractionView, SummaryView } from "./analysis-results";
 import { CompletenessView } from "./completeness-view";
 import { FinancialModelView } from "./financial-model-view";
+
+const kindOrder = [
+  "summary",
+  "financial_model",
+  "completeness",
+  "classification",
+  "extraction",
+  "comparison",
+] as const satisfies readonly AnalysisKind[];
 
 interface AiAnalysisPanelProps {
   applicationId: string;
@@ -55,12 +65,67 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
   )?.versions[0];
   const countable = modelFile?.original_filename.toLowerCase().endsWith(".xlsx") ?? false;
   const mismatches = comparison?.rows.filter((row) => row.status === "mismatch").length ?? 0;
+  const classification = resultOf.classification(set.classification);
+  const findings = countable ? (modelFile?.check?.findings.length ?? 0) : 0;
+  const weak = summary?.weaknesses.length ?? 0;
+  const found = extraction
+    ? Object.values(extraction.indicators).filter((indicator) => indicator.value !== null).length
+    : 0;
+  const details: Record<AnalysisKind, { state: string; flagged: boolean } | null> = {
+    summary: summary ? { state: t("states.weaknesses", { count: weak }), flagged: weak > 0 } : null,
+    financial_model: model
+      ? {
+          state:
+            model.below_minimum === true
+              ? t("states.irrBelow")
+              : t("states.findings", { count: findings }),
+          flagged: model.below_minimum === true || findings > 0,
+        }
+      : null,
+    completeness: completeness
+      ? {
+          state: t("states.sections", {
+            present: completeness.counts.present,
+            total: completeness.sections.length,
+          }),
+          flagged: completeness.counts.present < completeness.sections.length,
+        }
+      : null,
+    classification: classification
+      ? {
+          state: t("states.signals", { count: classification.signals.length }),
+          flagged: classification.signals.length > 0 || classification.matches_form === false,
+        }
+      : null,
+    extraction: extraction
+      ? {
+          state: t("states.indicators", { count: found }),
+          flagged: extraction.conflicts.length > 0,
+        }
+      : null,
+    comparison: comparison
+      ? { state: t("states.mismatches", { count: mismatches }), flagged: mismatches > 0 }
+      : null,
+  };
+  const overview = kindOrder
+    .map((kind) => {
+      const analysis = set[kind];
+      const detail = details[kind];
+      if (analysis?.status === "failed") {
+        return { kind, state: t("states.failed"), flagged: true };
+      }
+      if (analysis?.status === "pending" || analysis?.status === "running") {
+        return { kind, state: t("states.running"), flagged: false };
+      }
+      return detail ? { kind, ...detail } : { kind, state: t("states.none"), flagged: false };
+    })
+    .sort((first, second) => Number(second.flagged) - Number(first.flagged));
 
   return (
     <section aria-labelledby="ai-analysis-title" className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex max-w-3xl flex-col gap-3">
-          <h2 id="ai-analysis-title" className="text-2xl font-semibold tracking-tight text-fg">
+          <h2 id="ai-analysis-title" className="text-lg font-semibold text-fg">
             {t("title")}
           </h2>
           <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-fg-info">
@@ -71,9 +136,33 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
         {canRun ? <RunAnalysisButton applicationId={applicationId} /> : null}
       </div>
       {analyses.data.length === 0 ? (
-        <EmptyState title={t("empty")} />
+        <EmptyState title={t("empty")} illustration={null} />
       ) : (
         <>
+          <nav aria-label={t("kindsLabel")}>
+            <ul className="grid gap-x-6 @min-[40rem]:grid-cols-2">
+              {overview.map((item) => (
+                <li key={item.kind} className="border-t border-line">
+                  <a
+                    href={`#ai-${item.kind}-title`}
+                    className="group flex items-baseline justify-between gap-3 rounded py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+                  >
+                    <span className="font-medium text-fg group-hover:text-fg-brand">
+                      {t(`kinds.${item.kind}`)}
+                    </span>
+                    <span
+                      className={cn(
+                        "shrink-0 text-right",
+                        item.flagged ? "font-medium text-fg-warning" : "text-fg-muted",
+                      )}
+                    >
+                      {item.state}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <AnalysisSection kind="summary" analysis={set.summary} retry={retry("summary")}>
             {summary ? <SummaryView result={summary} /> : null}
           </AnalysisSection>

@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnalystComparisonView } from "./analyst-comparison-view";
@@ -118,12 +118,25 @@ describe("AnalystComparisonView", () => {
     comparison = ready;
     renderView();
 
-    expect(await screen.findByText("Расхождений: 1. Допуск 5%.")).toBeTruthy();
+    expect(await screen.findByText("Расходятся 1 из 4 показателей, допуск 5%")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Только расхождения" }).getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(screen.getAllByRole("row")).toHaveLength(2);
+    expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
+      "Показатель",
+      "В форме",
+      "В документах",
+      "Отклонение",
+      "Объяснение",
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Все" }));
     const [, mismatch, match, missing, sector] = screen.getAllByRole("row");
     const differing = within(mismatch ?? document.body);
     expect(mismatch?.getAttribute("data-status")).toBe("mismatch");
-    expect(differing.getByText("450 000 USD")).toBeTruthy();
-    expect(differing.getByText("520 000 USD")).toBeTruthy();
+    expect(differing.getByText(/^450.000.\$$/)).toBeTruthy();
+    expect(differing.getByText(/^520.000.\$$/)).toBeTruthy();
     expect(differing.getByText("Расходится")).toBeTruthy();
     expect(differing.getByText("Отклонение +15,6%")).toBeTruthy();
     expect(
@@ -134,6 +147,15 @@ describe("AnalystComparisonView", () => {
     expect(within(match ?? document.body).getByText("Совпадает")).toBeTruthy();
     expect(within(missing ?? document.body).getByText("Нет в документе")).toBeTruthy();
     expect(await within(sector ?? document.body).findByText("Энергетика")).toBeTruthy();
+  });
+
+  it("shows every row at once when nothing differs", async () => {
+    comparison = { ...ready, rows: ready.rows.slice(1) };
+    renderView();
+
+    expect(await screen.findByText("Расхождений нет, допуск 5%")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Только расхождения" })).toBeNull();
+    expect(screen.getAllByRole("row")).toHaveLength(4);
   });
 
   it("says when the explanation could not be produced", async () => {
@@ -159,5 +181,8 @@ describe("AnalystComparisonView", () => {
 
     expect(await screen.findByText(/Сравнивать пока нечего/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Перезапустить анализ" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Открыть ИИ-анализ" }).getAttribute("href")).toBe(
+      "/ru/analyst/applications/a1?tab=ai",
+    );
   });
 });
