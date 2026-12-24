@@ -17,11 +17,11 @@ export function VotingPanel({
   return (
     <section
       aria-labelledby="voting-title"
-      className="flex flex-col gap-5 rounded-2xl border-2 border-line-card bg-surface p-6 shadow-md"
+      className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5"
     >
       <div className="flex flex-col gap-1">
-        <h2 id="voting-title" className="text-xl font-semibold tracking-tight text-fg">
-          {t("title", { position: round.position })}
+        <h2 id="voting-title" className="text-lg font-semibold text-fg">
+          {t(round.can_vote ? "titleMine" : "title", { position: round.position })}
         </h2>
         <p className="text-sm text-fg-muted">
           {t("progress", {

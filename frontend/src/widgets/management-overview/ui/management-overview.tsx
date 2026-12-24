@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import type { Overview, OverviewGroup } from "@/entities/overview";
 import { Link } from "@/shared/i18n";
 import { cn, numberFormat } from "@/shared/lib";
-import { EmptyState } from "@/shared/ui";
+import { Button, EmptyState } from "@/shared/ui";
 import { BarTable } from "./bar-table";
 
 const SMALL_SAMPLE = 5;
@@ -14,11 +14,12 @@ const SMALL_SAMPLE = 5;
 interface ManagementOverviewProps {
   data: Overview;
   listHref: string;
+  onShowYear?: (() => void) | undefined;
 }
 
 type ListQuery = Record<string, string>;
 
-export function ManagementOverview({ data, listHref }: ManagementOverviewProps) {
+export function ManagementOverview({ data, listHref, onShowYear }: ManagementOverviewProps) {
   const t = useTranslations("widgets.management-overview");
   const locale = useLocale();
   const numbers = numberFormat(locale, { maximumFractionDigits: 1 });
@@ -72,17 +73,14 @@ export function ManagementOverview({ data, listHref }: ManagementOverviewProps) 
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-8">
       <section
         aria-label={t("overdue.title")}
-        className={cn(
-          "flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl p-5",
-          overdue > 0 ? "bg-danger-soft" : "bg-success-soft",
-        )}
+        className="flex flex-wrap items-center gap-x-8 gap-y-2"
       >
         <h2
           className={cn(
-            "flex items-center gap-2 text-lg font-semibold",
+            "flex items-center gap-2 font-semibold",
             overdue > 0 ? "text-fg-danger" : "text-fg-success",
           )}
         >
@@ -106,10 +104,20 @@ export function ManagementOverview({ data, listHref }: ManagementOverviewProps) 
       </section>
 
       {data.submitted === 0 && decisions === 0 ? (
-        <EmptyState title={t("empty")} description={t("emptyHint")} />
+        <EmptyState
+          title={t("empty")}
+          illustration={null}
+          action={
+            onShowYear ? (
+              <Button type="button" variant="outline" onClick={onShowYear}>
+                {t("showYear")}
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <>
-          <div className="grid gap-4 @min-[64rem]:grid-cols-2">
+          <div className="grid gap-x-10 gap-y-8 @min-[64rem]:grid-cols-2">
             <BarTable
               title={t("funnel.title")}
               note={t("funnel.note", { amount: money.format(data.requested_amount) })}
@@ -178,7 +186,7 @@ export function ManagementOverview({ data, listHref }: ManagementOverviewProps) 
             />
             <section
               aria-label={t("decisions.title")}
-              className="flex flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-5 shadow-xs"
+              className="flex flex-col gap-4 border-t border-line pt-5"
             >
               <h2 className="text-lg font-semibold text-fg">{t("decisions.title")}</h2>
               {decisions === 0 ? (
@@ -219,7 +227,7 @@ export function ManagementOverview({ data, listHref }: ManagementOverviewProps) 
             ) : (
               <section
                 aria-label={t("reasons.title")}
-                className="flex flex-col gap-3 rounded-xl border-2 border-line-card bg-surface p-5 shadow-xs"
+                className="flex flex-col gap-3 border-t border-line pt-5"
               >
                 <h2 className="text-lg font-semibold text-fg">{t("reasons.title")}</h2>
                 <p className="text-sm text-fg-muted">{t("reasons.none")}</p>

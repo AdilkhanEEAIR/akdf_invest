@@ -278,7 +278,10 @@ test("an application goes from registration to the board decision", async ({ bro
         await expectAccessible(board, "vote confirmation");
         await press(board, confirm.getByRole("button", { name: "Проголосовать" }), "confirm");
       } else {
-        await board.getByText("За", { exact: true }).click();
+        await board
+          .getByRole("region", { name: /^Ваш голос/ })
+          .getByText("За", { exact: true })
+          .click();
         await board.getByRole("button", { name: "Проголосовать" }).click();
         await confirm.getByRole("button", { name: "Проголосовать" }).click();
       }

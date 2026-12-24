@@ -90,7 +90,7 @@ describe("ManagementOverview", () => {
       overdue: [],
     });
 
-    expect(screen.getByText("За период заявок нет")).toBeTruthy();
+    expect(screen.getByText("За этот период заявок не было")).toBeTruthy();
     expect(screen.getByText("Просроченных этапов нет")).toBeTruthy();
     expect(screen.getByRole("table", { name: "Нагрузка аналитиков" })).toBeTruthy();
     expect(screen.queryByRole("table", { name: "Путь заявок" })).toBeNull();

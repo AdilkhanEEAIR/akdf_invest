@@ -108,9 +108,12 @@ beforeEach(() => {
           author_id: "u2",
           recommendation: "approve",
           summary: "Хороший проект с понятным рынком сбыта и опытной командой управления.",
-          strengths: null,
-          risks: null,
+          strengths: "Опытная команда и договоры со сбытом.",
+          risks: "Сезонность спроса.",
           conditions: null,
+          proposed_amount: 450_000,
+          proposed_share_percent: 45,
+          proposed_rationale: "Проект соответствует стратегии фонда.",
           updated_at: "2026-12-01T10:00:00Z",
         }),
       );
@@ -220,7 +223,15 @@ describe("BoardApplicationView", () => {
       </NextIntlClientProvider>,
     );
 
-    expect(await screen.findByText("Рекомендация: Одобрить")).toBeTruthy();
+    expect(
+      await screen.findByText("Аналитик рекомендует одобрить 450 000 $ за 45% в проекте"),
+    ).toBeTruthy();
+    const memo = within(screen.getByRole("region", { name: "Заключение аналитика" }));
+    expect(memo.getByRole("heading", { name: "За" })).toBeTruthy();
+    expect(memo.getByRole("heading", { name: "Риски" })).toBeTruthy();
+    const grounds = within(screen.getByRole("region", { name: "Основания" }));
+    expect(grounds.getByText("Правила фонда")).toBeTruthy();
+    expect(grounds.getByText("Документы и протоколы")).toBeTruthy();
     expect(screen.getByText(/^ОсОО «Иссык-Куль Тур»/)).toBeTruthy();
     expect(await screen.findByText("45% (предел 49%)")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Обоснование"), {
@@ -254,7 +265,7 @@ describe("BoardApplicationView", () => {
     voting = { enabled: true, rounds: [round()] };
     renderView();
 
-    const panel = await screen.findByRole("region", { name: "Голосование, круг 1" });
+    const panel = await screen.findByRole("region", { name: "Ваш голос, круг 1" });
     expect(within(panel).getByText("Проголосовали 1 из 3, кворум 2")).toBeTruthy();
     expect(within(panel).queryByText("Айжан Советова")).toBeNull();
     expect(screen.queryByRole("button", { name: "Принять решение" })).toBeNull();
@@ -278,7 +289,7 @@ describe("BoardApplicationView", () => {
   it("asks for a reason against and a comment for a recusal", async () => {
     voting = { enabled: true, rounds: [round()] };
     renderView();
-    const panel = await screen.findByRole("region", { name: "Голосование, круг 1" });
+    const panel = await screen.findByRole("region", { name: "Ваш голос, круг 1" });
     const send = within(panel).getByRole("button", { name: "Проголосовать" });
 
     fireEvent.click(send);
@@ -324,7 +335,7 @@ describe("BoardApplicationView", () => {
     };
     renderView();
 
-    expect(await screen.findByRole("region", { name: "Голосование, круг 2" })).toBeTruthy();
+    expect(await screen.findByRole("region", { name: "Ваш голос, круг 2" })).toBeTruthy();
     const closed = screen.getByRole("region", { name: "Итоги голосований" });
     expect(within(closed).getByText(/Круг 1: возвращено на доработку/)).toBeTruthy();
     expect(within(closed).getAllByText("Не голосовал").length).toBe(3);

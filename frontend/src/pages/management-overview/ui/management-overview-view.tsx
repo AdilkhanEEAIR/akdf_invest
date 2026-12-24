@@ -10,12 +10,14 @@ import { buttonVariants, ErrorState, LoadingState, PageHeader } from "@/shared/u
 import {
   ManagementOverview,
   PeriodPicker,
+  presetPeriod,
   readPeriod,
   writePeriod,
 } from "@/widgets/management-overview";
 
 export function ManagementOverviewView({ role }: { role: "board" | "admin" }) {
   const t = useTranslations("pages.management-overview");
+  const tWidget = useTranslations("widgets.management-overview");
   const locale = useLocale();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -24,29 +26,37 @@ export function ManagementOverviewView({ role }: { role: "board" | "admin" }) {
   const choice = readPeriod(searchParams, today);
   const overview = useOverview(choice.period);
 
+  const data = overview.data;
+  let lead: string | undefined;
+  if (data) {
+    const overdue = data.overdue.reduce((sum, item) => sum + item.count, 0);
+    const { approved, rejected } = data.decisions;
+    const total = approved + rejected;
+    const late =
+      overdue > 0 ? tWidget("overdue.some", { count: overdue }) : tWidget("overdue.none");
+    lead = `${late}, ${total > 0 ? t("leadDecisions", { approved, total }) : t("leadNoDecisions")}`;
+  }
+
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader
-        title={t("title")}
-        description={t("description")}
-        actions={
-          <a
-            href={overviewExportUrl(choice.period, locale)}
-            className={buttonVariants({ variant: "outline" })}
-            download
-          >
-            <Download aria-hidden="true" />
-            {t("export")}
-          </a>
-        }
-      />
-      <PeriodPicker
-        choice={choice}
-        today={today}
-        onChange={(next) => {
-          router.replace(`${pathname}?${writePeriod(next)}`);
-        }}
-      />
+      <PageHeader title={t("title")} description={lead ?? t("description")} />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <PeriodPicker
+          choice={choice}
+          today={today}
+          onChange={(next) => {
+            router.replace(`${pathname}?${writePeriod(next)}`);
+          }}
+        />
+        <a
+          href={overviewExportUrl(choice.period, locale)}
+          className={buttonVariants({ variant: "outline" })}
+          download
+        >
+          <Download aria-hidden="true" />
+          {t("export")}
+        </a>
+      </div>
       {overview.isPending ? <LoadingState rows={8} /> : null}
       {overview.isError ? (
         <ErrorState
@@ -56,8 +66,20 @@ export function ManagementOverviewView({ role }: { role: "board" | "admin" }) {
           }}
         />
       ) : null}
-      {overview.data ? (
-        <ManagementOverview data={overview.data} listHref={`/${role}/applications`} />
+      {data ? (
+        <ManagementOverview
+          data={data}
+          listHref={`/${role}/applications`}
+          onShowYear={
+            choice.kind === "year"
+              ? undefined
+              : () => {
+                  router.replace(
+                    `${pathname}?${writePeriod({ kind: "year", period: presetPeriod("year", today) })}`,
+                  );
+                }
+          }
+        />
       ) : null}
     </section>
   );

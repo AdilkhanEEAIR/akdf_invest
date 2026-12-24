@@ -78,14 +78,14 @@ export function DecisionForm({ application }: { application: Application }) {
   return (
     <form
       noValidate
-      className="flex flex-col gap-5 rounded-2xl border-2 border-line-card bg-surface p-6 shadow-md"
+      className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
           setPending(values);
         })(event);
       }}
     >
-      <h2 className="text-xl font-semibold tracking-tight text-fg">{t("title")}</h2>
+      <h2 className="text-lg font-semibold text-fg">{t("title")}</h2>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium text-fg">{t("outcome")}</legend>
         <div className="grid grid-cols-2 gap-2">

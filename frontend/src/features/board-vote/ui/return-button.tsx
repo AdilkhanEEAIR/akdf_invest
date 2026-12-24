@@ -37,8 +37,8 @@ export function ReturnToAnalystButton({ application }: { application: Applicatio
   return (
     <div className="flex flex-col gap-2">
       <ConfirmButton
-        variant="outline"
-        className="w-full"
+        variant="ghost"
+        className="self-start px-0 text-fg-brand hover:bg-transparent hover:underline"
         pending={returning.isPending}
         title={t("title", { number: application.number ?? "—" })}
         description={t("description")}

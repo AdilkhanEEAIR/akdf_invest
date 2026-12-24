@@ -29,10 +29,7 @@ export function BarTable({ title, labelHeader, headers, rows, note, className }:
   return (
     <section
       aria-label={title}
-      className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-xl border-2 border-line-card bg-surface p-4 shadow-xs @min-[40rem]:p-5",
-        className,
-      )}
+      className={cn("flex min-w-0 flex-col gap-3 border-t border-line pt-5", className)}
     >
       <h2 className="text-lg font-semibold text-fg">{title}</h2>
       {note ? <p className="text-sm text-fg-muted">{note}</p> : null}

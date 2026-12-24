@@ -30,6 +30,8 @@ function item(id: string, title: string, extra: Record<string, unknown> = {}) {
   };
 }
 
+let scored = true;
+
 function serve(queue: { waiting?: unknown[]; voted?: unknown[]; decided?: unknown[] }) {
   fetchMock.mockImplementation((input) => {
     const url = urlOf(input);
@@ -45,6 +47,26 @@ function serve(queue: { waiting?: unknown[]; voted?: unknown[]; decided?: unknow
           conditions: "c",
           updated_at: "2026-12-01T10:00:00Z",
         }),
+      );
+    }
+    if (url.endsWith("/risk-score")) {
+      return Promise.resolve(
+        scored
+          ? Response.json({
+              id: "k1",
+              application_id: "a4",
+              score: 0.14,
+              band: "low",
+              base_value: 0,
+              contributions: [],
+              features: {},
+              model_version: "v1",
+              created_at: "2026-12-01T10:00:00Z",
+            })
+          : Response.json(
+              { error: { code: "resource.not_found", message: "not found", details: [] } },
+              { status: 404 },
+            ),
       );
     }
     if (url.includes("/references/")) {
@@ -70,6 +92,7 @@ beforeEach(() => {
 
 afterEach(() => {
   fetchMock.mockReset();
+  scored = true;
   vi.unstubAllGlobals();
 });
 
@@ -80,6 +103,9 @@ describe("DecisionQueue", () => {
         item("1", "Гостевой комплекс", {
           voting: { voted: 2, members: 5, can_vote: true, my_vote: null },
         }),
+        item("4", "Оптовый склад", {
+          voting: { voted: 0, members: 5, can_vote: true, my_vote: null },
+        }),
       ],
       voted: [
         item("2", "Склад", { voting: { voted: 1, members: 5, can_vote: false, my_vote: "for" } }),
@@ -89,17 +115,36 @@ describe("DecisionQueue", () => {
     renderQueue();
 
     const mine = await screen.findByRole("region", { name: /Ждут моего голоса/ });
-    const link = within(mine).getByRole("link", { name: "APP-1 · Гостевой комплекс" });
-    expect(link.getAttribute("href")).toBe("/ru/board/applications/1");
-    expect(within(mine).getByText("Проголосовали 2 из 5")).toBeTruthy();
-    expect(await within(mine).findByText("Одобрить с условиями")).toBeTruthy();
+    const [first, second] = within(mine).getAllByRole("listitem");
+    const row = within(first ?? document.body);
+    expect(row.getByRole("link", { name: "Гостевой комплекс" }).getAttribute("href")).toBe(
+      "/ru/board/applications/1",
+    );
+    expect(row.getByText("Проголосовали 2 из 5")).toBeTruthy();
+    expect(await row.findByText("Аналитик: одобрить с условиями")).toBeTruthy();
+    expect(await row.findByText("Риск низкий, 14%")).toBeTruthy();
+    expect(row.getByText("Решение до 20 янв.")).toBeTruthy();
+    expect(
+      row
+        .getByRole("link", { name: "Рассмотреть: Гостевой комплекс" })
+        .getAttribute("data-variant"),
+    ).toBeNull();
+    expect(row.getByRole("link", { name: "Рассмотреть: Гостевой комплекс" }).className).toContain(
+      "bg-brand",
+    );
+    expect(
+      within(second ?? document.body).getByRole("link", { name: "Рассмотреть: Оптовый склад" })
+        .className,
+    ).not.toContain("bg-brand ");
     const others = screen.getByRole("region", { name: /Ждём остальных/ });
-    expect(within(others).getByRole("link", { name: "APP-2 · Склад" })).toBeTruthy();
+    expect(within(others).getByRole("link", { name: "Открыть: Склад" })).toBeTruthy();
     const decided = screen.getByRole("region", { name: /Решены за 30 дней/ });
     expect(within(decided).getByText("Одобрена")).toBeTruthy();
+    expect(within(decided).getByRole("link", { name: "Сад" })).toBeTruthy();
   });
 
-  it("uses the stage deadline when it is known", async () => {
+  it("uses the stage deadline and says when the risk is not scored", async () => {
+    scored = false;
     serve({
       waiting: [
         item("1", "Срочная", {
@@ -117,14 +162,17 @@ describe("DecisionQueue", () => {
     });
     renderQueue();
 
-    expect(await screen.findByText(/Просрочено на/)).toBeTruthy();
+    expect(await screen.findByText(/^Просрочен на/)).toBeTruthy();
+    expect(await screen.findByText("Риск не оценён")).toBeTruthy();
+    expect(screen.getByText("Ждёт решения")).toBeTruthy();
   });
 
-  it("says that nothing waits for me when others still vote", async () => {
+  it("shows only the other groups when nothing waits for me", async () => {
     serve({ voted: [item("2", "Склад")] });
     renderQueue();
 
-    expect(await screen.findByText("Сейчас от вас ничего не ждут.")).toBeTruthy();
+    expect(await screen.findByRole("region", { name: /Ждём остальных/ })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: /Ждут моего голоса/ })).toBeNull();
     expect(screen.queryByRole("region", { name: /Решены/ })).toBeNull();
   });
 
@@ -132,6 +180,6 @@ describe("DecisionQueue", () => {
     serve({});
     renderQueue();
 
-    expect(await screen.findByText("Заявок на решение нет")).toBeTruthy();
+    expect(await screen.findByText("Сейчас от вас ничего не ждут")).toBeTruthy();
   });
 });

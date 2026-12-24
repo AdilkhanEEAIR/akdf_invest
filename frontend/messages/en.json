@@ -490,18 +490,32 @@
     },
     "decision-queue": {
       "amount": "Amount",
-      "sector": "Sector",
-      "recommendation": "Recommendation",
-      "rules": "Check",
-      "emptyTitle": "No applications awaiting a decision",
-      "emptyDescription": "Applications sent to committee appear here.",
+      "emptyTitle": "Nothing is expected from you now",
+      "emptyDescription": "Applications sent to the committee appear here.",
       "groups": {
         "waiting": "Waiting for my vote",
         "voted": "Waiting for others",
         "decided": "Decided in the last 30 days"
       },
       "votes": "{voted} of {members} voted",
-      "nothingWaiting": "Nothing is waiting for you right now."
+      "awaiting": "Awaiting a decision",
+      "loading": "Loading the queue",
+      "review": "Review",
+      "reviewTitle": "Review: {title}",
+      "open": "Open",
+      "openTitle": "Open: {title}",
+      "analyst": {
+        "approve": "Analyst: approve",
+        "approve_with_conditions": "Analyst: approve with conditions",
+        "reject": "Analyst: reject",
+        "none": "No conclusion"
+      },
+      "risk": {
+        "low": "Low risk, {percent}%",
+        "medium": "Medium risk, {percent}%",
+        "high": "High risk, {percent}%",
+        "none": "Risk not scored"
+      }
     },
     "ai-analysis-panel": {
       "title": "AI analysis",
@@ -895,7 +909,8 @@
         "no_quorum": "quorum cannot be reached",
         "withdrawn": "application withdrawn"
       },
-      "protocol": "Voting protocol"
+      "protocol": "Voting protocol",
+      "titleMine": "Your vote, round {position}"
     },
     "management-overview": {
       "period": {
@@ -911,8 +926,7 @@
       },
       "open": "open the list: {subject}",
       "unknown": "Not specified",
-      "empty": "No applications in this period",
-      "emptyHint": "Choose another period.",
+      "empty": "There were no applications in this period",
       "columns": {
         "applications": "Applications",
         "amount": "Requested",
@@ -966,7 +980,8 @@
         "title": "Analyst workload",
         "note": "Applications in review or waiting for clarification right now, regardless of the period.",
         "unassigned": "Unassigned"
-      }
+      },
+      "showYear": "Show the year"
     }
   },
   "features": {
@@ -2066,7 +2081,11 @@
       "calm": "no overdue stages"
     },
     "board-queue": {
-      "title": "Decision queue"
+      "title": "Decision queue",
+      "leadCalm": "Nothing is expected from you now",
+      "leadVotes": "{count, plural, one {# application awaits your vote} other {# applications await your vote}}",
+      "leadDecisions": "{count, plural, one {# application awaits a decision} other {# applications await a decision}}",
+      "nearest": "the nearest deadline is {date}"
     },
     "admin-users": {
       "title": "Users",
@@ -2235,8 +2254,28 @@
     },
     "board-application": {
       "conclusion": "Analyst conclusion",
-      "noConclusion": "No conclusion",
-      "back": "Decision queue"
+      "noConclusion": "The analyst left no conclusion",
+      "back": "Decision queue",
+      "recommends": "The analyst recommends to {kind, select, approve {approve} approve_with_conditions {approve with conditions} other {reject}}{terms, select, yes { {amount} for {share}% of the project} other {}}",
+      "noRecommendation": "The analyst left no conclusion",
+      "for": "For",
+      "risks": "Risks",
+      "why": "Analyst’s conclusion",
+      "conditions": "Conditions",
+      "toVote": "To the vote",
+      "toDecision": "To the decision",
+      "grounds": {
+        "title": "Grounds",
+        "rules": "Fund rules",
+        "rulesState": "{overall}, {passed} of {total} met",
+        "noRules": "the check has not run",
+        "risk": "Risk",
+        "riskState": "{band}, probability of a problem outcome {percent}%",
+        "noRisk": "not scored",
+        "about": "About the project",
+        "documents": "Documents and protocols"
+      },
+      "notGiven": "Not given by the analyst"
     },
     "analyst-comparison": {
       "title": "Form and document comparison",
@@ -2413,7 +2452,9 @@
     "management-overview": {
       "title": "Review overview",
       "description": "How applications move: what is overdue, how many days a stage takes and how reviews end.",
-      "export": "Download Excel"
+      "export": "Download Excel",
+      "leadDecisions": "{approved} of {total} approved",
+      "leadNoDecisions": "no decisions in the period"
     },
     "staff-applications": {
       "title": "Applications from the overview",

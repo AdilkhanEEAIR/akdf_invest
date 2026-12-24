@@ -3,28 +3,60 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
-  DeadlineBadge,
-  STAGE_WARNING_DAYS,
+  StageDue,
   StatusBadge,
   useBoardQueue,
   type ApplicationListItem,
 } from "@/entities/application";
 import { useConclusion } from "@/entities/conclusion";
 import { localizedName, useSectors } from "@/entities/reference";
+import { useRiskScore } from "@/entities/risk-score";
 import { OverallBadge } from "@/entities/rule-evaluation";
 import { Link } from "@/shared/i18n";
-import { numberFormat } from "@/shared/lib";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
+import { cn, numberFormat } from "@/shared/lib";
+import { buttonVariants, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 
-const groups = ["waiting", "voted", "decided"] as const;
+const titleLink =
+  "rounded font-semibold break-words text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-fg-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand";
 
 function Recommendation({ applicationId }: { applicationId: string }) {
-  const t = useTranslations("entities.conclusion.recommendations");
+  const t = useTranslations("widgets.decision-queue.analyst");
   const conclusion = useConclusion(applicationId);
-  return <>{conclusion.data ? t(conclusion.data.recommendation) : "—"}</>;
+  return <>{t(conclusion.data ? conclusion.data.recommendation : "none")}</>;
 }
 
-function QueueRow({ item, sector, now }: { item: ApplicationListItem; sector: string; now: Date }) {
+function Risk({ applicationId }: { applicationId: string }) {
+  const t = useTranslations("widgets.decision-queue.risk");
+  const locale = useLocale();
+  const risk = useRiskScore(applicationId);
+  const percent = numberFormat(locale, { maximumFractionDigits: 0 });
+
+  if (!risk.data) {
+    return <span className="text-fg-muted">{t("none")}</span>;
+  }
+  return (
+    <span
+      data-band={risk.data.band}
+      className={cn(
+        risk.data.band === "high" && "font-medium text-fg-danger",
+        risk.data.band === "medium" && "text-fg-warning",
+        risk.data.band === "low" && "text-fg",
+      )}
+    >
+      {t(risk.data.band, { percent: percent.format(risk.data.score * 100) })}
+    </span>
+  );
+}
+
+interface QueueRowProps {
+  item: ApplicationListItem;
+  sector: string | null;
+  now: Date;
+  primary: boolean;
+  waiting: boolean;
+}
+
+function QueueRow({ item, sector, now, primary, waiting }: QueueRowProps) {
   const t = useTranslations("widgets.decision-queue");
   const locale = useLocale();
   const money = numberFormat(locale, {
@@ -32,54 +64,50 @@ function QueueRow({ item, sector, now }: { item: ApplicationListItem; sector: st
     currency: "USD",
     maximumFractionDigits: 0,
   });
+  const href = `/board/applications/${item.id}`;
+  const title = item.title ?? item.number ?? "—";
 
   return (
-    <li className="group relative flex flex-col gap-3 rounded-xl border-2 border-line-card bg-surface p-5 text-sm shadow-xs transition-[box-shadow,border-color] duration-(--duration-fast) ease-out hover:border-line-brand-soft hover:shadow-md">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <Link
-          href={`/board/applications/${item.id}`}
-          className="text-base font-semibold text-fg after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-line-brand"
-        >
-          {item.number ?? "—"} · {item.title ?? "—"}
-        </Link>
-        {item.status === "committee" ? (
-          <DeadlineBadge
-            dueAt={item.current_stage?.due_at ?? item.decision_due_at}
-            now={now}
-            warningDays={STAGE_WARNING_DAYS}
-          />
-        ) : (
-          <StatusBadge status={item.status} />
-        )}
-      </div>
-      <p className="text-fg-muted">{item.organization_name ?? "—"}</p>
-      {item.voting ? (
-        <p className="font-medium text-fg">
-          {t("votes", { voted: item.voting.voted, members: item.voting.members })}
+    <li className="grid gap-x-6 gap-y-3 border-t border-line py-4 text-sm @min-[48rem]:grid-cols-[8.5rem_minmax(0,1fr)_13rem_auto] @min-[48rem]:items-start">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 @min-[48rem]:flex-col @min-[48rem]:items-start">
+        <p className="text-lg font-semibold text-fg tabular-nums">
+          <span className="sr-only">{t("amount")}: </span>
+          {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
         </p>
-      ) : null}
-      <dl className="grid gap-3 border-t border-line pt-3 @min-[40rem]:grid-cols-4">
-        <div>
-          <dt className="text-xs text-fg-muted">{t("amount")}</dt>
-          <dd>{item.requested_amount === null ? "—" : money.format(item.requested_amount)}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-fg-muted">{t("sector")}</dt>
-          <dd>{sector}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-fg-muted">{t("recommendation")}</dt>
-          <dd>
-            <Recommendation applicationId={item.id} />
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-fg-muted">{t("rules")}</dt>
-          <dd>
-            <OverallBadge overall={item.rule_overall} />
-          </dd>
-        </div>
-      </dl>
+        <StageDue stage={item.current_stage} decisionDueAt={item.decision_due_at} now={now} />
+      </div>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <Link href={href} className={cn(titleLink, "self-start text-base")}>
+          {title}
+        </Link>
+        <p className="break-words text-fg-muted">
+          {[item.organization_name, sector].filter(Boolean).join(" · ") || "—"}
+        </p>
+        <p className="text-fg">
+          {item.voting
+            ? t("votes", { voted: item.voting.voted, members: item.voting.members })
+            : t("awaiting")}
+        </p>
+      </div>
+      <div className="flex flex-col items-start gap-1.5">
+        <p className="font-medium text-fg">
+          <Recommendation applicationId={item.id} />
+        </p>
+        <OverallBadge overall={item.rule_overall} />
+        <p>
+          <Risk applicationId={item.id} />
+        </p>
+      </div>
+      <Link
+        href={href}
+        aria-label={t(waiting ? "reviewTitle" : "openTitle", { title })}
+        className={buttonVariants({
+          variant: primary ? "default" : "outline",
+          className: "w-full @min-[48rem]:w-auto",
+        })}
+      >
+        {t(waiting ? "review" : "open")}
+      </Link>
     </li>
   );
 }
@@ -90,9 +118,20 @@ export function DecisionQueue() {
   const queue = useBoardQueue();
   const sectors = useSectors();
   const [now] = useState(() => new Date());
+  const money = numberFormat(locale, {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  });
 
   if (queue.isPending) {
-    return <LoadingState rows={4} />;
+    return (
+      <div role="status" aria-busy="true" className="flex flex-col gap-4">
+        <span className="sr-only">{t("loading")}</span>
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full rounded-xl" />
+      </div>
+    );
   }
   if (queue.isError) {
     return (
@@ -104,51 +143,80 @@ export function DecisionQueue() {
       />
     );
   }
-  if (groups.every((group) => queue.data[group].length === 0)) {
+  const { waiting, voted, decided } = queue.data;
+  if (waiting.length === 0 && voted.length === 0 && decided.length === 0) {
     return <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />;
   }
   const sectorName = (id: string | null) => {
     const sector = sectors.data?.find((item) => item.id === id);
-    return sector ? localizedName(sector, locale) : "—";
+    return sector ? localizedName(sector, locale) : null;
   };
+  const heading = (group: "waiting" | "voted" | "decided", count: number) => (
+    <h2
+      id={`queue-${group}`}
+      className="flex items-center gap-2 pb-3 text-lg font-semibold text-fg"
+    >
+      {t(`groups.${group}`)}
+      <span className="min-w-7 rounded-full bg-sunken px-2 py-0.5 text-center text-xs font-medium text-fg-muted tabular-nums">
+        {count}
+      </span>
+    </h2>
+  );
 
   return (
-    <div className="flex flex-col gap-8">
-      {groups.map((group) =>
-        queue.data[group].length === 0 && group !== "waiting" ? null : (
-          <section
-            key={group}
-            aria-labelledby={`queue-${group}`}
-            data-group={group}
-            className="flex flex-col gap-3"
-          >
-            <h2
-              id={`queue-${group}`}
-              className="flex items-center gap-2 text-lg font-semibold text-fg"
-            >
-              {t(`groups.${group}`)}
-              <span className="min-w-7 rounded-full bg-sunken px-2 py-0.5 text-center text-xs text-fg-muted tabular-nums">
-                {queue.data[group].length}
-              </span>
-            </h2>
-            {queue.data[group].length === 0 ? (
-              <p className="rounded-xl border border-dashed border-line-field px-4 py-6 text-sm text-fg-muted">
-                {t("nothingWaiting")}
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-3">
-                {queue.data[group].map((item) => (
-                  <QueueRow
-                    key={item.id}
-                    item={item}
-                    sector={sectorName(item.sector_id)}
-                    now={now}
-                  />
-                ))}
-              </ul>
-            )}
+    <div className="flex flex-col gap-10">
+      {(
+        [
+          ["waiting", waiting],
+          ["voted", voted],
+        ] as const
+      ).map(([group, items]) =>
+        items.length === 0 ? null : (
+          <section key={group} aria-labelledby={`queue-${group}`} data-group={group}>
+            {heading(group, items.length)}
+            <ul className="flex flex-col border-b border-line">
+              {items.map((item, index) => (
+                <QueueRow
+                  key={item.id}
+                  item={item}
+                  sector={sectorName(item.sector_id)}
+                  now={now}
+                  waiting={group === "waiting"}
+                  primary={group === "waiting" && index === 0}
+                />
+              ))}
+            </ul>
           </section>
         ),
+      )}
+      {decided.length === 0 ? null : (
+        <section aria-labelledby="queue-decided" data-group="decided">
+          {heading("decided", decided.length)}
+          <ul className="flex flex-col border-b border-line text-sm">
+            {decided.map((item) => (
+              <li
+                key={item.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-t border-line py-3 @min-[48rem]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_7rem_8rem]"
+              >
+                <Link
+                  href={`/board/applications/${item.id}`}
+                  className={cn(titleLink, "justify-self-start")}
+                >
+                  {item.title ?? item.number ?? "—"}
+                </Link>
+                <span className="hidden truncate text-fg-muted @min-[48rem]:block">
+                  {item.organization_name ?? "—"}
+                </span>
+                <span className="hidden text-right text-fg tabular-nums @min-[48rem]:block">
+                  {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
+                </span>
+                <span className="justify-self-end">
+                  <StatusBadge status={item.status} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

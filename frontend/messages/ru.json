@@ -490,10 +490,7 @@
     },
     "decision-queue": {
       "amount": "Сумма",
-      "sector": "Отрасль",
-      "recommendation": "Рекомендация",
-      "rules": "Проверка",
-      "emptyTitle": "Заявок на решение нет",
+      "emptyTitle": "Сейчас от вас ничего не ждут",
       "emptyDescription": "Здесь появятся заявки, переданные на комитет.",
       "groups": {
         "waiting": "Ждут моего голоса",
@@ -501,7 +498,24 @@
         "decided": "Решены за 30 дней"
       },
       "votes": "Проголосовали {voted} из {members}",
-      "nothingWaiting": "Сейчас от вас ничего не ждут."
+      "awaiting": "Ждёт решения",
+      "loading": "Загружаем очередь",
+      "review": "Рассмотреть",
+      "reviewTitle": "Рассмотреть: {title}",
+      "open": "Открыть",
+      "openTitle": "Открыть: {title}",
+      "analyst": {
+        "approve": "Аналитик: одобрить",
+        "approve_with_conditions": "Аналитик: одобрить с условиями",
+        "reject": "Аналитик: отклонить",
+        "none": "Заключения нет"
+      },
+      "risk": {
+        "low": "Риск низкий, {percent}%",
+        "medium": "Риск средний, {percent}%",
+        "high": "Риск высокий, {percent}%",
+        "none": "Риск не оценён"
+      }
     },
     "ai-analysis-panel": {
       "title": "ИИ-анализ",
@@ -895,7 +909,8 @@
         "no_quorum": "кворум недостижим",
         "withdrawn": "заявка отозвана"
       },
-      "protocol": "Протокол голосования"
+      "protocol": "Протокол голосования",
+      "titleMine": "Ваш голос, круг {position}"
     },
     "management-overview": {
       "period": {
@@ -911,8 +926,7 @@
       },
       "open": "открыть список: {subject}",
       "unknown": "Не указано",
-      "empty": "За период заявок нет",
-      "emptyHint": "Выберите другой период.",
+      "empty": "За этот период заявок не было",
       "columns": {
         "applications": "Заявки",
         "amount": "Запрошено",
@@ -966,7 +980,8 @@
         "title": "Нагрузка аналитиков",
         "note": "Заявки на рассмотрении и в ожидании уточнений сейчас, период не влияет.",
         "unassigned": "Не назначен"
-      }
+      },
+      "showYear": "Показать год"
     }
   },
   "features": {
@@ -2066,7 +2081,11 @@
       "calm": "просроченных этапов нет"
     },
     "board-queue": {
-      "title": "Очередь на решение"
+      "title": "Очередь на решение",
+      "leadCalm": "Сейчас от вас ничего не ждут",
+      "leadVotes": "{count, plural, one {# заявка ждёт вашего голоса} few {# заявки ждут вашего голоса} many {# заявок ждут вашего голоса} other {# заявки ждут вашего голоса}}",
+      "leadDecisions": "{count, plural, one {# заявка ждёт решения} few {# заявки ждут решения} many {# заявок ждут решения} other {# заявки ждут решения}}",
+      "nearest": "ближайший срок {date}"
     },
     "admin-users": {
       "title": "Пользователи",
@@ -2235,8 +2254,28 @@
     },
     "board-application": {
       "conclusion": "Заключение аналитика",
-      "noConclusion": "Заключения нет",
-      "back": "Очередь на решение"
+      "noConclusion": "Аналитик не оставил заключения",
+      "back": "Очередь на решение",
+      "recommends": "Аналитик рекомендует {kind, select, approve {одобрить} approve_with_conditions {одобрить с условиями} other {отклонить}}{terms, select, yes { {amount} за {share}% в проекте} other {}}",
+      "noRecommendation": "Аналитик не оставил заключения",
+      "for": "За",
+      "risks": "Риски",
+      "why": "Вывод аналитика",
+      "conditions": "Условия",
+      "toVote": "К голосованию",
+      "toDecision": "К решению",
+      "grounds": {
+        "title": "Основания",
+        "rules": "Правила фонда",
+        "rulesState": "{overall}, выполнено {passed} из {total}",
+        "noRules": "проверка не выполнялась",
+        "risk": "Риск",
+        "riskState": "{band}, вероятность проблемного исхода {percent}%",
+        "noRisk": "не оценён",
+        "about": "О проекте",
+        "documents": "Документы и протоколы"
+      },
+      "notGiven": "Аналитик не указал"
     },
     "analyst-comparison": {
       "title": "Сравнение формы и документов",
@@ -2413,7 +2452,9 @@
     "management-overview": {
       "title": "Сводка рассмотрения",
       "description": "Как идут заявки: где просрочка, сколько дней занимает этап и чем заканчивается рассмотрение.",
-      "export": "Скачать Excel"
+      "export": "Скачать Excel",
+      "leadDecisions": "одобрено {approved} из {total}",
+      "leadNoDecisions": "решений за период нет"
     },
     "staff-applications": {
       "title": "Заявки из сводки",

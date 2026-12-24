@@ -22,14 +22,14 @@ export function ClosedRounds({
   }
   return (
     <section aria-labelledby="rounds-title" className="flex flex-col gap-3">
-      <h2 id="rounds-title" className="text-xl font-semibold tracking-tight text-fg">
+      <h2 id="rounds-title" className="text-lg font-semibold text-fg">
         {t("closedTitle")}
       </h2>
       {closed.map((round) => (
         <details
           key={round.position}
           open={round.position === rounds[0]?.position}
-          className="rounded-xl border-2 border-line-card bg-surface p-4"
+          className="border-t border-line py-3"
         >
           <summary className="cursor-pointer text-sm font-semibold text-fg">
             {t("roundSummary", {

@@ -61,7 +61,10 @@ describe("ManagementOverviewView", () => {
     search = "period=custom&from=2026-01-01&to=2026-02-01";
     renderPage();
 
-    expect(await screen.findByText("За период заявок нет")).toBeTruthy();
+    expect(await screen.findByText("За этот период заявок не было")).toBeTruthy();
+    expect(screen.getByText("Просроченных этапов нет, решений за период нет")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Показать год" }));
+    expect(replace.mock.calls.at(-1)?.[0]).toMatch(/\?period=year/);
     const [input] = fetchMock.mock.calls[0] ?? [];
     const url = input instanceof Request ? input.url : String(input);
     expect(url).toContain("/overview?date_from=2026-01-01&date_to=2026-02-01");

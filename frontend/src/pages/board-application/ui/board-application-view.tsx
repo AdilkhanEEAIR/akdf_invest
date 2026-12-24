@@ -1,15 +1,18 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
-import { useApplication } from "@/entities/application";
-import { ConclusionView, useConclusion } from "@/entities/conclusion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useApplication, type Application } from "@/entities/application";
+import { useConclusion, type Conclusion } from "@/entities/conclusion";
 import { DecisionView, useDecision } from "@/entities/decision";
+import { useRiskScore } from "@/entities/risk-score";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useVoting } from "@/entities/voting";
 import { ReturnToAnalystButton } from "@/features/board-vote";
 import { DecisionForm } from "@/features/decision-make";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
+import { cn, numberFormat } from "@/shared/lib";
+import { Button, ErrorState, Skeleton } from "@/shared/ui";
 import { ApplicationPassport, ApplicationSummary } from "@/widgets/application-card";
 import { ReportsPanel } from "@/widgets/reports-panel";
 import { ReviewPath } from "@/widgets/review-path";
@@ -17,24 +20,133 @@ import { RiskScorePanel } from "@/widgets/risk-score-panel";
 import { RuleResults } from "@/widgets/rule-results";
 import { ClosedRounds, VotingPanel } from "@/widgets/voting-panel";
 
-export function BoardApplicationView({ applicationId }: { applicationId: string }) {
-  const t = useTranslations("pages.board-application");
-  const locale = useLocale();
-  const application = useApplication(applicationId);
-  const evaluation = useLatestEvaluation(
-    applicationId,
-    locale,
-    application.data?.status === "submitted" || application.data?.status === "in_review",
+const DECISION_ID = "decision-panel";
+
+type Tone = "good" | "warning" | "bad" | "none";
+
+const dots: Record<Tone, string> = {
+  good: "bg-data-success",
+  warning: "bg-highlight",
+  bad: "bg-danger-strong",
+  none: "bg-line-field",
+};
+
+interface GroundProps {
+  title: string;
+  state?: string;
+  tone?: Tone;
+  open?: boolean;
+  children: ReactNode;
+}
+
+function Ground({ title, state, tone, open = false, children }: GroundProps) {
+  return (
+    <details open={open} className="group/ground border-t border-line">
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand [&::-webkit-details-marker]:hidden">
+        {tone ? (
+          <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", dots[tone])} />
+        ) : null}
+        <span className="shrink-0 font-semibold text-fg">{title}</span>
+        <span className="min-w-0 flex-1 text-sm text-fg-muted">{state}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className="size-4 shrink-0 text-fg-muted transition-transform duration-(--duration-fast) group-open/ground:rotate-180"
+        />
+      </summary>
+      <div className="pb-6">{children}</div>
+    </details>
   );
-  const conclusion = useConclusion(applicationId);
-  const voting = useVoting(applicationId);
-  const decided =
-    application.data?.status === "approved" || application.data?.status === "rejected";
-  const decision = useDecision(applicationId, decided);
-  const [now] = useState(() => new Date());
+}
+
+function Memo({ conclusion }: { conclusion: Conclusion | null | undefined }) {
+  const t = useTranslations("pages.board-application");
+  const block = "flex flex-col gap-1.5";
+  const heading = "font-semibold text-fg";
+  const text = "text-sm leading-relaxed whitespace-pre-line text-fg";
+
+  if (!conclusion) {
+    return (
+      <section aria-labelledby="memo-title" className="flex flex-col gap-2">
+        <h2 id="memo-title" className="text-lg font-semibold text-fg">
+          {t("conclusion")}
+        </h2>
+        <p className="text-sm text-fg-muted">{t("noConclusion")}</p>
+      </section>
+    );
+  }
+  return (
+    <section aria-labelledby="memo-title" className="flex flex-col gap-6">
+      <h2 id="memo-title" className="sr-only">
+        {t("conclusion")}
+      </h2>
+      {conclusion.strengths || conclusion.risks ? (
+        <div className="grid gap-x-8 gap-y-6 @min-[40rem]:grid-cols-2">
+          <div className={block}>
+            <h3 className={heading}>{t("for")}</h3>
+            <p className={conclusion.strengths ? text : "text-sm text-fg-muted"}>
+              {conclusion.strengths ?? t("notGiven")}
+            </p>
+          </div>
+          <div className={block}>
+            <h3 className={heading}>{t("risks")}</h3>
+            <p className={conclusion.risks ? text : "text-sm text-fg-muted"}>
+              {conclusion.risks ?? t("notGiven")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+      <div className={block}>
+        <h3 className={heading}>{t("why")}</h3>
+        <p className={text}>{conclusion.summary}</p>
+      </div>
+      {conclusion.conditions ? (
+        <div className={block}>
+          <h3 className={heading}>{t("conditions")}</h3>
+          <p className={text}>{conclusion.conditions}</p>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function useOffScreen(active: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [away, setAway] = useState(false);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!active || !element || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      setAway(entries.some((entry) => !entry.isIntersecting));
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [active]);
+
+  return [ref, active && away] as const;
+}
+
+export function BoardApplicationView({ applicationId }: { applicationId: string }) {
+  const application = useApplication(applicationId);
 
   if (application.isPending) {
-    return <LoadingState rows={8} />;
+    return (
+      <div role="status" aria-busy="true" className="flex max-w-[70rem] flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-4 w-48" />
+          <Skeleton className="h-9 w-2/3" />
+          <Skeleton className="h-4 w-1/2" />
+        </div>
+        <div className="grid gap-7 @min-[80rem]:grid-cols-[minmax(0,1fr)_22.5rem]">
+          <Skeleton className="h-64 w-full rounded-xl" />
+          <Skeleton className="h-72 w-full rounded-2xl" />
+        </div>
+      </div>
+    );
   }
   if (application.isError) {
     return (
@@ -46,43 +158,95 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
       />
     );
   }
-  const data = application.data;
+  return <DecisionMemo application={application.data} />;
+}
+
+function DecisionMemo({ application: data }: { application: Application }) {
+  const t = useTranslations("pages.board-application");
+  const tOverall = useTranslations("widgets.rule-results.overall");
+  const tBand = useTranslations("widgets.risk-score-panel.bands");
+  const locale = useLocale();
+  const evaluation = useLatestEvaluation(data.id, locale, false);
+  const conclusion = useConclusion(data.id);
+  const voting = useVoting(data.id);
+  const risk = useRiskScore(data.id);
+  const decided = data.status === "approved" || data.status === "rejected";
+  const decision = useDecision(data.id, decided);
+  const [now] = useState(() => new Date());
+  const money = numberFormat(locale, {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  });
+  const number = numberFormat(locale, { maximumFractionDigits: 1 });
   const rounds = voting.data?.rounds ?? [];
   const openRound = rounds.find((round) => round.closed_at === null);
+  const alone = data.status === "committee" && voting.isSuccess && !openRound;
+  const acting = alone || openRound?.can_vote === true;
+  const [panelRef, panelAway] = useOffScreen(acting);
+
+  let recommendation: string | undefined;
+  if (conclusion.data) {
+    const { proposed_amount: amount, proposed_share_percent: share } = conclusion.data;
+    const terms = typeof amount === "number" && typeof share === "number";
+    recommendation = t("recommends", {
+      kind: conclusion.data.recommendation,
+      terms: terms ? "yes" : "no",
+      amount: terms ? money.format(amount) : "",
+      share: terms ? number.format(share) : "",
+    });
+  } else if (conclusion.isSuccess) {
+    recommendation = t("noRecommendation");
+  }
+
+  const rules = evaluation.data;
+  const passed = rules?.results.filter((result) => result.status === "pass").length ?? 0;
+  const rulesTone: Tone = !rules
+    ? "none"
+    : rules.overall === "eligible"
+      ? "good"
+      : rules.overall === "not_eligible"
+        ? "bad"
+        : "warning";
+  const riskTones = { low: "good", medium: "warning", high: "bad" } as const;
 
   return (
-    <div className="flex max-w-[70rem] flex-col gap-6">
-      <ApplicationPassport
-        application={data}
-        parent={{ label: t("back"), href: "/board/queue" }}
-        now={now}
-        path={data.current_stage ? <ReviewPath applicationId={data.id} /> : null}
-      />
-      <div className="grid items-start gap-6 @min-[80rem]:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="flex min-w-0 flex-col gap-8">
-          <ApplicationSummary application={data} />
-          <section className="flex flex-col gap-3">
-            <h2 className="text-2xl font-semibold tracking-tight text-fg">{t("conclusion")}</h2>
-            {conclusion.data ? (
-              <ConclusionView conclusion={conclusion.data} />
-            ) : (
-              <EmptyState title={t("noConclusion")} />
-            )}
-          </section>
-          {evaluation.data ? <RuleResults evaluation={evaluation.data} /> : null}
-          <RiskScorePanel applicationId={data.id} canRecalculate={false} />
-          <ReportsPanel applicationId={data.id} canGenerate={false} />
-        </div>
-        <aside className="flex flex-col gap-4 @min-[80rem]:sticky @min-[80rem]:top-24">
+    <div className="grid max-w-[70rem] gap-x-7 gap-y-8 @min-[80rem]:grid-cols-[minmax(0,1fr)_22.5rem] @min-[80rem]:grid-rows-[auto_auto_1fr]">
+      <div className="min-w-0 @min-[80rem]:col-span-2">
+        <ApplicationPassport
+          application={data}
+          parent={{ label: t("back"), href: "/board/queue" }}
+          now={now}
+          note={recommendation}
+          path={data.current_stage ? <ReviewPath applicationId={data.id} /> : null}
+        />
+      </div>
+      <div className="min-w-0 @min-[80rem]:col-start-1 @min-[80rem]:row-start-2">
+        {conclusion.isPending ? (
+          <Skeleton className="h-40 w-full rounded-xl" />
+        ) : (
+          <Memo conclusion={conclusion.data} />
+        )}
+      </div>
+      <div
+        id={DECISION_ID}
+        ref={panelRef}
+        className="min-w-0 scroll-mt-24 @min-[80rem]:col-start-2 @min-[80rem]:row-span-2 @min-[80rem]:row-start-2"
+      >
+        <div className="flex flex-col gap-4 @min-[80rem]:sticky @min-[80rem]:top-24">
           {decision.data ? <DecisionView decision={decision.data} /> : null}
           {openRound ? <VotingPanel application={data} round={openRound} /> : null}
-          {data.status === "committee" && voting.isSuccess && !openRound ? (
+          {alone ? (
             <>
               <DecisionForm application={data} />
-              <ReturnToAnalystButton application={data} />
+              <div className="border-t border-line pt-3">
+                <ReturnToAnalystButton application={data} />
+              </div>
             </>
           ) : null}
-          {data.status === "committee" && voting.isPending ? <LoadingState rows={4} /> : null}
+          {data.status === "committee" && voting.isPending ? (
+            <Skeleton className="h-72 w-full rounded-2xl" />
+          ) : null}
           {voting.isError ? (
             <ErrorState
               error={voting.error}
@@ -91,12 +255,73 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
               }}
             />
           ) : null}
-          <ClosedRounds
-            rounds={rounds}
-            protocolHref={`/board/applications/${data.id}#reports-title`}
-          />
-        </aside>
+        </div>
       </div>
+      <section
+        aria-labelledby="grounds-title"
+        className="min-w-0 border-b border-line @min-[80rem]:col-start-1 @min-[80rem]:row-start-3 @min-[80rem]:self-start"
+      >
+        <h2 id="grounds-title" className="pb-3 text-lg font-semibold text-fg">
+          {t("grounds.title")}
+        </h2>
+        <Ground
+          title={t("grounds.rules")}
+          tone={rulesTone}
+          open={rules !== undefined && rules !== null && rules.overall !== "eligible"}
+          state={
+            rules
+              ? t("grounds.rulesState", {
+                  overall: tOverall(rules.overall),
+                  passed,
+                  total: rules.results.length,
+                })
+              : t("grounds.noRules")
+          }
+        >
+          {rules ? (
+            <RuleResults evaluation={rules} dense />
+          ) : (
+            <p className="text-sm text-fg-muted">{t("grounds.noRules")}</p>
+          )}
+        </Ground>
+        <Ground
+          title={t("grounds.risk")}
+          tone={risk.data ? riskTones[risk.data.band] : "none"}
+          open={risk.data?.band === "high"}
+          state={
+            risk.data
+              ? t("grounds.riskState", {
+                  band: tBand(risk.data.band),
+                  percent: number.format(risk.data.score * 100),
+                })
+              : t("grounds.noRisk")
+          }
+        >
+          <RiskScorePanel applicationId={data.id} canRecalculate={false} />
+        </Ground>
+        <Ground title={t("grounds.about")}>
+          <ApplicationSummary application={data} heading="h3" />
+        </Ground>
+        <Ground title={t("grounds.documents")}>
+          <div className="flex flex-col gap-8">
+            <ReportsPanel applicationId={data.id} canGenerate={false} />
+            <ClosedRounds
+              rounds={rounds}
+              protocolHref={`/board/applications/${data.id}#reports-title`}
+            />
+          </div>
+        </Ground>
+      </section>
+      {panelAway ? (
+        <div
+          data-bottom-bar
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 @min-[48rem]:hidden"
+        >
+          <Button asChild className="w-full">
+            <a href={`#${DECISION_ID}`}>{t(alone ? "toDecision" : "toVote")}</a>
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
