@@ -22,11 +22,11 @@ test("an application goes from registration to the board decision", async ({ bro
   await test.step("an administrator turns voting on", async () => {
     const admin = await open(browser);
     await signIn(admin, E2E.adminEmail, E2E.staffPassword);
-    await admin.goto("/ru/admin/fund-profile");
-    await admin.getByLabel("Решение принимают голосованием").check();
+    await admin.goto("/ru/admin/fund-profile?section=voting");
+    await admin.getByRole("switch", { name: "Решение принимают голосованием" }).check();
     await admin.getByLabel("Кворум, человек").fill("3");
     await expectAccessible(admin, "route and voting settings");
-    await admin.getByRole("button", { name: /^Сохранить \(текущая версия/ }).click();
+    await admin.getByRole("button", { name: "Сохранить", exact: true }).click();
     const confirm = admin.getByRole("alertdialog", { name: "Сохранить профиль фонда?" });
     await expect(confirm.getByText("Голосование включено, кворум 3")).toBeVisible();
     await confirm.getByRole("button", { name: "Сохранить" }).click();

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CircleCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 import {
@@ -22,6 +21,8 @@ import {
   FormError,
   FormField,
   Input,
+  NativeSelect,
+  Switch,
   Textarea,
   useErrorMessage,
   useToast,
@@ -64,9 +65,8 @@ function parametersOf(config: ProfileConfig): Partial<Record<ParameterField, str
   return present;
 }
 
-const sections = [
-  "general",
-  "parameters",
+export const profileSections = [
+  "conditions",
   "sectors",
   "rules",
   "route",
@@ -74,6 +74,68 @@ const sections = [
   "voting",
   "texts",
 ] as const;
+export type ProfileSection = (typeof profileSections)[number];
+
+export function isProfileSection(value: string | null): value is ProfileSection {
+  return profileSections.some((section) => section === value);
+}
+
+function sectionOfChange(change: ProfileChange): ProfileSection {
+  switch (change.kind) {
+    case "name":
+      return "conditions";
+    case "value":
+      return parameterFields.some((field) => field === change.field) ? "rules" : "conditions";
+    case "rule":
+      return "rules";
+    default:
+      return change.kind;
+  }
+}
+
+function sectionOfField(field: string): ProfileSection {
+  if (field.startsWith("config.voting")) {
+    return "voting";
+  }
+  if (field.startsWith("config.holidays")) {
+    return "holidays";
+  }
+  if (field.startsWith("config.review_route") || field === "config") {
+    return "route";
+  }
+  if (field.startsWith("rules_text")) {
+    return "texts";
+  }
+  return field.startsWith("config.parameters") ? "rules" : "conditions";
+}
+
+function unitOf(field: ParameterField): "percent" | "months" | "amount" {
+  if (field.endsWith("_percent")) {
+    return "percent";
+  }
+  return field.endsWith("_months") ? "months" : "amount";
+}
+
+const ruleNames = [
+  "allowed_country_codes",
+  "allowed_financing_types",
+  "max_fund_share_percent",
+  "max_investment_term_months",
+  "prohibited_activity_codes",
+  "priority_sector_codes",
+  "min_investment_amount",
+  "max_investment_amount",
+  "min_own_contribution_percent",
+] as const;
+
+function isRuleName(value: string): value is (typeof ruleNames)[number] {
+  return ruleNames.some((name) => name === value);
+}
+
+function isParameterField(value: string): value is ParameterField {
+  return parameterFields.some((field) => field === value);
+}
+
 const fieldErrorCodes = [
   "string_too_short",
   "less_than_equal",
@@ -85,13 +147,17 @@ const fieldErrorCodes = [
 function isFieldErrorCode(code: string): code is (typeof fieldErrorCodes)[number] {
   return fieldErrorCodes.some((item) => item === code);
 }
-const card = "scroll-mt-24 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs";
-const legend = "float-left mb-4 w-full text-lg font-semibold text-fg";
+const heading = "text-lg font-semibold text-fg";
 
-export function FundProfileForm({ profile }: { profile: AdminProfile }) {
+interface FundProfileFormProps {
+  profile: AdminProfile;
+  section: ProfileSection;
+  onSectionChange: (section: ProfileSection) => void;
+}
+
+export function FundProfileForm({ profile, section, onSectionChange }: FundProfileFormProps) {
   const t = useTranslations("features.fund-profile-edit");
   const toast = useToast();
-  const tToast = useTranslations("shared.toast");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
@@ -99,7 +165,7 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
   const sortedSectors = (sectors.data ?? [])
     .map((sector) => ({ code: sector.code, name: localizedName(sector, locale) }))
     .sort((first, second) => first.name.localeCompare(second.name, locale));
-  const [version, setVersion] = useState(profile.version);
+  const [language, setLanguage] = useState<TextLanguage>("ru");
   const [name, setName] = useState(profile.name);
   const [numbers, setNumbers] = useState<Record<NumberField, string>>({
     decision_deadline_months: String(profile.config.decision_deadline_months),
@@ -147,22 +213,25 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
   };
 
   const save = useMutation({
-    mutationFn: () => saveAdminProfile({ version, ...draft }),
+    mutationFn: () => saveAdminProfile({ version: profile.version, ...draft }),
     onSuccess: (saved) => {
-      toast.show({ title: tToast("saved"), tone: "success" });
-      setVersion(saved.version);
+      toast.show({ title: t("saved", { version: saved.version }), tone: "success" });
       queryClient.setQueryData(adminProfileKey, saved);
       void queryClient.invalidateQueries({ queryKey: fundProfileKeys.conditions(locale) });
     },
+    onError: (error) => {
+      const first = isApiError(error) ? error.details[0] : undefined;
+      if (first) {
+        onSectionChange(sectionOfField(first.field));
+      }
+    },
   });
-
-  const shownParameters = parameterFields.filter((field) => field in parameters);
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     setConfirming(true);
   };
-  const baseline = save.data ?? profile;
+  const baseline = profile;
   const sectorName = (code: string) =>
     sortedSectors.find((sector) => sector.code === code)?.name ?? code;
   const number = numberFormat(locale, { maximumFractionDigits: 2 });
@@ -209,7 +278,32 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
           : t("confirm.votingQuorum", { from: shown(change.from), to: shown(change.to) });
     }
   };
-  const changes = confirming ? profileChanges(baseline, draft) : [];
+  const changes = profileChanges(baseline, draft);
+  const changed = new Set(changes.map(sectionOfChange));
+  const loose = parameterFields.filter(
+    (field) =>
+      field in parameters && !profile.config.rules.some((rule) => rule.parameter === field),
+  );
+  const reset = () => {
+    setName(profile.name);
+    setNumbers({
+      decision_deadline_months: String(profile.config.decision_deadline_months),
+      deadline_warning_days: String(profile.config.deadline_warning_days),
+      comparison_tolerance_percent: String(profile.config.comparison_tolerance_percent),
+      portfolio_signal_threshold_percent: String(profile.config.portfolio_signal_threshold_percent),
+    });
+    setParameters(parametersOf(profile.config));
+    setPriority(priorityOf(profile.config));
+    setEnabled(Object.fromEntries(profile.config.rules.map((rule) => [rule.code, rule.enabled])));
+    setTexts(profile.rules_text);
+    setRoute(profile.config.review_route ?? []);
+    setHolidays(profile.config.holidays ?? []);
+    setVotingOn(Boolean(profile.config.voting));
+    setQuorum(String(profile.config.voting?.quorum ?? DEFAULT_QUORUM));
+    save.reset();
+  };
+  const emptyText = (code: TextLanguage) =>
+    texts[code].some((item) => item.title.trim() === "" || item.body.trim() === "");
   const details = isApiError(save.error) ? save.error.details : [];
   const errorOf = (field: string): string | undefined => {
     const detail = details.find((item) => item.field === field);
@@ -239,168 +333,300 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
   return (
     <form
       onSubmit={submit}
-      className="grid items-start gap-6 @min-[64rem]:grid-cols-[13rem_minmax(0,1fr)]"
+      className="grid items-start gap-x-8 gap-y-5 @min-[64rem]:grid-cols-[12rem_minmax(0,1fr)]"
     >
-      <nav aria-label={t("sectionsNav")} className="@min-[64rem]:sticky @min-[64rem]:top-24">
-        <ul className="flex flex-wrap gap-1 @min-[64rem]:flex-col">
-          {sections.map((section) => (
-            <li key={section}>
-              <a
-                href={`#profile-${section}`}
-                className="block rounded-lg px-3 py-2 text-sm font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:bg-brand-subtle hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-line-brand"
+      <nav aria-label={t("sectionsNav")} className="hidden @min-[64rem]:block">
+        <ul className="sticky top-24 flex flex-col gap-0.5">
+          {profileSections.map((item) => (
+            <li key={item}>
+              <button
+                type="button"
+                aria-current={item === section ? "true" : undefined}
+                data-changed={changed.has(item) || undefined}
+                className={cn(
+                  "flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-line-brand",
+                  item === section
+                    ? "bg-brand-subtle font-semibold text-fg-brand"
+                    : "text-fg-muted hover:bg-brand-subtle hover:text-fg",
+                )}
+                onClick={() => {
+                  onSectionChange(item);
+                }}
               >
-                {t(`sections.${section}`)}
-              </a>
+                <span className="flex-1">{t(`sections.${item}`)}</span>
+                {changed.has(item) ? (
+                  <>
+                    <span aria-hidden="true" className="size-2 rounded-full bg-highlight" />
+                    <span className="sr-only">{t("sectionChanged")}</span>
+                  </>
+                ) : null}
+              </button>
             </li>
           ))}
         </ul>
       </nav>
-      <div className="flex min-w-0 flex-col gap-6">
-        <div id="profile-general" className={card}>
-          <FormField id="profile-name" label={t("name")}>
-            <Input
-              id="profile-name"
-              required
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-              }}
-            />
-          </FormField>
-        </div>
-        <fieldset
-          id="profile-parameters"
-          className={cn(card, "grid gap-4 @min-[48rem]:grid-cols-3")}
-        >
-          <legend className={cn(legend, "@min-[48rem]:col-span-3")}>{t("parametersTitle")}</legend>
-          {shownParameters.map((field) => (
-            <FormField key={field} id={`profile-${field}`} label={t(`fields.${field}`)}>
+      <NativeSelect
+        aria-label={t("sectionsNav")}
+        className="@min-[64rem]:hidden"
+        value={section}
+        onChange={(event) => {
+          if (isProfileSection(event.target.value)) {
+            onSectionChange(event.target.value);
+          }
+        }}
+      >
+        {profileSections.map((item) => (
+          <option key={item} value={item}>
+            {changed.has(item)
+              ? t("sectionChangedOption", { name: t(`sections.${item}`) })
+              : t(`sections.${item}`)}
+          </option>
+        ))}
+      </NativeSelect>
+      <div className="flex min-w-0 flex-col gap-5">
+        {section === "conditions" ? (
+          <fieldset className="grid gap-4 @min-[48rem]:grid-cols-2">
+            <legend className={cn(heading, "float-left mb-4 w-full @min-[48rem]:col-span-2")}>
+              {t("sections.conditions")}
+            </legend>
+            <FormField id="profile-name" label={t("name")} className="@min-[48rem]:col-span-2">
               <Input
-                id={`profile-${field}`}
-                type="number"
-                step="any"
-                value={parameters[field] ?? ""}
+                id="profile-name"
+                required
+                value={name}
                 onChange={(event) => {
-                  setParameters({ ...parameters, [field]: event.target.value });
+                  setName(event.target.value);
                 }}
               />
             </FormField>
-          ))}
-          {numberFields.map((field) => (
-            <FormField key={field} id={`profile-${field}`} label={t(`fields.${field}`)}>
-              <Input
-                id={`profile-${field}`}
-                type="number"
-                step="any"
-                value={numbers[field]}
-                onChange={(event) => {
-                  setNumbers({ ...numbers, [field]: event.target.value });
-                }}
-              />
-            </FormField>
-          ))}
-        </fieldset>
-        <fieldset id="profile-sectors" className={cn(card, "flex flex-col gap-2")}>
-          <legend className={legend}>{t("prioritySectors")}</legend>
-          <div className="grid gap-2 @min-[48rem]:grid-cols-3">
-            {sortedSectors.map((sector) => (
-              <label
-                key={sector.code}
-                className="flex min-h-11 items-center gap-3 rounded-lg border border-line px-3 text-sm text-fg transition-colors duration-(--duration-fast) hover:border-line-brand-soft has-checked:border-line-brand has-checked:bg-brand-subtle"
-              >
-                <input
-                  type="checkbox"
-                  className="size-4 accent-(--bg-accent)"
-                  checked={priority.includes(sector.code)}
+            {numberFields.map((field) => (
+              <FormField key={field} id={`profile-${field}`} label={t(`fields.${field}`)}>
+                <Input
+                  id={`profile-${field}`}
+                  type="number"
+                  step="any"
+                  value={numbers[field]}
                   onChange={(event) => {
-                    setPriority(
-                      event.target.checked
-                        ? [...priority, sector.code]
-                        : priority.filter((code) => code !== sector.code),
-                    );
+                    setNumbers({ ...numbers, [field]: event.target.value });
                   }}
                 />
-                {sector.name}
-              </label>
+              </FormField>
             ))}
-          </div>
-        </fieldset>
-        <fieldset id="profile-rules" className={cn(card, "flex flex-col gap-1")}>
-          <legend className={legend}>{t("rulesTitle")}</legend>
-          {profile.config.rules.map((rule) => (
-            <label
-              key={rule.code}
-              className="flex min-h-11 items-center gap-3 border-b border-line text-sm text-fg last:border-b-0"
-            >
-              <input
-                type="checkbox"
-                className="size-4 accent-(--bg-accent)"
-                checked={enabled[rule.code] ?? rule.enabled}
-                onChange={(event) => {
-                  setEnabled({ ...enabled, [rule.code]: event.target.checked });
-                }}
+          </fieldset>
+        ) : null}
+        {section === "sectors" ? (
+          <fieldset className="flex flex-col gap-2">
+            <legend className={cn(heading, "float-left mb-1 w-full")}>
+              {t("prioritySectors")}
+            </legend>
+            <p className="text-sm text-fg-muted">{t("sectorsLead")}</p>
+            <div className="grid gap-2 pt-2 @min-[40rem]:grid-cols-2 @min-[78rem]:grid-cols-3">
+              {sortedSectors.map((sector) => (
+                <label
+                  key={sector.code}
+                  className="flex min-h-11 items-center gap-3 rounded-lg border border-line px-3 text-sm text-fg transition-colors duration-(--duration-fast) hover:border-line-brand-soft has-checked:border-line-brand has-checked:bg-brand-subtle"
+                >
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-(--bg-accent)"
+                    checked={priority.includes(sector.code)}
+                    onChange={(event) => {
+                      setPriority(
+                        event.target.checked
+                          ? [...priority, sector.code]
+                          : priority.filter((code) => code !== sector.code),
+                      );
+                    }}
+                  />
+                  {sector.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
+        {section === "rules" ? (
+          <section aria-labelledby="profile-rules-title" className="flex flex-col gap-2">
+            <h2 id="profile-rules-title" className={heading}>
+              {t("sections.rules")}
+            </h2>
+            <p className="text-sm text-fg-muted">{t("rulesLead")}</p>
+            <ul className="flex flex-col pt-2">
+              {profile.config.rules.map((rule) => {
+                const field = isParameterField(rule.parameter) ? rule.parameter : null;
+                const title = isRuleName(rule.parameter)
+                  ? t(`ruleNames.${rule.parameter}`)
+                  : rule.code;
+                const on = enabled[rule.code] ?? rule.enabled;
+                return (
+                  <li
+                    key={rule.code}
+                    data-enabled={on}
+                    className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-line py-2.5 @min-[48rem]:grid-cols-[minmax(0,1fr)_17rem_auto]"
+                  >
+                    <span className="flex min-w-0 flex-col">
+                      <span className={cn("font-medium", on ? "text-fg" : "text-fg-muted")}>
+                        {title}
+                      </span>
+                      <span className="text-xs text-fg-muted">
+                        {rule.code}
+                        {rule.severity === "warning" ? ` · ${t("ruleWarning")}` : ""}
+                      </span>
+                    </span>
+                    {field && field in parameters ? (
+                      <span className="order-3 col-span-2 flex items-center gap-2 text-sm text-fg-muted @min-[48rem]:order-none @min-[48rem]:col-span-1">
+                        <span className="shrink-0">
+                          {t(rule.kind.includes("min") ? "bounds.min" : "bounds.max")}
+                        </span>
+                        <Input
+                          {...fieldA11yProps(
+                            `profile-${field}`,
+                            errorOf(`config.parameters.${field}`),
+                          )}
+                          aria-label={t(`fields.${field}`)}
+                          type="number"
+                          step="any"
+                          className="h-10 min-w-0 flex-1 text-right tabular-nums"
+                          value={parameters[field] ?? ""}
+                          onChange={(event) => {
+                            setParameters({ ...parameters, [field]: event.target.value });
+                          }}
+                        />
+                        <span className="w-8 shrink-0">{t(`units.${unitOf(field)}`)}</span>
+                      </span>
+                    ) : (
+                      <span className="hidden @min-[48rem]:block" />
+                    )}
+                    <Switch
+                      checked={on}
+                      label={t("ruleEnabled", { code: rule.code })}
+                      onCheckedChange={(checked) => {
+                        setEnabled({ ...enabled, [rule.code]: checked });
+                      }}
+                    />
+                  </li>
+                );
+              })}
+              {loose.map((field) => (
+                <li
+                  key={field}
+                  className="grid min-h-14 items-center gap-x-4 gap-y-2 border-t border-line py-2.5 @min-[48rem]:grid-cols-[minmax(0,1fr)_17rem_3rem]"
+                >
+                  <label htmlFor={`profile-${field}`} className="font-medium text-fg">
+                    {t(`fields.${field}`)}
+                  </label>
+                  <Input
+                    {...fieldA11yProps(`profile-${field}`, errorOf(`config.parameters.${field}`))}
+                    type="number"
+                    step="any"
+                    className="h-10 text-right tabular-nums"
+                    value={parameters[field] ?? ""}
+                    onChange={(event) => {
+                      setParameters({ ...parameters, [field]: event.target.value });
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        {section === "route" ? (
+          <fieldset className="flex flex-col gap-4">
+            <legend className={cn(heading, "float-left mb-4 w-full")}>{t("sections.route")}</legend>
+            {routeError ? (
+              <p role="alert" className="text-sm text-fg-danger">
+                {routeError}
+              </p>
+            ) : null}
+            <RouteEditor route={route} onChange={setRoute} errorOf={errorOf} />
+          </fieldset>
+        ) : null}
+        {section === "holidays" ? (
+          <fieldset className="flex flex-col gap-4">
+            <legend className={cn(heading, "float-left mb-4 w-full")}>
+              {t("sections.holidays")}
+            </legend>
+            <HolidaysEditor holidays={holidays} onChange={setHolidays} errorOf={errorOf} />
+          </fieldset>
+        ) : null}
+        {section === "voting" ? (
+          <fieldset className="flex flex-col gap-4">
+            <legend className={cn(heading, "float-left mb-1 w-full")}>
+              {t("sections.voting")}
+            </legend>
+            <p className="max-w-2xl text-sm text-fg-muted">{t("voting.lead")}</p>
+            <div className="flex min-h-11 items-center justify-between gap-4 border-y border-line py-3 @min-[48rem]:max-w-xl">
+              <span className="text-sm font-medium text-fg">{t("voting.enabled")}</span>
+              <Switch
+                checked={votingOn}
+                label={t("voting.enabled")}
+                onCheckedChange={setVotingOn}
               />
-              {t("ruleEnabled", { code: rule.code })}
-            </label>
-          ))}
-        </fieldset>
-        <fieldset id="profile-route" className={cn(card, "flex flex-col gap-4")}>
-          <legend className={legend}>{t("sections.route")}</legend>
-          {routeError ? (
-            <p role="alert" className="text-sm text-fg-danger">
-              {routeError}
-            </p>
-          ) : null}
-          <RouteEditor route={route} onChange={setRoute} errorOf={errorOf} />
-        </fieldset>
-        <fieldset id="profile-holidays" className={cn(card, "flex flex-col gap-4")}>
-          <legend className={legend}>{t("sections.holidays")}</legend>
-          <HolidaysEditor holidays={holidays} onChange={setHolidays} errorOf={errorOf} />
-        </fieldset>
-        <fieldset id="profile-voting" className={cn(card, "flex flex-col gap-4")}>
-          <legend className={legend}>{t("sections.voting")}</legend>
-          <p className="text-sm text-fg-muted">{t("voting.lead")}</p>
-          <label className="flex min-h-11 items-center gap-3 text-sm text-fg">
-            <input
-              type="checkbox"
-              className="size-4 accent-(--bg-accent)"
-              checked={votingOn}
-              onChange={(event) => {
-                setVotingOn(event.target.checked);
-              }}
-            />
-            {t("voting.enabled")}
-          </label>
-          {votingOn ? (
-            <FormField
-              id="profile-quorum"
-              label={t("voting.quorum")}
-              error={errorOf("config.voting.quorum")}
-              className="max-w-48"
-            >
-              <Input
-                {...fieldA11yProps("profile-quorum", errorOf("config.voting.quorum"))}
-                type="number"
-                min={1}
-                max={50}
-                required
-                value={quorum}
-                onChange={(event) => {
-                  setQuorum(event.target.value);
-                }}
-              />
-            </FormField>
-          ) : null}
-        </fieldset>
-        <fieldset id="profile-texts" className={cn(card, "flex flex-col gap-6")}>
-          <legend className={legend}>{t("textsTitle")}</legend>
-          {languages.map((language) => (
-            <div key={language} className="flex flex-col gap-3">
-              <h3 className="text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
-                {t(`languages.${language}`)}
-              </h3>
+            </div>
+            {votingOn ? (
+              <FormField
+                id="profile-quorum"
+                label={t("voting.quorum")}
+                error={errorOf("config.voting.quorum")}
+                className="max-w-48"
+              >
+                <Input
+                  {...fieldA11yProps("profile-quorum", errorOf("config.voting.quorum"))}
+                  type="number"
+                  min={1}
+                  max={50}
+                  required
+                  value={quorum}
+                  onChange={(event) => {
+                    setQuorum(event.target.value);
+                  }}
+                />
+              </FormField>
+            ) : null}
+          </fieldset>
+        ) : null}
+        {section === "texts" ? (
+          <section aria-labelledby="profile-texts-title" className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="profile-texts-title" className={heading}>
+                {t("textsTitle")}
+              </h2>
+              <div
+                role="group"
+                aria-label={t("textLanguage")}
+                className="inline-flex rounded-lg border border-line-field p-0.5"
+              >
+                {languages.map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    aria-pressed={code === language}
+                    className={cn(
+                      "inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
+                      code === language
+                        ? "bg-brand-soft text-fg-brand"
+                        : "text-fg-muted hover:text-fg",
+                    )}
+                    onClick={() => {
+                      setLanguage(code);
+                    }}
+                  >
+                    {t(`languages.${code}`)}
+                    {emptyText(code) ? (
+                      <>
+                        <span aria-hidden="true" className="size-2 rounded-full bg-data-danger" />
+                        <span className="sr-only">{t("textEmpty")}</span>
+                      </>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <ul className="flex flex-col">
               {texts[language].map((item, index) => (
-                <div key={item.id} className="grid gap-2 @min-[48rem]:grid-cols-3">
+                <li
+                  key={item.id}
+                  className="grid gap-2 border-t border-line py-3 @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+                >
                   <Input
                     aria-label={t("conditionTitle", { id: item.id, language })}
                     value={item.title}
@@ -410,17 +636,16 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
                   />
                   <Textarea
                     aria-label={t("conditionBody", { id: item.id, language })}
-                    className="@min-[48rem]:col-span-2"
                     value={item.body}
                     onChange={(event) => {
                       setText(language, index, "body", event.target.value);
                     }}
                   />
-                </div>
+                </li>
               ))}
-            </div>
-          ))}
-        </fieldset>
+            </ul>
+          </section>
+        ) : null}
         <ConfirmDialog
           open={confirming}
           onOpenChange={setConfirming}
@@ -433,35 +658,33 @@ export function FundProfileForm({ profile }: { profile: AdminProfile }) {
             save.mutate();
           }}
         >
-          {changes.length > 0 ? (
-            <ul className="flex max-h-64 flex-col gap-1.5 overflow-y-auto rounded-xl bg-sunken p-3 text-sm text-fg">
-              {changes.map((change) => (
-                <li
-                  key={`${change.kind}-${"field" in change ? change.field : "code" in change ? change.code : ""}`}
-                >
-                  {describe(change)}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rounded-xl bg-sunken p-3 text-sm text-fg-muted">{t("confirm.nothing")}</p>
-          )}
+          <ul className="flex max-h-64 flex-col gap-1.5 overflow-y-auto rounded-xl bg-sunken p-3 text-sm text-fg">
+            {changes.map((change) => (
+              <li
+                key={`${change.kind}-${"field" in change ? change.field : "code" in change ? change.code : ""}`}
+              >
+                {describe(change)}
+              </li>
+            ))}
+          </ul>
         </ConfirmDialog>
-        <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-xl border-2 border-line-card bg-surface p-4 shadow-lg">
-          <Button type="submit" loading={save.isPending}>
-            {t("save", { version })}
-          </Button>
-          {save.isSuccess ? (
-            <p
-              role="status"
-              className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-sm font-medium text-fg-success"
-            >
-              <CircleCheck aria-hidden="true" className="size-4" />
-              {t("saved", { version: save.data.version })}
+        {changes.length > 0 || save.isError ? (
+          <div
+            data-bottom-bar
+            className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center gap-3 border-t border-line bg-surface p-3 @min-[48rem]:sticky @min-[48rem]:inset-x-auto @min-[48rem]:bottom-4 @min-[48rem]:rounded-xl @min-[48rem]:border-2 @min-[48rem]:border-line-card @min-[48rem]:px-4 @min-[48rem]:shadow-lg"
+          >
+            <p role="status" className="min-w-0 flex-1 text-sm font-medium text-fg">
+              {t("changedCount", { count: changes.length })}
             </p>
-          ) : null}
-          <FormError message={save.error ? errorMessage(save.error) : undefined} />
-        </div>
+            <FormError message={save.error ? errorMessage(save.error) : undefined} />
+            <Button type="button" variant="outline" disabled={save.isPending} onClick={reset}>
+              {t("discard")}
+            </Button>
+            <Button type="submit" loading={save.isPending} disabled={changes.length === 0}>
+              {t("save")}
+            </Button>
+          </div>
+        ) : null}
       </div>
     </form>
   );

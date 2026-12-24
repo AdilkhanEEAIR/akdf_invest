@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ResetLinkButton } from "./reset-link";
+import { ResetLinkDialog } from "./reset-link";
 
 const fetchMock = vi.fn<typeof fetch>();
 const urls: string[] = [];
@@ -31,19 +31,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("ResetLinkButton", () => {
+describe("ResetLinkDialog", () => {
   it("shows the issued link with its expiry", async () => {
     render(
       <NextIntlClientProvider locale="ru" messages={messages} timeZone="UTC">
         <QueryClientProvider client={new QueryClient()}>
-          <ResetLinkButton userId="u2" name="Бакыт" />
+          <ResetLinkDialog userId="u2" name="Бакыт" open onOpenChange={vi.fn()} />
         </QueryClientProvider>
       </NextIntlClientProvider>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Ссылка восстановления для Бакыт" }));
     fireEvent.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Выдать ссылку" }),
+      within(
+        await screen.findByRole("alertdialog", { name: "Выдать ссылку восстановления для Бакыт?" }),
+      ).getByRole("button", { name: "Выдать ссылку" }),
     );
 
     const field = await screen.findByRole<HTMLInputElement>("textbox", {
@@ -53,7 +54,11 @@ describe("ResetLinkButton", () => {
     const time = new Intl.DateTimeFormat("ru", { hour: "2-digit", minute: "2-digit" }).format(
       new Date(expiresAt),
     );
-    expect(screen.getByText(`Действует до ${time}. Передайте её пользователю.`)).toBeTruthy();
+    const issued = within(
+      screen.getByRole("alertdialog", { name: "Ссылка восстановления для Бакыт" }),
+    );
+    expect(issued.getByText(`Действует до ${time}. Передайте её пользователю.`)).toBeTruthy();
+    expect(issued.getByRole("button", { name: "Скопировать" })).toBeTruthy();
     expect(urls).toEqual(["/api/v1/admin/users/u2/reset-link"]);
   });
 });

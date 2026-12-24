@@ -1578,8 +1578,7 @@
       "password": "Temporary password, at least 10 characters",
       "create": "Create",
       "created": "Staff member created",
-      "you": "This is you",
-      "roleOf": "Role of {name}",
+      "you": "this is you",
       "disable": "Block",
       "enable": "Unblock",
       "roles": {
@@ -1600,15 +1599,18 @@
         "title": "Unblock {name}?",
         "description": "The user will be able to sign in with their password again."
       },
-      "roleConfirm": {
-        "title": "Change the role of {name} to “{role}”?",
-        "description": "The user loses access to the “{role}” workspace and lands in the workspace of the new role the next time they open a page.",
-        "action": "Change role"
-      },
       "resetConfirm": {
         "title": "Issue a reset link for {name}?",
         "description": "The user's earlier unused links stop working. The new one is valid for 30 minutes.",
         "action": "Issue link"
+      },
+      "more": "Actions: {name}",
+      "changeRole": "Change role",
+      "closeLink": "Close",
+      "roleDialog": {
+        "title": "Role: {name}",
+        "description": "The user loses access to the previous cabinet and lands in the new one the next time a page opens.",
+        "action": "Change"
       }
     },
     "reference-manage": {
@@ -1627,11 +1629,6 @@
         "name_en": "Name in English",
         "latitude": "Latitude",
         "longitude": "Longitude"
-      },
-      "labels": {
-        "name_ru": "Name of {code} in Russian",
-        "name_ky": "Name of {code} in Kyrgyz",
-        "name_en": "Name of {code} in English"
       },
       "activeOf": "Active: {code}",
       "disableConfirm": {
@@ -1671,12 +1668,22 @@
           "ky": "Hint, Kyrgyz",
           "en": "Hint, English"
         },
-        "badFormats": "The business plan, certificate and charter are accepted in PDF only."
+        "badFormats": "The business plan, certificate and charter are accepted in PDF only.",
+        "lead": "A new requirement appears in new applications. The document list of submitted ones does not change.",
+        "editTitle": "Document requirement"
+      },
+      "edit": "Edit",
+      "editLabel": "Edit: {name}",
+      "close": "Close panel",
+      "codeOf": "Code:",
+      "disabledHint": "A value that is off is not offered in new applications but stays in old ones.",
+      "editTitle": {
+        "sectors": "Sector",
+        "regions": "Region"
       }
     },
     "fund-profile-edit": {
       "name": "Profile name",
-      "parametersTitle": "Rule parameters and deadlines",
       "fields": {
         "max_fund_share_percent": "Fund share limit, %",
         "max_investment_term_months": "Investment term limit, months",
@@ -1689,7 +1696,6 @@
         "portfolio_signal_threshold_percent": "Portfolio signal threshold, %"
       },
       "prioritySectors": "Priority sectors",
-      "rulesTitle": "Active rules",
       "ruleEnabled": "Rule {code} is on",
       "textsTitle": "Fund conditions text",
       "languages": {
@@ -1699,24 +1705,22 @@
       },
       "conditionTitle": "Title of item {id} ({language})",
       "conditionBody": "Text of item {id} ({language})",
-      "save": "Save (current version {version})",
+      "save": "Save",
       "saved": "Profile saved, version {version}",
       "sectionsNav": "Profile sections",
       "sections": {
-        "general": "General",
-        "parameters": "Parameters",
+        "conditions": "Conditions",
         "sectors": "Sectors",
         "rules": "Rules",
-        "texts": "Condition texts",
-        "route": "Review route",
+        "route": "Route",
         "holidays": "Non-working days",
-        "voting": "Voting"
+        "voting": "Voting",
+        "texts": "Condition texts"
       },
       "confirm": {
         "title": "Save the fund profile?",
         "description": "New prechecks and checks of submitted applications will follow these conditions. Results already saved are not recalculated.",
         "action": "Save",
-        "nothing": "Nothing has changed, the same version of the conditions is saved.",
         "value": "{label}: {from} → {to}",
         "sectorsAdded": "Added to priority: {names}.",
         "sectorsRemoved": "Removed from priority: {names}.",
@@ -1765,6 +1769,35 @@
         "lead": "When voting is off, one board member makes the decision. The change applies to applications that reach the committee later.",
         "enabled": "The board decides by voting",
         "quorum": "Quorum, people"
+      },
+      "discard": "Discard",
+      "changedCount": "Changed: {count, plural, one {# field} other {# fields}}",
+      "sectionChanged": "has changes",
+      "sectionChangedOption": "{name} (changed)",
+      "sectorsLead": "A project from another sector passes the check with a remark.",
+      "rulesLead": "A rule that is off is not checked. The threshold is changed here too.",
+      "ruleWarning": "a warning, not a refusal",
+      "bounds": {
+        "min": "at least",
+        "max": "at most"
+      },
+      "units": {
+        "percent": "%",
+        "months": "mo.",
+        "amount": "$"
+      },
+      "textLanguage": "Text language",
+      "textEmpty": "has empty fields",
+      "ruleNames": {
+        "allowed_country_codes": "Project country is allowed",
+        "allowed_financing_types": "Financing type is allowed",
+        "max_fund_share_percent": "Fund share",
+        "max_investment_term_months": "Investment term",
+        "prohibited_activity_codes": "No prohibited activities",
+        "priority_sector_codes": "Sector is a priority one",
+        "min_investment_amount": "Investment amount, lower limit",
+        "max_investment_amount": "Investment amount, upper limit",
+        "min_own_contribution_percent": "Own contribution"
       }
     },
     "portfolio-metrics-edit": {
@@ -2096,12 +2129,12 @@
       "anyState": "Any state",
       "active": "Active",
       "blocked": "Blocked",
-      "empty": "No users found",
+      "empty": "No one found",
       "columns": {
         "name": "Name",
-        "email": "Email",
         "state": "State",
-        "actions": "Actions"
+        "actions": "Actions",
+        "role": "Role"
       },
       "previous": "Previous",
       "next": "Next",
@@ -2113,7 +2146,9 @@
         "admin": "Administrator"
       },
       "add": "Add staff member",
-      "close": "Close panel"
+      "close": "Close panel",
+      "loading": "Loading users",
+      "reset": "Clear filters"
     },
     "precheck": {
       "title": "Preliminary check",
@@ -2301,33 +2336,20 @@
     },
     "admin-references": {
       "title": "References",
-      "hint": "A disabled value is not offered in new applications but stays in old ones.",
-      "sections": {
+      "tabs": {
         "sectors": "Sectors",
         "regions": "Regions",
-        "requirements": "Document requirements"
+        "requirements": "Documents"
       },
-      "columns": {
-        "code": "Code",
-        "actions": "Actions",
-        "active": "Active"
-      },
-      "requirementsLead": "A new requirement appears in new applications. The list in earlier applications does not change."
+      "tabCount": "{name} {count}"
     },
     "admin-fund-profile": {
-      "title": "Fund profile and criteria",
-      "hint": "Saving increases the profile version. New checks use the new values at once, earlier results keep their version."
+      "title": "Fund profile",
+      "hint": "Saving increases the profile version. New checks use the new values at once, earlier results keep their version.",
+      "lead": "Version {version}. New checks use the new values, earlier results stay as they are"
     },
     "admin-ai": {
       "title": "AI providers",
-      "mode": "Gateway mode: {mode}",
-      "columns": {
-        "model": "Provider and model",
-        "state": "State",
-        "minute": "Per minute",
-        "day": "Per day",
-        "error": "Last error"
-      },
       "states": {
         "off": "Off",
         "nokey": "No key",
@@ -2335,21 +2357,17 @@
         "ready": "Ready"
       },
       "until": "until {time}",
-      "requests": "requests {value}",
-      "tokens": "tokens {value}",
-      "callsTitle": "Call log",
       "filters": {
         "provider": "All providers",
         "task": "All tasks",
         "outcome": "All outcomes"
       },
-      "noCalls": "No calls",
+      "noCalls": "No calls yet",
       "callColumns": {
         "time": "Time",
         "task": "Task",
         "model": "Model",
         "outcome": "Outcome",
-        "position": "Link",
         "tokens": "Tokens in / out",
         "duration": "Duration"
       },
@@ -2357,25 +2375,46 @@
       "duration": "{ms} ms",
       "previous": "Previous",
       "next": "Next",
-      "page": "Page {page} of {pages}"
+      "page": "Page {page} of {pages}",
+      "lead": "{ready, plural, one {# model} other {# models}} of {total} ready",
+      "leadStub": "Answers are prepared, no requests go to the network",
+      "tabs": {
+        "models": "Models",
+        "calls": "Call log"
+      },
+      "lastError": "Last error: {error}",
+      "requestsDay": "Requests per day: {value}",
+      "tokensDay": "Tokens per day: {value}",
+      "unused": "Not used today",
+      "unusedLimit": "Not used today, limit {limit, plural, one {# request} other {# requests}}",
+      "tasks": {
+        "extraction": "Metric extraction",
+        "classification": "Document kind",
+        "comparison": "Form and documents comparison",
+        "summary": "Project summary",
+        "assistant": "Assistant",
+        "model_rows": "Financial model rows",
+        "plan_sections": "Business plan completeness"
+      },
+      "outcomes": {
+        "success": "success",
+        "cache_hit": "from cache",
+        "rate_limited": "rate limited",
+        "timeout": "timed out",
+        "provider_error": "provider error",
+        "invalid_output": "invalid answer",
+        "skipped_limit": "skipped because of the limit"
+      }
     },
     "admin-audit": {
       "title": "Audit log",
       "filters": {
-        "action": "Action, for example auth.login",
-        "entity_type": "Entity type, for example application",
+        "action": "Action",
+        "anyAction": "Any action",
         "date_from": "From date",
         "date_to": "To date"
       },
       "empty": "No entries",
-      "columns": {
-        "time": "Time",
-        "actor": "Who",
-        "action": "Action",
-        "entity": "Entity",
-        "request": "Request and address",
-        "details": "Details"
-      },
       "roles": {
         "system": "System",
         "guest": "Guest"
@@ -2383,7 +2422,91 @@
       "previous": "Previous",
       "next": "Next",
       "page": "Page {page} of {pages}",
-      "detailsCount": "{count, plural, one {# field} other {# fields}}"
+      "reset": "Clear filters",
+      "onlyPerson": "Show only actions of {name}",
+      "clearPerson": "Remove filter: {name}",
+      "phraseJoin": ": ",
+      "detailsOf": "Details: {name}, {action}",
+      "details": {
+        "code": "Action code",
+        "entity": "Object",
+        "role": "Role",
+        "request": "Request",
+        "address": "Address"
+      },
+      "actions": {
+        "application": {
+          "assigned": "analyst assigned",
+          "created": "application draft created",
+          "status_changed": "application status changed",
+          "submitted": "application submitted",
+          "withdrawn": "application withdrawn"
+        },
+        "auth": {
+          "login": "signed in",
+          "login_failed": "failed sign-in attempt",
+          "logout": "signed out",
+          "password_reset": "password reset by link"
+        },
+        "conclusion": {
+          "saved": "conclusion saved"
+        },
+        "decision": {
+          "made": "decision made"
+        },
+        "document": {
+          "deleted": "document deleted",
+          "downloaded": "document downloaded",
+          "uploaded": "document uploaded"
+        },
+        "document_item": {
+          "accepted": "document accepted",
+          "returned": "document returned"
+        },
+        "fund_profile": {
+          "updated": "fund profile changed"
+        },
+        "info_request": {
+          "answered": "clarification answered",
+          "cancelled": "clarification cancelled",
+          "created": "clarification requested"
+        },
+        "organization": {
+          "updated": "company profile changed"
+        },
+        "overview": {
+          "exported": "overview exported to Excel"
+        },
+        "portfolio": {
+          "exited": "exit from the project",
+          "metrics_updated": "project metrics updated"
+        },
+        "reference": {
+          "created": "reference entry added",
+          "updated": "reference entry changed"
+        },
+        "report": {
+          "downloaded": "committee document downloaded",
+          "generated": "committee document generated"
+        },
+        "rules": {
+          "reevaluated": "rules checked again"
+        },
+        "stage": {
+          "advanced": "moved to the next stage",
+          "returned": "returned to the previous stage"
+        },
+        "user": {
+          "created": "staff member created",
+          "disabled": "user blocked",
+          "enabled": "user unblocked",
+          "reset_link_issued": "recovery link issued",
+          "role_changed": "user role changed"
+        },
+        "vote": {
+          "cast": "vote cast"
+        }
+      }
     },
     "portfolio": {
       "title": "Fund portfolio"

@@ -1,0 +1,45 @@
+export const auditActions = [
+  "application.assigned",
+  "application.created",
+  "application.status_changed",
+  "application.submitted",
+  "application.withdrawn",
+  "auth.login",
+  "auth.login_failed",
+  "auth.logout",
+  "auth.password_reset",
+  "conclusion.saved",
+  "decision.made",
+  "document.deleted",
+  "document.downloaded",
+  "document.uploaded",
+  "document_item.accepted",
+  "document_item.returned",
+  "fund_profile.updated",
+  "info_request.answered",
+  "info_request.cancelled",
+  "info_request.created",
+  "organization.updated",
+  "overview.exported",
+  "portfolio.exited",
+  "portfolio.metrics_updated",
+  "reference.created",
+  "reference.updated",
+  "report.downloaded",
+  "report.generated",
+  "rules.reevaluated",
+  "stage.advanced",
+  "stage.returned",
+  "user.created",
+  "user.disabled",
+  "user.enabled",
+  "user.reset_link_issued",
+  "user.role_changed",
+  "vote.cast",
+] as const;
+
+export type AuditAction = (typeof auditActions)[number];
+
+export function isAuditAction(value: string): value is AuditAction {
+  return auditActions.some((action) => action === value);
+}

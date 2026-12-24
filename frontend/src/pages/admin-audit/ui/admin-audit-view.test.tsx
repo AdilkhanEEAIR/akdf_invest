@@ -70,12 +70,26 @@ describe("AdminAuditView", () => {
       </NextIntlClientProvider>,
     );
 
-    expect(await screen.findByText("auth.login_failed")).toBeTruthy();
-    expect(screen.getByText("Гость")).toBeTruthy();
-    expect(screen.getByText("Айбек Аналитиков")).toBeTruthy();
-    expect(screen.getByText('{"overall":"eligible"}')).toBeTruthy();
+    const guest = (await screen.findByText("Гость")).closest("p");
+    expect(guest?.textContent).toBe("Гость: неудачная попытка входа");
+    expect(screen.getByRole("heading", { name: "13 декабря 2026 г." })).toBeTruthy();
+    expect(screen.queryByText("rules.reevaluated")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Подробности: Айбек Аналитиков, повторная проверка по правилам",
+      }),
+    );
+    expect(screen.getByText("rules.reevaluated")).toBeTruthy();
+    expect(screen.getByText("application a1")).toBeTruthy();
+    expect(screen.getByText("9b1d")).toBeTruthy();
+    expect(screen.getByText("eligible")).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("Действие, например auth.login"), {
+    fireEvent.click(screen.getByRole("button", { name: "Айбек Аналитиков" }));
+    await waitFor(() => {
+      expect(urls.some((url) => url.includes("actor_id=u1"))).toBe(true);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Убрать фильтр: Айбек Аналитиков" }));
+    fireEvent.change(screen.getByLabelText("Действие"), {
       target: { value: "decision.made" },
     });
     fireEvent.change(screen.getByLabelText("С даты"), { target: { value: "2026-12-01" } });

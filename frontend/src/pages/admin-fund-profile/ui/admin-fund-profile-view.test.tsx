@@ -1,9 +1,21 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminFundProfileView } from "./admin-fund-profile-view";
+
+let search = "";
+const replace = vi.fn((url: string) => {
+  search = url.split("?")[1] ?? "";
+});
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePathname: () => "/ru/admin/fund-profile",
+  useSearchParams: () => new URLSearchParams(search),
+  useRouter: () => ({ push: vi.fn(), replace, prefetch: vi.fn() }),
+}));
 
 const fetchMock = vi.fn<typeof fetch>();
 const saved: unknown[] = [];
@@ -88,7 +100,7 @@ beforeEach(() => {
           ),
         );
       }
-      return Promise.resolve(Response.json({ ...profile, version: 4 }));
+      return Promise.resolve(Response.json({ ...profile, ...(body as object), version: 4 }));
     }
     if (urlOf(input).includes("/references/sectors")) {
       return Promise.resolve(
@@ -115,41 +127,61 @@ afterEach(() => {
   fetchMock.mockReset();
   saved.length = 0;
   rejectSave = false;
+  search = "";
+  replace.mockClear();
   vi.unstubAllGlobals();
 });
 
 function renderView() {
-  render(
+  const client = new QueryClient();
+  const tree = () => (
     <NextIntlClientProvider locale="ru" messages={messages}>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <AdminFundProfileView />
       </QueryClientProvider>
-    </NextIntlClientProvider>,
+    </NextIntlClientProvider>
   );
+  const view = render(tree());
+  const show = () => {
+    view.rerender(tree());
+  };
+  const open = async (name: RegExp) => {
+    fireEvent.click(await screen.findByRole("button", { name }));
+    show();
+  };
+  return { open, show };
+}
+
+function save() {
+  fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
 }
 
 describe("AdminFundProfileView", () => {
   it("lowers the fund share limit and shows the new version", async () => {
-    render(
-      <NextIntlClientProvider locale="ru" messages={messages}>
-        <QueryClientProvider client={new QueryClient()}>
-          <AdminFundProfileView />
-        </QueryClientProvider>
-      </NextIntlClientProvider>,
-    );
+    const { open } = renderView();
 
-    const limit = await screen.findByLabelText("Предел доли фонда, %");
+    expect(await screen.findByText(/^Версия 3\./)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Сохранить" })).toBeNull();
+    await open(/^Правила/);
+    expect(screen.getByText("Доля фонда")).toBeTruthy();
+    const limit = screen.getByLabelText("Предел доли фонда, %");
     fireEvent.change(limit, { target: { value: "40" } });
     expect(screen.queryByLabelText("Наибольшая сумма инвестиции")).toBeNull();
     fireEvent.change(screen.getByLabelText("Наименьшая сумма инвестиции"), {
       target: { value: "250000" },
     });
+    fireEvent.click(screen.getByRole("switch", { name: "Правило R-003 включено" }));
+    await open(/^Отрасли/);
     fireEvent.click(await screen.findByLabelText("Энергетика"));
-    fireEvent.click(screen.getByLabelText("Правило R-003 включено"));
+    await open(/^Тексты условий/);
+    expect(screen.queryByLabelText("Текст пункта share (en)")).toBeNull();
     fireEvent.change(screen.getByLabelText("Текст пункта share (ru)"), {
       target: { value: "Доля фонда не больше 40%." },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить (текущая версия 3)" }));
+    expect(screen.getByRole("status").textContent).toBe("Изменено: 5 полей");
+    expect(screen.getByRole("button", { name: /^Правила\s*есть изменения$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Маршрут" })).toBeTruthy();
+    save();
     const dialog = await screen.findByRole("alertdialog", { name: "Сохранить профиль фонда?" });
     expect(within(dialog).getByText("Предел доли фонда, %: 49 → 40")).toBeTruthy();
     expect(within(dialog).getByText("Наименьшая сумма инвестиции: 200 000 → 250 000")).toBeTruthy();
@@ -158,8 +190,8 @@ describe("AdminFundProfileView", () => {
     expect(within(dialog).getByText("Изменено пунктов текста условий: 1")).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
 
-    expect(await screen.findByText("Профиль сохранён, версия 4")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Сохранить (текущая версия 4)" })).toBeTruthy();
+    expect(await screen.findByText(/^Версия 4\./)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Сохранить" })).toBeNull();
     const body = saved[0] as typeof profile;
     expect(body.version).toBe(3);
     expect(body.config.parameters).toEqual({
@@ -177,8 +209,9 @@ describe("AdminFundProfileView", () => {
   });
 
   it("keeps one review stage and edits the route and holidays", async () => {
-    renderView();
+    const { open } = renderView();
 
+    await open(/^Маршрут/);
     fireEvent.click(await screen.findByRole("button", { name: "Добавить этап" }));
     expect(screen.getByRole("button", { name: "Удалить этап 1" }).hasAttribute("disabled")).toBe(
       true,
@@ -197,16 +230,18 @@ describe("AdminFundProfileView", () => {
     expect(screen.getByRole("button", { name: "Удалить этап 1" }).hasAttribute("disabled")).toBe(
       true,
     );
+    await open(/^Нерабочие дни/);
+    expect(screen.getByText("март 2027 г.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Дата"), { target: { value: "2027-01-07" } });
     fireEvent.click(screen.getByRole("button", { name: "Добавить день" }));
     fireEvent.click(screen.getByRole("button", { name: /^Убрать 8 марта 2027/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить (текущая версия 3)" }));
+    save();
     const dialog = await screen.findByRole("alertdialog", { name: "Сохранить профиль фонда?" });
     expect(within(dialog).getByText(/Маршрут рассмотрения изменён: 2 этапа/)).toBeTruthy();
     expect(within(dialog).getByText("Нерабочие дни: добавлено 1, убрано 1.")).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
 
-    await screen.findByText("Профиль сохранён, версия 4");
+    await screen.findByText(/^Версия 4\./);
     const body = saved[0] as typeof profile;
     expect(body.config.review_route.map((stage) => [stage.code, stage.status])).toEqual([
       ["stage_1", "in_review"],
@@ -217,30 +252,40 @@ describe("AdminFundProfileView", () => {
   });
 
   it("turns voting off and names the change", async () => {
+    search = "section=voting";
     renderView();
 
     const quorum = await screen.findByLabelText("Кворум, человек");
     expect(quorum.getAttribute("value")).toBe("3");
-    fireEvent.click(screen.getByLabelText("Решение принимают голосованием"));
+    fireEvent.click(screen.getByRole("switch", { name: "Решение принимают голосованием" }));
     expect(screen.queryByLabelText("Кворум, человек")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить (текущая версия 3)" }));
+    save();
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("Голосование выключено")).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
 
-    await screen.findByText("Профиль сохранён, версия 4");
+    await screen.findByText(/^Версия 4\./);
     expect((saved[0] as { config: { voting: unknown } }).config.voting).toBeNull();
   });
 
   it("shows server errors next to the route fields", async () => {
     rejectSave = true;
-    renderView();
+    const { open, show } = renderView();
 
+    await open(/^Маршрут/);
     fireEvent.click(await screen.findByRole("button", { name: "Добавить этап" }));
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить (текущая версия 3)" }));
+    await open(/^Условия/);
+    expect(screen.queryByRole("button", { name: "Добавить этап" })).toBeNull();
+    save();
     fireEvent.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Сохранить" }),
     );
+    await waitFor(() => {
+      expect(replace).toHaveBeenLastCalledWith("/ru/admin/fund-profile?section=route", {
+        scroll: false,
+      });
+    });
+    show();
 
     expect(await screen.findByText("Не больше 60 рабочих дней.")).toBeTruthy();
     expect(

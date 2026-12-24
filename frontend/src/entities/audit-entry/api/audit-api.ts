@@ -3,6 +3,7 @@ import { apiRequest } from "@/shared/api";
 import { auditPageSchema, type AuditPage } from "../model/schema";
 
 export interface AuditFilters {
+  actor_id: string;
   action: string;
   entity_type: string;
   date_from: string;
@@ -16,7 +17,7 @@ export const auditKeys = {
 
 export function fetchAudit(filters: AuditFilters): Promise<AuditPage> {
   const params = new URLSearchParams({ page: String(filters.page), page_size: "25" });
-  for (const key of ["action", "entity_type", "date_from", "date_to"] as const) {
+  for (const key of ["actor_id", "action", "entity_type", "date_from", "date_to"] as const) {
     if (filters[key]) {
       params.set(key, filters[key]);
     }

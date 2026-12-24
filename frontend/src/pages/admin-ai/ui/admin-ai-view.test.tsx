@@ -94,17 +94,23 @@ describe("AdminAiView", () => {
       </NextIntlClientProvider>,
     );
 
-    expect(await screen.findByText("Режим шлюза: live")).toBeTruthy();
-    const table = within(screen.getByRole("table", { name: "ИИ-провайдеры" }));
-    const groq = within(table.getByText("groq").closest("tr") ?? document.body);
+    expect(await screen.findByText("Готовы 1 модель из 3")).toBeTruthy();
+    const groq = within(screen.getByRole("region", { name: "groq" }));
     expect(groq.getByText("Готов")).toBeTruthy();
-    expect(groq.getByText("запросы 2 / 30")).toBeTruthy();
-    expect(groq.getByText("токены 4000")).toBeTruthy();
-    const gemini = within(table.getByText("gemini").closest("tr") ?? document.body);
+    expect(groq.getByText("Запросы за сутки: 10 / 1000")).toBeTruthy();
+    expect(groq.getByText("Токены за сутки: 4000")).toBeTruthy();
+    const gemini = within(screen.getByRole("region", { name: "gemini" }));
     expect(gemini.getByText("Пауза")).toBeTruthy();
-    expect(gemini.getByText("HTTP 429: rate limited")).toBeTruthy();
+    expect(gemini.getByText("Последняя ошибка: HTTP 429: rate limited")).toBeTruthy();
     expect(screen.getByText("Выключен")).toBeTruthy();
-    expect(await screen.findByText("звено 1, попытка 1")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Журнал вызовов" }));
+    const call = within(
+      (await screen.findByRole("rowheader", { name: "Извлечение показателей" })).closest("tr") ??
+        document.body,
+    );
+    expect(call.getByText("превышен лимит")).toBeTruthy();
+    expect(call.getByText("rate limited")).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Все исходы"), { target: { value: "rate_limited" } });
 

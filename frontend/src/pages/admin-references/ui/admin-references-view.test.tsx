@@ -70,9 +70,11 @@ describe("AdminReferencesView", () => {
       </NextIntlClientProvider>,
     );
 
-    const row = (await screen.findByLabelText("Название energy на русском")).closest("tr");
+    expect(await screen.findByRole("tab", { name: "Отрасли 1" })).toBeTruthy();
+    const row = (await screen.findByText("Энергетика")).closest("li");
     const energy = within(row ?? document.body);
-    const toggle = energy.getByRole("switch", { name: "Действует: energy" });
+    expect(energy.getByText("energy")).toBeTruthy();
+    const toggle = energy.getByRole("switch", { name: "Действует: Энергетика" });
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(toggle);
     fireEvent.click(
@@ -81,11 +83,23 @@ describe("AdminReferencesView", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole("switch", { name: "Действует: energy" }).getAttribute("aria-checked"),
+        screen.getByRole("switch", { name: "Действует: Энергетика" }).getAttribute("aria-checked"),
       ).toBe("false");
     });
     expect(patches).toEqual([{ is_active: false }]);
-    expect(screen.getByLabelText("Широта")).toBeTruthy();
-    expect(screen.getByText("Новая отрасль")).toBeTruthy();
+    fireEvent.click(energy.getByRole("button", { name: "Изменить: Энергетика" }));
+    const panel = within(await screen.findByRole("dialog", { name: "Отрасль" }));
+    expect(panel.getByLabelText<HTMLInputElement>("Название на английском").value).toBe("Energy");
+    expect(panel.queryByLabelText("Код (латиница)")).toBeNull();
+    fireEvent.click(panel.getByRole("button", { name: "Закрыть панель" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    fireEvent.click(screen.getByRole("tab", { name: /^Регионы/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Новый регион" }));
+    const adding = within(await screen.findByRole("dialog", { name: "Новый регион" }));
+    expect(adding.getByLabelText("Широта")).toBeTruthy();
+    expect(adding.getByLabelText("Код (латиница)")).toBeTruthy();
   });
 });

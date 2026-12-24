@@ -23,6 +23,7 @@ export interface MenuItem {
   label: string;
   icon?: ReactNode;
   selected?: boolean;
+  tone?: "danger";
   onSelect: () => void;
 }
 
@@ -47,6 +48,8 @@ export function Menu({ trigger, items, align = "end" }: MenuProps) {
                   const className = cn(
                     menuItemClass,
                     item.selected === true && menuItemSelectedClass,
+                    item.tone === "danger" &&
+                      "text-fg-danger data-[highlighted]:bg-danger-soft [&_svg]:text-fg-danger",
                   );
                   const content = (
                     <>

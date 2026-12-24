@@ -74,6 +74,7 @@ describe("RequirementManager", () => {
     renderManager();
 
     fireEvent.click(screen.getByRole("button", { name: "Изменить требование «Устав»" }));
+    await screen.findByRole("dialog", { name: "Требование к документу" });
     fireEvent.change(
       screen.getByLabelText("Когда нужен", { selector: "#requirement-r1-required" }),
       {
@@ -115,6 +116,8 @@ describe("RequirementManager", () => {
       }
       fireEvent.change(field, { target: { value } });
     };
+    fireEvent.click(screen.getByRole("button", { name: "Новое требование" }));
+    await screen.findByRole("dialog", { name: "Новое требование" });
     fill("#requirement-new-code", "environment_permit");
     fill("#requirement-new-name-ru", "Экологическое заключение");
     fill("#requirement-new-name-ky", "Экологиялык корутунду");
@@ -137,7 +140,7 @@ describe("RequirementManager", () => {
     renderManager();
 
     fireEvent.click(screen.getByRole("button", { name: "Изменить требование «Устав»" }));
-    fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Сохранить" }));
 
     expect((await screen.findByRole("alert")).textContent).toContain("принимаются только в PDF");
   });

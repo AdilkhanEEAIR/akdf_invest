@@ -1,1 +1,6 @@
-export { FundProfileForm } from "./ui/fund-profile-form";
+export {
+  FundProfileForm,
+  isProfileSection,
+  profileSections,
+  type ProfileSection,
+} from "./ui/fund-profile-form";

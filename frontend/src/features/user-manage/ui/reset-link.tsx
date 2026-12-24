@@ -1,80 +1,81 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { Check, Copy, KeyRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { createResetLink } from "@/entities/user";
 import { dateTimeFormat } from "@/shared/lib";
-import { Button, ConfirmButton, FormError, Input, useErrorMessage } from "@/shared/ui";
+import { ConfirmDialog, FormError, Input, useErrorMessage } from "@/shared/ui";
 
-export function ResetLinkButton({ userId, name }: { userId: string; name: string }) {
+interface ResetLinkDialogProps {
+  userId: string;
+  name: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function ResetLinkDialog({ userId, name, open, onOpenChange }: ResetLinkDialogProps) {
   const t = useTranslations("features.user-manage");
+  const tConfirm = useTranslations("shared.confirm");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const [copied, setCopied] = useState(false);
-  const issue = useMutation({
-    mutationFn: () => createResetLink(userId),
-    onSuccess: () => {
-      setCopied(false);
-    },
-  });
+  const issue = useMutation({ mutationFn: () => createResetLink(userId) });
   const link = issue.data;
+  const close = (next: boolean) => {
+    if (!next) {
+      issue.reset();
+      setCopied(false);
+    }
+    onOpenChange(next);
+  };
 
-  return (
-    <div className="flex w-full flex-col gap-2">
-      <ConfirmButton
-        variant="ghost"
-        size="sm"
-        className="self-start"
-        ariaLabel={t("resetLinkFor", { name })}
-        pending={issue.isPending}
-        title={t("resetConfirm.title", { name })}
-        description={t("resetConfirm.description")}
-        confirmLabel={t("resetConfirm.action")}
+  if (link) {
+    return (
+      <ConfirmDialog
+        open={open}
+        onOpenChange={close}
+        title={t("resetLinkFor", { name })}
+        description={t("resetLinkExpires", {
+          time: dateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(
+            new Date(link.expires_at),
+          ),
+        })}
+        confirmLabel={copied ? t("copied") : t("copy")}
+        cancelLabel={t("closeLink")}
         onConfirm={() => {
-          issue.mutate();
+          void navigator.clipboard.writeText(link.reset_url).then(() => {
+            setCopied(true);
+          });
         }}
       >
-        <KeyRound aria-hidden="true" />
-        {t("resetLink")}
-      </ConfirmButton>
+        <Input
+          readOnly
+          aria-label={t("resetLinkFor", { name })}
+          value={link.reset_url}
+          className="font-mono text-xs"
+          onFocus={(event) => {
+            event.target.select();
+          }}
+        />
+      </ConfirmDialog>
+    );
+  }
+
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={close}
+      title={t("resetConfirm.title", { name })}
+      description={t("resetConfirm.description")}
+      confirmLabel={t("resetConfirm.action")}
+      cancelLabel={tConfirm("cancel")}
+      pending={issue.isPending}
+      onConfirm={() => {
+        issue.mutate();
+      }}
+    >
       <FormError message={issue.error ? errorMessage(issue.error) : undefined} />
-      {link ? (
-        <div className="flex flex-col gap-1.5 rounded-xl bg-sunken p-3">
-          <div className="flex items-center gap-2">
-            <Input
-              readOnly
-              aria-label={t("resetLinkFor", { name })}
-              value={link.reset_url}
-              className="h-9 flex-1 font-mono text-xs"
-              onFocus={(event) => {
-                event.target.select();
-              }}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                void navigator.clipboard.writeText(link.reset_url).then(() => {
-                  setCopied(true);
-                });
-              }}
-            >
-              {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-              {copied ? t("copied") : t("copy")}
-            </Button>
-          </div>
-          <p className="text-xs text-fg-muted">
-            {t("resetLinkExpires", {
-              time: dateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(
-                new Date(link.expires_at),
-              ),
-            })}
-          </p>
-        </div>
-      ) : null}
-    </div>
+    </ConfirmDialog>
   );
 }

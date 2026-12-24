@@ -71,7 +71,7 @@ describe("AdminUsersView", () => {
     renderView();
 
     const own = (await screen.findByText("Админ Демо")).closest("tr");
-    expect(await within(own ?? document.body).findByText("Это вы")).toBeTruthy();
+    expect(await within(own ?? document.body).findByText("это вы")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Добавить сотрудника" }));
     fireEvent.change(await screen.findByLabelText("Email"), {
       target: { value: "new@example.test" },
@@ -99,7 +99,11 @@ describe("AdminUsersView", () => {
     });
 
     const analyst = within(screen.getByText("Аналитик Один").closest("tr") ?? document.body);
-    fireEvent.click(analyst.getByRole("button", { name: "Заблокировать" }));
+    expect(analyst.getByText("u2@example.test")).toBeTruthy();
+    fireEvent.keyDown(analyst.getByRole("button", { name: "Действия: Аналитик Один" }), {
+      key: "Enter",
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Заблокировать" }));
     fireEvent.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Заблокировать" }),
     );
@@ -111,6 +115,35 @@ describe("AdminUsersView", () => {
       url: "/api/v1/admin/users/u2",
       body: { is_active: false },
     });
+  });
+
+  it("changes a role in a dialog", async () => {
+    renderView();
+
+    fireEvent.keyDown(await screen.findByRole("button", { name: "Действия: Аналитик Один" }), {
+      key: "Enter",
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Сменить роль" }));
+    const dialog = within(await screen.findByRole("alertdialog", { name: "Роль: Аналитик Один" }));
+    const change = dialog.getByRole("button", { name: "Сменить" });
+    expect(change.hasAttribute("disabled")).toBe(true);
+    fireEvent.change(dialog.getByLabelText("Роль"), { target: { value: "board" } });
+    fireEvent.click(change);
+
+    await waitFor(() => {
+      expect(sent.find((item) => item.method === "PATCH")?.body).toEqual({ role: "board" });
+    });
+  });
+
+  it("offers to clear the filters when no one is found", async () => {
+    users = [];
+    renderView();
+
+    expect(await screen.findByText("Никого не нашли")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Сбросить фильтры" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Роль"), { target: { value: "board" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Сбросить фильтры" }));
+    expect(screen.getByLabelText<HTMLSelectElement>("Роль").value).toBe("");
   });
 
   it("filters by text", async () => {
