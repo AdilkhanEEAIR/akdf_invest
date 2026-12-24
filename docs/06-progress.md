@@ -2,7 +2,7 @@
 
 Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md), [05-redesign-plan.md](05-redesign-plan.md) и [07-process-plan.md](07-process-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
 
-Обновлено: 2026-12-23.
+Обновлено: 2026-12-24.
 
 ## Сводка
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 58 | 51 | 7 |
+| [План развития процесса](07-process-plan.md) | 58 | 52 | 6 |
 
 ## 1. Основной план
 
@@ -243,7 +243,7 @@
 | K-C1 | `docs: add cabinet redesign spec` | `bfeb2d0` | 2026-12-23 | готово |
 | K-C2 | `feat(cabinet-layout): rebuild the cabinet shell` | `3d1e8d8` | 2026-12-23 | готово |
 | K-C3 | `feat(applicant-overview): redesign the applicant cabinet` | `ebc451e` | 2026-12-23 | готово |
-| K-C4 | `feat(application-wizard): redesign the application wizard` | | | не начато |
+| K-C4 | `feat(application-wizard): redesign the application wizard` | `138d7ce` | 2026-12-24 | готово |
 | K-C5 | `feat(application-pipeline): redesign the analyst board` | | | не начато |
 | K-C6 | `feat(application-card): redesign the analyst card` | | | не начато |
 | K-C7 | `feat(decision-queue): redesign the board cabinet` | | | не начато |
