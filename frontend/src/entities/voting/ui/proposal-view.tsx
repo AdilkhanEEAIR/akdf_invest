@@ -4,7 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { numberFormat } from "@/shared/lib";
 import type { VotingRound } from "../model/schema";
 
-export function ProposalView({ proposal }: { proposal: VotingRound["proposal"] }) {
+interface ProposalViewProps {
+  proposal: VotingRound["proposal"];
+  withRationale?: boolean;
+}
+
+export function ProposalView({ proposal, withRationale = true }: ProposalViewProps) {
   const t = useTranslations("entities.voting");
   const locale = useLocale();
   const money = numberFormat(locale, {
@@ -15,7 +20,7 @@ export function ProposalView({ proposal }: { proposal: VotingRound["proposal"] }
   const share = numberFormat(locale, { maximumFractionDigits: 2 });
 
   return (
-    <dl className="grid grid-cols-2 gap-3 rounded-xl bg-sunken p-4 text-sm">
+    <dl className="grid grid-cols-2 gap-3 rounded-xl bg-sunken px-4 py-3 text-sm">
       <div>
         <dt className="text-fg-muted">{t("amount")}</dt>
         <dd className="text-lg font-semibold text-fg tabular-nums">
@@ -28,10 +33,12 @@ export function ProposalView({ proposal }: { proposal: VotingRound["proposal"] }
           {share.format(proposal.share_percent)}%
         </dd>
       </div>
-      <div className="col-span-2">
-        <dt className="text-fg-muted">{t("rationale")}</dt>
-        <dd className="whitespace-pre-line text-fg">{proposal.rationale}</dd>
-      </div>
+      {withRationale ? (
+        <div className="col-span-2">
+          <dt className="text-fg-muted">{t("rationale")}</dt>
+          <dd className="whitespace-pre-line text-fg">{proposal.rationale}</dd>
+        </div>
+      ) : null}
       {proposal.conditions ? (
         <div className="col-span-2">
           <dt className="text-fg-muted">{t("conditions")}</dt>

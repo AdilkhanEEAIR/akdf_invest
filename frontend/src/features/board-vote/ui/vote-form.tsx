@@ -89,9 +89,9 @@ export function VoteForm({ application }: { application: Application }) {
   };
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={submit} className="flex flex-col gap-3">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium text-fg">{t("question")}</legend>
+        <legend className="mb-1 text-sm font-medium text-fg">{t("question")}</legend>
         <div className="grid grid-cols-2 gap-2">
           {voteChoices.map((value) => (
             <label
@@ -157,7 +157,7 @@ export function VoteForm({ application }: { application: Application }) {
         </FormField>
       )}
       <FormError message={vote.error ? errorMessage(vote.error) : undefined} />
-      <Button type="submit" size="lg" loading={vote.isPending}>
+      <Button type="submit" loading={vote.isPending}>
         {t("submit")}
       </Button>
       <ConfirmDialog

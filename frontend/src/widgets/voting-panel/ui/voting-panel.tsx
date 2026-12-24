@@ -13,11 +13,12 @@ export function VotingPanel({
   round: VotingRound;
 }) {
   const t = useTranslations("widgets.voting-panel");
+  const tVoting = useTranslations("entities.voting");
 
   return (
     <section
       aria-labelledby="voting-title"
-      className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5"
+      className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5"
     >
       <div className="flex flex-col gap-1">
         <h2 id="voting-title" className="text-lg font-semibold text-fg">
@@ -31,11 +32,15 @@ export function VotingPanel({
           })}
         </p>
       </div>
-      <ProposalView proposal={round.proposal} />
+      <ProposalView proposal={round.proposal} withRationale={!round.can_vote} />
       {round.can_vote ? (
         <>
-          <p className="text-sm text-fg-muted">{t("hidden")}</p>
           <VoteForm application={application} />
+          <p className="text-sm text-fg-muted">{t("hidden")}</p>
+          <div className="text-sm">
+            <h3 className="text-fg-muted">{tVoting("rationale")}</h3>
+            <p className="whitespace-pre-line text-fg">{round.proposal.rationale}</p>
+          </div>
         </>
       ) : null}
       {round.my_vote ? (

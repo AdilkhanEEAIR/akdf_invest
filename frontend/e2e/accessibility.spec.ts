@@ -4,8 +4,10 @@ import {
   check,
   choose,
   expectAccessible,
+  expectNoSideScroll,
   open,
   press,
+  setLowVision,
   settle,
   signIn,
   signInWithKeyboard,
@@ -39,6 +41,19 @@ async function upload(page: Page, kind: string, file: string, sample = false) {
         },
   );
   await expect(page.getByText(file)).toBeVisible();
+}
+
+async function expectPhoneFit(page: Page, paths: readonly string[]) {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of paths) {
+    await page.goto(`/ru${path}`);
+    await expectNoSideScroll(page, path);
+  }
+  await setLowVision(page, "200", "default");
+  for (const path of paths) {
+    await page.goto(`/ru${path}`);
+    await expectNoSideScroll(page, `${path}, large font`);
+  }
 }
 
 test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser }) => {
@@ -190,6 +205,14 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await expectAccessible(page, "company");
     await page.goto("/ru/profile");
     await expectAccessible(page, "profile");
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto("/ru/precheck");
+    await expectNoSideScroll(page, "signed-in header");
+    await expectPhoneFit(page, [
+      "/applicant",
+      "/applicant/company",
+      `/applicant${applicationPath}`,
+    ]);
   });
 
   await test.step("analyst screens meet WCAG 2.2 AA", async () => {
@@ -204,6 +227,14 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await expect(page.getByRole("heading", { name: projectTitle })).toBeVisible();
     await expect(page.getByText("На рассмотрении").first()).toBeVisible({ timeout: 60_000 });
     await expectAccessible(page, "analyst card");
+    await setLowVision(page, "100", "bw");
+    await page.reload();
+    await expectAccessible(page, "analyst card, black on white");
+    await page.context().clearCookies({ name: "a11y" });
+    for (const tab of ["rules", "ai", "risk"]) {
+      await page.goto(`/ru/analyst${applicationPath}?tab=${tab}`);
+      await expectAccessible(page, `analyst card, ${tab}`);
+    }
     await page.goto(`/ru/analyst${applicationPath}?tab=documents`);
     await page.getByRole("button", { name: "Вернуть «Бизнес-план» с замечанием" }).click();
     await page.getByLabel("Замечание для заявителя").fill("Нет раздела о рынке");
@@ -311,10 +342,14 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await page.getByRole("link", { name: projectTitle }).first().click();
     await expect(page).toHaveURL(/\/analyst\/portfolio\/[\w-]+$/);
     await expectAccessible(page, "portfolio project");
+    await page.getByRole("button", { name: "Внести данные" }).click();
+    await expectAccessible(page, "portfolio data entry");
     await page.goto("/ru/results");
     await expectAccessible(page, "results with a project");
   });
+});
 
+test("the admin cabinet is accessible and staff cabinets fit a phone", async ({ browser }) => {
   await test.step("admin screens meet WCAG 2.2 AA", async () => {
     const page = await open(browser);
     await signIn(page, E2E.adminEmail, E2E.staffPassword);
@@ -329,6 +364,35 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     ] as const) {
       await page.goto(path);
       await expectAccessible(page, screen);
+    }
+    for (const section of ["sectors", "rules", "route", "holidays", "voting", "texts"]) {
+      await page.goto(`/ru/admin/fund-profile?section=${section}`);
+      await expectAccessible(page, `fund profile, ${section}`);
+    }
+    await page.goto("/ru/admin/references");
+    await page
+      .getByRole("button", { name: /^Изменить:/ })
+      .first()
+      .click();
+    await expectAccessible(page, "reference panel");
+    await page.goto("/ru/admin/audit");
+    await page
+      .getByRole("button", { name: /^Подробности:/ })
+      .first()
+      .click();
+    await expectAccessible(page, "audit details");
+  });
+
+  await test.step("staff cabinets fit a phone at the usual and the largest font", async () => {
+    for (const [email, paths] of [
+      [E2E.analystEmail, ["/analyst/pipeline", "/analyst/applications", "/analyst/portfolio"]],
+      [E2E.boardEmail, ["/board/queue", "/board/overview"]],
+      [E2E.adminEmail, ["/admin/users", "/admin/fund-profile", "/admin/audit"]],
+    ] as const) {
+      const page = await open(browser);
+      await signIn(page, email, E2E.staffPassword);
+      await expectPhoneFit(page, paths);
+      await page.context().close();
     }
   });
 });

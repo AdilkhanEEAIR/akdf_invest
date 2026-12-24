@@ -74,7 +74,7 @@ export function Tabs<T extends string>({ label, tabs, value, onChange }: TabsPro
       ref={listRef}
       role="tablist"
       aria-label={label}
-      className="relative -mx-1 flex gap-x-5 overflow-x-auto border-b border-line px-1 pt-1 [scrollbar-width:thin]"
+      className="relative -mx-1 flex gap-x-3.5 overflow-x-auto border-b border-line px-1 pt-1 [scrollbar-width:thin] @min-[64rem]:gap-x-5"
     >
       {tabs.map((tab) => (
         <button

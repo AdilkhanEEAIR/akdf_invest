@@ -204,7 +204,7 @@ export function DecisionQueue() {
                 >
                   {item.title ?? item.number ?? "—"}
                 </Link>
-                <span className="hidden truncate text-fg-muted @min-[48rem]:block">
+                <span className="hidden min-w-0 text-fg-muted @min-[48rem]:block">
                   {item.organization_name ?? "—"}
                 </span>
                 <span className="hidden text-right text-fg tabular-nums @min-[48rem]:block">

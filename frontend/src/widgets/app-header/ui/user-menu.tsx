@@ -32,7 +32,7 @@ function SignedInMenu({ session }: { session: AuthUserResponse }) {
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          className="group flex max-w-[15rem] items-center gap-2.5 rounded-xl py-1 pr-1.5 pl-1 text-left transition-colors duration-(--duration-fast) hover:bg-brand-subtle focus-visible:outline-2 focus-visible:outline-line-brand data-[state=open]:bg-brand-subtle"
+          className="group flex max-w-60 items-center group-has-data-cabinet/app:max-w-60 @min-[64rem]:max-w-40 @min-[72rem]:max-w-60 gap-2.5 rounded-xl py-1 pr-1.5 pl-1 text-left transition-colors duration-(--duration-fast) hover:bg-brand-subtle focus-visible:outline-2 focus-visible:outline-line-brand data-[state=open]:bg-brand-subtle"
         >
           <Avatar name={name} className="size-8 text-xs" />
           <span className="flex min-w-0 flex-col leading-tight">

@@ -52,7 +52,7 @@ export function DocumentList({ documents, action }: DocumentListProps) {
             <div className="flex min-w-0 flex-col gap-0.5">
               <a
                 href={downloadUrl(document.id)}
-                className="truncate font-semibold text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
+                className="font-semibold break-all text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
               >
                 {document.original_filename}
               </a>

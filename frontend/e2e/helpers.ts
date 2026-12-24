@@ -36,6 +36,33 @@ export async function expectAccessible(page: Page, screen: string) {
   await page.emulateMedia({ colorScheme: "light" });
 }
 
+export async function expectNoSideScroll(page: Page, screen: string) {
+  await settle(page);
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect.soft(extra, `${screen} scrolls sideways`).toBeLessThanOrEqual(0);
+}
+
+export async function setLowVision(page: Page, size: "100" | "200", scheme: "default" | "bw") {
+  await page.context().addCookies([
+    {
+      name: "a11y",
+      value: encodeURIComponent(
+        JSON.stringify({
+          size,
+          scheme,
+          spacing: "normal",
+          font: "sans",
+          images: "show",
+          motion: "off",
+        }),
+      ),
+      url: E2E.frontendUrl,
+    },
+  ]);
+}
+
 async function isFocused(target: Locator): Promise<boolean> {
   return target.evaluate((element) => element === document.activeElement);
 }

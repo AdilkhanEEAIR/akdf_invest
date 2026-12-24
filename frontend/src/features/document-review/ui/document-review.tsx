@@ -48,10 +48,10 @@ function VersionLink({
   return (
     <a
       href={downloadUrl(version.id)}
-      className="inline-flex min-w-0 items-center gap-1.5 text-sm text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
+      className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
     >
       <Download aria-hidden="true" className="size-4 shrink-0" />
-      <span className="truncate">{version.original_filename}</span>
+      <span className="min-w-0 break-all">{version.original_filename}</span>
       <span className="shrink-0 text-xs text-fg-muted">
         {label} · {date.format(new Date(version.created_at))} ·{" "}
         {formatSize(version.size_bytes, locale)}

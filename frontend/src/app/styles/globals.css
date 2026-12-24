@@ -733,6 +733,19 @@ html[data-a11y-scheme]
   color: var(--a11y-bg) !important;
 }
 
+html[data-a11y-scheme]
+  :is(
+    [aria-current]:not([aria-current="false"]),
+    [aria-pressed="true"],
+    [role="tab"][aria-selected="true"],
+    [data-selected],
+    label:has(> input:checked)
+  )
+  *:not(input) {
+  background-color: transparent !important;
+  color: inherit !important;
+}
+
 html[data-a11y-scheme] :focus-visible {
   outline: 3px solid var(--a11y-fg) !important;
   outline-offset: 2px !important;
@@ -801,6 +814,7 @@ html:is([data-a11y-size="150"], [data-a11y-size="200"]) thead {
 }
 
 html:is([data-a11y-size="150"], [data-a11y-size="200"]) tbody tr {
+  width: auto;
   margin: 0.75rem;
   border: 2px solid var(--border-default);
   border-radius: 0.75rem;
@@ -820,4 +834,51 @@ html:is([data-a11y-size="150"], [data-a11y-size="200"]) :is(td, th)[data-label]:
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-secondary);
+}
+
+html[data-a11y-size="200"] main :is(.sticky, [data-bottom-bar]) {
+  position: static;
+}
+
+@container (max-width: 18rem) {
+  html:is([data-a11y-size="150"], [data-a11y-size="200"])
+    main
+    *:not(svg, svg *, .portfolio-map *, [role="switch"] *) {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  html:is([data-a11y-size="150"], [data-a11y-size="200"]) main [data-slot="native-select-wrapper"] {
+    flex-basis: 100%;
+  }
+
+  html:is([data-a11y-size="150"], [data-a11y-size="200"])
+    main
+    .flex:not(.flex-col, .portfolio-map *) {
+    flex-wrap: wrap;
+  }
+
+  html:is([data-a11y-size="150"], [data-a11y-size="200"]) main .grid:not(.portfolio-map *) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html:is([data-a11y-size="150"], [data-a11y-size="200"]) main .grid > * {
+    grid-column: auto;
+  }
+
+  html:is([data-a11y-size="150"], [data-a11y-size="200"]) main span.shrink-0 {
+    flex-shrink: 1;
+  }
+
+  html:is([data-a11y-size="150"], [data-a11y-size="200"]) main [data-slot="button"] {
+    height: auto;
+    min-height: 2.75rem;
+    white-space: normal;
+  }
+
+  html:is([data-a11y-size="150"], [data-a11y-size="200"]) main .truncate {
+    overflow: visible;
+    white-space: normal;
+  }
 }

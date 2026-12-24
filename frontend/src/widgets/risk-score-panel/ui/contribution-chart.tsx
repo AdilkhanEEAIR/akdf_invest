@@ -29,7 +29,13 @@ export function ContributionChart({ rows }: { rows: ChartRow[] }) {
       style={{ height: rows.length * ROW_HEIGHT + AXIS_HEIGHT }}
     >
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" stackOffset="sign" margin={{ left: 16, right: 16 }}>
+        <BarChart
+          accessibilityLayer={false}
+          data={data}
+          layout="vertical"
+          stackOffset="sign"
+          margin={{ left: 16, right: 16 }}
+        >
           <XAxis
             type="number"
             tickFormatter={(value: number) => ticks.format(value)}

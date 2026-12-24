@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { CompletenessResult, PlanSection } from "@/entities/ai-analysis";
 import { cn } from "@/shared/lib";
-import { badgeStyle, DataTable, rowStyle } from "./data-table";
+import { badgeStyle, cellStyle, DataTable, headStyle, rowStyle } from "./data-table";
 
 const tones: Record<PlanSection["status"], string> = {
   present: "bg-success-soft text-fg-success",
@@ -28,15 +28,15 @@ export function CompletenessView({ result }: { result: CompletenessResult }) {
       <DataTable caption={t("caption")} columns={[t("section"), t("state"), t("proof")]}>
         {result.sections.map((section) => (
           <tr key={section.code} data-status={section.status} className={rowStyle}>
-            <th scope="row" className="p-3 font-medium">
+            <th scope="row" className={headStyle}>
               {t(`sections.${section.code}`)}
             </th>
-            <td className="p-3">
+            <td data-label={t("state")} className={cellStyle}>
               <span className={cn(badgeStyle, "whitespace-nowrap", tones[section.status])}>
                 {t(`statuses.${section.status}`)}
               </span>
             </td>
-            <td className="p-3 text-fg-muted">
+            <td data-label={t("proof")} className={cn(cellStyle, "text-fg-muted")}>
               {section.quote ? (
                 <>
                   <q className="italic">{section.quote}</q>

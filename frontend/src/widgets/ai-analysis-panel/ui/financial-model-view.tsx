@@ -4,7 +4,7 @@ import { TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { FinancialModelResult, FlowIndicators, FormCheck } from "@/entities/ai-analysis";
 import { cn, numberFormat } from "@/shared/lib";
-import { badgeStyle, DataTable, rowStyle } from "./data-table";
+import { badgeStyle, cellStyle, DataTable, headStyle, rowStyle } from "./data-table";
 
 const formTones: Record<FormCheck["status"], string> = {
   match: "bg-success-soft text-fg-success",
@@ -81,17 +81,23 @@ function Scenarios({ result, base }: { result: FinancialModelResult; base: FlowI
       >
         {lines.map((line) => (
           <tr key={line.code} className={rowStyle}>
-            <th scope="row" className="p-3 font-medium">
+            <th scope="row" className={headStyle}>
               {t(`scenarios.${line.code}`)}
             </th>
             {line.result ? (
               <>
-                <td className="p-3 tabular-nums">{irr(line.result)}</td>
-                <td className="p-3 tabular-nums">{payback(line.result)}</td>
-                <td className="p-3 tabular-nums">{whole(line.result.total)}</td>
+                <td data-label={t("irr")} className={cn(cellStyle, "tabular-nums")}>
+                  {irr(line.result)}
+                </td>
+                <td data-label={t("payback")} className={cn(cellStyle, "tabular-nums")}>
+                  {payback(line.result)}
+                </td>
+                <td data-label={t("total")} className={cn(cellStyle, "tabular-nums")}>
+                  {whole(line.result.total)}
+                </td>
               </>
             ) : (
-              <td colSpan={3} className="p-3 text-fg-muted">
+              <td colSpan={3} className={cn(headStyle, "font-normal text-fg-muted")}>
                 {t("scenarios.notCounted")}
               </td>
             )}
@@ -113,10 +119,10 @@ function SourceRows({ rows }: { rows: FinancialModelResult["rows"] }) {
       >
         {rows.map((row) => (
           <tr key={row.name} className={rowStyle}>
-            <th scope="row" className="p-3 font-medium">
+            <th scope="row" className={headStyle}>
               {t(`rows.names.${row.name}`)}
             </th>
-            <td className="p-3 break-words">
+            <td data-label={t("rows.address")} className={cn(cellStyle, "break-words")}>
               {row.sheet && row.range ? `${row.sheet}!${row.range}` : "—"}
               {row.multiplier !== null && row.multiplier !== 1 ? (
                 <span className="block text-xs text-fg-muted">
@@ -124,7 +130,10 @@ function SourceRows({ rows }: { rows: FinancialModelResult["rows"] }) {
                 </span>
               ) : null}
             </td>
-            <td className={cn("p-3", row.problem ? "text-fg-warning" : "text-fg-muted")}>
+            <td
+              data-label={t("rows.state")}
+              className={cn(cellStyle, row.problem ? "text-fg-warning" : "text-fg-muted")}
+            >
               {row.problem ? t(`rows.problems.${row.problem}`) : t("rows.used")}
             </td>
           </tr>
@@ -146,16 +155,16 @@ function FormComparison({ checks }: { checks: FormCheck[] }) {
       >
         {checks.map((check) => (
           <tr key={check.field} data-status={check.status} className={rowStyle}>
-            <th scope="row" className="p-3 font-medium">
+            <th scope="row" className={headStyle}>
               {t(`form.fields.${check.field}`)}
             </th>
-            <td className="p-3 tabular-nums">
+            <td data-label={t("form.form")} className={cn(cellStyle, "tabular-nums")}>
               {check.form_value === null ? "—" : whole(check.form_value)}
             </td>
-            <td className="p-3 tabular-nums">
+            <td data-label={t("form.model")} className={cn(cellStyle, "tabular-nums")}>
               {check.model_value === null ? "—" : whole(check.model_value)}
             </td>
-            <td className="p-3">
+            <td data-label={t("form.state")} className={cellStyle}>
               <span className={cn(badgeStyle, formTones[check.status])}>
                 {t(`form.statuses.${check.status}`)}
               </span>
