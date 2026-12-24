@@ -29,6 +29,7 @@ export interface FilterValues {
   q: string;
   sort: string;
   overdue: boolean;
+  stage_overdue: boolean;
   mine: boolean;
   page: number;
 }
@@ -48,6 +49,7 @@ export function readFilters(params: ReadableParams | null): FilterValues {
     q: value("q"),
     sort: value("sort"),
     overdue: value("overdue") === "1",
+    stage_overdue: value("stage_overdue") === "1",
     mine: value("mine") === "1",
     page: Number.isInteger(page) && page > 1 ? page : 1,
   };
@@ -62,6 +64,9 @@ export function writeFilters(values: FilterValues): string {
   }
   if (values.overdue) {
     params.set("overdue", "1");
+  }
+  if (values.stage_overdue) {
+    params.set("stage_overdue", "1");
   }
   if (values.mine) {
     params.set("mine", "1");
@@ -85,6 +90,9 @@ export function toApplicationQuery(values: FilterValues, userId: string | null):
   if (values.overdue) {
     query.overdue = true;
   }
+  if (values.stage_overdue) {
+    query.stage_overdue = true;
+  }
   if (values.mine && userId) {
     query.assigned_analyst_id = userId;
   }
@@ -94,3 +102,16 @@ export function toApplicationQuery(values: FilterValues, userId: string | null):
 export function hasFilters(values: FilterValues): boolean {
   return writeFilters({ ...values, page: 1, sort: "" }) !== "";
 }
+
+export const emptyFilters: FilterValues = {
+  status: "",
+  sector_id: "",
+  region_id: "",
+  rule_overall: "",
+  q: "",
+  sort: "",
+  overdue: false,
+  stage_overdue: false,
+  mine: false,
+  page: 1,
+};

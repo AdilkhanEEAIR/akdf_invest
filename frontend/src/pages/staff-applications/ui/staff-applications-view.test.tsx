@@ -81,7 +81,7 @@ describe("StaffApplicationsView", () => {
     serve([item]);
     renderPage("board");
 
-    const link = await screen.findByRole("link", { name: "APP-000001" });
+    const link = await screen.findByRole("link", { name: "Переработка плодов" });
     expect(link.getAttribute("href")).toBe("/ru/board/applications/a1");
     const request = fetchMock.mock.calls
       .map(([input]) => urlOf(input))
@@ -97,8 +97,17 @@ describe("StaffApplicationsView", () => {
     serve([item]);
     renderPage("admin");
 
-    expect(await screen.findByText("APP-000001")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "APP-000001" })).toBeNull();
+    expect(await screen.findByText("APP-000001 · ОсОО «Ала-Тоо Агро»")).toBeTruthy();
+    expect(screen.getByText("Переработка плодов")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Переработка плодов" })).toBeNull();
+    expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
+      "Заявка",
+      "Статус",
+      "Сумма",
+      "Проверка",
+      "Аналитик",
+      "Решение до",
+    ]);
     expect(screen.queryByText(/дошедшие до комитета/)).toBeNull();
   });
 

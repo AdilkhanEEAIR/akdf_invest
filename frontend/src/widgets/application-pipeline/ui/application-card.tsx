@@ -1,16 +1,11 @@
 "use client";
 
-import { CirclePause } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  DEADLINE_WARNING_DAYS,
-  DeadlineBadge,
-  STAGE_WARNING_DAYS,
-  type ApplicationListItem,
-} from "@/entities/application";
+import { StageDue, type ApplicationListItem } from "@/entities/application";
 import { OverallBadge } from "@/entities/rule-evaluation";
 import { Link } from "@/shared/i18n";
 import { numberFormat } from "@/shared/lib";
+import { initialsOf } from "@/shared/ui";
 
 interface PipelineCardProps {
   item: ApplicationListItem;
@@ -26,48 +21,51 @@ export function PipelineCard({ item, sectorName, now }: PipelineCardProps) {
     currency: "USD",
     maximumFractionDigits: 0,
   });
-  const stage = item.current_stage;
+  const analyst = item.assigned_analyst_name;
 
   return (
-    <article className="group relative flex min-w-0 flex-col gap-3 rounded-xl border border-line bg-surface p-4 text-sm shadow-xs transition-[box-shadow,border-color] duration-(--duration-fast) ease-out hover:border-line-brand-soft hover:shadow-md">
+    <article className="group relative flex min-w-0 flex-col gap-2.5 rounded-xl border border-line bg-surface p-3.5 text-sm shadow-xs transition-[box-shadow,border-color] duration-(--duration-fast) ease-out hover:border-line-brand-soft hover:shadow-md">
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+        <StageDue stage={item.current_stage} decisionDueAt={item.decision_due_at} now={now} />
+        <span className="text-xs whitespace-nowrap text-fg-muted tabular-nums">
+          {item.number ?? "—"}
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-col gap-0.5">
         <Link
           href={`/analyst/applications/${item.id}`}
-          className="text-xs font-semibold tracking-wide whitespace-nowrap text-fg-brand tabular-nums after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-line-brand"
+          className="line-clamp-2 font-semibold break-words text-fg transition-colors duration-(--duration-fast) group-hover:text-fg-brand after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-line-brand"
         >
-          {item.number ?? "—"}
+          {item.title ?? item.number ?? "—"}
         </Link>
-        {stage?.is_paused ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft py-0.5 pr-2.5 pl-2 text-xs font-medium whitespace-nowrap text-fg-warning">
-            <CirclePause aria-hidden="true" className="size-3.5 shrink-0" />
-            {t("waiting")}
-          </span>
-        ) : (
-          <DeadlineBadge
-            dueAt={stage?.due_at ?? item.decision_due_at}
-            now={now}
-            warningDays={stage?.due_at ? STAGE_WARNING_DAYS : DEADLINE_WARNING_DAYS}
-          />
-        )}
+        <p className="truncate text-fg-muted">{item.organization_name ?? "—"}</p>
       </div>
-      <div className="flex flex-col gap-0.5">
-        <p className="font-semibold break-words text-fg">{item.organization_name ?? "—"}</p>
-        <p className="line-clamp-2 text-fg-muted">{item.title ?? "—"}</p>
-      </div>
-      <p className="text-lg font-semibold text-fg tabular-nums">
+      <p className="text-base font-semibold text-fg tabular-nums">
         <span className="sr-only">{t("amount")}: </span>
         {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
       </p>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
-        <dt className="text-fg-muted">{t("sector")}</dt>
-        <dd className="hyphens-auto text-fg [overflow-wrap:anywhere]">{sectorName ?? "—"}</dd>
-        <dt className="text-fg-muted">{t("analyst")}</dt>
-        <dd className="text-fg [overflow-wrap:anywhere]">
-          {item.assigned_analyst_name ?? t("unassigned")}
-        </dd>
-      </dl>
-      <div className="border-t border-line pt-3">
+      <p className="truncate text-xs text-fg-muted">
+        <span className="sr-only">{t("sector")}: </span>
+        {sectorName ?? "—"}
+      </p>
+      <div className="flex min-h-7 items-center justify-between gap-2 border-t border-line pt-2.5">
         <OverallBadge overall={item.rule_overall} />
+        {analyst ? (
+          <span
+            title={analyst}
+            className="relative z-10 ml-auto grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-fg-brand"
+          >
+            <span aria-hidden="true">{initialsOf(analyst)}</span>
+            <span className="sr-only">
+              {t("analyst")}: {analyst}
+            </span>
+          </span>
+        ) : (
+          <span className="ml-auto text-xs text-fg-muted">
+            <span className="sr-only">{t("analyst")}: </span>
+            {t("free")}
+          </span>
+        )}
       </div>
     </article>
   );

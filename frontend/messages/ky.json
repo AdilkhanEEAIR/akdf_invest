@@ -110,6 +110,13 @@
         "approved": "Чечимди көрүү",
         "rejected": "Чечимди көрүү",
         "withdrawn": "Арыз кайтарылып алынды"
+      },
+      "due": {
+        "stage": "Этап {date} чейин",
+        "stageOverdue": "{days} күн кечикти",
+        "decision": "Чечим {date} чейин",
+        "decisionOverdue": "Чечим {days} күн кечикти",
+        "waiting": "Жооп күтөбүз"
       }
     },
     "rule-evaluation": {
@@ -385,24 +392,31 @@
       "amount": "Сумма",
       "sector": "Тармак",
       "analyst": "Аналитик",
-      "unassigned": "Дайындалган эмес",
-      "waiting": "Жооп күтөбүз"
+      "free": "Бош",
+      "columns": "Тактанын тилкелери",
+      "loading": "Такта жүктөлүүдө",
+      "emptyAll": "Каралып жаткан арыздар жок",
+      "emptyMine": "Сизде арыздар жок",
+      "showAll": "Баарын көрсөтүү"
     },
     "application-table": {
       "headers": {
         "application": "Арыз",
-        "company": "Компания",
         "status": "Статус",
-        "sector": "Тармак",
         "amount": "Сумма",
-        "analyst": "Аналитик",
         "rules": "Текшерүү",
-        "deadline": "Мөөнөт"
+        "analyst": "Аналитик",
+        "deadline": "Чечим мөөнөтү"
       },
       "pagination": "Тизменин барактары",
       "pageOf": "{pages} барактын {page}-барагы, баары {total}",
       "previous": "Артка",
-      "next": "Алга"
+      "next": "Алга",
+      "free": "Бош",
+      "decisionBy": "Чечим мөөнөтү:",
+      "stageDue": "{name}, {date} чейин",
+      "stageOverdue": "{name}, мөөнөтү {date} болчу",
+      "stagePaused": "{name}, тыныгууда"
     },
     "application-card": {
       "summary": {
@@ -1331,12 +1345,12 @@
         "region_id": "Аймак",
         "rule_overall": "Текшерүүнүн жыйынтыгы",
         "sort": "Иреттөө",
-        "overdue": "Мөөнөтү өткөндөр гана",
-        "mine": "Менин гана"
+        "overdue": "Чечим мөөнөтү өттү",
+        "mine": "Менин гана",
+        "stage_overdue": "Этап кечикти"
       },
       "any": "Баары",
       "defaultSort": "Адегенде жаңылар",
-      "search": "Издөө",
       "sorts": {
         "-created_at": "Адегенде жаңылар",
         "decision_due_at": "Мөөнөт: жакын",
@@ -1346,7 +1360,12 @@
         "requested_amount": "Сумма: өсүү боюнча"
       },
       "applied": "Колдонулган чыпкалар",
-      "remove": "Чыпканы алып салуу: {label}"
+      "remove": "Чыпканы алып салуу: {label}",
+      "open": "Чыпкалар",
+      "openCount": "Чыпкалар, күйгүзүлгөнү: {count}",
+      "close": "Чыпкаларды жабуу",
+      "done": "Даяр",
+      "reset": "Тазалоо"
     },
     "application-assign": {
       "take": "Ишке алуу",
@@ -2011,7 +2030,12 @@
     },
     "analyst-pipeline": {
       "title": "Арыздар тактасы",
-      "mine": "Менин гана"
+      "scope": "Кимдин арыздары",
+      "all": "Баары",
+      "mine": "Меники",
+      "inWork": "{count} арыз каралууда",
+      "overdue": "{count} этап кечикти",
+      "calm": "кечиккен этаптар жок"
     },
     "board-queue": {
       "title": "Чечим кезеги"
@@ -2089,7 +2113,7 @@
       "title": "Арыздар тизмеси",
       "reset": "Чыпкаларды тазалоо",
       "emptyTitle": "Арыздар табылган жок",
-      "emptyFiltered": "Чыпкаларды өзгөртүңүз же тазалаңыз.",
+      "emptyFiltered": "Бул шарттар боюнча эч нерсе жок",
       "emptyDescription": "Берилген арыздар бул жерде пайда болот."
     },
     "analyst-application": {

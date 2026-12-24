@@ -3,16 +3,15 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  DeadlineBadge,
+  deadlineOf,
   openStatuses,
   StatusBadge,
   type ApplicationListItem,
 } from "@/entities/application";
-import { localizedName, useSectors } from "@/entities/reference";
 import { OverallBadge } from "@/entities/rule-evaluation";
-import { Link } from "@/shared/i18n";
+import { Link, useRouter } from "@/shared/i18n";
+import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
 import { Button } from "@/shared/ui";
-import { numberFormat } from "@/shared/lib";
 
 interface ApplicationTableProps {
   items: ApplicationListItem[];
@@ -23,6 +22,9 @@ interface ApplicationTableProps {
   cardHref?: string | null;
   onPage: (page: number) => void;
 }
+
+const headers = ["application", "status", "amount", "rules", "analyst", "deadline"] as const;
+const cell = "block @min-[64rem]:table-cell @min-[64rem]:px-3 @min-[64rem]:py-3.5";
 
 export function ApplicationTable({
   items,
@@ -35,90 +37,145 @@ export function ApplicationTable({
 }: ApplicationTableProps) {
   const t = useTranslations("widgets.application-table");
   const locale = useLocale();
-  const sectors = useSectors();
+  const router = useRouter();
   const money = numberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
   });
+  const date = dateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const year = dateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  const sectorName = (id: string | null) => {
-    const sector = sectors.data?.find((item) => item.id === id);
-    return sector ? localizedName(sector, locale) : "—";
+
+  const stageNote = (item: ApplicationListItem) => {
+    const stage = item.current_stage;
+    if (!stage) {
+      return null;
+    }
+    let text = stage.name;
+    if (stage.is_paused) {
+      text = t("stagePaused", { name: stage.name });
+    } else if (stage.due_at) {
+      text = t(stage.is_overdue ? "stageOverdue" : "stageDue", {
+        name: stage.name,
+        date: date.format(new Date(stage.due_at)),
+      });
+    }
+    return (
+      <span
+        className={cn(
+          "text-xs",
+          stage.is_overdue && !stage.is_paused ? "font-medium text-fg-danger" : "text-fg-muted",
+        )}
+      >
+        {text}
+      </span>
+    );
   };
-  const headers = [
-    "application",
-    "company",
-    "status",
-    "sector",
-    "amount",
-    "analyst",
-    "rules",
-    "deadline",
-  ] as const;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="max-h-[min(70vh,48rem)] overflow-auto rounded-xl border-2 border-line-card bg-surface shadow-xs">
-        <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-sunken text-xs text-fg-muted shadow-[0_1px_0_var(--border-default)]">
-            <tr>
-              {headers.map((header) => (
-                <th
-                  key={header}
-                  scope="col"
-                  className="px-4 py-3 font-semibold tracking-wide whitespace-nowrap uppercase"
-                >
-                  {t(`headers.${header}`)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
+    <div className="flex flex-col gap-4">
+      <table className="block w-full text-left text-sm @min-[64rem]:table">
+        <thead className="hidden @min-[64rem]:table-header-group">
+          <tr>
+            {headers.map((header) => (
+              <th
+                key={header}
+                scope="col"
+                className={cn(
+                  "sticky top-[calc(4rem+1px)] z-10 bg-page px-3 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-fg-muted uppercase shadow-[0_1px_0_var(--border-default)] first:pl-0 last:pr-0",
+                  header === "amount" && "text-right",
+                )}
+              >
+                {t(`headers.${header}`)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="block border-b border-line @min-[64rem]:table-row-group">
+          {items.map((item) => {
+            const href = cardHref === null ? null : `${cardHref}/${item.id}`;
+            const open = openStatuses.includes(item.status);
+            const dueAt = open ? item.decision_due_at : null;
+            const overdue = dueAt !== null && deadlineOf(dueAt, now).state === "overdue";
+            const title = item.title ?? item.number ?? "—";
+            return (
               <tr
                 key={item.id}
-                className="border-t border-line align-top transition-colors duration-(--duration-fast) hover:bg-brand-subtle"
+                className={cn(
+                  "group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 border-t border-line py-3.5 align-top transition-colors duration-(--duration-fast) @min-[64rem]:table-row @min-[64rem]:py-0",
+                  href !== null && "cursor-pointer hover:bg-surface",
+                )}
+                onClick={(event) => {
+                  const selecting = window.getSelection()?.toString();
+                  if (
+                    href !== null &&
+                    !selecting &&
+                    !(event.target instanceof Element && event.target.closest("a"))
+                  ) {
+                    router.push(href);
+                  }
+                }}
               >
-                <td className="px-4 py-3">
-                  {cardHref === null ? (
-                    <span className="font-semibold whitespace-nowrap tabular-nums">
-                      {item.number ?? "—"}
-                    </span>
+                <td className={cn(cell, "col-start-1 row-start-1 min-w-0 @min-[64rem]:pl-0")}>
+                  {href === null ? (
+                    <span className="font-semibold break-words text-fg">{title}</span>
                   ) : (
                     <Link
-                      href={`${cardHref}/${item.id}`}
-                      className="font-semibold whitespace-nowrap text-fg-brand tabular-nums underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
+                      href={href}
+                      className="rounded font-semibold break-words text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) group-hover:text-fg-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
                     >
-                      {item.number ?? "—"}
+                      {title}
                     </Link>
                   )}
-                  <p className="max-w-56 text-xs text-fg-muted">{item.title ?? "—"}</p>
+                  <p className="mt-0.5 text-xs break-words text-fg-muted">
+                    {[item.number, item.organization_name].filter(Boolean).join(" · ") || "—"}
+                  </p>
                 </td>
-                <td className="px-4 py-3">{item.organization_name ?? "—"}</td>
-                <td className="px-4 py-3">
-                  <StatusBadge status={item.status} />
+                <td className={cn(cell, "col-span-2 row-start-2")}>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 @min-[64rem]:flex-col @min-[64rem]:items-start">
+                    <StatusBadge status={item.status} />
+                    {stageNote(item)}
+                  </div>
                 </td>
-                <td className="px-4 py-3">{sectorName(item.sector_id)}</td>
-                <td className="px-4 py-3 font-medium whitespace-nowrap tabular-nums">
+                <td
+                  className={cn(
+                    cell,
+                    "col-start-2 row-start-1 text-right font-semibold whitespace-nowrap text-fg tabular-nums",
+                  )}
+                >
                   {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
                 </td>
-                <td className="px-4 py-3">{item.assigned_analyst_name ?? "—"}</td>
-                <td className="px-4 py-3">
+                <td className={cn(cell, "hidden")}>
                   <OverallBadge overall={item.rule_overall} />
+                  {item.rule_overall ? null : "—"}
                 </td>
-                <td className="px-4 py-3">
-                  {openStatuses.includes(item.status) ? (
-                    <DeadlineBadge dueAt={item.decision_due_at} now={now} />
+                <td className={cn(cell, "hidden text-fg")}>
+                  {item.assigned_analyst_name ?? (open ? t("free") : "—")}
+                </td>
+                <td
+                  className={cn(
+                    cell,
+                    "col-span-2 row-start-3 whitespace-nowrap tabular-nums @min-[64rem]:pr-0",
+                    overdue ? "font-medium text-fg-danger" : "text-fg-muted @min-[64rem]:text-fg",
+                  )}
+                >
+                  {dueAt ? (
+                    <>
+                      <span className="@min-[64rem]:hidden">{t("decisionBy")} </span>
+                      <time dateTime={dueAt} title={year.format(new Date(dueAt))}>
+                        {date.format(new Date(dueAt))}
+                      </time>
+                    </>
                   ) : (
-                    "—"
+                    <span className="hidden @min-[64rem]:inline">—</span>
                   )}
                 </td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            );
+          })}
+        </tbody>
+      </table>
       <nav aria-label={t("pagination")} className="flex items-center justify-between gap-2 text-sm">
         <span className="text-fg-muted tabular-nums">{t("pageOf", { page, pages, total })}</span>
         <div className="flex gap-2">

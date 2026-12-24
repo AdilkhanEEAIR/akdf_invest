@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApplicationPipeline } from "./application-pipeline";
@@ -132,37 +132,60 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderPipeline(mine = false) {
+function renderPipeline(mine = false, onShowAll = vi.fn()) {
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider client={new QueryClient()}>
-        <ApplicationPipeline mine={mine} now={now} />
+        <ApplicationPipeline mine={mine} now={now} onShowAll={onShowAll} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
+  return onShowAll;
 }
 
 describe("ApplicationPipeline", () => {
-  it("puts applications into stage columns with stage timers and marks", async () => {
+  it("puts applications into stage columns and signs every deadline", async () => {
     renderPipeline();
 
     const screening = await screen.findByRole("region", { name: /Первичный отбор/ });
     expect(screen.getAllByRole("region").length).toBe(5);
-    expect(within(screening).getByRole("link", { name: "APP-000001" }).getAttribute("href")).toBe(
+    const cards = within(screening).getAllByRole("article");
+    expect(cards).toHaveLength(2);
+    const [first, second] = cards.map((card) => within(card));
+    expect(first?.getByRole("link", { name: "Переработка плодов" }).getAttribute("href")).toBe(
       "/ru/analyst/applications/a1",
     );
-    expect(within(screening).getByText("Айбек Аналитик")).toBeTruthy();
-    expect(within(screening).getByText("Осталось 3 дн.")).toBeTruthy();
-    expect(within(screening).getByText("Ждём ответ")).toBeTruthy();
-    expect(within(screening).getByText("Не проходит")).toBeTruthy();
+    expect(first?.getByText("Этап до 14 дек.")).toBeTruthy();
+    expect(first?.getByText("APP-000001")).toBeTruthy();
+    expect(first?.getByText("АА")).toBeTruthy();
+    expect(first?.getByText("Аналитик: Айбек Аналитик")).toBeTruthy();
+    expect(second?.getByText("Ждём ответ")).toBeTruthy();
+    expect(second?.getByText("Не проходит")).toBeTruthy();
+    expect(second?.getByText("Свободна")).toBeTruthy();
     expect((await within(screening).findAllByText("Агропромышленный комплекс")).length).toBe(2);
 
     const concept = screen.getByRole("region", { name: /Концепция/ });
-    expect(within(concept).getByText("Просрочено на 1 дн.")).toBeTruthy();
+    expect(within(concept).getByText("Просрочен на 1 день")).toBeTruthy();
+  });
 
+  it("folds an empty column and opens the overdue one on a phone", async () => {
+    renderPipeline();
+
+    const committee = await screen.findByRole("region", { name: /Комитет/ });
+    expect(committee.getAttribute("data-empty")).toBe("true");
+    expect(within(committee).queryByRole("article")).toBeNull();
+    const switcher = within(screen.getByRole("group", { name: "Колонки доски" }));
+    expect(switcher.getAllByRole("button")).toHaveLength(5);
+    expect(switcher.getByRole("button", { name: "Концепция 1" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    fireEvent.click(switcher.getByRole("button", { name: "Первичный отбор 2" }));
     expect(
-      within(screen.getByRole("region", { name: /Комитет/ })).getByText("Заявок нет"),
-    ).toBeTruthy();
+      switcher.getByRole("button", { name: "Первичный отбор 2" }).getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(switcher.getByRole("button", { name: "Концепция 1" }).getAttribute("aria-pressed")).toBe(
+      "false",
+    );
   });
 
   it("asks for my applications only when the filter is on", async () => {
@@ -172,5 +195,20 @@ describe("ApplicationPipeline", () => {
     expect(
       fetchMock.mock.calls.some(([input]) => urlOf(input).endsWith("pipeline?mine=true")),
     ).toBe(true);
+  });
+
+  it("offers every application when I have none", async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        Response.json({
+          columns: pipeline.columns.map((column) => ({ ...column, total: 0, items: [] })),
+        }),
+      ),
+    );
+    const onShowAll = renderPipeline(true);
+
+    expect(await screen.findByText("У вас нет заявок")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Показать все" }));
+    expect(onShowAll).toHaveBeenCalledOnce();
   });
 });

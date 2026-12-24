@@ -110,6 +110,13 @@
         "approved": "Посмотреть решение",
         "rejected": "Посмотреть решение",
         "withdrawn": "Заявка отозвана"
+      },
+      "due": {
+        "stage": "Этап до {date}",
+        "stageOverdue": "Просрочен на {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+        "decision": "Решение до {date}",
+        "decisionOverdue": "Решение просрочено на {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+        "waiting": "Ждём ответ"
       }
     },
     "rule-evaluation": {
@@ -385,24 +392,31 @@
       "amount": "Сумма",
       "sector": "Отрасль",
       "analyst": "Аналитик",
-      "unassigned": "Не назначен",
-      "waiting": "Ждём ответ"
+      "free": "Свободна",
+      "columns": "Колонки доски",
+      "loading": "Загружаем доску",
+      "emptyAll": "Заявок в работе нет",
+      "emptyMine": "У вас нет заявок",
+      "showAll": "Показать все"
     },
     "application-table": {
       "headers": {
         "application": "Заявка",
-        "company": "Компания",
         "status": "Статус",
-        "sector": "Отрасль",
         "amount": "Сумма",
-        "analyst": "Аналитик",
         "rules": "Проверка",
-        "deadline": "Срок"
+        "analyst": "Аналитик",
+        "deadline": "Решение до"
       },
       "pagination": "Страницы списка",
       "pageOf": "Страница {page} из {pages}, всего {total}",
       "previous": "Назад",
-      "next": "Вперёд"
+      "next": "Вперёд",
+      "free": "Свободна",
+      "decisionBy": "Решение до",
+      "stageDue": "{name}, до {date}",
+      "stageOverdue": "{name}, срок был {date}",
+      "stagePaused": "{name}, на паузе"
     },
     "application-card": {
       "summary": {
@@ -1331,12 +1345,12 @@
         "region_id": "Регион",
         "rule_overall": "Итог проверки",
         "sort": "Сортировка",
-        "overdue": "Только просроченные",
-        "mine": "Только мои"
+        "overdue": "Просрочен срок решения",
+        "mine": "Только мои",
+        "stage_overdue": "Просрочен этап"
       },
       "any": "Все",
       "defaultSort": "Сначала новые",
-      "search": "Найти",
       "sorts": {
         "-created_at": "Сначала новые",
         "decision_due_at": "Срок: ближайший",
@@ -1346,7 +1360,12 @@
         "requested_amount": "Сумма: по возрастанию"
       },
       "applied": "Применённые фильтры",
-      "remove": "Убрать фильтр: {label}"
+      "remove": "Убрать фильтр: {label}",
+      "open": "Фильтры",
+      "openCount": "Фильтры, включено: {count}",
+      "close": "Закрыть фильтры",
+      "done": "Готово",
+      "reset": "Сбросить"
     },
     "application-assign": {
       "take": "Взять в работу",
@@ -2011,7 +2030,12 @@
     },
     "analyst-pipeline": {
       "title": "Доска заявок",
-      "mine": "Только мои"
+      "scope": "Чьи заявки",
+      "all": "Все",
+      "mine": "Мои",
+      "inWork": "{count, plural, one {# заявка в работе} few {# заявки в работе} many {# заявок в работе} other {# заявки в работе}}",
+      "overdue": "{count, plural, one {просрочен # этап} few {просрочено # этапа} many {просрочено # этапов} other {просрочено # этапа}}",
+      "calm": "просроченных этапов нет"
     },
     "board-queue": {
       "title": "Очередь на решение"
@@ -2089,7 +2113,7 @@
       "title": "Список заявок",
       "reset": "Сбросить фильтры",
       "emptyTitle": "Заявок не найдено",
-      "emptyFiltered": "Измените или сбросьте фильтры.",
+      "emptyFiltered": "По этим условиям ничего нет",
       "emptyDescription": "Поданные заявки появятся здесь."
     },
     "analyst-application": {

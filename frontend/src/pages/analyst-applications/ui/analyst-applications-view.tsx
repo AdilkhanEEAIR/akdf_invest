@@ -44,9 +44,9 @@ export function AnalystApplicationsView() {
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <ApplicationFilters key={filters.q} values={filters} onChange={navigate} />
-      {applications.isPending ? <LoadingState rows={6} /> : null}
+      {applications.isPending ? <LoadingState rows={8} /> : null}
       {applications.isError ? (
         <ErrorState
           error={applications.error}
@@ -56,11 +56,11 @@ export function AnalystApplicationsView() {
         />
       ) : null}
       {applications.data?.items.length === 0 ? (
-        <EmptyState
-          title={t("emptyTitle")}
-          description={hasFilters(filters) ? t("emptyFiltered") : t("emptyDescription")}
-          action={hasFilters(filters) ? reset : undefined}
-        />
+        hasFilters(filters) ? (
+          <EmptyState title={t("emptyFiltered")} illustration={null} action={reset} />
+        ) : (
+          <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
+        )
       ) : null}
       {applications.data && applications.data.items.length > 0 ? (
         <ApplicationTable

@@ -110,6 +110,13 @@
         "approved": "View the decision",
         "rejected": "View the decision",
         "withdrawn": "The application was withdrawn"
+      },
+      "due": {
+        "stage": "Stage due {date}",
+        "stageOverdue": "Overdue by {days, plural, one {# day} other {# days}}",
+        "decision": "Decision by {date}",
+        "decisionOverdue": "Decision overdue by {days, plural, one {# day} other {# days}}",
+        "waiting": "Awaiting answer"
       }
     },
     "rule-evaluation": {
@@ -385,24 +392,31 @@
       "amount": "Amount",
       "sector": "Sector",
       "analyst": "Analyst",
-      "unassigned": "Unassigned",
-      "waiting": "Waiting for answer"
+      "free": "Unassigned",
+      "columns": "Board columns",
+      "loading": "Loading the board",
+      "emptyAll": "No applications in progress",
+      "emptyMine": "You have no applications",
+      "showAll": "Show all"
     },
     "application-table": {
       "headers": {
         "application": "Application",
-        "company": "Company",
         "status": "Status",
-        "sector": "Sector",
         "amount": "Amount",
-        "analyst": "Analyst",
         "rules": "Check",
-        "deadline": "Deadline"
+        "analyst": "Analyst",
+        "deadline": "Decision by"
       },
       "pagination": "List pages",
       "pageOf": "Page {page} of {pages}, {total} in total",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "free": "Unassigned",
+      "decisionBy": "Decision by",
+      "stageDue": "{name}, due {date}",
+      "stageOverdue": "{name}, was due {date}",
+      "stagePaused": "{name}, paused"
     },
     "application-card": {
       "summary": {
@@ -1331,12 +1345,12 @@
         "region_id": "Region",
         "rule_overall": "Check result",
         "sort": "Sort",
-        "overdue": "Overdue only",
-        "mine": "Mine only"
+        "overdue": "Decision overdue",
+        "mine": "Mine only",
+        "stage_overdue": "Stage overdue"
       },
       "any": "All",
       "defaultSort": "Newest first",
-      "search": "Search",
       "sorts": {
         "-created_at": "Newest first",
         "decision_due_at": "Deadline: nearest",
@@ -1346,7 +1360,12 @@
         "requested_amount": "Amount: low to high"
       },
       "applied": "Applied filters",
-      "remove": "Remove filter: {label}"
+      "remove": "Remove filter: {label}",
+      "open": "Filters",
+      "openCount": "Filters, {count} on",
+      "close": "Close the filters",
+      "done": "Done",
+      "reset": "Reset"
     },
     "application-assign": {
       "take": "Take into work",
@@ -2011,7 +2030,12 @@
     },
     "analyst-pipeline": {
       "title": "Application board",
-      "mine": "Mine only"
+      "scope": "Whose applications",
+      "all": "All",
+      "mine": "Mine",
+      "inWork": "{count, plural, one {# application in progress} other {# applications in progress}}",
+      "overdue": "{count, plural, one {# stage overdue} other {# stages overdue}}",
+      "calm": "no overdue stages"
     },
     "board-queue": {
       "title": "Decision queue"
@@ -2089,7 +2113,7 @@
       "title": "Application list",
       "reset": "Reset filters",
       "emptyTitle": "No applications found",
-      "emptyFiltered": "Change or reset the filters.",
+      "emptyFiltered": "Nothing matches these conditions",
       "emptyDescription": "Submitted applications appear here."
     },
     "analyst-application": {

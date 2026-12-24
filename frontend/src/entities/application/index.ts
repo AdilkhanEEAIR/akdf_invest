@@ -8,6 +8,7 @@ export {
 } from "./lib/deadline";
 export { ApplicationList, applicationHref } from "./ui/application-list";
 export { DeadlineBadge } from "./ui/deadline-badge";
+export { StageDue } from "./ui/stage-due";
 export { StageProgress } from "./ui/stage-progress";
 export { StatusBadge } from "./ui/status-badge";
 export {

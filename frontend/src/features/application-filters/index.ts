@@ -1,5 +1,6 @@
 export {
   ANALYST_PAGE_SIZE,
+  emptyFilters,
   hasFilters,
   readFilters,
   toApplicationQuery,
