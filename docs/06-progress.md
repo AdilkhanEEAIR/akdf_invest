@@ -10,7 +10,7 @@
 |---|---|---|---|
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
-| [План развития процесса](07-process-plan.md) | 58 | 57 | 1 |
+| [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
 
 ## 1. Основной план
 
@@ -249,7 +249,7 @@
 | K-C7 | `feat(decision-queue): redesign the board cabinet` | `b52a79a` | 2026-12-24 | готово |
 | K-C8 | `feat(admin): redesign the admin cabinet` | `6ceccd7` | 2026-12-24 | готово |
 | K-C9 | `feat(portfolio-dashboard): redesign the portfolio` | `c8774cc` | 2026-12-24 | готово |
-| K-C10 | `fix(frontend): check cabinets in both themes` | | | не начато |
+| K-C10 | `fix(frontend): check cabinets in both themes` | `7fb55ac` | 2026-12-24 | готово |
 
 ## 4. Коммиты вне таблиц планов
 
