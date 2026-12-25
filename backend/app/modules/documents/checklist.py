@@ -1,15 +1,16 @@
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.core import events
 from app.core.errors import AppError, ErrorDetail
 from app.core.i18n.translator import Locale
-from app.modules.applications.public import get_accessible_application
+from app.modules.applications.public import ReviewState, get_accessible_application
 from app.modules.documents.checks import CheckRead, checks_for
 from app.modules.documents.models import (
     Document,
@@ -236,6 +237,16 @@ def pending_codes(session: Session, application_id: UUID) -> list[str]:
         for item, requirement in _items(session, application_id)
         if requirement.required_for in REQUIRED and item.status != ItemStatus.ACCEPTED
     ]
+
+
+def review_states(session: Session, application_ids: Sequence[UUID]) -> dict[UUID, ReviewState]:
+    received = func.sum(case((DocumentItem.status == ItemStatus.RECEIVED, 1), else_=0))
+    rows = session.execute(
+        select(DocumentItem.application_id, received, func.max(DocumentItem.reviewed_at))
+        .where(DocumentItem.application_id.in_(application_ids))
+        .group_by(DocumentItem.application_id)
+    )
+    return {row[0]: ReviewState(received=int(row[1]), reviewed_at=row[2]) for row in rows}
 
 
 def next_version(session: Session, item: DocumentItem) -> int:
