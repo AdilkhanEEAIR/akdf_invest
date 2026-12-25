@@ -221,7 +221,7 @@ COMPANIES = (
                 metrics=LAGGING_METRICS,
                 votes=APPROVING,
             ),
-            DemoApplication("Хранилище", "horticulture", "review", days_ago=55, overdue_days=12),
+            DemoApplication("Хранилище", "horticulture", "review", days_ago=55, overdue_days=5),
         ),
     ),
     DemoCompany(
@@ -583,8 +583,10 @@ def _stages(
     if demo.overdue_days:
         stage = applications.current_stage(session, application_id)
         if stage is not None:
-            stage.started_at -= timedelta(days=demo.overdue_days)
-            stage.due_at -= timedelta(days=demo.overdue_days)
+            days_left = (stage.due_at - clock.utc_now()).days + 1
+            shift = timedelta(days=days_left + demo.overdue_days)
+            stage.started_at -= shift
+            stage.due_at -= shift
             session.commit()
 
 

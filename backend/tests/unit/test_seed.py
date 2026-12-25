@@ -1,7 +1,8 @@
 from collections import Counter
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from itertools import pairwise
 
+import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -180,6 +181,27 @@ def test_seed_spreads_applications_over_review_stages(
     assert all(stage.due_at > now for title, stage in stages.items() if title != "Хранилище")
     assert [stage.stage_code for stage in returned] == ["appraisal"]
     assert date(2027, 3, 8) in active_profile(db_session).config.holidays
+
+
+def test_seed_keeps_the_overdue_stage_during_holidays(
+    db_session: Session, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = datetime(2026, 12, 30, 8, tzinfo=UTC)
+    monkeypatch.setattr(clock, "utc_now", lambda: now)
+
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+
+    application_id = db_session.scalars(
+        select(Application.id).where(Application.title == "Хранилище")
+    ).one()
+    stage = current_stage(db_session, application_id)
+    assert stage is not None
+    assert timedelta(days=4) < now - stage.due_at < timedelta(days=7)
 
 
 def test_seed_reviews_documents_of_the_two_assigned_applications(
