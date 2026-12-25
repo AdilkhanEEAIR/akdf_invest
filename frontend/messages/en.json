@@ -52,6 +52,7 @@
       "close": "Close notification",
       "saved": "Changes saved",
       "commentAdded": "Comment added",
+      "contactAdded": "Contact logged",
       "decisionSaved": "Decision saved",
       "exitSaved": "Project exit recorded",
       "staffCreated": "Staff member created",
@@ -59,7 +60,8 @@
       "requestSent": "Information request sent",
       "answerSent": "Answer sent to the analyst",
       "sentToCommittee": "Application sent to the committee",
-      "withdrawn": "Application withdrawn"
+      "withdrawn": "Application withdrawn",
+      "stepDone": "Step marked as done"
     },
     "password-input": {
       "show": "Show password",
@@ -2021,6 +2023,44 @@
         "confirm": "Return",
         "done": "The application went back to the analyst"
       }
+    },
+    "contact-log": {
+      "add": "Log a contact",
+      "save": "Save",
+      "edit": "Edit",
+      "editTitle": "Edit the entry",
+      "addHint": "All analysts will see the entry. The applicant and the board will not.",
+      "editHint": "An entry can be edited for a day after it is created.",
+      "close": "Close",
+      "loading": "Loading contacts",
+      "empty": "No contacts yet",
+      "emptyHint": "Log calls, meetings, visits and emails so that agreements are not lost.",
+      "edited": "edited",
+      "kind": "Contact type",
+      "kinds": {
+        "call": "Call",
+        "meeting": "Meeting",
+        "visit": "Site visit",
+        "email": "Email"
+      },
+      "happenedAt": "When",
+      "participants": "Who took part",
+      "participantsHint": "Fictional names and positions only, no phone or document numbers.",
+      "summary": "What was discussed",
+      "nextStep": "Next step, optional",
+      "nextStepHint": "It will appear in My tasks of the analyst in charge.",
+      "nextStepDue": "Step due date",
+      "finish": "Done",
+      "finishStep": "Done: {step}",
+      "stepDue": "by {date}",
+      "stepLate": "was due {date}",
+      "stepDoneOn": "done on {date}",
+      "errors": {
+        "required": "Fill in this field",
+        "short": "Write at least 3 characters",
+        "in_future": "This time has not come yet",
+        "before_contact": "The due date cannot be before the contact"
+      }
     }
   },
   "pages": {
@@ -2216,6 +2256,7 @@
         "documents": "Documents",
         "rules": "Rules",
         "comments": "Comments",
+        "contacts": "Contacts",
         "history": "History",
         "ai": "AI analysis",
         "risk": "Risk"
@@ -2232,7 +2273,8 @@
       },
       "tabCount": {
         "documents": "Documents {accepted}/{required}",
-        "comments": "Comments {count}"
+        "comments": "Comments {count}",
+        "contacts": "Contacts {count}"
       },
       "section": "Card section",
       "more": {
@@ -2460,6 +2502,11 @@
         },
         "conclusion": {
           "saved": "conclusion saved"
+        },
+        "contact": {
+          "created": "contact logged",
+          "step_done": "next step done",
+          "updated": "contact entry edited"
         },
         "decision": {
           "made": "decision made"

@@ -6,12 +6,14 @@ import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useApplication } from "@/entities/application";
 import { CommentList, useComments } from "@/entities/comment";
+import { hasOpenStep, useContacts } from "@/entities/contact";
 import { useDocumentItems } from "@/entities/document";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useCurrentSession } from "@/entities/session";
 import { useVoting } from "@/entities/voting";
 import { CommentForm } from "@/features/comment-add";
 import { ConclusionEditor } from "@/features/conclusion-edit";
+import { ContactLog } from "@/features/contact-log";
 import { DocumentReview } from "@/features/document-review";
 import { InfoRequestHistory, InfoRequestSheet } from "@/features/info-request";
 import { RerunRulesDialog, RunRulesButton } from "@/features/rule-evaluation-rerun";
@@ -51,6 +53,7 @@ const analystTabs = [
   "rules",
   "risk",
   "comments",
+  "contacts",
   "history",
 ] as const;
 type AnalystTab = (typeof analystTabs)[number];
@@ -110,6 +113,7 @@ function AnalystCard({
     data.status === "submitted" || data.status === "in_review",
   );
   const comments = useComments(data.id);
+  const contacts = useContacts(data.id);
   const documents = useDocumentItems(data.id);
   const voting = useVoting(data.id);
   const position = useStagePosition(data);
@@ -178,6 +182,7 @@ function AnalystCard({
         <CommentForm applicationId={data.id} />
       </div>
     ),
+    contacts: <ContactLog applicationId={data.id} />,
     history: (
       <div className="flex flex-col gap-8">
         <StatusTimeline applicationId={data.id} />
@@ -193,12 +198,16 @@ function AnalystCard({
   }
   const ready = documents.data?.ready;
   const count = comments.data?.length ?? 0;
+  const steps = contacts.data?.filter(hasOpenStep).length ?? 0;
   const tabLabel = (id: AnalystTab) => {
     if (id === "documents" && ready && ready.required > 0) {
       return t("tabCount.documents", { accepted: ready.accepted, required: ready.required });
     }
     if (id === "comments" && count > 0) {
       return t("tabCount.comments", { count });
+    }
+    if (id === "contacts" && steps > 0) {
+      return t("tabCount.contacts", { count: steps });
     }
     return t(`tabs.${id}`);
   };

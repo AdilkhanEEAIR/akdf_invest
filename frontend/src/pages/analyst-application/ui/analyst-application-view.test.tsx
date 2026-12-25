@@ -180,6 +180,7 @@ beforeEach(() => {
       url.includes("/references/") ||
       url.endsWith("/history") ||
       url.endsWith("/info-requests") ||
+      url.endsWith("/contacts") ||
       url.endsWith("/ai-analysis")
     ) {
       return Promise.resolve(Response.json({ items: [] }));
@@ -264,6 +265,7 @@ describe("AnalystApplicationView", () => {
       "Правила",
       "Риск",
       "Комментарии 1",
+      "Контакты",
       "История",
     ]);
 
