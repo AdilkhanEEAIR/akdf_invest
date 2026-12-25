@@ -12,6 +12,7 @@ from app.demo.documents import DemoFile, PlanFigures, committee_files, files_for
 from app.demo.financial import ModelKind
 from app.demo.holidays import KYRGYZ_HOLIDAYS_2027
 from app.modules.applications import public as applications
+from app.modules.assistant import public as assistant
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.documents import public as documents
 from app.modules.organizations.public import OrganizationCreate, create_organization
@@ -27,6 +28,7 @@ from app.modules.rules.public import (
 )
 from app.modules.users.public import (
     NewUser,
+    UserLocale,
     UserRead,
     UserRole,
     create_user,
@@ -806,6 +808,25 @@ def _company(context: SeedContext, company: DemoCompany) -> None:
         report.applications += 1
 
 
+GUEST_QUESTION = "Может ли компания из Казахстана участвовать в проекте как партнёр?"
+OPEN_QUESTION = "Можно ли заменить поставщика оборудования после подачи заявки?"
+ANSWERED_QUESTION = "Нужно ли заверять бизнес-план у нотариуса?"
+ANSWER = "Нет, заверять не нужно. Достаточно файла PDF с печатью компании."
+
+
+def _questions(session: Session, analyst: UserRead) -> None:
+    def question(text: str) -> assistant.QuestionWrite:
+        return assistant.QuestionWrite(question=text, locale=UserLocale.RU)
+
+    applicant = _existing_user(session, "agro@example.test")
+    answered = assistant.ask_as_user(session, applicant, question(ANSWERED_QUESTION))
+    assistant.answer_question(session, analyst, answered.id, assistant.AnswerWrite(answer=ANSWER))
+    assistant.ask_as_user(
+        session, _existing_user(session, "textile@example.test"), question(OPEN_QUESTION)
+    )
+    assistant.ask_as_guest(session, question(GUEST_QUESTION))
+
+
 def seed(session: Session, auth: AuthService, password: str, storage: FileStorage) -> SeedReport:
     report = SeedReport()
     staff = _staff(session, auth, password, report)
@@ -813,4 +834,6 @@ def seed(session: Session, auth: AuthService, password: str, storage: FileStorag
     context = SeedContext(session, storage, password, staff, reference_ids(session), report)
     for company in COMPANIES:
         _company(context, company)
+    if report.companies:
+        _questions(session, staff["analyst1@example.test"])
     return report

@@ -36,6 +36,7 @@ def build_registry(settings: Settings, database: Database) -> JobRegistry:
     applications.register_jobs(registry)
     ai.register_jobs(registry, ai.build_gateway(settings, database.session_factory), storage)
     scoring.register_jobs(registry, settings.models_dir)
+    assistant.register_jobs(registry)
     reports.register_jobs(registry, reports.ReportFiles(storage, settings.templates_dir))
     return registry
 
@@ -46,7 +47,7 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
         registry,
         poll_interval=settings.job_poll_interval_seconds,
         lock_timeout=timedelta(seconds=settings.job_lock_timeout_seconds),
-        daily_kinds=(applications.DEADLINE_CHECK,),
+        daily_kinds=(applications.DEADLINE_CHECK, assistant.CLEANUP),
     )
 
 
@@ -92,6 +93,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(reports.router)
     api.include_router(portfolio.router)
     api.include_router(assistant.router)
+    api.include_router(assistant.questions_router)
     api.include_router(build_jobs_router(auth.get_current_user))
     app.include_router(api)
     return app

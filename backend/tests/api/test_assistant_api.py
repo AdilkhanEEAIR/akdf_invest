@@ -55,6 +55,15 @@ def test_the_minimum_amount_comes_from_the_fund_conditions(client: TestClient) -
     assert "51%" in body["answer"]
 
 
+def test_a_question_without_an_answer_can_go_to_a_person(client: TestClient) -> None:
+    question = "Можно ли участвовать двум компаниям в одном проекте?"
+    response = client.post(URL, json={"message": question, "history": []}, headers=CLIENT)
+
+    body = response.json()
+    assert (body["in_scope"], body["needs_person"], body["citations"]) == (True, True, [])
+    assert "сотруднику" in body["answer"]
+
+
 def test_off_topic_questions_get_a_short_refusal(client: TestClient, app: FastAPI) -> None:
     weather = client.post(URL, json={"message": "Какая завтра погода в Бишкеке?"}, headers=CLIENT)
     use(app, Fixed('{"in_scope": false, "answer": "", "citations": ["term"]}'))
@@ -74,9 +83,15 @@ def test_off_topic_questions_get_a_short_refusal(client: TestClient, app: FastAP
         "Задайте вопрос об условиях или откройте страницу условий фонда.",
         "citations": [],
         "in_scope": False,
+        "needs_person": False,
     }
     assert kyrgyz.json()["answer"].startswith("Мен фонддун шарттары")
-    assert worded.json() == {"answer": polite, "citations": [], "in_scope": False}
+    assert worded.json() == {
+        "answer": polite,
+        "citations": [],
+        "in_scope": False,
+        "needs_person": False,
+    }
     assert rambling.json()["answer"].startswith("Я отвечаю только")
     assert english.json()["answer"].startswith("Я отвечаю только")
 
@@ -97,6 +112,7 @@ def test_greetings_get_an_answer_and_latin_follows_the_interface(
         "answer": "Здравствуйте! Спросите о доле фонда.",
         "citations": [],
         "in_scope": True,
+        "needs_person": False,
     }
     assert "[share] Доля фонда:" in adapter.requests[0].user
     assert adapter.requests[0].system.endswith("Write the answer in Russian.")
@@ -128,6 +144,7 @@ def test_the_prompt_uses_the_conditions_and_unknown_citations_are_dropped(
         "answer": "The share is at most 49%.",
         "citations": ["share"],
         "in_scope": True,
+        "needs_person": False,
     }
     user = adapter.requests[0].user
     assert "[share] Fund share:" in user

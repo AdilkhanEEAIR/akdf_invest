@@ -25,6 +25,9 @@ ASSISTANT_FILE_MINUTE_RULE = RateLimitRule(
     group="assistant-file-minute", limit=5, window_seconds=60
 )
 ASSISTANT_FILE_DAY_RULE = RateLimitRule(group="assistant-file-day", limit=30, window_seconds=86_400)
+QUESTION_HOUR_RULE = RateLimitRule(group="question-hour", limit=5, window_seconds=3600)
+QUESTION_DAY_RULE = RateLimitRule(group="question-day", limit=20, window_seconds=86_400)
+QUESTION_READ_RULE = RateLimitRule(group="question-read", limit=30, window_seconds=60)
 
 
 class RateLimiter:

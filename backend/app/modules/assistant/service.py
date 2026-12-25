@@ -49,12 +49,14 @@ class ChatAnswer(BaseModel):
     answer: str
     citations: list[str]
     in_scope: bool
+    needs_person: bool = False
 
 
 class AssistantAnswer(BaseModel):
     in_scope: bool
     answer: str = Field(default="", max_length=1500)
     citations: list[str] = Field(default_factory=list, max_length=6)
+    needs_person: bool = False
 
 
 REFUSAL_LIMIT = 400
@@ -102,4 +104,9 @@ def chat(session: Session, gateway: LLMGateway, data: ChatRequest, interface: Lo
         return ChatAnswer(answer=refusal, citations=[], in_scope=False)
     if not answer:
         return ChatAnswer(answer=REFUSALS[language], citations=[], in_scope=False)
-    return ChatAnswer(answer=answer, citations=citations, in_scope=True)
+    return ChatAnswer(
+        answer=answer,
+        citations=citations,
+        in_scope=True,
+        needs_person=result.data.needs_person,
+    )

@@ -61,6 +61,7 @@ class NotificationType(StrEnum):
     STAGE_DUE_SOON = "application.stage_due_soon"
     STAGE_OVERDUE = "application.stage_overdue"
     RETURNED = "application.returned"
+    QUESTION_ANSWERED = "question.answered"
 
 
 class Notification(IdMixin, CreatedMixin, Base):
