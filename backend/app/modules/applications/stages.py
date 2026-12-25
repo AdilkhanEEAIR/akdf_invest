@@ -13,8 +13,7 @@ from app.modules.applications.models import (
     ReviewStage,
     StageOutcome,
 )
-from app.modules.rules.public import FundProfileConfig, active_profile
-from app.modules.rules.schemas import ReviewStageConfig
+from app.modules.rules.public import FundProfileConfig, ReviewStageConfig, active_profile
 
 MIN_RETURN_NOTE_LENGTH = 10
 

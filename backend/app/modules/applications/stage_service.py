@@ -25,7 +25,7 @@ from app.modules.applications.stages import (
     stages_of,
 )
 from app.modules.audit.public import AuditEvent, record
-from app.modules.rules.schemas import ReviewStageConfig
+from app.modules.rules.public import ReviewStageConfig
 from app.modules.users.public import UserRead, UserRole
 
 STAFF_ROLES = frozenset({UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN})

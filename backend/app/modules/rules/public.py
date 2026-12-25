@@ -35,7 +35,13 @@ from app.modules.rules.public_service import regions as region_items
 from app.modules.rules.public_service import sectors as sector_items
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.rules.router import router
-from app.modules.rules.schemas import FundProfileConfig, RulesText, RulesTextItem, VotingConfig
+from app.modules.rules.schemas import (
+    FundProfileConfig,
+    ReviewStageConfig,
+    RulesText,
+    RulesTextItem,
+    VotingConfig,
+)
 
 
 @dataclass(frozen=True)
@@ -127,6 +133,7 @@ __all__ = [
     "RegionCreate",
     "RegionItem",
     "RegionUpdate",
+    "ReviewStageConfig",
     "RuleInput",
     "RuleResult",
     "RulesText",

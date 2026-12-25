@@ -589,14 +589,14 @@ export default AnalystPipelinePage;
 | `organizations` | `rules`, `audit` |
 | `rules` | `audit` |
 | `applications` | `rules`, `organizations`, `users`, `audit` |
-| `documents` | `applications`, `audit` |
-| `ai` | `applications`, `documents`, `rules` |
-| `scoring` | `applications`, `rules` |
-| `reports` | `applications`, `rules`, `ai`, `scoring`, `documents`, `audit` |
-| `portfolio` | `applications`, `rules`, `audit` |
+| `documents` | `applications`, `users`, `audit` |
+| `ai` | `applications`, `documents`, `rules`, `users` |
+| `scoring` | `applications`, `rules`, `users` |
+| `reports` | `applications`, `rules`, `ai`, `scoring`, `documents`, `users`, `audit` |
+| `portfolio` | `applications`, `rules`, `users`, `audit` |
 | `assistant` | `ai`, `rules` |
 | `audit` | никого |
-| `admin` | `users`, `rules`, `ai`, `audit`, `auth` (создание сотрудника и отзыв сессий при блокировке) |
+| `admin` | `users`, `rules`, `documents` (справочник требований), `ai`, `audit`, `auth` (создание сотрудника и отзыв сессий при блокировке) |
 
 Циклов нет. Связи в обратную сторону идут через события ядра (`core/events.py`), которые вызываются синхронно внутри той же транзакции:
 
@@ -621,7 +621,7 @@ export default AnalystPipelinePage;
 
 Проверка документов для списка задач (с E1-C2 плана 08): в том же `documents_provider.py` объявлен протокол `ReviewStateProvider`. Модуль `documents` по списку идентификаторов заявок отдаёт число пунктов в статусе `received` и время последней приёмки или возврата. Один вызов на весь список, а не на каждую заявку.
 
-Границы проверяет тест `tests/architecture`: он разбирает импорты и падает, если модуль импортирует из чужого модуля что-либо кроме `public`, или если связь не входит в таблицу.
+Границы проверяет тест `tests/architecture/test_module_boundaries.py`: он разбирает импорты и падает, если модуль импортирует из чужого модуля что-либо кроме `public` или если связи нет в таблице. Связь с `auth` разрешена только файлам маршрутов. При изменении таблицы меняется и список `CALLS` в тесте.
 
 ### 5.4. Обработка ошибок
 
