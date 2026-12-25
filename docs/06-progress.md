@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 125 | 1 | 124 |
+| [План расширения](08-extension-plan.md) | 125 | 3 | 122 |
 
 ## 1. Основной план
 
@@ -259,8 +259,8 @@
 | ID | Сообщение коммита | Коммит | Дата | Статус |
 |---|---|---|---|---|
 | E1-C1 | `docs: describe the personal task list` | `a27f960` | 2026-12-25 | готово |
-| E1-C2 | `feat(applications): collect personal tasks` | | | не начато |
-| E1-C3 | `feat(my-tasks): add personal task page` | | | не начато |
+| E1-C2 | `feat(applications): collect personal tasks` | `06df125` | 2026-12-25 | готово |
+| E1-C3 | `feat(my-tasks): add personal task page` | `78a9e0c` | 2026-12-25 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
