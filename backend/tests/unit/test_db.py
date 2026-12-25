@@ -39,6 +39,15 @@ def test_sqlite_connection_uses_required_pragmas(engine: Engine) -> None:
         assert connection.execute(text("PRAGMA busy_timeout")).scalar() == 5000
 
 
+def test_many_requests_get_their_own_connections(engine: Engine) -> None:
+    connections = [engine.connect() for _ in range(50)]
+    try:
+        assert {connection.execute(text("SELECT 1")).scalar() for connection in connections} == {1}
+    finally:
+        for connection in connections:
+            connection.close()
+
+
 def test_utc_datetime_is_stored_in_utc_and_read_back_aware(engine: Engine) -> None:
     bishkek = timezone(timedelta(hours=6))
     moment = datetime(2026, 12, 11, 18, 30, tzinfo=bishkek)
