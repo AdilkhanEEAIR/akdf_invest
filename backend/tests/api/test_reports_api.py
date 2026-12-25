@@ -1,4 +1,5 @@
 import io
+from datetime import UTC, datetime
 from uuid import UUID
 
 from docx import Document
@@ -10,6 +11,7 @@ from pptx.shapes.graphfrm import GraphicFrame
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.modules.applications.models import Application
 from app.modules.audit.models import AuditLog
 from tests.api.application_helpers import create, submitted
 from tests.api.auth_helpers import CLIENT
@@ -75,6 +77,26 @@ def test_an_excel_export_is_generated_and_downloaded(
     assert workbook["Comparison"]["A2"].value == "нет данных"
     assert workbook["Risk"]["B1"].value == "нет данных"
     assert not [text for text in all_text(download.content) if "{{" in text]
+
+
+def test_an_excel_export_keeps_text_and_local_dates(
+    app: FastAPI, applicant: TestClient, analyst: TestClient, db_session: Session
+) -> None:
+    application_id = submitted(applicant, db_session)
+    application = db_session.get(Application, UUID(application_id))
+    assert application is not None
+    application.title = "=1+1"
+    application.submitted_at = datetime(2026, 12, 10, 20, 30, tzinfo=UTC)
+    db_session.commit()
+
+    started = generate(app, analyst, application_id, "excel_export")
+    download = analyst.get(f"/api/v1/reports/{started['report_id']}/download")
+
+    sheet = load_workbook(io.BytesIO(download.content))["Application"]
+    cells = {row[0].value: row[1] for row in sheet.iter_rows(min_row=3)}
+    assert cells["Проект"].value == "=1+1"
+    assert cells["Проект"].data_type == "s"
+    assert cells["Дата подачи"].value == "11.12.2026"
 
 
 def test_reports_need_rights_and_a_ready_file(

@@ -6,6 +6,8 @@ from docx import Document
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from app.core import clock
+from app.core.workdays import fund_zone
 from tests.api.auth_helpers import CLIENT
 from tests.api.test_review_api import url
 from tests.api.test_text_extraction import run_jobs
@@ -63,6 +65,19 @@ def test_an_approval_protocol_lists_members_votes_and_terms(
     assert text.count("Сотрудник board") >= 5
     assert "Не голосовал" in text
     assert "Не является официальным документом фонда" in text
+
+
+def test_a_protocol_shows_the_time_in_bishkek(
+    app: FastAPI, at_committee: str, members: list[TestClient]
+) -> None:
+    for member in members[:3]:
+        vote(member, at_committee, "for")
+
+    before = clock.utc_now().astimezone(fund_zone(6))
+    text = protocol(app, members[0], at_committee)
+    after = clock.utc_now().astimezone(fund_zone(6))
+
+    assert any(f"{moment:%d.%m.%Y %H:%M}" in text for moment in (before, after))
 
 
 @pytest.mark.parametrize(

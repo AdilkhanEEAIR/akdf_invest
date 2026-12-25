@@ -18,6 +18,7 @@ from app.modules.reports.render import (
 
 class Writable(Protocol):
     value: object
+    data_type: str
 
 
 Options = tuple[str, str, Context | None]
@@ -31,6 +32,7 @@ def _fill_cell(cell: Writable, text: str, context: Context, options: Options) ->
         cell.value = value
         return
     cell.value = render_text(text, context, locale, missing, item)
+    cell.data_type = "s"
 
 
 def render_excel(template: Path, context: Context, locale: str, missing: str) -> bytes:

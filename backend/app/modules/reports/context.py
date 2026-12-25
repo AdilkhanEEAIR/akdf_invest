@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.i18n.translator import Locale
-from app.core.workdays import local_date
+from app.core.workdays import fund_zone, local_date
 from app.modules.ai.public import AnalysisKind, current_result
 from app.modules.applications.public import (
     VoteChoice,
@@ -45,8 +45,8 @@ def _snapshot(snapshot: dict[str, object] | None, key: str) -> object:
     return (snapshot or {}).get(key)
 
 
-def _date(value: datetime | None) -> object:
-    return value.date() if value else None
+def _date(value: datetime | None, offset: int) -> object:
+    return local_date(value, offset) if value else None
 
 
 def _calendar_date(value: object) -> object:
@@ -139,12 +139,13 @@ def _risk(session: Session, application_id: UUID, labels: LabelSet) -> Context:
     }
 
 
-def _voting(session: Session, request: ReportRequest, labels: LabelSet) -> Context | None:
+def _voting(
+    session: Session, request: ReportRequest, labels: LabelSet, offset: int
+) -> Context | None:
     locale = _locale(request.locale)
     record = closed_round_record(session, request.application_id, locale)
     if record is None:
         return None
-    offset = active_profile(session).config.utc_offset_hours
     choices = [vote.choice for vote in record.votes]
     reasons = dict.fromkeys(vote.reason for vote in record.votes if vote.reason)
     return {
@@ -184,6 +185,7 @@ def build_context(session: Session, request: ReportRequest, labels: LabelSet) ->
         message = f"application {request.application_id} not found"
         raise LookupError(message)
     locale = _locale(request.locale)
+    offset = active_profile(session).config.utc_offset_hours
     snapshot = application.company_snapshot
     company_region = _snapshot(snapshot, "region_id")
     profile = profile_info(session, application.fund_profile_id)
@@ -193,8 +195,8 @@ def build_context(session: Session, request: ReportRequest, labels: LabelSet) ->
         "application": {
             "number": application.number,
             "status": labels.text("status", application.status),
-            "submitted_at": _date(application.submitted_at),
-            "decision_due_at": _date(application.decision_due_at),
+            "submitted_at": _date(application.submitted_at, offset),
+            "decision_due_at": _date(application.decision_due_at, offset),
         },
         "company": {
             "legal_name": _snapshot(snapshot, "legal_name"),
@@ -244,9 +246,9 @@ def build_context(session: Session, request: ReportRequest, labels: LabelSet) ->
             "risks": conclusion.risks if conclusion else None,
             "conditions": conclusion.conditions if conclusion else None,
         },
-        "voting": _voting(session, request, labels),
+        "voting": _voting(session, request, labels, offset),
         "meta": {
-            "generated_at": clock.utc_now().replace(microsecond=0),
+            "generated_at": clock.utc_now().astimezone(fund_zone(offset)).replace(microsecond=0),
             "generated_by": request.generated_by,
             "fund_name": profile.name if profile else None,
             "disclaimer": labels.text("disclaimer"),

@@ -2109,9 +2109,9 @@ sequenceDiagram
 | `{{risk.score}}`, `{{risk.band}}`, `{{risk.model_version}}`, `{{#risk.contributions}}` | последняя `risk_scores` |
 | `{{ai.summary}}`, `{{#ai.strengths}}`, `{{#ai.weaknesses}}` | `ai_analyses`, вид `summary` |
 | `{{conclusion.recommendation}}`, `{{conclusion.summary}}`, `{{conclusion.strengths}}`, `{{conclusion.risks}}`, `{{conclusion.conditions}}` | `conclusions` |
-| `{{meta.generated_at}}`, `{{meta.generated_by}}`, `{{meta.fund_name}}`, `{{meta.disclaimer}}` | время формирования, пользователь, профиль фонда |
+| `{{meta.generated_at}}`, `{{meta.generated_by}}`, `{{meta.fund_name}}`, `{{meta.disclaimer}}` | время формирования по часам фонда (`utc_offset_hours` профиля), пользователь, профиль фонда |
 
-Модуль `reports` собирает один объект `ReportContext` из публичных интерфейсов других модулей и передаёт его всем трём генераторам. Отчёт формируется и без ИИ-анализа или оценки риска: соответствующие разделы содержат «нет данных».
+Модуль `reports` собирает один объект `ReportContext` из публичных интерфейсов других модулей и передаёт его всем трём генераторам. Отчёт формируется и без ИИ-анализа или оценки риска: соответствующие разделы содержат «нет данных». Даты подачи и решения тоже считаются по часам фонда. Текст в Excel записывается строкой, даже если начинается с «=»: Excel не считает его формулой.
 
 ## 15. Безопасность
 
