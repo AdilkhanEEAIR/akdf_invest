@@ -2638,7 +2638,8 @@
         "answer": "The applicant replied",
         "documents": "{count, plural, one {# document needs review} other {# documents need review}}",
         "stage": "The stage ends soon",
-        "stageOverdue": "The stage is overdue"
+        "stageOverdue": "The stage is overdue",
+        "contact": "{others, plural, =0 {{step}} one {{step} and # more step} other {{step} and # more steps}}"
       }
     }
   }

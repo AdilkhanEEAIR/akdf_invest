@@ -18,6 +18,11 @@ const tones = {
   later: "bg-sunken text-fg-muted",
 } as const;
 
+const tabs: Partial<Record<Task["reasons"][number]["kind"], string>> = {
+  documents: "documents",
+  contact: "contacts",
+};
+
 function isFree(task: Task): boolean {
   return task.reasons.some((reason) => reason.kind === "unassigned");
 }
@@ -48,11 +53,15 @@ function TaskDue({ task, now }: { task: Task; now: Date }) {
 function TaskRow({ task, now, primary }: { task: Task; now: Date; primary: boolean }) {
   const t = useTranslations("pages.my-tasks");
   const title = task.title ?? task.number ?? t("untitled");
-  const documents = task.reasons[0]?.kind === "documents";
-  const href = `/analyst/applications/${task.application_id}${documents ? "?tab=documents" : ""}`;
+  const lead = task.reasons[0]?.kind;
+  const tab = lead ? tabs[lead] : undefined;
+  const href = `/analyst/applications/${task.application_id}${tab ? `?tab=${tab}` : ""}`;
   const reasons = task.reasons.flatMap((reason) => {
     if (reason.kind === "unassigned") {
       return [];
+    }
+    if (reason.kind === "contact") {
+      return [t("reasons.contact", { step: reason.text ?? "", others: reason.count - 1 })];
     }
     return reason.kind === "stage"
       ? [t(task.group === "overdue" ? "reasons.stageOverdue" : "reasons.stage")]

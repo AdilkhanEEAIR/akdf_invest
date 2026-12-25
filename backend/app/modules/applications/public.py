@@ -1,4 +1,6 @@
 from app.modules.applications.backdating import spread_stages
+from app.modules.applications.contacts import ContactFields, add_contact, finish_step
+from app.modules.applications.contacts_router import router as contacts_router
 from app.modules.applications.documents_provider import (
     DocumentCodesProvider,
     ReviewState,
@@ -57,6 +59,7 @@ __all__ = [
     "ApplicationStatus",
     "ApplicationUpdate",
     "ConclusionWrite",
+    "ContactFields",
     "DecisionCreate",
     "DocumentCodesProvider",
     "InfoRequestCreate",
@@ -68,6 +71,7 @@ __all__ = [
     "VoteChoice",
     "VoteCreate",
     "add_calendar_months",
+    "add_contact",
     "application_facts",
     "application_record",
     "assign",
@@ -75,10 +79,12 @@ __all__ = [
     "check_deadlines",
     "closed_round_record",
     "conclusion_record",
+    "contacts_router",
     "create_draft",
     "create_info_request",
     "current_stage",
     "decision_record",
+    "finish_step",
     "get_accessible_application",
     "go_back",
     "make_decision",

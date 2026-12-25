@@ -151,8 +151,9 @@ export const taskSchema = z.object({
   group: z.enum(["overdue", "today", "week", "later"]),
   reasons: z.array(
     z.object({
-      kind: z.enum(["rework", "answer", "documents", "stage", "unassigned"]),
+      kind: z.enum(["rework", "answer", "documents", "stage", "contact", "unassigned"]),
       count: z.number(),
+      text: z.string().nullable(),
     }),
   ),
 });

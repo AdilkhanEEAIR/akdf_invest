@@ -2638,7 +2638,8 @@
         "answer": "Заявитель ответил",
         "documents": "{count, plural, one {# документ ждёт проверки} few {# документа ждут проверки} many {# документов ждут проверки} other {# документа ждут проверки}}",
         "stage": "Скоро срок этапа",
-        "stageOverdue": "Срок этапа прошёл"
+        "stageOverdue": "Срок этапа прошёл",
+        "contact": "{others, plural, =0 {{step}} one {{step} и ещё # шаг} few {{step} и ещё # шага} many {{step} и ещё # шагов} other {{step} и ещё # шага}}"
       }
     }
   }

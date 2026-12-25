@@ -67,6 +67,7 @@
   "errors.voting.closed": "Голосование закрыто или ещё не началось",
   "errors.voting.not_member": "Вас нет в составе этого голосования",
   "errors.voting.already_voted": "Вы уже проголосовали, изменить голос нельзя",
+  "errors.contact.not_editable": "Эту запись журнала уже нельзя изменить",
   "overview_export.period": "Период: {date_from} – {date_to}. Выгружено {exported_on}. Синтетические данные.",
   "overview_export.unknown": "Не указано",
   "overview_export.unassigned": "Не назначен",

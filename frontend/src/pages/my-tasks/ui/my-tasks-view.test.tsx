@@ -7,7 +7,12 @@ import { MyTasksView } from "./my-tasks-view";
 
 const fetchMock = vi.fn<typeof fetch>();
 
-function task(id: string, group: string, reasons: { kind: string; count: number }[], due: string) {
+function task(
+  id: string,
+  group: string,
+  reasons: { kind: string; count: number; text?: string }[],
+  due: string,
+) {
   return {
     application_id: id,
     number: `APP-${id}`,
@@ -16,7 +21,7 @@ function task(id: string, group: string, reasons: { kind: string; count: number 
     stage_name: "Концепция",
     due_at: due,
     group,
-    reasons,
+    reasons: reasons.map((reason) => ({ text: null, ...reason })),
   };
 }
 
@@ -106,5 +111,29 @@ describe("MyTasksView", () => {
     renderView();
 
     expect(await screen.findByText(/Показаны первые 1 из 101/)).toBeTruthy();
+  });
+
+  it("names the next step and leads to the contacts", async () => {
+    serve([
+      task(
+        "1",
+        "today",
+        [{ kind: "contact", count: 1, text: "Получить договор" }],
+        "2099-01-01T10:00:00Z",
+      ),
+      task(
+        "2",
+        "week",
+        [{ kind: "contact", count: 3, text: "Перезвонить" }],
+        "2099-01-05T10:00:00Z",
+      ),
+    ]);
+    renderView();
+
+    expect(await screen.findByText("Получить договор")).toBeTruthy();
+    expect(screen.getByText("Перезвонить и ещё 2 шага")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Проект 1" }).getAttribute("href")).toBe(
+      "/ru/analyst/applications/1?tab=contacts",
+    );
   });
 });

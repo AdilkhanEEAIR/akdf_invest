@@ -165,6 +165,33 @@ class Comment(IdMixin, CreatedMixin, Base):
     body: Mapped[str] = mapped_column(Text)
 
 
+class ContactKind(StrEnum):
+    CALL = "call"
+    MEETING = "meeting"
+    VISIT = "visit"
+    EMAIL = "email"
+
+
+class ContactEntry(IdMixin, CreatedMixin, Base):
+    __tablename__ = "contact_log"
+    __table_args__ = (
+        CheckConstraint(enum_check("kind", ContactKind), name="kind"),
+        CheckConstraint("(next_step IS NULL) = (next_step_due IS NULL)", name="next_step"),
+    )
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), index=True)
+    author_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    kind: Mapped[str] = mapped_column(String(10))
+    happened_at: Mapped[datetime]
+    participants: Mapped[str] = mapped_column(String(300))
+    summary: Mapped[str] = mapped_column(Text)
+    next_step: Mapped[str | None] = mapped_column(String(300))
+    next_step_due: Mapped[date | None]
+    step_done_at: Mapped[datetime | None]
+    step_done_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    edited_at: Mapped[datetime | None]
+
+
 class Conclusion(IdMixin, TimestampMixin, Base):
     __tablename__ = "conclusions"
     __table_args__ = (

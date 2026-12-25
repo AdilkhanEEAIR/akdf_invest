@@ -62,6 +62,17 @@ DemoVote = tuple[str, str | None, str | None]
 
 
 @dataclass(frozen=True)
+class DemoContact:
+    kind: str
+    days_ago: int
+    participants: str
+    summary: str
+    next_step: str | None = None
+    due_in_days: int = 0
+    done: bool = False
+
+
+@dataclass(frozen=True)
 class DemoApplication:
     title: str
     sector: str
@@ -77,6 +88,7 @@ class DemoApplication:
     votes: tuple[DemoVote | None, ...] = ()
     extra: dict[str, Any] = field(default_factory=dict)
     metrics: tuple[DemoMetric, ...] = ()
+    contacts: tuple[DemoContact, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -129,6 +141,25 @@ COMPANIES = (
                 days_ago=30,
                 source="fruit-processing",
                 stage="appraisal",
+                contacts=(
+                    DemoContact(
+                        "visit",
+                        6,
+                        "Главный технолог, начальник склада",
+                        "Осмотрели цех и холодильный склад, оборудование соответствует смете.",
+                        "Запросить фотографии склада",
+                        3,
+                        done=True,
+                    ),
+                    DemoContact(
+                        "call",
+                        1,
+                        "Токтогулова Асель, директор",
+                        "Уточнили срок поставки линии заморозки: март 2027 года.",
+                        "Получить договор поставки линии",
+                        2,
+                    ),
+                ),
             ),
             DemoApplication("Теплицы", "agro_industry", "draft"),
         ),
@@ -561,6 +592,32 @@ def _move(
             if demo.outcome == "approved":
                 _portfolio_metrics(session, analyst, draft.id, demo.metrics)
     applications.spread_stages(session, draft.id)
+    _contacts(session, analyst, draft.id, demo)
+
+
+def _contacts(
+    session: Session, analyst: UserRead, application_id: UUID, demo: DemoApplication
+) -> None:
+    for item in demo.contacts:
+        happened_at = clock.utc_now() - timedelta(days=item.days_ago)
+        due = clock.utc_now().date() + timedelta(days=item.due_in_days) if item.next_step else None
+        entry = applications.add_contact(
+            session,
+            analyst,
+            application_id,
+            applications.ContactFields.model_validate(
+                {
+                    "kind": item.kind,
+                    "happened_at": happened_at,
+                    "participants": item.participants,
+                    "summary": item.summary,
+                    "next_step": item.next_step,
+                    "next_step_due": due,
+                }
+            ),
+        )
+        if item.done:
+            applications.finish_step(session, analyst, entry.id)
 
 
 RETURN_NOTE = "Нужны подписанные договоры с поставщиками оборудования."

@@ -951,6 +951,7 @@ erDiagram
 | `next_step_due` | Date | NULL, заполнен тогда и только тогда, когда заполнен `next_step` (CHECK) |
 | `step_done_at` | DateTime | NULL, UTC |
 | `step_done_by_id` | Uuid | FK `users.id`, NULL |
+| `edited_at` | DateTime | NULL, UTC, последняя правка автором |
 
 **`conclusions`**
 
@@ -1348,7 +1349,7 @@ erDiagram
 | GET | `/applications/{id}/comments` | analyst, board, admin | | `{items: [Comment]}` | |
 | POST | `/applications/{id}/comments` | analyst, board | `{body}` | 201 `Comment` | |
 | GET | `/applications/{id}/contacts` | analyst | | `{items: [Contact]}`, новые сверху (с E2-C2 плана 08) | `auth.forbidden`, `resource.not_found` |
-| POST | `/applications/{id}/contacts` | analyst | `{kind, happened_at, participants, summary, next_step?, next_step_due?}` | 201 `Contact` (с E2-C2) | `application.not_editable` для черновика, `validation.failed` |
+| POST | `/applications/{id}/contacts` | analyst | `{kind, happened_at, participants, summary, next_step?, next_step_due?}` | 201 `Contact` (с E2-C2) | `resource.not_found` для черновика, `validation.failed` с кодами полей `in_future`, `required`, `before_contact` |
 | PATCH | `/contacts/{id}` | analyst, автор записи | те же поля, все необязательные; `next_step: null` убирает и срок | `Contact` (с E2-C2) | `contact.not_editable`, `validation.failed` |
 | POST | `/contacts/{id}/step-done` | analyst | | `Contact` (с E2-C2). Повторный вызов ничего не меняет | `contact.not_editable`, если шага нет |
 | GET | `/applications/{id}/conclusion` | analyst, board, admin | | `Conclusion` или `null`, если заключения ещё нет (с F-C7 плана 07, до него 404) | `resource.not_found` для недоступной заявки |

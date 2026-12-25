@@ -1,21 +1,22 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 from uuid import UUID
 
 from pydantic import BaseModel
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.errors import AppError
 from app.core.i18n.translator import Locale
-from app.core.workdays import add_working_days, local_date, working_days_between
+from app.core.workdays import add_working_days, fund_zone, local_date, working_days_between
 from app.modules.applications.documents_provider import ReviewState, review_states
 from app.modules.applications.models import (
     Application,
     ApplicationStatus,
     Comment,
     Conclusion,
+    ContactEntry,
     InfoRequest,
     ReviewStage,
     StageOutcome,
@@ -28,6 +29,12 @@ from app.modules.users.public import UserRead, UserRole
 LIMIT = 100
 WEEK_DAYS = 7
 ANSWER_WORKING_DAYS = 1
+END_OF_DAY = time(23, 59, 59)
+OPEN_STATUSES = (
+    ApplicationStatus.IN_REVIEW,
+    ApplicationStatus.INFO_REQUESTED,
+    ApplicationStatus.COMMITTEE,
+)
 
 
 class TaskKind(StrEnum):
@@ -35,6 +42,7 @@ class TaskKind(StrEnum):
     ANSWER = "answer"
     DOCUMENTS = "documents"
     STAGE = "stage"
+    CONTACT = "contact"
     UNASSIGNED = "unassigned"
 
 
@@ -48,6 +56,7 @@ class TaskGroup(StrEnum):
 class TaskReason(BaseModel):
     kind: TaskKind
     count: int = 1
+    text: str | None = None
 
 
 class TaskItem(BaseModel):
@@ -99,6 +108,17 @@ class _Facts:
             )
         )
         self.conclusions: dict[UUID, datetime] = {row[0]: row[1] for row in conclusions}
+        self.steps: dict[UUID, list[ContactEntry]] = {}
+        self.contacts: dict[UUID, datetime] = {}
+        for entry in session.scalars(
+            select(ContactEntry)
+            .where(ContactEntry.application_id.in_(ids))
+            .order_by(ContactEntry.next_step_due, ContactEntry.created_at)
+        ):
+            latest = self.contacts.get(entry.application_id, entry.created_at)
+            self.contacts[entry.application_id] = max(latest, entry.created_at)
+            if entry.next_step is not None and entry.step_done_at is None:
+                self.steps.setdefault(entry.application_id, []).append(entry)
         self.reviews: dict[UUID, ReviewState] = review_states(session, ids)
 
     def last_action(self, application_id: UUID, current: ReviewStage) -> datetime:
@@ -107,6 +127,7 @@ class _Facts:
             current.started_at,
             self.comments.get(application_id),
             self.conclusions.get(application_id),
+            self.contacts.get(application_id),
             review.reviewed_at if review else None,
         )
         return max(moment for moment in moments if moment is not None)
@@ -138,6 +159,18 @@ class _Collector:
         )
         return stage.due_at < self.now or left <= STAGE_WARNING_WORKING_DAYS
 
+    def _end_of(self, day: date) -> datetime:
+        zone = fund_zone(self.config.utc_offset_hours)
+        return datetime.combine(day, END_OF_DAY, tzinfo=zone)
+
+    def _contact(self, application: Application) -> list[tuple[TaskReason, datetime]]:
+        steps = self.facts.steps.get(application.id, [])
+        due = steps[0].next_step_due if steps else None
+        if due is None:
+            return []
+        reason = TaskReason(kind=TaskKind.CONTACT, count=len(steps), text=steps[0].next_step)
+        return [(reason, self._end_of(due))]
+
     def _reasons(
         self, application: Application, stages: list[ReviewStage]
     ) -> list[tuple[TaskReason, datetime]]:
@@ -145,6 +178,8 @@ class _Collector:
         if application.assigned_analyst_id is None:
             due_at = self._after(stages[0].started_at)
             return [(TaskReason(kind=TaskKind.UNASSIGNED), due_at)]
+        if application.status != ApplicationStatus.IN_REVIEW:
+            return self._contact(application)
         found: list[tuple[TaskReason, datetime]] = []
         committee = {stage.code for stage in route_of(application) if stage.status == "committee"}
         if any(
@@ -162,7 +197,7 @@ class _Collector:
             found.append((reason, current.due_at))
         if self._stage_is_close(current):
             found.append((TaskReason(kind=TaskKind.STAGE), current.due_at))
-        return found
+        return found + self._contact(application)
 
     def item(self, application: Application, locale: Locale) -> TaskItem | None:
         stages = self.facts.stages.get(application.id)
@@ -192,10 +227,15 @@ def personal_tasks(session: Session, user: UserRead, locale: Locale) -> TaskList
         raise AppError("auth.forbidden", 403)
     applications = session.scalars(
         select(Application).where(
-            Application.status == ApplicationStatus.IN_REVIEW,
             or_(
-                Application.assigned_analyst_id == user.id,
-                Application.assigned_analyst_id.is_(None),
+                and_(
+                    Application.assigned_analyst_id == user.id,
+                    Application.status.in_(OPEN_STATUSES),
+                ),
+                and_(
+                    Application.assigned_analyst_id.is_(None),
+                    Application.status == ApplicationStatus.IN_REVIEW,
+                ),
             ),
         )
     ).all()

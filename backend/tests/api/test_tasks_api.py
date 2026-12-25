@@ -69,7 +69,7 @@ def test_a_free_application_waits_for_any_analyst(
 
 def test_received_documents_wait_until_they_are_reviewed(analyst: TestClient, taken: str) -> None:
     item = tasks(analyst)["items"][0]
-    assert item["reasons"] == [{"kind": "documents", "count": 5}]
+    assert item["reasons"] == [{"kind": "documents", "count": 5, "text": None}]
     assert (item["group"], item["stage_name"]) == ("later", "Первичный отбор")
     assert item["organization_name"] is not None
     assert tasks(analyst, "en")["items"][0]["stage_name"] != "Первичный отбор"
