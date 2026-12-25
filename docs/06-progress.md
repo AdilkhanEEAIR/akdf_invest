@@ -261,6 +261,9 @@
 | E1-C1 | `docs: describe the personal task list` | `a27f960` | 2026-12-25 | готово |
 | E1-C2 | `feat(applications): collect personal tasks` | `06df125` | 2026-12-25 | готово |
 | E1-C3 | `feat(my-tasks): add personal task page` | `78a9e0c` | 2026-12-25 | готово |
+| E2-C1 | `docs: describe the contact log` | | | не начато |
+| E2-C2 | `feat(applications): add contact log` | | | не начато |
+| E2-C3 | `feat(contact-log): log calls and meetings` | | | не начато |
 
 ## 5. Коммиты вне таблиц планов
 

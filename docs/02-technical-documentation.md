@@ -670,6 +670,7 @@ export default AnalystPipelinePage;
 | `voting.closed` | 409 | Круг голосования закрыт или не открывался (с P3-C6) |
 | `voting.not_member` | 403 | Члена правления нет в составе круга (с P3-C6) |
 | `voting.already_voted` | 409 | Голос уже отдан, изменить его нельзя (с P3-C6) |
+| `contact.not_editable` | 409 | Запись журнала правит не автор, прошли сутки или у записи нет следующего шага (с E2-C2 плана 08) |
 | `rate_limit.exceeded` | 429 | Превышена частота запросов |
 | `ai.unavailable` | 503 | Все провайдеры цепочки отказали |
 | `risk.model_missing` | 409 или 404 | Активной модели риска нет |
@@ -714,6 +715,7 @@ erDiagram
     applications ||--o{ application_status_history : "история"
     applications ||--o{ info_requests : "запросы"
     applications ||--o{ comments : "комментарии"
+    applications ||--o{ contact_log : "журнал контактов"
     applications ||--o| conclusions : "заключение"
     applications ||--o| decisions : "решение"
     applications ||--o{ documents : "документы"
@@ -934,6 +936,21 @@ erDiagram
 | `application_id` | Uuid | FK `applications.id`, NOT NULL |
 | `author_id` | Uuid | FK `users.id`, NOT NULL |
 | `body` | Text | NOT NULL, 1–4000 символов |
+
+**`contact_log`** (с E2-C2 плана 08)
+
+| Поле | Тип | Ограничения |
+|---|---|---|
+| `application_id` | Uuid | FK `applications.id`, NOT NULL, индекс |
+| `author_id` | Uuid | FK `users.id`, NOT NULL |
+| `kind` | String(10) | NOT NULL, CHECK: `call`, `meeting`, `visit`, `email` |
+| `happened_at` | DateTime | NOT NULL, UTC |
+| `participants` | String(300) | NOT NULL |
+| `summary` | Text | NOT NULL, 3–2000 символов |
+| `next_step` | String(300) | NULL |
+| `next_step_due` | Date | NULL, заполнен тогда и только тогда, когда заполнен `next_step` (CHECK) |
+| `step_done_at` | DateTime | NULL, UTC |
+| `step_done_by_id` | Uuid | FK `users.id`, NULL |
 
 **`conclusions`**
 
@@ -1314,7 +1331,7 @@ erDiagram
 | GET | `/applications` | applicant свои, analyst, board, admin | `status`, `sector_id`, `region_id`, `assigned_analyst_id`, `rule_overall`, `overdue`, `q`, `sort`, `page`, `page_size`. С P4-C5 ещё `stage` (дошли до этапа хотя бы раз), `stage_overdue`, `in_work`, `unassigned`, `rejection_reason`, `submitted_from`, `submitted_to`, `decided_from`, `decided_to` | список `ApplicationListItem` | |
 | GET | `/applications/pipeline` | analyst | `mine` | `{columns: [{key, title, status, stage_code, total, items: [ApplicationListItem]}]}`: колонка `new` (`submitted` и `prescreening`), затем этапы маршрута действующего профиля. `title` на языке из `Accept-Language`. Заявка с открытым запросом остаётся в колонке своего этапа, её `current_stage.is_paused` равно `true`. Заявка, чьего этапа нет в действующем маршруте, попадает в первый этап рассмотрения или в комитет по статусу | |
 | GET | `/applications/queue` | board | | `{waiting, voted, decided}`: списки `ApplicationListItem` с полем `voting: {voted, members, can_vote, my_vote}` (с P4-C3). `waiting` — ждут голоса или решения этого члена правления, `voted` — остальные на комитете, `decided` — решения за 30 дней, не больше 10 | `auth.forbidden` |
-| GET | `/tasks` | analyst | | `{items: [{application_id, number, title, organization_name, stage_name, due_at, group, reasons: [{kind, count}]}], total, urgent}` (с E1-C2 плана 08). `group`: `overdue`, `today`, `week`, `later`. `urgent` — число строк `overdue` и `today`. Не больше 100 строк, `total` считает все. Правила в разделе 8.4 | `auth.forbidden` |
+| GET | `/tasks` | analyst | | `{items: [{application_id, number, title, organization_name, stage_name, due_at, group, reasons: [{kind, count, text}]}], total, urgent}` (с E1-C2 плана 08). `group`: `overdue`, `today`, `week`, `later`. `urgent` — число строк `overdue` и `today`. Не больше 100 строк, `total` считает все. Правила в разделе 8.4 | `auth.forbidden` |
 | GET | `/overview` | board, admin | `date_from`, `date_to`, по умолчанию последние 12 месяцев | `Overview`: `date_from`, `date_to`, `submitted`, `requested_amount`, `overdue[]`, `funnel[]`, `durations[]`, `decisions`, `rejection_reasons[]`, `regions[]`, `sectors[]`, `workload[]` (с P4-C5). Число запросов к базе не зависит от числа заявок | `auth.forbidden`, `validation.failed` |
 | GET | `/overview/export` | board, admin | `date_from`, `date_to`, `locale` | файл `.xlsx` (с P4-C7) | `auth.forbidden`, `validation.failed` |
 | POST | `/applications` | applicant | | 201 `Application` в `draft` | |
@@ -1330,6 +1347,10 @@ erDiagram
 | POST | `/applications/{id}/info-requests/{request_id}/cancel` | analyst | | `InfoRequest` | `application.invalid_transition` |
 | GET | `/applications/{id}/comments` | analyst, board, admin | | `{items: [Comment]}` | |
 | POST | `/applications/{id}/comments` | analyst, board | `{body}` | 201 `Comment` | |
+| GET | `/applications/{id}/contacts` | analyst | | `{items: [Contact]}`, новые сверху (с E2-C2 плана 08) | `auth.forbidden`, `resource.not_found` |
+| POST | `/applications/{id}/contacts` | analyst | `{kind, happened_at, participants, summary, next_step?, next_step_due?}` | 201 `Contact` (с E2-C2) | `application.not_editable` для черновика, `validation.failed` |
+| PATCH | `/contacts/{id}` | analyst, автор записи | те же поля, все необязательные; `next_step: null` убирает и срок | `Contact` (с E2-C2) | `contact.not_editable`, `validation.failed` |
+| POST | `/contacts/{id}/step-done` | analyst | | `Contact` (с E2-C2). Повторный вызов ничего не меняет | `contact.not_editable`, если шага нет |
 | GET | `/applications/{id}/conclusion` | analyst, board, admin | | `Conclusion` или `null`, если заключения ещё нет (с F-C7 плана 07, до него 404) | `resource.not_found` для недоступной заявки |
 | PUT | `/applications/{id}/conclusion` | analyst | `{recommendation, summary, strengths?, risks?, conditions?}` | `Conclusion` | `application.invalid_transition` |
 | POST | `/applications/{id}/send-to-committee` | analyst | | `Application` | `application.incomplete`, `application.invalid_transition` |
@@ -1342,6 +1363,8 @@ erDiagram
 | POST | `/applications/{id}/votes` | board из состава круга | `{choice, comment?, reason_code?}`: `reason_code` обязателен у `against` и только у него, `comment` обязателен у `recused` и у причины `other` | 201, тот же ответ, что у `GET /voting` (с P3-C6) | `voting.closed`, `voting.not_member`, `voting.already_voted` |
 | POST | `/applications/{id}/return` | board | `{reason}` от 20 символов | `Application` (с P3-C7) | `application.invalid_transition`, `application.incomplete` |
 | GET | `/references/rejection-reasons` | public | | `{items: [{code, name}]}` на языке запроса (с P3-C7) | |
+
+`Contact`: `{id, application_id, kind, happened_at, participants, summary, next_step, next_step_due, step_done_at, step_done_by_name, author_id, author_name, created_at, is_edited, can_edit}`. `can_edit` считает сервер: автор и меньше суток с `created_at`.
 
 Текущий этап в ответах (с P2-C2 плана 07):
 
@@ -1508,9 +1531,10 @@ stateDiagram-v2
 
 - Таблицы и миграции нет. Читаются `applications`, `review_stages`, `info_requests`, `comments`, `conclusions` и данные чек-листа через `ReviewStateProvider`.
 - Сначала одним запросом выбираются заявки в `in_review`, назначенные этому аналитику или никому. Дальше по одному запросу на каждый источник с условием `application_id IN (...)`. Число запросов к базе не зависит от числа заявок, это проверяет тест.
-- «Аналитик что-то сделал после ответа» — самое позднее из времён: начало текущего этапа по команде аналитика, `conclusions.updated_at`, `comments.created_at` аналитика, `info_requests.created_at`, последняя приёмка или возврат документа. Если оно позже `info_requests.responded_at`, причины `answer` нет. Просмотр карточки действием не считается.
+- «Аналитик что-то сделал после ответа» — самое позднее из времён: начало текущего этапа по команде аналитика, `conclusions.updated_at`, `comments.created_at` аналитика, `info_requests.created_at`, последняя приёмка или возврат документа, запись в `contact_log` (с E2-C2). Если оно позже `info_requests.responded_at`, причины `answer` нет. Просмотр карточки действием не считается.
 - Причина `rework` есть, если у заявки в `in_review` в `review_stages` записан этап комитета с итогом `returned`. Голосования читать не нужно: правило одинаково работает и при решении одного человека.
 - Порог «2 рабочих дня» берётся из `STAGE_WARNING_WORKING_DAYS`, того же, что у уведомлений `application.stage_due_soon`. Рабочие дни и границы суток считает `core/workdays.py` по праздникам и часовому поясу профиля фонда.
+- Причина `contact` (с E2-C2) берётся из `contact_log`: `next_step` есть, `step_done_at` пуст. Срок — конец дня `next_step_due` по часам фонда. Для неё выбираются ещё заявки аналитика в `info_requested` и `committee`; другие причины у них не считаются. В ответе у этой причины заполнено поле `text` с текстом ближайшего шага, `count` — сколько шагов открыто.
 - Название этапа на языке запроса, причины сервер отдаёт кодами, фразы собирает сайт.
 
 ## 9. Аутентификация и авторизация
@@ -2183,6 +2207,7 @@ sequenceDiagram
 | `overview.exported` | Выгрузка сводки руководства: период и язык (с P4-C7) |
 | `info_request.created`, `info_request.answered`, `info_request.cancelled` | Запросы уточнений |
 | `conclusion.saved`, `decision.made` | Заключение и решение |
+| `contact.created`, `contact.updated`, `contact.step_done` | Журнал контактов: вид контакта, у правки ещё имена изменённых полей, без текста записи (с E2-C2 плана 08) |
 | `document.uploaded`, `document.deleted`, `document.downloaded` | Документы |
 | `rules.reevaluated` | Перезапуск проверки |
 | `report.generated`, `report.downloaded` | Отчёты |
