@@ -206,7 +206,7 @@ flowchart LR
 | [docs/05-redesign-plan.md](docs/05-redesign-plan.md) | План редизайна по коммитам и его итоги |
 | [docs/06-progress.md](docs/06-progress.md) | Что из планов сделано |
 | [docs/07-process-plan.md](docs/07-process-plan.md) | План процесса: этапы, документы, голосование, сводка, проверка модели |
-| [docs/08-extension-plan.md](docs/08-extension-plan.md) | План расширения, не начат |
+| [docs/08-extension-plan.md](docs/08-extension-plan.md) | План расширения, начат с блока «Мои задачи» |
 
 ## Ветки
 

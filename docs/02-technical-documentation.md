@@ -420,6 +420,7 @@ export default AnalystPipelinePage;
 | `/[locale]/analyst/applications/[id]/reports` | `analyst-reports` | N-05 |
 | `/[locale]/analyst/portfolio` | `analyst-portfolio` | N-06 |
 | `/[locale]/analyst/portfolio/[id]` | `portfolio-project` | N-07 |
+| `/[locale]/analyst/tasks` | `my-tasks` | N-08 (с E1-C3 плана 08) |
 | `/[locale]/board/queue` | `board-queue` | B-01 |
 | `/[locale]/board/applications/[id]` | `board-application` | B-02 |
 | `/[locale]/board/portfolio` | `board-portfolio` | B-03 |
@@ -617,6 +618,8 @@ export default AnalystPipelinePage;
 Маршруты уведомлений (`/notifications`) лежат в `users/router.py` и подключаются в `app/main.py` напрямую, а не через `users/public.py`: `auth` вызывает `users`, и экспорт маршрутов через публичный интерфейс создал бы цикл импорта. Уведомления создаёт модуль `applications` через `users.public.notify` в той же транзакции, что и переход.
 
 Проверка документов: модуль `applications` объявляет в `documents_provider.py` протокол `DocumentCodesProvider`, модуль `documents` даёт две функции. `missing_codes` возвращает коды пунктов «к подаче» без файла (условие T01), `pending_codes` — коды пунктов «к подаче» и «к комитету», которые не приняты (условие T06). Связь задаёт `app/wiring.py:connect_modules()`, её вызывают `create_app`, исполнитель задач и команда `seed`. Так `applications` не импортирует `documents`. Ошибки приходят полями `documents.{код пункта}`. Поле профиля `required_document_kinds` нужно только публичным условиям фонда: при изменении справочника оно пересобирается из видов активных требований «к подаче».
+
+Проверка документов для списка задач (с E1-C2 плана 08): в том же `documents_provider.py` объявлен протокол `ReviewStateProvider`. Модуль `documents` по списку идентификаторов заявок отдаёт число пунктов в статусе `received` и время последней приёмки или возврата. Один вызов на весь список, а не на каждую заявку.
 
 Границы проверяет тест `tests/architecture`: он разбирает импорты и падает, если модуль импортирует из чужого модуля что-либо кроме `public`, или если связь не входит в таблицу.
 
@@ -1311,6 +1314,7 @@ erDiagram
 | GET | `/applications` | applicant свои, analyst, board, admin | `status`, `sector_id`, `region_id`, `assigned_analyst_id`, `rule_overall`, `overdue`, `q`, `sort`, `page`, `page_size`. С P4-C5 ещё `stage` (дошли до этапа хотя бы раз), `stage_overdue`, `in_work`, `unassigned`, `rejection_reason`, `submitted_from`, `submitted_to`, `decided_from`, `decided_to` | список `ApplicationListItem` | |
 | GET | `/applications/pipeline` | analyst | `mine` | `{columns: [{key, title, status, stage_code, total, items: [ApplicationListItem]}]}`: колонка `new` (`submitted` и `prescreening`), затем этапы маршрута действующего профиля. `title` на языке из `Accept-Language`. Заявка с открытым запросом остаётся в колонке своего этапа, её `current_stage.is_paused` равно `true`. Заявка, чьего этапа нет в действующем маршруте, попадает в первый этап рассмотрения или в комитет по статусу | |
 | GET | `/applications/queue` | board | | `{waiting, voted, decided}`: списки `ApplicationListItem` с полем `voting: {voted, members, can_vote, my_vote}` (с P4-C3). `waiting` — ждут голоса или решения этого члена правления, `voted` — остальные на комитете, `decided` — решения за 30 дней, не больше 10 | `auth.forbidden` |
+| GET | `/tasks` | analyst | | `{items: [{application_id, number, title, organization_name, stage_name, due_at, group, reasons: [{kind, count}]}], total, urgent}` (с E1-C2 плана 08). `group`: `overdue`, `today`, `week`, `later`. `urgent` — число строк `overdue` и `today`. Не больше 100 строк, `total` считает все. Правила в разделе 8.4 | `auth.forbidden` |
 | GET | `/overview` | board, admin | `date_from`, `date_to`, по умолчанию последние 12 месяцев | `Overview`: `date_from`, `date_to`, `submitted`, `requested_amount`, `overdue[]`, `funnel[]`, `durations[]`, `decisions`, `rejection_reasons[]`, `regions[]`, `sectors[]`, `workload[]` (с P4-C5). Число запросов к базе не зависит от числа заявок | `auth.forbidden`, `validation.failed` |
 | GET | `/overview/export` | board, admin | `date_from`, `date_to`, `locale` | файл `.xlsx` (с P4-C7) | `auth.forbidden`, `validation.failed` |
 | POST | `/applications` | applicant | | 201 `Application` в `draft` | |
@@ -1497,6 +1501,17 @@ stateDiagram-v2
 | `application.stage_due_soon` | Задача `deadline.check`, за 2 рабочих дня до срока этапа (с P2-C2 плана 07) | Назначенному аналитику, на этапе комитета всем членам правления |
 | `application.stage_overdue` | Задача `deadline.check`, срок этапа прошёл (с P2-C2 плана 07) | Те же адресаты. Этап на паузе не считается просроченным |
 | `application.returned` | T10: правление или система вернули заявку с комитета (с P3-C7 плана 07) | Назначенному аналитику |
+
+### 8.4. Список задач аналитика
+
+Правила для человека описаны в разделе 9.6 документа 01. Собирает `applications/tasks.py`, работает с E1-C2 плана 08.
+
+- Таблицы и миграции нет. Читаются `applications`, `review_stages`, `info_requests`, `comments`, `conclusions` и данные чек-листа через `ReviewStateProvider`.
+- Сначала одним запросом выбираются заявки в `in_review`, назначенные этому аналитику или никому. Дальше по одному запросу на каждый источник с условием `application_id IN (...)`. Число запросов к базе не зависит от числа заявок, это проверяет тест.
+- «Аналитик что-то сделал после ответа» — самое позднее из времён: начало текущего этапа по команде аналитика, `conclusions.updated_at`, `comments.created_at` аналитика, `info_requests.created_at`, последняя приёмка или возврат документа. Если оно позже `info_requests.responded_at`, причины `answer` нет. Просмотр карточки действием не считается.
+- Причина `rework` есть, если у заявки в `in_review` в `review_stages` записан этап комитета с итогом `returned`. Голосования читать не нужно: правило одинаково работает и при решении одного человека.
+- Порог «2 рабочих дня» берётся из `STAGE_WARNING_WORKING_DAYS`, того же, что у уведомлений `application.stage_due_soon`. Рабочие дни и границы суток считает `core/workdays.py` по праздникам и часовому поясу профиля фонда.
+- Название этапа на языке запроса, причины сервер отдаёт кодами, фразы собирает сайт.
 
 ## 9. Аутентификация и авторизация
 
