@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   List,
   ListTodo,
+  MessagesSquare,
   Scale,
   SlidersHorizontal,
   Users,
@@ -19,6 +20,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useBoardQueue, useTasks } from "@/entities/application";
 import type { UserRole } from "@/entities/session";
+import { useStaffQuestions } from "@/entities/support-question";
 import { Link, usePathname } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import type { NavMode } from "../model/nav-mode";
@@ -50,6 +52,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
       cards: "/analyst/applications/",
     },
     { href: "/analyst/applications", label: "analystApplications", icon: List },
+    { href: "/analyst/questions", label: "analystQuestions", icon: MessagesSquare },
     { href: "/analyst/portfolio", label: "portfolio", icon: Briefcase },
   ],
   board: [
@@ -73,6 +76,7 @@ type ItemLabel =
   | "analystTasks"
   | "analystPipeline"
   | "analystApplications"
+  | "analystQuestions"
   | "portfolio"
   | "boardQueue"
   | "overview"
@@ -89,6 +93,7 @@ function isItemLabel(value: string): value is ItemLabel {
     "analystTasks",
     "analystPipeline",
     "analystApplications",
+    "analystQuestions",
     "portfolio",
     "boardQueue",
     "overview",
@@ -132,6 +137,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
   const items = navigation[role];
   const queue = useBoardQueue(role === "board");
   const tasks = useTasks(role === "analyst");
+  const questions = useStaffQuestions(false, 1, role === "analyst");
   const badges: Partial<Record<string, { count: number; label: string }>> = {
     boardQueue: {
       count: queue.data?.waiting.length ?? 0,
@@ -140,6 +146,10 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
     analystTasks: {
       count: tasks.data?.urgent ?? 0,
       label: t("urgent", { count: tasks.data?.urgent ?? 0 }),
+    },
+    analystQuestions: {
+      count: questions.data?.new_total ?? 0,
+      label: t("newQuestions", { count: questions.data?.new_total ?? 0 }),
     },
   };
 

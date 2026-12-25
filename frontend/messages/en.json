@@ -61,7 +61,9 @@
       "answerSent": "Answer sent to the analyst",
       "sentToCommittee": "Application sent to the committee",
       "withdrawn": "Application withdrawn",
-      "stepDone": "Step marked as done"
+      "stepDone": "Step marked as done",
+      "questionAnswered": "Answer sent",
+      "questionClosed": "Question closed"
     },
     "password-input": {
       "show": "Show password",
@@ -305,7 +307,8 @@
         "adminAudit": "Audit log",
         "portfolio": "Portfolio",
         "overview": "Overview",
-        "analystTasks": "My tasks"
+        "analystTasks": "My tasks",
+        "analystQuestions": "Questions"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -314,7 +317,8 @@
       "assistant": "Assistant",
       "disclaimer": "A prototype, not an official service of the fund. All data is synthetic.",
       "conditions": "Fund conditions",
-      "urgent": "Urgent: {count}"
+      "urgent": "Urgent: {count}",
+      "newQuestions": "New questions: {count}"
     },
     "fund-conditions": {
       "title": "Fund conditions",
@@ -2117,6 +2121,25 @@
         "in_future": "This time has not come yet",
         "before_contact": "The due date cannot be before the contact"
       }
+    },
+    "question-reply": {
+      "answer": "Answer",
+      "field": "Answer",
+      "hint": "The person who asked will see the answer. Do not include personal data.",
+      "send": "Send answer",
+      "cancel": "Cancel",
+      "close": "Close without an answer",
+      "answerConfirm": {
+        "title": "Send the answer?",
+        "description": "You cannot change it later.",
+        "action": "Send"
+      },
+      "closeConfirm": {
+        "title": "Close the question without an answer?",
+        "description": "Use this for spam and questions with someone else's personal data. The person who asked will see that it was closed. This cannot be undone.",
+        "action": "Close question"
+      },
+      "taken": "A colleague has already handled this question"
     }
   },
   "pages": {
@@ -2619,6 +2642,10 @@
         },
         "vote": {
           "cast": "vote cast"
+        },
+        "question": {
+          "answered": "answered a chat question",
+          "closed": "closed a chat question without an answer"
         }
       }
     },
@@ -2763,6 +2790,33 @@
       "empty": "No questions yet",
       "emptyHint": "Ask the assistant. If it does not know the answer, you can pass the question to the staff.",
       "openAssistant": "Open the assistant"
+    },
+    "support-questions": {
+      "title": "Questions",
+      "lead": "{count, plural, one {# question is waiting for an answer} other {# questions are waiting for an answer}}",
+      "leadCalm": "All questions are handled",
+      "tabs": {
+        "label": "Visitor questions",
+        "new": "New",
+        "handled": "Handled"
+      },
+      "guest": "Guest",
+      "languages": {
+        "ru": "in Russian",
+        "ky": "in Kyrgyz",
+        "en": "in English"
+      },
+      "today": "Today, {time}",
+      "answeredBy": "Answer: {name} · {date}",
+      "closedBy": "Closed without an answer: {name} · {date}",
+      "loading": "Loading questions",
+      "emptyNew": "No new questions",
+      "emptyNewHint": "Questions the assistant could not answer appear here.",
+      "emptyHandled": "No handled questions yet",
+      "emptyHandledHint": "They are kept for 90 days and then deleted.",
+      "previous": "Previous",
+      "next": "Next",
+      "current": "Page {page} of {pages}"
     }
   }
 }

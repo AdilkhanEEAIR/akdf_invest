@@ -26,6 +26,8 @@ export const auditActions = [
   "overview.exported",
   "portfolio.exited",
   "portfolio.metrics_updated",
+  "question.answered",
+  "question.closed",
   "reference.created",
   "reference.updated",
   "report.downloaded",
