@@ -2446,7 +2446,8 @@
         "summary": "Резюме проекта",
         "assistant": "Помощник",
         "model_rows": "Строки финансовой модели",
-        "plan_sections": "Полнота бизнес-плана"
+        "plan_sections": "Полнота бизнес-плана",
+        "conclusion_draft": "Черновик заключения"
       },
       "outcomes": {
         "success": "успешно",

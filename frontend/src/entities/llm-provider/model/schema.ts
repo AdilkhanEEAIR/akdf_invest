@@ -56,6 +56,7 @@ export const llmTasks = [
   "assistant",
   "model_rows",
   "plan_sections",
+  "conclusion_draft",
 ] as const;
 export const callOutcomes = [
   "success",

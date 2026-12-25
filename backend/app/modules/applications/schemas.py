@@ -234,6 +234,7 @@ class ConclusionWrite(BaseModel):
     proposed_amount: int | None = Field(default=None, gt=0, le=MAX_AMOUNT)
     proposed_share_percent: float | None = Field(default=None, gt=0, le=100)
     proposed_rationale: str | None = Field(default=None, min_length=20, max_length=5000)
+    from_draft: bool = False
 
     @model_validator(mode="after")
     def _conditions_for_conditional_approval(self) -> Self:

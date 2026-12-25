@@ -2,17 +2,19 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.db import get_session
 from app.core.errors import AppError
 from app.modules.ai.analysis_service import (
+    ALL_KINDS,
     AnalysisRead,
     current_analyses,
     current_analysis,
     run_manually,
 )
+from app.modules.ai.draft_service import ConclusionDraftView, conclusion_draft, request_draft
 from app.modules.ai.models import AnalysisKind
 from app.modules.ai.schemas import ComparisonResult, ComparisonRow
 from app.modules.applications.public import application_facts
@@ -32,8 +34,18 @@ class AnalysisList(BaseModel):
     items: list[AnalysisRead]
 
 
+def _reviewed_kind(kind: AnalysisKind) -> AnalysisKind:
+    if kind not in ALL_KINDS:
+        msg = "this kind has its own route"
+        raise ValueError(msg)
+    return kind
+
+
+ReviewedKind = Annotated[AnalysisKind, AfterValidator(_reviewed_kind)]
+
+
 class RunAnalysis(BaseModel):
-    kinds: list[AnalysisKind] = Field(default_factory=list, max_length=len(AnalysisKind))
+    kinds: list[ReviewedKind] = Field(default_factory=list, max_length=len(AnalysisKind))
 
 
 class RunStarted(BaseModel):
@@ -53,6 +65,20 @@ def run_analysis(
 ) -> RunStarted:
     kinds = list(dict.fromkeys(body.kinds))
     return RunStarted(job_ids=run_manually(session, application_id, kinds, user.id))
+
+
+class DraftStarted(BaseModel):
+    job_id: UUID
+
+
+@router.get("/conclusion-draft")
+def read_draft(application_id: UUID, _: Analyst, session: DbSession) -> ConclusionDraftView:
+    return conclusion_draft(session, application_id)
+
+
+@router.post("/conclusion-draft", status_code=status.HTTP_202_ACCEPTED)
+def start_draft(application_id: UUID, user: Analyst, session: DbSession) -> DraftStarted:
+    return DraftStarted(job_id=request_draft(session, application_id, user.id))
 
 
 ComparisonState = Literal["not_started", "pending", "running", "succeeded", "failed"]

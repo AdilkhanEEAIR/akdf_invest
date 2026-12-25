@@ -1,4 +1,5 @@
-from typing import Literal, Self
+import re
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
@@ -255,3 +256,38 @@ class CompletenessResult(BaseModel):
     sections: list[SectionRead]
     counts: SectionCounts
     chunk_count: int
+
+
+DECISION_WORDS = re.compile(r"\b(одобрить|отклонить|отказать)\b", re.IGNORECASE)
+DraftPoint = Annotated[str, Field(min_length=1, max_length=300)]
+DraftField = Literal["summary", "strengths", "risks", "conditions"]
+DraftPart = Literal["comparison", "risk", "financial_model", "completeness"]
+
+
+class ConclusionDraft(BaseModel):
+    summary: str = Field(min_length=50, max_length=1500)
+    strengths: list[DraftPoint] = Field(max_length=6)
+    risks: list[DraftPoint] = Field(max_length=6)
+    conditions: list[DraftPoint] = Field(max_length=5)
+
+    @model_validator(mode="after")
+    def _no_decision(self) -> Self:
+        texts = (self.summary, *self.strengths, *self.risks, *self.conditions)
+        if any(DECISION_WORDS.search(text) for text in texts):
+            msg = "the draft must not advise a decision: remove «одобрить», «отклонить», «отказать»"
+            raise ValueError(msg)
+        return self
+
+
+class UnverifiedNumber(BaseModel):
+    field: DraftField
+    text: str
+
+
+class DraftResult(BaseModel):
+    summary: str
+    strengths: list[str]
+    risks: list[str]
+    conditions: list[str]
+    unverified: list[UnverifiedNumber]
+    missing: list[DraftPart]

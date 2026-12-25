@@ -101,14 +101,13 @@ def write_conclusion(
     if application.status not in REVIEW_STATUSES:
         raise _not_in_review(application, ApplicationStatus.COMMITTEE)
     repository = ReviewRepository(session)
+    values = data.model_dump(exclude={"from_draft"})
     conclusion = repository.conclusion(application.id)
     if conclusion is None:
-        conclusion = Conclusion(
-            application_id=application.id, author_id=user.id, **data.model_dump()
-        )
+        conclusion = Conclusion(application_id=application.id, author_id=user.id, **values)
         repository.add(conclusion)
     else:
-        for name, value in data.model_dump().items():
+        for name, value in values.items():
             setattr(conclusion, name, value)
         conclusion.author_id = user.id
     record(
@@ -118,7 +117,7 @@ def write_conclusion(
             "conclusion.saved",
             "application",
             application.id,
-            {"recommendation": data.recommendation},
+            {"recommendation": data.recommendation, "from_draft": data.from_draft},
         ),
     )
     session.commit()

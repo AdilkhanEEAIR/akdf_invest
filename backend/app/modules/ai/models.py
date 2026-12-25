@@ -94,6 +94,7 @@ class AnalysisKind(StrEnum):
     SUMMARY = "summary"
     FINANCIAL_MODEL = "financial_model"
     COMPLETENESS = "completeness"
+    CONCLUSION_DRAFT = "conclusion_draft"
 
 
 class AnalysisStatus(StrEnum):

@@ -18,16 +18,23 @@ from app.core.storage import FileStorage
 from app.modules.ai.classification import ClassificationInput, classify
 from app.modules.ai.comparison import ComparisonInput, compare
 from app.modules.ai.completeness import check_plan
+from app.modules.ai.conclusion_draft import DraftInput, draft_conclusion
 from app.modules.ai.extraction import extract_indicators
 from app.modules.ai.financial_model import ModelFileError, ModelInput, read_model
 from app.modules.ai.models import AIAnalysis, AnalysisKind, AnalysisStatus
 from app.modules.ai.prompts import classification as classification_prompt
 from app.modules.ai.prompts import comparison as comparison_prompt
+from app.modules.ai.prompts import conclusion_draft as draft_prompt
 from app.modules.ai.prompts import extraction as extraction_prompt
 from app.modules.ai.prompts import model_rows as model_prompt
 from app.modules.ai.prompts import plan_sections as sections_prompt
 from app.modules.ai.prompts import summary as summary_prompt
-from app.modules.ai.schemas import ExtractionResult
+from app.modules.ai.schemas import (
+    ComparisonResult,
+    CompletenessResult,
+    ExtractionResult,
+    FinancialModelResult,
+)
 from app.modules.ai.summary import SummaryInput, summarize
 from app.modules.ai.types import AllProvidersFailedError, LLMGateway
 from app.modules.applications.public import ApplicationStatus, application_facts
@@ -42,6 +49,7 @@ from app.modules.rules.public import (
     prohibited_activity_codes,
     sector_catalog,
 )
+from app.modules.scoring.public import score_summary
 
 AI_ATTEMPTS = 5
 JOB_KINDS = {
@@ -51,9 +59,14 @@ JOB_KINDS = {
     AnalysisKind.SUMMARY: "ai.summarize",
     AnalysisKind.FINANCIAL_MODEL: "ai.read_model",
     AnalysisKind.COMPLETENESS: "ai.check_plan",
+    AnalysisKind.CONCLUSION_DRAFT: "ai.draft_conclusion",
 }
 DEFAULT_PRIORITY = 100
-PRIORITIES = {AnalysisKind.FINANCIAL_MODEL: 200, AnalysisKind.COMPLETENESS: 200}
+PRIORITIES = {
+    AnalysisKind.FINANCIAL_MODEL: 200,
+    AnalysisKind.COMPLETENESS: 200,
+    AnalysisKind.CONCLUSION_DRAFT: 50,
+}
 INACTIVE_STATUSES = frozenset({ApplicationStatus.DRAFT, ApplicationStatus.WITHDRAWN})
 START_KINDS = (
     AnalysisKind.EXTRACTION,
@@ -64,6 +77,7 @@ FOLLOW_UPS: dict[AnalysisKind, tuple[AnalysisKind, ...]] = {
     AnalysisKind.EXTRACTION: (AnalysisKind.COMPARISON, AnalysisKind.SUMMARY)
 }
 RULES_LOCALE: Locale = "en"
+DRAFT_LOCALE: Locale = "ru"
 
 
 @dataclass(frozen=True)
@@ -201,8 +215,8 @@ def prepare_comparison(session: Session, application_id: UUID) -> Prepared | Non
     )
 
 
-def _rule_lines(session: Session, application_id: UUID) -> list[str]:
-    evaluation = latest_evaluation(session, application_id, RULES_LOCALE)
+def _rule_lines(session: Session, application_id: UUID, locale: Locale = RULES_LOCALE) -> list[str]:
+    evaluation = latest_evaluation(session, application_id, locale)
     if evaluation is None:
         return []
     return [f"Overall: {evaluation.overall}"] + [
@@ -266,6 +280,43 @@ def prepare_financial_model(session: Session, application_id: UUID) -> Prepared 
     )
 
 
+def _result[T: BaseModel](
+    session: Session, application_id: UUID, kind: AnalysisKind, schema: type[T]
+) -> T | None:
+    analysis = current_analysis(session, application_id, kind)
+    if analysis is None or analysis.status != AnalysisStatus.SUCCEEDED:
+        return None
+    return schema.model_validate(analysis.result)
+
+
+def prepare_conclusion_draft(session: Session, application_id: UUID) -> Prepared | None:
+    facts = application_facts(session, application_id)
+    rules = _rule_lines(session, application_id, DRAFT_LOCALE)
+    if facts is None or not rules:
+        return None
+    score = score_summary(session, application_id)
+    data = DraftInput(
+        facts=facts,
+        rules=rules,
+        comparison=_result(session, application_id, AnalysisKind.COMPARISON, ComparisonResult),
+        risk_band=score.band if score else None,
+        model=_result(session, application_id, AnalysisKind.FINANCIAL_MODEL, FinancialModelResult),
+        completeness=_result(
+            session, application_id, AnalysisKind.COMPLETENESS, CompletenessResult
+        ),
+    )
+
+    def execute(run: Execution) -> Outcome:
+        drafted = draft_conclusion(run.gateway, data, use_cache=run.use_cache)
+        return Outcome(drafted.result.model_dump(mode="json"), drafted.provider, drafted.model)
+
+    return Prepared(
+        digest=digest_of({"text": data.user()}),
+        prompt_version=draft_prompt.PROMPT_VERSION,
+        execute=execute,
+    )
+
+
 PREPARERS: dict[AnalysisKind, Preparer] = {
     AnalysisKind.EXTRACTION: prepare_extraction,
     AnalysisKind.CLASSIFICATION: prepare_classification,
@@ -273,6 +324,7 @@ PREPARERS: dict[AnalysisKind, Preparer] = {
     AnalysisKind.SUMMARY: prepare_summary,
     AnalysisKind.FINANCIAL_MODEL: prepare_financial_model,
     AnalysisKind.COMPLETENESS: prepare_completeness,
+    AnalysisKind.CONCLUSION_DRAFT: prepare_conclusion_draft,
 }
 
 
@@ -454,7 +506,7 @@ def register_jobs(registry: JobRegistry, gateway: LLMGateway, storage: FileStora
         registry.register(job_kind, handle)
 
 
-ALL_KINDS = tuple(AnalysisKind)
+ALL_KINDS = tuple(kind for kind in AnalysisKind if kind != AnalysisKind.CONCLUSION_DRAFT)
 
 
 def run_manually(
