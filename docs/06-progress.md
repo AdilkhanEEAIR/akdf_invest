@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 125 | 10 | 115 |
+| [План расширения](08-extension-plan.md) | 125 | 13 | 112 |
 
 ## 1. Основной план
 
@@ -268,9 +268,9 @@
 | E3-C2 | `feat(ai): draft the analyst conclusion` | `8cf7d73` | 2026-12-25 | готово |
 | E3-C3 | `feat(conclusion-edit): insert the suggested draft` | `025af6a` | 2026-12-25 | готово |
 | E4-C1 | `docs: describe questions passed to staff` | `4b85d02` | 2026-12-25 | готово |
-| E4-C2 | `feat(assistant): pass questions to staff` | | | не начато |
-| E4-C3 | `feat(assistant-chat): offer to ask a person` | | | не начато |
-| E4-C4 | `feat(support-questions): answer visitor questions` | | | не начато |
+| E4-C2 | `feat(assistant): pass questions to staff` | `794e345` | 2026-12-25 | готово |
+| E4-C3 | `feat(assistant-chat): offer to ask a person` | `baf0e20` | 2026-12-25 | готово |
+| E4-C4 | `feat(support-questions): answer visitor questions` | `4436feb` | 2026-12-25 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -278,6 +278,7 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `8ee6ab4` | 2026-12-25 | `fix(proxy): keep visitor addresses for rate limits` |
 | `9c1eb44` | 2026-12-25 | `fix(ai): name the main risk in the conclusion draft` |
 | `946a8b2` | 2026-12-16 | `fix(frontend): refresh a submitted application until it is checked` |
 | `b9eb026` | 2026-12-16 | `fix(seed): give each demo project its own description` |
