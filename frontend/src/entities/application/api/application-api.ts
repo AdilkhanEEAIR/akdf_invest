@@ -7,12 +7,14 @@ import {
   pipelineSchema,
   stagesSchema,
   statusHistorySchema,
+  taskListSchema,
   type Application,
   type StatusHistoryEntry,
   type ApplicationPage,
   type BoardQueue,
   type Pipeline,
   type Stages,
+  type TaskList,
   type ApplicationUpdatePayload,
 } from "../model/schema";
 import { applicationKeys } from "./keys";
@@ -178,4 +180,12 @@ export function fetchBoardQueue(): Promise<BoardQueue> {
 
 export function useBoardQueue(enabled = true) {
   return useQuery({ queryKey: applicationKeys.queue(), queryFn: fetchBoardQueue, enabled });
+}
+
+export function fetchTasks(): Promise<TaskList> {
+  return apiRequest("/tasks", { schema: taskListSchema });
+}
+
+export function useTasks(enabled = true) {
+  return useQuery({ queryKey: applicationKeys.tasks(), queryFn: fetchTasks, enabled });
 }

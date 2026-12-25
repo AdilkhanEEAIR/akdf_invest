@@ -141,6 +141,31 @@ export const boardQueueSchema = z.object({
 
 export type BoardQueue = z.infer<typeof boardQueueSchema>;
 
+export const taskSchema = z.object({
+  application_id: z.string(),
+  number: z.string().nullable(),
+  title: z.string().nullable(),
+  organization_name: z.string().nullable(),
+  stage_name: z.string(),
+  due_at: z.string(),
+  group: z.enum(["overdue", "today", "week", "later"]),
+  reasons: z.array(
+    z.object({
+      kind: z.enum(["rework", "answer", "documents", "stage", "unassigned"]),
+      count: z.number(),
+    }),
+  ),
+});
+
+export const taskListSchema = z.object({
+  items: z.array(taskSchema),
+  total: z.number(),
+  urgent: z.number(),
+});
+
+export type Task = z.infer<typeof taskSchema>;
+export type TaskList = z.infer<typeof taskListSchema>;
+
 export const pipelineSchema = z.object({
   columns: z.array(
     z.object({

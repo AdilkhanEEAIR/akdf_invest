@@ -298,7 +298,8 @@
         "adminAi": "AI providers",
         "adminAudit": "Audit log",
         "portfolio": "Portfolio",
-        "overview": "Overview"
+        "overview": "Overview",
+        "analystTasks": "My tasks"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -306,7 +307,8 @@
       "expand": "Expand menu",
       "assistant": "Assistant",
       "disclaimer": "A prototype, not an official service of the fund. All data is synthetic.",
-      "conditions": "Fund conditions"
+      "conditions": "Fund conditions",
+      "urgent": "Urgent: {count}"
     },
     "fund-conditions": {
       "title": "Fund conditions",
@@ -2601,6 +2603,42 @@
         "unassigned": "No analyst assigned",
         "analyst": "Analyst: {name}",
         "reason": "Reason: {name}"
+      }
+    },
+    "my-tasks": {
+      "title": "My tasks",
+      "untitled": "Untitled",
+      "loading": "Loading tasks",
+      "empty": "Nothing is waiting for you now",
+      "emptyHint": "All applications by stage stay on the board.",
+      "openBoard": "Open the board",
+      "open": "Open",
+      "openTitle": "Open: {title}",
+      "more": "The first {shown} of {total} are shown. The rest are on the board.",
+      "lead": {
+        "own": "{count, plural, one {# application is waiting for you} other {# applications are waiting for you}}",
+        "overdue": "{count} overdue",
+        "free": "{count} without an analyst",
+        "freeOnly": "{count, plural, one {# application without an analyst} other {# applications without an analyst}}"
+      },
+      "groups": {
+        "overdue": "Overdue",
+        "today": "Today",
+        "week": "Next 7 days",
+        "later": "Later",
+        "free": "Without an analyst"
+      },
+      "due": {
+        "overdue": "{days, plural, one {# day} other {# days}} overdue",
+        "today": "Today",
+        "until": "Until {date}"
+      },
+      "reasons": {
+        "rework": "Returned from the committee",
+        "answer": "The applicant replied",
+        "documents": "{count, plural, one {# document needs review} other {# documents need review}}",
+        "stage": "The stage ends soon",
+        "stageOverdue": "The stage is overdue"
       }
     }
   }

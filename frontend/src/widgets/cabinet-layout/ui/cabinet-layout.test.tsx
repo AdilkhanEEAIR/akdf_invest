@@ -150,6 +150,22 @@ describe("CabinetLayout", () => {
     ).rejects.toMatchObject({ digest: expect.stringContaining("/ru/login") as unknown });
   });
 
+  it("counts the urgent tasks of the analyst", async () => {
+    vi.mocked(getServerSession).mockResolvedValue(sessionFor("analyst"));
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+    });
+    client.setQueryData(["applications", "list", "tasks"], { items: [], total: 5, urgent: 3 });
+
+    renderInRussian(
+      await CabinetLayout({ role: "analyst", locale: "ru", children: <p>Содержимое</p> }),
+      client,
+    );
+
+    const link = screen.getByRole("link", { name: /Мои задачи.*Срочных: 3/ });
+    expect(link.getAttribute("href")).toBe("/ru/analyst/tasks");
+  });
+
   it("counts the applications that wait for this board member", async () => {
     vi.mocked(getServerSession).mockResolvedValue(sessionFor("board"));
     const client = new QueryClient({

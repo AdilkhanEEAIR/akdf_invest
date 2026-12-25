@@ -218,6 +218,11 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
   await test.step("analyst screens meet WCAG 2.2 AA", async () => {
     const page = await open(browser);
     await signIn(page, E2E.analystEmail, E2E.staffPassword);
+    await expect(page).toHaveURL(/\/analyst\/tasks$/);
+    await expect(page.getByRole("link", { name: projectTitle, exact: true })).toBeVisible({
+      timeout: 60_000,
+    });
+    await expectAccessible(page, "my tasks");
     await page.goto("/ru/analyst/applications");
     await expectAccessible(page, "analyst applications");
     await page.goto("/ru/analyst/pipeline");
@@ -385,7 +390,10 @@ test("the admin cabinet is accessible and staff cabinets fit a phone", async ({ 
 
   await test.step("staff cabinets fit a phone at the usual and the largest font", async () => {
     for (const [email, paths] of [
-      [E2E.analystEmail, ["/analyst/pipeline", "/analyst/applications", "/analyst/portfolio"]],
+      [
+        E2E.analystEmail,
+        ["/analyst/tasks", "/analyst/pipeline", "/analyst/applications", "/analyst/portfolio"],
+      ],
       [E2E.boardEmail, ["/board/queue", "/board/overview"]],
       [E2E.adminEmail, ["/admin/users", "/admin/fund-profile", "/admin/audit"]],
     ] as const) {

@@ -10,13 +10,14 @@ import {
   Kanban,
   LayoutDashboard,
   List,
+  ListTodo,
   Scale,
   SlidersHorizontal,
   Users,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useBoardQueue } from "@/entities/application";
+import { useBoardQueue, useTasks } from "@/entities/application";
 import type { UserRole } from "@/entities/session";
 import { Link, usePathname } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
@@ -36,6 +37,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/applicant/company", label: "applicantCompany", icon: Building2 },
   ],
   analyst: [
+    { href: "/analyst/tasks", label: "analystTasks", icon: ListTodo },
     {
       href: "/analyst/pipeline",
       label: "analystPipeline",
@@ -63,6 +65,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
 type ItemLabel =
   | "applicantOverview"
   | "applicantCompany"
+  | "analystTasks"
   | "analystPipeline"
   | "analystApplications"
   | "portfolio"
@@ -78,6 +81,7 @@ function isItemLabel(value: string): value is ItemLabel {
   return [
     "applicantOverview",
     "applicantCompany",
+    "analystTasks",
     "analystPipeline",
     "analystApplications",
     "portfolio",
@@ -122,7 +126,17 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
   const pathname = usePathname();
   const items = navigation[role];
   const queue = useBoardQueue(role === "board");
-  const waiting = queue.data?.waiting.length ?? 0;
+  const tasks = useTasks(role === "analyst");
+  const badges: Partial<Record<string, { count: number; label: string }>> = {
+    boardQueue: {
+      count: queue.data?.waiting.length ?? 0,
+      label: t("waiting", { count: queue.data?.waiting.length ?? 0 }),
+    },
+    analystTasks: {
+      count: tasks.data?.urgent ?? 0,
+      label: t("urgent", { count: tasks.data?.urgent ?? 0 }),
+    },
+  };
 
   return (
     <nav aria-label={t("navigation")} className="flex flex-col gap-2">
@@ -133,6 +147,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
         {items.map((item) => {
           const active = isActive(pathname, item, items);
           const Icon = item.icon;
+          const badge = badges[item.label];
           const label = isItemLabel(item.label) ? t(`items.${item.label}`) : item.label;
           return (
             <li key={item.href}>
@@ -145,15 +160,15 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
                 >
                   <Icon aria-hidden="true" className="size-5 shrink-0" />
                   <span className={labelClass[mode]}>{label}</span>
-                  {item.label === "boardQueue" && waiting > 0 ? (
+                  {badge && badge.count > 0 ? (
                     <span
                       className={cn(
                         "min-w-5 rounded-full bg-brand-soft py-0.5 text-center text-xs font-semibold text-fg-brand tabular-nums",
                         badgeClass[mode],
                       )}
                     >
-                      <span aria-hidden="true">{waiting}</span>
-                      <span className="sr-only">{t("waiting", { count: waiting })}</span>
+                      <span aria-hidden="true">{badge.count}</span>
+                      <span className="sr-only">{badge.label}</span>
                     </span>
                   ) : null}
                 </Link>

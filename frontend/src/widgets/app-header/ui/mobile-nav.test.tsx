@@ -53,7 +53,7 @@ describe("MobileNav", () => {
     expect(await screen.findByText("Айбек Аналитиков")).toBeTruthy();
     expect(screen.getByText("Аналитик")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Мой кабинет" }).getAttribute("href")).toBe(
-      "/ru/analyst/pipeline",
+      "/ru/analyst/tasks",
     );
     fireEvent.click(screen.getByRole("button", { name: "Выйти" }));
 

@@ -77,7 +77,7 @@ describe("session api", () => {
 describe("roleHomePath", () => {
   it.each([
     ["applicant", "/applicant"],
-    ["analyst", "/analyst/pipeline"],
+    ["analyst", "/analyst/tasks"],
     ["board", "/board/queue"],
     ["admin", "/admin/users"],
   ] as const)("sends %s to %s", (role, path) => {

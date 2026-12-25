@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import type { Application } from "@/entities/application";
+import { applicationKeys, type Application } from "@/entities/application";
 import {
   conclusionKeys,
   ConclusionView,
@@ -110,6 +110,7 @@ function ConclusionForm({
     onSuccess: (saved) => {
       toast.show({ title: tToast("saved"), tone: "success" });
       queryClient.setQueryData(conclusionKeys.detail(applicationId), saved);
+      void queryClient.invalidateQueries({ queryKey: applicationKeys.tasks() });
     },
   });
   const amount = useWatch({ control: form.control, name: "proposed_amount" });

@@ -79,6 +79,7 @@ export function DocumentReview({ application }: { application: Application }) {
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: documentKeys.items(application.id) });
+    void queryClient.invalidateQueries({ queryKey: applicationKeys.tasks() });
   };
   const accepting = useMutation({
     mutationFn: (item: DocumentItem) => {
