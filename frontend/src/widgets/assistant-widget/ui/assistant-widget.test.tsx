@@ -3,14 +3,26 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sessionKeys, type UserRole } from "@/entities/session";
 import { openAssistant } from "@/features/assistant-chat";
 import { AssistantWidget } from "./assistant-widget";
 
 const fetchMock = vi.fn<typeof fetch>();
 const bodies: unknown[] = [];
 let failing = false;
+let needsPerson = false;
+let limited = false;
 let gate: Promise<void> = Promise.resolve();
 const uploads: string[] = [];
+const asked: { url: string; body: unknown }[] = [];
+const saved = {
+  id: "q1",
+  question: "Можно ли участвовать двум компаниям?",
+  status: "new",
+  answer: null,
+  created_at: "2026-12-25T10:00:00Z",
+  handled_at: null,
+};
 
 class FakeUpload {
   status = 0;
@@ -55,7 +67,19 @@ vi.mock("next/navigation", async (importOriginal) => ({
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
-  fetchMock.mockImplementation((_input, init) => {
+  fetchMock.mockImplementation((input, init) => {
+    const url = input instanceof Request ? input.url : input.toString();
+    if (url.endsWith("/questions") || url.endsWith("/my-questions")) {
+      asked.push({ url, body: typeof init?.body === "string" ? JSON.parse(init.body) : null });
+      return Promise.resolve(
+        limited
+          ? Response.json(
+              { error: { code: "rate_limit.exceeded", message: "Слишком часто", request_id: "r" } },
+              { status: 429 },
+            )
+          : Response.json(url.endsWith("/my-questions") ? saved : { code: "secret-code" }),
+      );
+    }
     if (typeof init?.body === "string") {
       bodies.push(JSON.parse(init.body));
     }
@@ -66,7 +90,12 @@ beforeEach(() => {
             { error: { code: "ai.unavailable", message: "Помощник недоступен", request_id: "r" } },
             { status: 503 },
           )
-        : Response.json({ answer: "Не более 7 лет.", citations: ["term"], in_scope: true }),
+        : Response.json({
+            answer: "Не более 7 лет.",
+            citations: ["term"],
+            in_scope: true,
+            needs_person: needsPerson,
+          }),
     );
   });
 });
@@ -75,17 +104,36 @@ afterEach(() => {
   fetchMock.mockReset();
   bodies.length = 0;
   failing = false;
+  needsPerson = false;
+  limited = false;
+  asked.length = 0;
   gate = Promise.resolve();
   uploads.length = 0;
   vi.unstubAllGlobals();
 });
 
-function renderWidget() {
+function sessionOf(role: UserRole) {
+  return {
+    user: {
+      id: "u1",
+      email: "user@example.test",
+      full_name: "Асель",
+      role,
+      organization_id: null,
+      locale: "ru",
+      is_active: true,
+    },
+  };
+}
+
+function renderWidget(role: UserRole | null = null) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity }, mutations: { retry: false } },
+  });
+  queryClient.setQueryData(sessionKeys.current(), role ? sessionOf(role) : null);
   return render(
     <NextIntlClientProvider locale="ru" messages={messages}>
-      <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}
-      >
+      <QueryClientProvider client={queryClient}>
         <AssistantWidget />
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -243,5 +291,99 @@ describe("AssistantWidget", () => {
 
     expect(await screen.findByText("Не более 7 лет.")).toBeTruthy();
     expect(bodies[bodies.length - 1]).toEqual({ message: "Какой срок решения?", history: [] });
+  });
+
+  it("passes a question to a person and gives the guest a link", async () => {
+    needsPerson = true;
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    ask("Можно ли участвовать двум компаниям?");
+    const field = await screen.findByRole("textbox", { name: "Вопрос сотруднику" });
+    expect(field).toHaveProperty("value", "Можно ли участвовать двум компаниям?");
+    fireEvent.click(screen.getByRole("button", { name: "Отправить вопрос" }));
+
+    const link = await screen.findByLabelText("Ссылка на ответ");
+    const address = `${window.location.origin}/ru/questions#secret-code`;
+    expect(link).toHaveProperty("value", address);
+    expect(asked).toEqual([
+      {
+        url: "/api/v1/assistant/questions",
+        body: { question: "Можно ли участвовать двум компаниям?", locale: "ru" },
+      },
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Скопировать" }));
+    expect(await screen.findByRole("button", { name: "Скопировано" })).toBeTruthy();
+    expect(writeText).toHaveBeenCalledWith(address);
+
+    needsPerson = false;
+    ask("А срок?");
+    await waitFor(() => {
+      expect(bodies).toHaveLength(2);
+    });
+    expect(JSON.stringify(bodies[1])).not.toContain("secret-code");
+    expect(screen.getByLabelText("Ссылка на ответ")).toBeTruthy();
+  });
+
+  it("sends the question of an applicant to the cabinet", async () => {
+    renderWidget("applicant");
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    ask("Срок?");
+    fireEvent.click(await screen.findByRole("button", { name: "Спросить сотрудника" }));
+    const field = screen.getByRole("textbox", { name: "Вопрос сотруднику" });
+    expect(document.activeElement).toBe(field);
+    fireEvent.click(screen.getByRole("button", { name: "Отправить вопрос" }));
+    expect(screen.getByRole("alert").textContent).toContain("хотя бы 10 символов");
+    fireEvent.change(field, { target: { value: "Можно ли продлить срок ответа?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Отправить вопрос" }));
+
+    const link = await screen.findByRole("link", { name: "Мои вопросы" });
+    expect(link.getAttribute("href")).toBe("/ru/applicant/questions");
+    expect(asked.map((item) => item.url)).toEqual(["/api/v1/assistant/my-questions"]);
+  });
+
+  it("keeps the text when there are too many questions and can be declined", async () => {
+    needsPerson = true;
+    limited = true;
+    renderWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    ask("Можно ли участвовать двум компаниям?");
+    fireEvent.click(await screen.findByRole("button", { name: "Отправить вопрос" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("не больше пяти вопросов");
+    expect(screen.getByRole("textbox", { name: "Вопрос сотруднику" })).toHaveProperty(
+      "value",
+      "Можно ли участвовать двум компаниям?",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Не нужно" }));
+    expect(screen.queryByRole("textbox", { name: "Вопрос сотруднику" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Спросить сотрудника" })).toBeTruthy();
+  });
+
+  it("offers a person when the assistant is down", async () => {
+    failing = true;
+    renderWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    ask("Какой срок решения?");
+    fireEvent.click(await screen.findByRole("button", { name: "Спросить сотрудника" }));
+
+    expect(screen.getByRole("textbox", { name: "Вопрос сотруднику" })).toBeTruthy();
+  });
+
+  it("does not offer staff to ask themselves", async () => {
+    needsPerson = true;
+    renderWidget("analyst");
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    ask("Какой срок?");
+
+    expect(await screen.findByText("Не более 7 лет.")).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Вопрос сотруднику" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Спросить сотрудника" })).toBeNull();
   });
 });

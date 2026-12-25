@@ -242,6 +242,10 @@
         "active": "Active",
         "exited": "Completed"
       }
+    },
+    "support-question": {
+      "staff": "Fund staff, {date}",
+      "closed": "The question was closed without an answer"
     }
   },
   "widgets": {
@@ -502,7 +506,8 @@
         "deadline_approaching": "The decision deadline for application {number} is near",
         "stage_due_soon": "The stage deadline for application {number} is near",
         "stage_overdue": "The stage deadline for application {number} has passed",
-        "returned": "The board returned application {number} for rework"
+        "returned": "The board returned application {number} for rework",
+        "question_answered": "Your question has been answered"
       }
     },
     "decision-queue": {
@@ -1908,6 +1913,24 @@
         "type": "Only PDF and DOCX files are accepted",
         "size": "The file is larger than 2 MB: attach a shorter document",
         "defaultQuestion": "Summarise this file briefly"
+      },
+      "person": {
+        "ask": "Ask a person",
+        "title": "Pass the question to the fund's staff?",
+        "field": "Question for the staff",
+        "privacy": "Do not include your surname, phone or document numbers.",
+        "send": "Send question",
+        "decline": "No, thanks",
+        "tooShort": "Describe the question in more detail, at least 10 characters.",
+        "limit": "You can send up to five questions an hour. Try again later.",
+        "sent": "Question sent",
+        "guestHint": "The answer will appear at this link.",
+        "link": "Link to the answer",
+        "copy": "Copy",
+        "copied": "Copied",
+        "keep": "Save it: the link cannot be recovered.",
+        "applicantHint": "We will let you know when it is answered.",
+        "mine": "My questions"
       }
     },
     "theme-switch": {
@@ -2722,6 +2745,24 @@
         "stageOverdue": "The stage is overdue",
         "contact": "{others, plural, =0 {{step}} one {{step} and # more step} other {{step} and # more steps}}"
       }
+    },
+    "question-answer": {
+      "title": "Your question",
+      "lead": "Anyone with the link can see this page.",
+      "waiting": "No answer yet. Check back later.",
+      "incomplete": "The link is incomplete",
+      "incompleteHint": "Copy the whole link, including the part after the # sign.",
+      "missing": "Question not found",
+      "missingHint": "Check the link. A question is deleted 90 days after it is answered."
+    },
+    "my-questions": {
+      "title": "My questions",
+      "back": "My applications",
+      "lead": "Questions you passed to the fund's staff from the chat.",
+      "waiting": "No answer yet. We will send you a notification.",
+      "empty": "No questions yet",
+      "emptyHint": "Ask the assistant. If it does not know the answer, you can pass the question to the staff.",
+      "openAssistant": "Open the assistant"
     }
   }
 }

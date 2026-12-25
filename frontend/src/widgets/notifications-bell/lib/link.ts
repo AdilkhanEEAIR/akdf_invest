@@ -1,6 +1,14 @@
+import type { NotificationType } from "@/entities/notification";
 import type { UserRole } from "@/entities/session";
 
-export function notificationHref(role: UserRole, applicationId: string | null): string | null {
+export function notificationHref(
+  role: UserRole,
+  applicationId: string | null,
+  type?: NotificationType,
+): string | null {
+  if (type === "question.answered") {
+    return role === "applicant" ? "/applicant/questions" : null;
+  }
   if (!applicationId) {
     return null;
   }

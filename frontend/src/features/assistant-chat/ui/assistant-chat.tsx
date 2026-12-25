@@ -12,6 +12,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { useFundConditions } from "@/entities/fund-profile";
+import { useCurrentSession } from "@/entities/session";
 import { Link } from "@/shared/i18n";
 import { cn, numberFormat } from "@/shared/lib";
 import { Button, Textarea, useErrorMessage } from "@/shared/ui";
@@ -24,11 +25,14 @@ import {
   type ChatTurn,
 } from "../api/assistant-api";
 import { ContextLine, FileChip } from "./file-chip";
+import { PersonQuestion, QuestionSent } from "./person-question";
 
 export interface ChatMessage extends ChatTurn {
   citations: string[];
   inScope: boolean;
   attachment: string | null;
+  needsPerson: boolean;
+  sent: { link: string | null } | null;
 }
 
 interface AssistantChatProps {
@@ -102,12 +106,14 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const conditions = useFundConditions(locale);
+  const session = useCurrentSession();
   const list = useRef<HTMLOListElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState("");
   const [ready, setReady] = useState<Attachment | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [personOpen, setPersonOpen] = useState(false);
   const ask = useMutation({
     mutationKey: ASSISTANT_MUTATION_KEY,
     mutationFn: (question: Question) =>
@@ -121,6 +127,8 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
           citations: answer.citations,
           inScope: answer.in_scope,
           attachment: null,
+          needsPerson: answer.needs_person,
+          sent: null,
         },
       ]);
     },
@@ -158,12 +166,22 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
     field.current?.focus();
   }, []);
 
+  const last = messages.at(-1);
+  const asked = messages.filter((message) => message.role === "user").at(-1);
+  const role = session.data?.user.role;
+  const canAskPerson =
+    asked !== undefined &&
+    !ask.isPending &&
+    session.data !== undefined &&
+    (role === undefined || role === "applicant");
+  const personShown = canAskPerson && (personOpen || last?.needsPerson === true);
+
   useEffect(() => {
     const element = list.current;
     if (element) {
       element.scrollTop = element.scrollHeight;
     }
-  }, [messages.length, ask.isPending, ask.isError]);
+  }, [messages.length, ask.isPending, ask.isError, personShown]);
 
   const titleOf = (id: string) =>
     conditions.data?.conditions.find((condition) => condition.id === id)?.title ?? id;
@@ -181,18 +199,23 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
         citations: [],
         inScope: true,
         attachment: ready?.name ?? null,
+        needsPerson: false,
+        sent: null,
       },
     ];
     onMessages(base);
     setDraft("");
     setFileError(null);
+    setPersonOpen(false);
     if (ready) {
       onDocument(ready);
       setReady(null);
     }
     ask.mutate({
       text,
-      history: messages.map(({ role, content }) => ({ role, content })),
+      history: messages
+        .filter((message) => message.sent === null)
+        .map(({ role, content }) => ({ role, content })),
       base,
       document: ready ?? document,
     });
@@ -203,6 +226,24 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
       ask.mutate(ask.variables);
     }
   };
+
+  const closePerson = (added: ChatMessage[]) => {
+    setPersonOpen(false);
+    onMessages([...messages.map((message) => ({ ...message, needsPerson: false })), ...added]);
+    field.current?.focus();
+  };
+
+  const personLink = (
+    <button
+      type="button"
+      onClick={() => {
+        setPersonOpen(true);
+      }}
+      className="rounded-sm text-sm font-medium text-fg-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+    >
+      {t("person.ask")}
+    </button>
+  );
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -245,7 +286,11 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
           </li>
         ) : null}
         {messages.map((message, index) =>
-          message.role === "user" ? (
+          message.sent ? (
+            <li key={`${String(index)}-sent`} className="assistant-message">
+              <QuestionSent link={message.sent.link} />
+            </li>
+          ) : message.role === "user" ? (
             <li
               key={`${String(index)}-user`}
               className="assistant-message max-w-[85%] self-end rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-sm leading-[1.5] break-words whitespace-pre-line text-fg-on-brand"
@@ -316,9 +361,37 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
               <Link href="/#fund-conditions" className="font-semibold underline underline-offset-4">
                 {t("conditionsLink")}
               </Link>
+              {canAskPerson && !personShown ? personLink : null}
             </div>
           </li>
         ) : null}
+        {personShown ? (
+          <li className="assistant-message">
+            <PersonQuestion
+              question={last?.sent ? "" : asked.content}
+              applicant={role === "applicant"}
+              focused={personOpen}
+              onSent={(link) => {
+                ask.reset();
+                closePerson([
+                  {
+                    role: "assistant",
+                    content: "",
+                    citations: [],
+                    inScope: true,
+                    attachment: null,
+                    needsPerson: false,
+                    sent: { link },
+                  },
+                ]);
+              }}
+              onDecline={() => {
+                closePerson([]);
+              }}
+            />
+          </li>
+        ) : null}
+        {canAskPerson && !personShown && !ask.isError ? <li>{personLink}</li> : null}
       </ol>
       <form onSubmit={submit} className="flex flex-col gap-2 border-t border-line px-3 pt-3 pb-2">
         {document && !ready && !read.isPending ? (

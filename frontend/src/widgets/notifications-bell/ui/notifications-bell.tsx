@@ -34,6 +34,7 @@ const typeKeys = {
   "application.stage_due_soon": "stage_due_soon",
   "application.stage_overdue": "stage_overdue",
   "application.returned": "returned",
+  "question.answered": "question_answered",
 } as const satisfies Record<NotificationType, string>;
 
 export function NotificationsBell() {
@@ -66,7 +67,7 @@ export function NotificationsBell() {
       readOne.mutate(item.id);
     }
     setOpen(false);
-    const href = notificationHref(user.role, item.application_id);
+    const href = notificationHref(user.role, item.application_id, item.type);
     if (href) {
       router.push(href);
     }

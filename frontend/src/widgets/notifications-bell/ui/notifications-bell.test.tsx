@@ -92,5 +92,6 @@ describe("NotificationsBell", () => {
     expect(notificationHref("board", "a1")).toBe("/board/applications/a1");
     expect(notificationHref("admin", "a1")).toBeNull();
     expect(notificationHref("applicant", null)).toBeNull();
+    expect(notificationHref("applicant", null, "question.answered")).toBe("/applicant/questions");
   });
 });

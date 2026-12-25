@@ -73,6 +73,7 @@ describe("CabinetLayout", () => {
     ["analyst", "/ru/analyst/applications/a1", "Доска заявок"],
     ["analyst", "/ru/analyst/applications", "Список заявок"],
     ["board", "/ru/board/applications/a1", "Очередь на решение"],
+    ["applicant", "/ru/applicant/questions", "Мои заявки"],
   ] as const)("marks the section that the breadcrumbs lead to: %s %s", async (role, path, name) => {
     pathname = path;
     vi.mocked(getServerSession).mockResolvedValue(sessionFor(role));

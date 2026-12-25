@@ -33,7 +33,12 @@ interface NavItem {
 
 const navigation: Record<UserRole, readonly NavItem[]> = {
   applicant: [
-    { href: "/applicant", label: "applicantOverview", icon: LayoutDashboard },
+    {
+      href: "/applicant",
+      label: "applicantOverview",
+      icon: LayoutDashboard,
+      cards: "/applicant/questions",
+    },
     { href: "/applicant/company", label: "applicantCompany", icon: Building2 },
   ],
   analyst: [

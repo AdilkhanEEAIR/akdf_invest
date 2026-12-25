@@ -5,6 +5,7 @@ export const chatAnswerSchema = z.object({
   answer: z.string(),
   citations: z.array(z.string()),
   in_scope: z.boolean(),
+  needs_person: z.boolean(),
 });
 
 export type ChatAnswer = z.infer<typeof chatAnswerSchema>;
