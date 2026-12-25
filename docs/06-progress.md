@@ -267,6 +267,10 @@
 | E3-C1 | `docs: describe the conclusion draft` | `6d6eda3` | 2026-12-25 | готово |
 | E3-C2 | `feat(ai): draft the analyst conclusion` | `8cf7d73` | 2026-12-25 | готово |
 | E3-C3 | `feat(conclusion-edit): insert the suggested draft` | `025af6a` | 2026-12-25 | готово |
+| E4-C1 | `docs: describe questions passed to staff` | | | не начато |
+| E4-C2 | `feat(assistant): pass questions to staff` | | | не начато |
+| E4-C3 | `feat(assistant-chat): offer to ask a person` | | | не начато |
+| E4-C4 | `feat(support-questions): answer visitor questions` | | | не начато |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -274,6 +278,7 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `9c1eb44` | 2026-12-25 | `fix(ai): name the main risk in the conclusion draft` |
 | `946a8b2` | 2026-12-16 | `fix(frontend): refresh a submitted application until it is checked` |
 | `b9eb026` | 2026-12-16 | `fix(seed): give each demo project its own description` |
 | `27adbba` | 2026-12-16 | `fix(frontend): sort sectors by name in precheck and fund profile` |
