@@ -56,6 +56,8 @@ const server = spawn(
     "127.0.0.1",
     "--port",
     env.E2E_BACKEND_PORT,
+    "--timeout-keep-alive",
+    "3600",
   ],
   { cwd: backend, env, stdio: "inherit" },
 );

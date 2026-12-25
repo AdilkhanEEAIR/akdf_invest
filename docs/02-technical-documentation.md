@@ -1254,6 +1254,7 @@ erDiagram
 - Аутентификация: cookie `akdf_access`. Изменяющие запросы требуют заголовок `X-Requested-With: akdf-web`.
 - Язык текстов ответа: заголовок `Accept-Language`, по умолчанию `ru`.
 - Каждый ответ содержит заголовок `X-Request-ID`.
+- Сервер запускается с `--timeout-keep-alive 3600`. Сайт держит соединения с сервером открытыми и не знает, когда сервер их закроет. По умолчанию `uvicorn` закрывает простаивающее соединение через 5 секунд, и запрос, ушедший в этот миг, получал ошибку 500. Заголовок `Keep-Alive` не помогает: Node.js не учитывает его, если у самого клиента нет предела простоя.
 - Долгая операция возвращает `202 Accepted` и объект `{"job_id": "..."}`.
 
 Постраничный вывод: параметры `page` (от 1, по умолчанию 1) и `page_size` (по умолчанию 20, не больше 100). Сортировка: параметр `sort`, имя поля, с минусом для убывания. Ответ списка:
@@ -2272,7 +2273,7 @@ sequenceDiagram
 | Миграции | `backend` | `uv run alembic upgrade head` |
 | Модель риска | `backend` | `uv run python -m app.cli train-risk-model` |
 | Демо-данные | `backend` | `uv run python -m app.cli seed` |
-| Запуск бэкенда | `backend` | `uv run uvicorn app.main:create_app --factory --reload --port 8000 --no-access-log` |
+| Запуск бэкенда | `backend` | `uv run uvicorn app.main:create_app --factory --reload --port 8000 --timeout-keep-alive 3600 --no-access-log` |
 | Зависимости фронтенда | `frontend` | `pnpm install` |
 | Запуск фронтенда | `frontend` | `pnpm dev` |
 

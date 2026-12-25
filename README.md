@@ -63,7 +63,7 @@ cp .env.example .env
 uv run alembic upgrade head
 uv run python -m app.cli train-risk-model
 uv run python -m app.cli seed
-uv run uvicorn app.main:create_app --factory --port 8000 --no-access-log
+uv run uvicorn app.main:create_app --factory --port 8000 --timeout-keep-alive 3600 --no-access-log
 ```
 
 - Модель риска обучается раньше демо-данных. Оценка риска ставится в очередь при подаче заявки и только если модель уже есть; в обратном порядке у демо-заявок оценки не будет.
