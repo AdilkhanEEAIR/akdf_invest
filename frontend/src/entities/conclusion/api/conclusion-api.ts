@@ -4,6 +4,7 @@ import { conclusionSchema, type Conclusion, type ConclusionPayload } from "../mo
 
 export const conclusionKeys = {
   detail: (applicationId: string) => ["conclusion", applicationId] as const,
+  draft: (applicationId: string) => ["conclusion-draft", applicationId] as const,
 };
 
 export function fetchConclusion(applicationId: string): Promise<Conclusion | null> {

@@ -1463,6 +1463,7 @@
       "save": "Save the conclusion",
       "saved": "Conclusion saved",
       "validation": {
+        "recommendationRequired": "Choose a recommendation",
         "summaryLength": "At least 50 characters",
         "conditionsRequired": "State the approval conditions",
         "amountRange": "The amount must be above zero and within the project cost",
@@ -1476,6 +1477,38 @@
         "share": "Fund share: {share}%",
         "limit": "(limit {limit}%)",
         "rationale": "Rationale for the applicant"
+      },
+      "choose": "Choose",
+      "recommendationHint": "You choose the recommendation, the draft does not suggest one.",
+      "draft": {
+        "title": "AI draft",
+        "lead": "The text was written automatically. Check it before saving.",
+        "offer": "AI will write the conclusion, strengths, risks and conditions from the application data, in Russian. You edit and save the text yourself.",
+        "unavailable": "A draft can be made when the application is under review and the rule check is done.",
+        "start": "Write a draft",
+        "busy": "Writing the draft, you can keep working.",
+        "failed": "The draft could not be made. You can fill in the form yourself.",
+        "retry": "Try again",
+        "ready": "The draft is ready.",
+        "inserted": "The draft is inserted.",
+        "show": "Show",
+        "hide": "Hide",
+        "insert": "Insert into the form",
+        "again": "Write again",
+        "stale": "The application data changed after this draft.",
+        "noSource": "(not in the application data)",
+        "unknown": "Numbers without a source: {count}",
+        "check": "Check the numbers: {numbers}",
+        "missing": {
+          "comparison": "Written without the comparison of the form and the business plan.",
+          "risk": "Written without the risk score.",
+          "financial_model": "Written without the financial model indicators.",
+          "completeness": "Written without the business plan completeness check."
+        },
+        "replaceTitle": "Replace the text in the form?",
+        "replaceText": "The conclusion, strengths, risks and conditions will be replaced with the draft. The recommendation stays the same.",
+        "replace": "Replace",
+        "keep": "Keep my text"
       }
     },
     "send-to-committee": {

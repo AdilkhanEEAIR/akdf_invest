@@ -281,6 +281,14 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await page.getByRole("button", { name: "Сделано: Получить договор поставки" }).click();
     await expect(page.getByText(/^сделано/)).toBeVisible();
     await page.goto(`/ru/analyst${applicationPath}`);
+    await page.getByRole("button", { name: "Составить черновик" }).click();
+    await expect(page.getByRole("region", { name: "Черновик ИИ" })).toBeVisible({
+      timeout: 60_000,
+    });
+    await expectAccessible(page, "conclusion draft");
+    await page.getByRole("button", { name: "Вставить в форму" }).click();
+    await expect(page.getByText("Черновик вставлен.")).toBeVisible();
+    await expect(page.getByLabel("Вывод")).toBeFocused();
     await page.getByLabel("Рекомендация").selectOption("approve");
     await page.getByLabel("Вывод").fill("Проект соответствует правилам фонда, сбыт подтверждён.");
     await page.getByLabel("Сильные стороны").fill("Собственный участок, понятный сбыт.");

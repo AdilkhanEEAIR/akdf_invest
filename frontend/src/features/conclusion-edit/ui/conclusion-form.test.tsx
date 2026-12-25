@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Application } from "@/entities/application";
@@ -71,14 +71,49 @@ beforeEach(() => {
 
 afterEach(() => {
   fetchMock.mockReset();
+  draft = { available: true, draft: null };
   vi.unstubAllGlobals();
 });
+
+const content = {
+  summary: "Компания строит теплицы, доля фонда 40%, все условия фонда выполнены.",
+  strengths: ["Свой вклад 60%."],
+  risks: ["Цены могут вырасти на 25%.", "Окупаемость 125 месяцев."],
+  conditions: ["Представить договор."],
+  unverified: [{ field: "risks", text: "25%" }],
+  missing: ["risk"],
+};
+
+function draftView(changes: Record<string, unknown> = {}, available = true) {
+  return {
+    available,
+    draft: {
+      status: "succeeded",
+      content,
+      is_stale: false,
+      provider: "stub",
+      model: "stub",
+      error_code: null,
+      updated_at: "2026-12-25T10:00:00Z",
+      ...changes,
+    },
+  };
+}
+
+let draft: unknown = { available: true, draft: null };
 
 function respond(voting: boolean) {
   fetchMock.mockImplementation((input, init) => {
     const url = input instanceof Request ? input.url : input.toString();
     if (init?.method === "PUT") {
       return Promise.resolve(Response.json(saved));
+    }
+    if (url.endsWith("/conclusion-draft")) {
+      if (init?.method === "POST") {
+        draft = draftView();
+        return Promise.resolve(Response.json({ job_id: "j1" }, { status: 202 }));
+      }
+      return Promise.resolve(Response.json(draft));
     }
     if (url.endsWith("/voting")) {
       return Promise.resolve(Response.json({ enabled: voting, rounds: [] }));
@@ -145,6 +180,8 @@ describe("ConclusionEditor", () => {
     fireEvent.change(screen.getByLabelText("Вывод"), { target: { value: SUMMARY } });
     fireEvent.change(amount, { target: { value: "600000" } });
     fireEvent.click(screen.getByRole("button", { name: "Сохранить заключение" }));
+    expect(await screen.findByText("Выберите рекомендацию")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Рекомендация"), { target: { value: "approve" } });
     expect(await screen.findByText("Доля фонда превышает предел профиля")).toBeTruthy();
     expect(screen.getByText("Обоснование не короче 20 символов")).toBeTruthy();
 
@@ -162,5 +199,70 @@ describe("ConclusionEditor", () => {
       proposed_share_percent: 40,
       proposed_rationale: "Проект создаёт рабочие места.",
     });
+  });
+
+  it("inserts the draft and keeps reminding about numbers without a source", async () => {
+    respond(false);
+    renderEditor("in_review");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Составить черновик" }));
+    const panel = within(await screen.findByRole("region", { name: "Черновик ИИ" }));
+    expect(panel.getByText(/Составлено без оценки риска/)).toBeTruthy();
+    expect(panel.getByText("Чисел без источника: 1")).toBeTruthy();
+    expect(document.querySelectorAll("mark")).toHaveLength(1);
+    expect(document.querySelector("mark")?.textContent).toBe("25% (нет в данных заявки)");
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Риски").value).toBe("");
+
+    fireEvent.click(panel.getByRole("button", { name: "Вставить в форму" }));
+    const risks = screen.getByLabelText<HTMLTextAreaElement>("Риски");
+    expect(risks.value).toBe("— Цены могут вырасти на 25%.\n— Окупаемость 125 месяцев.");
+    expect(screen.getByLabelText<HTMLSelectElement>("Рекомендация").value).toBe("");
+    expect(await screen.findByText("Проверьте числа: 25%")).toBeTruthy();
+    expect(screen.getByText("Черновик вставлен.")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText("Вывод"));
+
+    fireEvent.change(risks, { target: { value: "— Окупаемость 125%." } });
+    await waitFor(() => {
+      expect(screen.queryByText("Проверьте числа: 25%")).toBeNull();
+    });
+    fireEvent.change(screen.getByLabelText("Рекомендация"), { target: { value: "approve" } });
+    fireEvent.click(screen.getByRole("button", { name: "Сохранить заключение" }));
+    expect(await screen.findByText("Заключение сохранено")).toBeTruthy();
+    const body = fetchMock.mock.calls.find(([, init]) => init?.method === "PUT")?.[1]?.body;
+    expect(typeof body === "string" ? JSON.parse(body) : null).toMatchObject({ from_draft: true });
+  });
+
+  it("asks before replacing the text that is already in the form", async () => {
+    draft = draftView({ is_stale: true });
+    respond(false);
+    renderEditor("in_review");
+
+    const summary = await screen.findByLabelText<HTMLTextAreaElement>("Вывод");
+    fireEvent.change(summary, { target: { value: "Мой текст" } });
+    expect(await screen.findByText("Данные заявки изменились после черновика.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Вставить в форму" }));
+    const dialog = within(
+      await screen.findByRole("alertdialog", { name: "Заменить текст в форме?" }),
+    );
+    expect(summary.value).toBe("Мой текст");
+    fireEvent.click(dialog.getByRole("button", { name: "Заменить" }));
+    expect(summary.value).toBe(content.summary);
+  });
+
+  it("explains why a draft is not available and what to do after a failure", async () => {
+    draft = { available: false, draft: null };
+    respond(false);
+    renderEditor("in_review");
+    const start = await screen.findByRole<HTMLButtonElement>("button", {
+      name: "Составить черновик",
+    });
+    expect(start.disabled).toBe(true);
+    expect(screen.getByText(/проверка по правилам выполнена/)).toBeTruthy();
+    cleanup();
+
+    draft = draftView({ status: "failed", content: null, error_code: "ai.unavailable" });
+    renderEditor("in_review");
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Повторить" })).toBeTruthy();
   });
 });

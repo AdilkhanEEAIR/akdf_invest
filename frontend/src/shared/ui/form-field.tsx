@@ -26,7 +26,7 @@ interface FormFieldProps {
   id: string;
   label: string;
   error?: string | undefined;
-  hint?: string | undefined;
+  hint?: ReactNode;
   labelAction?: ReactNode;
   className?: string;
   children: ReactNode;

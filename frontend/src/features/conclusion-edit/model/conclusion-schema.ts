@@ -2,7 +2,12 @@ import { z } from "zod";
 import { recommendations, type ConclusionPayload } from "@/entities/conclusion";
 
 export type ConclusionMessage =
-  "summaryLength" | "conditionsRequired" | "amountRange" | "shareLimit" | "rationaleLength";
+  | "recommendationRequired"
+  | "summaryLength"
+  | "conditionsRequired"
+  | "amountRange"
+  | "shareLimit"
+  | "rationaleLength";
 
 export interface ProposalLimits {
   enabled: boolean;
@@ -25,7 +30,9 @@ export function createConclusionSchema(
 ) {
   return z
     .object({
-      recommendation: z.enum(recommendations),
+      recommendation: z
+        .enum(["", ...recommendations])
+        .refine((value) => value !== "", message("recommendationRequired")),
       summary: z.string().trim().min(50, message("summaryLength")).max(5000),
       strengths: z.string().trim().max(5000),
       risks: z.string().trim().max(5000),
@@ -60,10 +67,12 @@ export function createConclusionSchema(
     });
 }
 
-export type ConclusionValues = z.infer<ReturnType<typeof createConclusionSchema>>;
+type ConclusionSchema = ReturnType<typeof createConclusionSchema>;
+export type ConclusionValues = z.input<ConclusionSchema>;
+export type ReadyConclusion = z.output<ConclusionSchema>;
 
 export function toConclusionPayload(
-  values: ConclusionValues,
+  values: ReadyConclusion,
   limits: ProposalLimits = NO_PROPOSAL,
 ): ConclusionPayload {
   const base = {

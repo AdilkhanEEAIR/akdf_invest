@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { applicationKeys, type Application } from "@/entities/application";
 import {
@@ -13,11 +13,13 @@ import {
   saveConclusion,
   useConclusion,
   type Conclusion,
+  type DraftContent,
 } from "@/entities/conclusion";
 import { useFundConditions } from "@/entities/fund-profile";
 import { useVoting } from "@/entities/voting";
 import {
   Button,
+  ConfirmDialog,
   FormError,
   FormField,
   Input,
@@ -34,7 +36,10 @@ import {
   toConclusionPayload,
   type ConclusionValues,
   type ProposalLimits,
+  type ReadyConclusion,
 } from "../model/conclusion-schema";
+import { draftTexts, hasText, numbersLeft, numbersOf } from "../model/draft-text";
+import { DraftPanel } from "./draft-panel";
 
 const EDITABLE = new Set(["in_review", "info_requested"]);
 const textFields = ["summary", "strengths", "risks", "conditions"] as const;
@@ -92,10 +97,10 @@ function ConclusionForm({
     () => createConclusionSchema((key) => t(`validation.${key}`), limits),
     [t, limits],
   );
-  const form = useForm<ConclusionValues>({
+  const form = useForm<ConclusionValues, unknown, ReadyConclusion>({
     resolver: zodResolver(schema),
     defaultValues: {
-      recommendation: conclusion?.recommendation ?? "approve",
+      recommendation: conclusion?.recommendation ?? "",
       summary: conclusion?.summary ?? "",
       strengths: conclusion?.strengths ?? "",
       risks: conclusion?.risks ?? "",
@@ -104,9 +109,31 @@ function ConclusionForm({
       proposed_rationale: conclusion?.proposed_rationale ?? "",
     },
   });
+  const [draft, setDraft] = useState<DraftContent | null>(null);
+  const [replacing, setReplacing] = useState<DraftContent | null>(null);
+  const [draftOpen, setDraftOpen] = useState(conclusion === null);
+  const { setFocus } = form;
+  useEffect(() => {
+    if (draft) {
+      setFocus("summary");
+    }
+  }, [draft, setFocus]);
+  const insert = (content: DraftContent) => {
+    const texts = draftTexts(content);
+    for (const name of textFields) {
+      form.setValue(name, texts[name], { shouldDirty: true });
+    }
+    form.clearErrors(textFields);
+    setReplacing(null);
+    setDraftOpen(false);
+    setDraft({ ...content });
+  };
   const save = useMutation({
-    mutationFn: (values: ConclusionValues) =>
-      saveConclusion(applicationId, toConclusionPayload(values, limits)),
+    mutationFn: (values: ReadyConclusion) =>
+      saveConclusion(applicationId, {
+        ...toConclusionPayload(values, limits),
+        ...(draft ? { from_draft: true } : {}),
+      }),
     onSuccess: (saved) => {
       toast.show({ title: tToast("saved"), tone: "success" });
       queryClient.setQueryData(conclusionKeys.detail(applicationId), saved);
@@ -114,6 +141,15 @@ function ConclusionForm({
     },
   });
   const amount = useWatch({ control: form.control, name: "proposed_amount" });
+  const texts = useWatch({ control: form.control });
+  const hintOf = (name: (typeof textFields)[number]) => {
+    const left = draft ? numbersLeft(texts[name] ?? "", numbersOf(draft, name)) : [];
+    return left.length > 0 ? (
+      <span className="text-sm font-medium text-fg-warning">
+        {t("draft.check", { numbers: left.join(", ") })}
+      </span>
+    ) : undefined;
+  };
   const share = proposedShare(amount, limits.total);
   const errorOf = (name: keyof ConclusionValues) => form.formState.errors[name]?.message;
 
@@ -128,8 +164,47 @@ function ConclusionForm({
       }}
     >
       <h2 className="text-lg font-semibold text-fg">{t("title")}</h2>
-      <FormField id="recommendation" label={tView("recommendation")}>
-        <NativeSelect id="recommendation" {...form.register("recommendation")}>
+      <DraftPanel
+        applicationId={applicationId}
+        open={draftOpen}
+        inserted={draft !== null}
+        onOpenChange={setDraftOpen}
+        onInsert={(content) => {
+          if (hasText(form.getValues())) {
+            setReplacing(content);
+          } else {
+            insert(content);
+          }
+        }}
+      />
+      <ConfirmDialog
+        open={replacing !== null}
+        onOpenChange={() => {
+          setReplacing(null);
+        }}
+        title={t("draft.replaceTitle")}
+        description={t("draft.replaceText")}
+        confirmLabel={t("draft.replace")}
+        cancelLabel={t("draft.keep")}
+        onConfirm={() => {
+          if (replacing) {
+            insert(replacing);
+          }
+        }}
+      />
+      <FormField
+        id="recommendation"
+        label={tView("recommendation")}
+        hint={conclusion ? undefined : t("recommendationHint")}
+        error={errorOf("recommendation")}
+      >
+        <NativeSelect
+          {...fieldA11yProps("recommendation", errorOf("recommendation"), conclusion === null)}
+          {...form.register("recommendation")}
+        >
+          <option value="" disabled>
+            {t("choose")}
+          </option>
           {recommendations.map((value) => (
             <option key={value} value={value}>
               {tView(`recommendations.${value}`)}
@@ -138,11 +213,17 @@ function ConclusionForm({
         </NativeSelect>
       </FormField>
       {textFields.map((name) => (
-        <FormField key={name} id={name} label={tView(name)} error={errorOf(name)}>
+        <FormField
+          key={name}
+          id={name}
+          label={tView(name)}
+          hint={hintOf(name)}
+          error={errorOf(name)}
+        >
           <Textarea
             rows={name === "summary" ? 4 : 2}
             className="[field-sizing:content]"
-            {...fieldA11yProps(name, errorOf(name))}
+            {...fieldA11yProps(name, errorOf(name), hintOf(name) !== undefined)}
             {...form.register(name)}
           />
         </FormField>

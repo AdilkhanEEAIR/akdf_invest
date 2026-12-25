@@ -28,4 +28,5 @@ export interface ConclusionPayload {
   proposed_amount?: number;
   proposed_share_percent?: number;
   proposed_rationale?: string;
+  from_draft?: true;
 }
