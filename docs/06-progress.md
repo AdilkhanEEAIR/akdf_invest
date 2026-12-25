@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 125 | 6 | 119 |
+| [План расширения](08-extension-plan.md) | 125 | 7 | 118 |
 
 ## 1. Основной план
 
@@ -264,7 +264,7 @@
 | E2-C1 | `docs: describe the contact log` | `6a6f187` | 2026-12-25 | готово |
 | E2-C2 | `feat(applications): add contact log` | `da5c630` | 2026-12-25 | готово |
 | E2-C3 | `feat(contact-log): log calls and meetings` | `657cf8e` | 2026-12-25 | готово |
-| E3-C1 | `docs: describe the conclusion draft` | | | не начато |
+| E3-C1 | `docs: describe the conclusion draft` | `6d6eda3` | 2026-12-25 | готово |
 | E3-C2 | `feat(ai): draft the analyst conclusion` | | | не начато |
 | E3-C3 | `feat(conclusion-edit): insert the suggested draft` | | | не начато |
 
