@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    proxyClientMaxBodySize: "25mb",
   },
   rewrites() {
     return Promise.resolve([{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }]);
