@@ -40,7 +40,7 @@ def test_providers_show_configuration_keys_and_pauses(
     body = admin.get("/api/v1/admin/ai/providers").json()
 
     assert body["mode"] == "stub"
-    assert len(body["items"]) == 11
+    assert len(body["items"]) == 10
     groq = next(item for item in body["items"] if item["model"] == "openai/gpt-oss-20b")
     assert groq["enabled"] is True
     assert groq["has_key"] is False

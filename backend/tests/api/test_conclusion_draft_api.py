@@ -85,7 +85,7 @@ def test_the_draft_marks_numbers_without_a_source_and_missing_checks(
         "completeness",
     ]
     [request] = asked
-    assert "Risk level:\nnot available" in request
+    assert "Уровень риска:\nнет данных" in request
     assert "Секретная" not in request
     company = db_session.scalars(select(Application.company_snapshot)).one() or {}
     assert str(company["legal_name"]) not in request

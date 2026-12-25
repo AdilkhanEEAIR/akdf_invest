@@ -18,7 +18,8 @@ from app.core.storage import FileStorage
 from app.modules.ai.classification import ClassificationInput, classify
 from app.modules.ai.comparison import ComparisonInput, compare
 from app.modules.ai.completeness import check_plan
-from app.modules.ai.conclusion_draft import DraftInput, draft_conclusion
+from app.modules.ai.conclusion_draft import draft_conclusion
+from app.modules.ai.draft_facts import DraftInput, RuleLine
 from app.modules.ai.extraction import extract_indicators
 from app.modules.ai.financial_model import ModelFileError, ModelInput, read_model
 from app.modules.ai.models import AIAnalysis, AnalysisKind, AnalysisStatus
@@ -215,8 +216,8 @@ def prepare_comparison(session: Session, application_id: UUID) -> Prepared | Non
     )
 
 
-def _rule_lines(session: Session, application_id: UUID, locale: Locale = RULES_LOCALE) -> list[str]:
-    evaluation = latest_evaluation(session, application_id, locale)
+def _rule_lines(session: Session, application_id: UUID) -> list[str]:
+    evaluation = latest_evaluation(session, application_id, RULES_LOCALE)
     if evaluation is None:
         return []
     return [f"Overall: {evaluation.overall}"] + [
@@ -291,13 +292,13 @@ def _result[T: BaseModel](
 
 def prepare_conclusion_draft(session: Session, application_id: UUID) -> Prepared | None:
     facts = application_facts(session, application_id)
-    rules = _rule_lines(session, application_id, DRAFT_LOCALE)
-    if facts is None or not rules:
+    evaluation = latest_evaluation(session, application_id, DRAFT_LOCALE)
+    if facts is None or evaluation is None:
         return None
     score = score_summary(session, application_id)
     data = DraftInput(
         facts=facts,
-        rules=rules,
+        rules=[RuleLine(item.explanation, item.status) for item in evaluation.results],
         comparison=_result(session, application_id, AnalysisKind.COMPARISON, ComparisonResult),
         risk_band=score.band if score else None,
         model=_result(session, application_id, AnalysisKind.FINANCIAL_MODEL, FinancialModelResult),
