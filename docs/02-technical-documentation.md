@@ -590,7 +590,7 @@ export default AnalystPipelinePage;
 | `rules` | `audit` |
 | `applications` | `rules`, `organizations`, `users`, `audit` |
 | `documents` | `applications`, `users`, `audit` |
-| `ai` | `applications`, `documents`, `rules`, `users` |
+| `ai` | `applications`, `documents`, `rules`, `users`, `scoring` (с E3-C2 плана 08, уровень риска для черновика заключения) |
 | `scoring` | `applications`, `rules`, `users` |
 | `reports` | `applications`, `rules`, `ai`, `scoring`, `documents`, `users`, `audit` |
 | `portfolio` | `applications`, `rules`, `users`, `audit` |
@@ -1106,7 +1106,7 @@ erDiagram
 | Поле | Тип | Ограничения |
 |---|---|---|
 | `application_id` | Uuid | FK `applications.id`, NOT NULL |
-| `kind` | String(20) | NOT NULL, CHECK: `extraction`, `classification`, `comparison`, `summary`. С P5-C2 ещё `financial_model`, с P5-C3 `completeness` |
+| `kind` | String(20) | NOT NULL, CHECK: `extraction`, `classification`, `comparison`, `summary`. С P5-C2 ещё `financial_model`, с P5-C3 `completeness`, с E3-C2 плана 08 `conclusion_draft` |
 | `status` | String(20) | NOT NULL, CHECK: `pending`, `running`, `succeeded`, `failed` |
 | `input_hash` | String(64) | NOT NULL |
 | `prompt_version` | String(20) | NOT NULL |
@@ -1125,7 +1125,7 @@ erDiagram
 |---|---|---|
 | `request_id` | String(36) | NULL |
 | `application_id` | Uuid | FK `applications.id`, NULL |
-| `task` | String(20) | NOT NULL, CHECK: `extraction`, `classification`, `comparison`, `summary`, `assistant`. С P5-C2 ещё `model_rows`, с P5-C3 `plan_sections` |
+| `task` | String(20) | NOT NULL, CHECK: `extraction`, `classification`, `comparison`, `summary`, `assistant`. С P5-C2 ещё `model_rows`, с P5-C3 `plan_sections`, с E3-C2 плана 08 `conclusion_draft` |
 | `provider` | String(30) | NOT NULL |
 | `model` | String(100) | NOT NULL |
 | `outcome` | String(20) | NOT NULL, CHECK: `success`, `cache_hit`, `rate_limited`, `timeout`, `provider_error`, `invalid_output`, `skipped_limit` |
@@ -1353,7 +1353,9 @@ erDiagram
 | PATCH | `/contacts/{id}` | analyst, автор записи | те же поля, все необязательные; `next_step: null` убирает и срок | `Contact` (с E2-C2) | `contact.not_editable`, `validation.failed` |
 | POST | `/contacts/{id}/step-done` | analyst | | `Contact` (с E2-C2). Повторный вызов ничего не меняет | `contact.not_editable`, если шага нет |
 | GET | `/applications/{id}/conclusion` | analyst, board, admin | | `Conclusion` или `null`, если заключения ещё нет (с F-C7 плана 07, до него 404) | `resource.not_found` для недоступной заявки |
-| PUT | `/applications/{id}/conclusion` | analyst | `{recommendation, summary, strengths?, risks?, conditions?}` | `Conclusion` | `application.invalid_transition` |
+| PUT | `/applications/{id}/conclusion` | analyst | `{recommendation, summary, strengths?, risks?, conditions?, from_draft?}`, `from_draft` с E3-C2 плана 08 | `Conclusion` | `application.invalid_transition` |
+| GET | `/applications/{id}/conclusion-draft` | analyst | | `{available, draft}` (с E3-C2 плана 08). `available` ложно, если статус не тот или нет проверки по правилам. `draft` — `ConclusionDraft` или `null` | `resource.not_found` |
+| POST | `/applications/{id}/conclusion-draft` | analyst | | 202 `{job_id}` (с E3-C2) | `application.invalid_transition` вне `in_review` и `info_requested`, `ai.input_missing` без проверки по правилам |
 | POST | `/applications/{id}/send-to-committee` | analyst | | `Application` | `application.incomplete`, `application.invalid_transition` |
 | GET | `/applications/{id}/stages` | analyst, board, admin | | `{route: [{code, name, status, working_days}], items: [StageRecord], current}` (с P2-C2 плана 07) | `auth.forbidden` для заявителя, `resource.not_found` |
 | POST | `/applications/{id}/stages/advance` | analyst | `{version, note?}` | `Application` с новой `version` (с P2-C2) | `application.stage_invalid`, `application.version_conflict` |
@@ -1636,6 +1638,7 @@ stateDiagram-v2
 | `document.check_workbook` | `documents` | Проверка файла модели, FR-078 (с P5-C1) | 3 | `document.check_workbook:{document_id}` |
 | `ai.read_model` | `ai` | Функция AI-7 (с P5-C2) | 5 | `ai.financial_model:{application_id}:{input_hash}` |
 | `ai.check_plan` | `ai` | Функция AI-6 (с P5-C3) | 5 | `ai.completeness:{application_id}:{input_hash}` |
+| `ai.draft_conclusion` | `ai` | Функция AI-8 (с E3-C2 плана 08), `priority = 50`: аналитик ждёт ответа | 5 | `ai.conclusion_draft:{application_id}:{input_hash}:run<N>` |
 | `scoring.score_application` | `scoring` | Считает оценку риска | 3 | `score:{application_id}:{features_hash}:{model_version}`, ручной пересчёт добавляет `:run<N>` |
 | `report.generate` | `reports` | Формирует файл отчёта | 3 | `report:{report_id}` |
 | `deadline.check` | `applications` | Создаёт уведомления о близком сроке | 1 | `deadline:{дата}` |
@@ -1789,6 +1792,7 @@ class ProviderAdapter(Protocol):
 | `comparison` | Короткий вход, JSON | Та же, что у `classification` |
 | `model_rows` (с P5-C2) | Листы модели с адресами, JSON | Та же, что у `extraction` |
 | `plan_sections` (с P5-C3) | Документ целиком, JSON | Та же, что у `extraction` |
+| `conclusion_draft` (с E3-C2 плана 08) | Короткий вход, связный текст, JSON | Та же, что у `extraction` |
 | `assistant` | Короткий вход, живой разговор | `groq/openai/gpt-oss-120b`, `groq/openai/gpt-oss-20b`, `groq/qwen/qwen3.8-27b`, `gemini/gemini-3.5-flash-lite`, `openrouter/google/gemma-4-31b-it:free` |
 
 Помощник начинает с `groq/openai/gpt-oss-120b`: эта модель не занята другими задачами, её суточный лимит свободен, а разговор у неё заметно естественнее, чем у `gpt-oss-20b`, которая идёт следующей. Для `classification` вход ограничен 6 000 токенов: описание проекта из формы и начало текста бизнес-плана. Так запрос помещается в минутный лимит Groq.
@@ -1875,6 +1879,19 @@ class ProviderAdapter(Protocol):
 - IRR ищется делением отрезка пополам на ставках от −90% до 1000% за период и приводится к годовой. Причины «не определён»: `no_sign_change`, `starts_with_income`, `several_rates`, `out_of_range`. Окупаемость считается в месяцах от начала первого периода, внутри периода поток считается равномерным.
 - Сценарии меняют чистый поток: минус 20% выручки, минус 15% операционных затрат, сдвиг всего, кроме вложений, на 6 месяцев. В годовой модели сдвиг на полгода делит поток каждого года пополам. Налоги в сценариях не пересчитываются.
 - С формой сверяются первые двенадцать месяцев подряд, начиная с первого периода с выручкой: выручка и чистая прибыль, допуск `comparison_tolerance_percent`.
+
+### 11.5.3. Функция AI-8
+
+Требования в разделе 11.1 документа 01. Код в `ai/conclusion_draft.py`, промпт в `ai/prompts/conclusion_draft.py` (с E3-C2 плана 08).
+
+- **Хранение.** Строка `ai_analyses` вида `conclusion_draft`. В `GET /ai-analysis` её нет, пустой список в `POST /ai-analysis/run` её не запускает, прямой запрос этого вида там отклоняется: у черновика свои маршруты и только для аналитика.
+- **Вход** собирает код из `application_facts`, последней проверки по правилам, результатов `comparison`, `financial_model`, `completeness` и `score_summary`. Производные числа (доля фонда, свой вклад и его процент) тоже считает код и кладёт в запрос. От оценки риска берётся только `band`: сама вероятность в заключении не нужна, а запрос не меняется от версии модели. Отсутствующая часть уходит как `not available`.
+- **Выход модели:** `summary` 50–1500 символов, `strengths` и `risks` до 6 пунктов, `conditions` до 5, пункт до 300 символов. Слова «одобрить», «отклонить» и «отказать» отклоняет схема, дальше работает обычный повтор шлюза из раздела 11.5.
+- **Числа.** Функция `unsupported_numbers(text, allowed)` разбирает целые и дробные числа, пробелы между разрядами, «тыс.», «млн», «млрд» и проценты. Набор `allowed` строится из того же входа, что ушёл модели, а не из её ответа. Число совпадает, если источник после округления до написанного числа знаков даёт то же значение.
+- **`ConclusionDraft`:** `{status, summary, strengths, risks, conditions, unverified: [{field, text}], missing: [...], is_stale, provider, model, error_code, updated_at}`. `missing` — каких частей входа не было: `comparison`, `risk`, `financial_model`, `completeness`. `is_stale` истинно, когда хэш текущего входа не равен сохранённому.
+- **Повторный запрос** идёт мимо кэша, как у остальных видов при ручном запуске.
+- **`from_draft`** передаёт форма. Модуль `applications` не может спросить `ai` (зависимость идёт в другую сторону), поэтому значение только записывается в журнал и ни на что не влияет.
+- **Заглушка:** готовые ответы для демо-заявок с планом, которые на рассмотрении, и `default.json` без единого числа для остальных.
 
 ### 11.6. Заглушка и тесты
 
@@ -2207,7 +2224,7 @@ sequenceDiagram
 | `application.created`, `application.submitted`, `application.status_changed`, `application.withdrawn`, `application.assigned` | Жизненный цикл заявки |
 | `overview.exported` | Выгрузка сводки руководства: период и язык (с P4-C7) |
 | `info_request.created`, `info_request.answered`, `info_request.cancelled` | Запросы уточнений |
-| `conclusion.saved`, `decision.made` | Заключение и решение |
+| `conclusion.saved`, `decision.made` | Заключение и решение. С E3-C2 плана 08 у заключения есть `from_draft`: текст начат с черновика ИИ |
 | `contact.created`, `contact.updated`, `contact.step_done` | Журнал контактов: вид контакта, у правки ещё имена изменённых полей, без текста записи (с E2-C2 плана 08) |
 | `document.uploaded`, `document.deleted`, `document.downloaded` | Документы |
 | `rules.reevaluated` | Перезапуск проверки |

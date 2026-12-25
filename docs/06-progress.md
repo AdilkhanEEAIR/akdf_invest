@@ -264,6 +264,9 @@
 | E2-C1 | `docs: describe the contact log` | `6a6f187` | 2026-12-25 | готово |
 | E2-C2 | `feat(applications): add contact log` | `da5c630` | 2026-12-25 | готово |
 | E2-C3 | `feat(contact-log): log calls and meetings` | `657cf8e` | 2026-12-25 | готово |
+| E3-C1 | `docs: describe the conclusion draft` | | | не начато |
+| E3-C2 | `feat(ai): draft the analyst conclusion` | | | не начато |
+| E3-C3 | `feat(conclusion-edit): insert the suggested draft` | | | не начато |
 
 ## 5. Коммиты вне таблиц планов
 
