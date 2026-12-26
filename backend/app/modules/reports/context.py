@@ -165,6 +165,10 @@ def _voting(
         "abstained": choices.count(VoteChoice.ABSTAIN),
         "recused": choices.count(VoteChoice.RECUSED),
         "silent": choices.count(None),
+        "dissents": [
+            {"name": vote.full_name, "text": vote.dissent} for vote in record.votes if vote.dissent
+        ]
+        or [{"name": "—", "text": "—"}],
         "votes": [
             {
                 "name": vote.full_name,

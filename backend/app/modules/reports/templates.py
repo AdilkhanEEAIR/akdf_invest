@@ -1,0 +1,34 @@
+from collections.abc import Callable
+from pathlib import Path
+
+from app.modules.reports.meeting_templates import (
+    build_agenda_template,
+    build_extract_template,
+    build_meeting_protocol_template,
+)
+from app.modules.reports.template_builder import (
+    build_excel_template,
+    build_history_template,
+    build_inventory_template,
+    build_memorandum_template,
+    build_presentation_template,
+    build_protocol_template,
+)
+
+BUILDERS: dict[str, Callable[[Path], None]] = {
+    "export.xlsx": build_excel_template,
+    "memorandum.docx": build_memorandum_template,
+    "presentation.pptx": build_presentation_template,
+    "board_protocol.docx": build_protocol_template,
+    "inventory.docx": build_inventory_template,
+    "history.docx": build_history_template,
+    "agenda.docx": build_agenda_template,
+    "meeting_protocol.docx": build_meeting_protocol_template,
+    "meeting_extract.docx": build_extract_template,
+}
+
+
+def build_templates(output: Path) -> None:
+    output.mkdir(parents=True, exist_ok=True)
+    for name, build in BUILDERS.items():
+        build(output / name)

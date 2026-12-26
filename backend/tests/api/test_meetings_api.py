@@ -1,15 +1,17 @@
+import io
 from datetime import timedelta
 from typing import Any
 
 import pytest
+from docx import Document
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.core import clock
 from tests.api.application_helpers import submitted
 from tests.api.auth_helpers import CLIENT
-from tests.api.test_review_api import conclude, notification_types, to_committee
-from tests.api.test_voting_api import PROPOSAL, vote
+from tests.api.test_review_api import conclude, notification_types, to_committee, url
+from tests.api.test_voting_api import DISSENT, PROPOSAL, dissent, vote
 
 MEETINGS = "/api/v1/meetings"
 
@@ -130,3 +132,48 @@ def test_the_plan_changes_until_the_day_comes(
     assert applicant.get(MEETINGS).status_code == 403
     assert plan(members[0], first).status_code == 403
     assert members[0].get(f"{MEETINGS}/candidates").status_code == 403
+
+
+def word(client: TestClient, path: str, locale: str = "ru") -> str:
+    answer = client.get(f"{MEETINGS}/{path}", params={"locale": locale})
+    assert answer.status_code == 200, answer.text
+    document = Document(io.BytesIO(answer.content))
+    cells = [cell.text for table in document.tables for row in table.rows for cell in row.cells]
+    text = "\n".join([paragraph.text for paragraph in document.paragraphs] + cells)
+    assert "{{" not in text
+    return text
+
+
+def test_the_extract_tells_nothing_about_other_applications(
+    applicant: TestClient, analyst: TestClient, members: list[TestClient], pair: tuple[str, str]
+) -> None:
+    first, second = pair
+    numbers = [analyst.get(url(item)).json()["number"] for item in pair]
+    meeting_id = plan(analyst, first, second).json()["id"]
+    agenda = word(members[0], f"{meeting_id}/files/agenda")
+    early = analyst.get(f"{MEETINGS}/{meeting_id}/files/protocol")
+    for member in members[:3]:
+        vote(member, first, "for")
+    dissent(members[0], first)
+    analyst.post(f"{MEETINGS}/{meeting_id}/hold", headers=CLIENT)
+
+    protocol = word(analyst, f"{meeting_id}/files/protocol")
+    extract = word(analyst, f"{meeting_id}/extracts/{first}")
+    english = word(analyst, f"{meeting_id}/extracts/{first}", "en")
+    stranger = analyst.get(f"{MEETINGS}/{meeting_id}/extracts/00000000-0000-0000-0000-000000000000")
+
+    assert all(number in agenda and number in protocol for number in numbers)
+    assert "Повестка заседания правления" in agenda
+    assert early.json()["error"]["code"] == "meeting.not_held"
+    assert DISSENT in protocol
+    assert "Инвестиции одобрены" in protocol
+    assert "На комитете" in protocol
+    assert numbers[0] in extract
+    assert numbers[1] not in extract
+    assert DISSENT not in extract
+    assert "Сотрудник board" not in extract
+    assert "400\u00a0000" in extract
+    assert "за: 3, против: 0" in extract
+    assert "The investment is approved" in english
+    assert stranger.status_code == 404
+    assert applicant.get(f"{MEETINGS}/{meeting_id}/extracts/{first}").status_code == 403

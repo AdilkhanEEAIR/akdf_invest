@@ -13,6 +13,14 @@ from app.core.i18n.translator import Locale
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.reports import service
+from app.modules.reports.meeting_files import (
+    WORD_MIME,
+    FileRequest,
+    MadeFile,
+    MeetingFile,
+    meeting_extract,
+    meeting_file,
+)
 from app.modules.reports.models import ReportKind, ReportStatus
 from app.modules.reports.overview_export import MIME_TYPE, export_overview
 
@@ -20,6 +28,13 @@ router = APIRouter(tags=["reports"])
 
 DbSession = Annotated[Session, Depends(get_session)]
 AppSettings = Annotated[Settings, Depends(get_app_settings)]
+
+
+def _file_request(settings: AppSettings, locale: Annotated[Locale, Query()] = "ru") -> FileRequest:
+    return FileRequest(settings.templates_dir, locale)
+
+
+FileOptions = Annotated[FileRequest, Depends(_file_request)]
 
 
 class ReportRead(BaseModel):
@@ -97,3 +112,37 @@ def download_overview(
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+def _file(made: MadeFile, media_type: str) -> Response:
+    return Response(
+        made.content,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{made.filename}"',
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.get("/meetings/{meeting_id}/files/{kind}")
+def download_meeting_file(
+    meeting_id: UUID,
+    kind: MeetingFile,
+    user: CurrentUser,
+    session: DbSession,
+    options: FileOptions,
+) -> Response:
+    return _file(meeting_file(session, user, meeting_id, kind, options), WORD_MIME)
+
+
+@router.get("/meetings/{meeting_id}/extracts/{application_id}")
+def download_extract(
+    meeting_id: UUID,
+    application_id: UUID,
+    user: CurrentUser,
+    session: DbSession,
+    options: FileOptions,
+) -> Response:
+    target = (meeting_id, application_id)
+    return _file(meeting_extract(session, user, target, options), WORD_MIME)
