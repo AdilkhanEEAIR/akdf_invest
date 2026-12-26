@@ -20,9 +20,12 @@ from app.modules.applications.models import (
     VotingRound,
 )
 from app.modules.applications.stages import current_stage
+from app.modules.assignments.public import Assignment
 from app.modules.assistant.models import KnowledgeArticle, SupportQuestion
 from app.modules.auth.public import AuthService
 from app.modules.contracts.models import Contract
+from app.modules.correspondence.execution import execution_report
+from app.modules.correspondence.models import Letter
 from app.modules.documents.models import Document, DocumentItem, DocumentRequirement
 from app.modules.organizations.models import Organization
 from app.modules.portfolio.models import PortfolioProject, ProjectReport, SiteVisit, Tranche
@@ -31,8 +34,8 @@ from app.modules.portfolio.returns import portfolio_returns
 from app.modules.reports.models import GeneratedReport
 from app.modules.rules.models import RuleEvaluation
 from app.modules.rules.public import active_profile
-from app.modules.users.models import Notification, User
-from app.modules.users.public import get_user
+from app.modules.users.models import Notification, Substitution, User
+from app.modules.users.public import UserRead, get_user
 from app.seed import seed
 
 
@@ -403,3 +406,33 @@ def test_the_monitored_project_has_a_year_behind_it(
     assert returns["Цех упаковки"] == ("none", None)
     lagging = {item.title: item.signals for item in portfolio_summary(db_session).with_signals}
     assert lagging["Трикотажная линия"] > 0
+
+
+def test_the_demo_office_has_letters_and_assignments_in_every_state(
+    db_session: Session, settings: Settings
+) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+
+    letters = Counter(
+        (row.direction, row.status) for row in db_session.scalars(select(Letter)).all()
+    )
+    work = Counter(row.status for row in db_session.scalars(select(Assignment)).all())
+    board = db_session.scalars(select(User).where(User.email == "board@example.test")).one()
+    report = execution_report(db_session, UserRead.model_validate(board), None, None)
+
+    assert letters == {
+        ("incoming", "done"): 1,
+        ("incoming", "in_work"): 1,
+        ("incoming", "filed"): 1,
+        ("incoming", "registered"): 1,
+        ("outgoing", "sent"): 1,
+        ("outgoing", "on_approval"): 1,
+    }
+    assert work == {"accepted": 1, "open": 2, "done": 1}
+    assert (report.received, report.done_on_time, report.overdue, report.sent) == (4, 1, 1, 1)
+    assert db_session.scalar(select(func.count()).select_from(Substitution)) == 1

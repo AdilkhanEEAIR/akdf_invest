@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.security import hash_password
 from app.core.storage import FileStorage
-from app.core.workdays import add_working_days
+from app.core.workdays import add_working_days, local_date
 from app.demo.articles import demo_articles
 from app.demo.contracts import old_story, signed_story, waiting_story
 from app.demo.documents import DemoFile, PlanFigures, committee_files, files_for
@@ -21,6 +21,7 @@ from app.demo.monitoring import (
     monitored_story,
     planned_story,
 )
+from app.demo.office import Office, office_story
 from app.demo.pdf import build_scan_pdf
 from app.demo.timeline import move_back, read_notifications
 from app.modules.applications import public as applications
@@ -1181,6 +1182,23 @@ def _projects(context: SeedContext) -> None:
         planned_story(planned)
 
 
+def _office(context: SeedContext) -> None:
+    offset = read_profile(context.session).config.utc_offset_hours
+    staff = context.staff
+    office = Office(
+        session=context.session,
+        analyst=staff["analyst1@example.test"],
+        colleague=staff["analyst2@example.test"],
+        admin=staff["admin@example.test"],
+        member=staff[BOARD[0][0]],
+        absent=staff[BOARD[3][0]],
+        deputy=staff[BOARD[4][0]],
+        today=local_date(clock.utc_now(), offset),
+        utc_offset_hours=offset,
+    )
+    office_story(office, context.projects[NEXT_MEETING[0]])
+
+
 def seed(session: Session, auth: AuthService, password: str, storage: FileStorage) -> SeedReport:
     report = SeedReport()
     staff = _staff(session, auth, password, report)
@@ -1196,4 +1214,5 @@ def seed(session: Session, auth: AuthService, password: str, storage: FileStorag
         _history(context)
         _projects(context)
         _walk_in(context)
+        _office(context)
     return report

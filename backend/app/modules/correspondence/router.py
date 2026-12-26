@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
@@ -10,7 +11,7 @@ from app.core.db import get_session
 from app.core.pagination import Pagination
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
-from app.modules.correspondence import approvals, reading, register, replies, resolutions
+from app.modules.correspondence import approvals, execution, reading, register, replies, resolutions
 from app.modules.correspondence.models import LetterDirection, LetterStatus
 from app.modules.correspondence.reading import LetterPage, LetterRead
 from app.modules.documents.public import read_limited
@@ -61,6 +62,16 @@ def list_letters(
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_letter(data: register.LetterCreate, user: CurrentUser, session: DbSession) -> LetterRead:
     return register.create_letter(session, user, data)
+
+
+@router.get("/execution")
+def read_execution(
+    user: CurrentUser,
+    session: DbSession,
+    date_from: date | None = None,
+    date_to: date | None = None,
+) -> execution.ExecutionReport:
+    return execution.execution_report(session, user, date_from, date_to)
 
 
 @router.get("/{letter_id}")

@@ -4452,7 +4452,8 @@
       "tabs": {
         "label": "Section",
         "incoming": "Incoming",
-        "outgoing": "Outgoing"
+        "outgoing": "Outgoing",
+        "execution": "Performance"
       },
       "search": "Number, sender or subject",
       "status": "Status",
@@ -4479,7 +4480,31 @@
       "next": "Next",
       "current": "Page {page} of {pages}",
       "register": "Register letter",
-      "draft": "New letter"
+      "draft": "New letter",
+      "execution": {
+        "overdueNow": "{count, plural, =0 {No letters are overdue now} one {Overdue now: # letter} other {Overdue now: # letters}}",
+        "show": "Show in the register",
+        "from": "From",
+        "to": "To",
+        "wrongPeriod": "The period starts after it ends",
+        "figures": "Letters in the period",
+        "received": "Received",
+        "unresolved": "Awaiting resolution",
+        "in_work": "In progress",
+        "done_on_time": "Completed on time",
+        "done_late": "Completed late",
+        "filed": "Filed",
+        "sent": "Sent by the fund",
+        "people": "By person",
+        "columns": {
+          "name": "Person",
+          "total": "Assignments",
+          "on_time": "On time",
+          "late": "Late",
+          "overdue": "Overdue"
+        },
+        "nobody": "There were no assignments from letters in this period."
+      }
     },
     "letter-card": {
       "register": "Correspondence",

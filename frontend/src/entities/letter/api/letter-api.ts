@@ -1,10 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { API_PREFIX, apiRequest, apiUpload } from "@/shared/api";
 import {
+  letterExecutionSchema,
   letterPageSchema,
   letterSchema,
   type Letter,
   type LetterDirection,
+  type LetterExecution,
   type LetterPage,
   type ReplyTemplate,
 } from "../model/schema";
@@ -21,6 +23,7 @@ export interface LetterQuery {
 export const letterKeys = {
   all: ["letters"] as const,
   list: (query: LetterQuery) => [...letterKeys.all, "list", query] as const,
+  execution: (from: string, to: string) => [...letterKeys.all, "execution", { from, to }] as const,
   one: (id: string) => [...letterKeys.all, "one", id] as const,
 };
 
@@ -106,4 +109,17 @@ export function replyToLetter(id: string, template: ReplyTemplate): Promise<Lett
 
 export function letterWordUrl(id: string): string {
   return `${API_PREFIX}/letters/${id}/word`;
+}
+
+export function useLetterExecution(from: string, to: string, enabled: boolean) {
+  return useQuery({
+    queryKey: letterKeys.execution(from, to),
+    queryFn: (): Promise<LetterExecution> =>
+      apiRequest(
+        `/letters/execution?${new URLSearchParams({ date_from: from, date_to: to }).toString()}`,
+        { schema: letterExecutionSchema },
+      ),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
 }

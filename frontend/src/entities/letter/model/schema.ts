@@ -98,3 +98,27 @@ export type LinkedLetter = z.infer<typeof linkedLetterSchema>;
 export type Letter = z.infer<typeof letterSchema>;
 export type LetterResolution = Letter["resolutions"][number];
 export type LetterApproval = Letter["approvals"][number];
+
+export const letterExecutionSchema = z.object({
+  date_from: z.string(),
+  date_to: z.string(),
+  received: z.number(),
+  unresolved: z.number(),
+  in_work: z.number(),
+  filed: z.number(),
+  done_on_time: z.number(),
+  done_late: z.number(),
+  overdue: z.number(),
+  sent: z.number(),
+  people: z.array(
+    z.object({
+      name: z.string(),
+      total: z.number(),
+      on_time: z.number(),
+      late: z.number(),
+      overdue: z.number(),
+    }),
+  ),
+});
+
+export type LetterExecution = z.infer<typeof letterExecutionSchema>;

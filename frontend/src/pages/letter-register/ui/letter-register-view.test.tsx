@@ -18,6 +18,19 @@ const letter = {
   is_overdue: true,
   created_at: "2026-12-20T04:00:00Z",
 };
+const report = {
+  date_from: "2026-01-01",
+  date_to: "2026-12-27",
+  received: 4,
+  unresolved: 1,
+  in_work: 1,
+  filed: 1,
+  done_on_time: 1,
+  done_late: 0,
+  overdue: 1,
+  sent: 1,
+  people: [{ name: "Нургуль Аналитикова", total: 2, on_time: 1, late: 0, overdue: 1 }],
+};
 const fetchMock = vi.fn<typeof fetch>();
 const push = vi.hoisted(() => vi.fn());
 
@@ -30,6 +43,9 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((input) => {
     const url = new URL(input instanceof Request ? input.url : input.toString(), "http://x");
+    if (url.pathname.endsWith("/execution")) {
+      return Promise.resolve(Response.json(report));
+    }
     const empty = url.searchParams.get("direction") === "outgoing" || url.searchParams.has("q");
     return Promise.resolve(
       Response.json({
@@ -116,5 +132,21 @@ describe("LetterRegisterView", () => {
     show();
     await screen.findByText("IN-2026-0001");
     expect(screen.queryByRole("button", { name: "Зарегистрировать" })).toBeNull();
+  });
+
+  it("leads from the overdue figure to the same letters in the register", async () => {
+    show();
+    fireEvent.click(await screen.findByRole("tab", { name: "Исполнение" }));
+
+    expect(await screen.findByText("Просрочено сейчас: 1 письмо")).toBeTruthy();
+    expect(screen.getByRole("rowheader", { name: "Нургуль Аналитикова" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Показать в журнале" }));
+
+    await waitFor(() => {
+      expect(asked()).toContain("/api/v1/letters?direction=incoming&overdue=true&page=1");
+    });
+    expect(screen.getByRole("button", { name: "Просроченные" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
   });
 });
