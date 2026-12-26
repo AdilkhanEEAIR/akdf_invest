@@ -24,6 +24,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useBoardQueue, useTasks } from "@/entities/application";
 import { useOwnOpinions } from "@/entities/expert-opinion";
+import { useOwnProjects } from "@/entities/portfolio-project";
 import type { UserRole } from "@/entities/session";
 import { useStaffQuestions } from "@/entities/support-question";
 import { Link, usePathname } from "@/shared/i18n";
@@ -34,6 +35,7 @@ import { labelClass, navItemClass, NavTooltip } from "./nav-item";
 type ItemLabel =
   | "applicantOverview"
   | "applicantCompany"
+  | "applicantProjects"
   | "analystTasks"
   | "analystPipeline"
   | "analystApplications"
@@ -66,6 +68,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
       icon: LayoutDashboard,
       cards: "/applicant/questions",
     },
+    { href: "/applicant/projects", label: "applicantProjects", icon: Briefcase },
     { href: "/applicant/company", label: "applicantCompany", icon: Building2 },
   ],
   analyst: [
@@ -137,7 +140,12 @@ interface CabinetSidebarProps {
 export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSidebarProps) {
   const t = useTranslations("widgets.cabinet-layout");
   const pathname = usePathname();
-  const items = navigation[role];
+  const projects = useOwnProjects(role === "applicant");
+  const own = projects.data?.items ?? [];
+  const items = navigation[role].filter(
+    (item) => item.label !== "applicantProjects" || own.length > 0,
+  );
+  const overdue = own.reduce((sum, project) => sum + project.overdue_obligations, 0);
   const queue = useBoardQueue(role === "board");
   const tasks = useTasks(role === "analyst");
   const questions = useStaffQuestions(false, 1, role === "analyst");
@@ -148,6 +156,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
       count: queue.data?.waiting.length ?? 0,
       label: t("waiting", { count: queue.data?.waiting.length ?? 0 }),
     },
+    applicantProjects: { count: overdue, label: t("overdueObligations", { count: overdue }) },
     analystTasks: {
       count: tasks.data?.urgent ?? 0,
       label: t("urgent", { count: tasks.data?.urgent ?? 0 }),

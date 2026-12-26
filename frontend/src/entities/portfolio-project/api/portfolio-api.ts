@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/shared/api";
 import {
+  ownProjectListSchema,
   projectDetailSchema,
   projectPageSchema,
   publicPortfolioSchema,
@@ -20,6 +21,7 @@ export const portfolioKeys = {
   projects: ["portfolio", "projects"] as const,
   project: (id: string) => ["portfolio", "project", id] as const,
   summary: ["portfolio", "summary"] as const,
+  own: ["portfolio", "own"] as const,
   public: ["portfolio", "public"] as const,
 };
 
@@ -69,4 +71,12 @@ export function useSummary() {
 
 export function usePublicPortfolio() {
   return useQuery({ queryKey: portfolioKeys.public, queryFn: fetchPublicPortfolio });
+}
+
+export function useOwnProjects(enabled = true) {
+  return useQuery({
+    queryKey: portfolioKeys.own,
+    queryFn: () => apiRequest("/portfolio/my-projects", { schema: ownProjectListSchema }),
+    enabled,
+  });
 }

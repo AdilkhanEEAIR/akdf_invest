@@ -77,6 +77,23 @@ export const publicPortfolioSchema = z.object({
   by_region: z.array(z.object({ id: z.string(), projects: z.number() })),
 });
 
+export const ownProjectListSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      application_id: z.string(),
+      title: z.string(),
+      status: z.enum(["active", "exited"]),
+      invested_amount: z.number(),
+      fund_share_percent: z.number(),
+      investment_date: z.string(),
+      planned_exit_date: z.string(),
+      open_obligations: z.number(),
+      overdue_obligations: z.number(),
+    }),
+  ),
+});
+
 export type MetricKind = (typeof metricKinds)[number];
 export type PortfolioSignal = z.infer<typeof signalSchema>;
 export type PortfolioProject = z.infer<typeof projectSchema>;

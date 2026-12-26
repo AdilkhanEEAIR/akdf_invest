@@ -351,7 +351,8 @@
         "calendar": "Calendar",
         "expertQueue": "Requests",
         "meetings": "Meetings",
-        "adminMail": "Emails"
+        "adminMail": "Emails",
+        "applicantProjects": "Projects"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -362,7 +363,8 @@
       "conditions": "Fund conditions",
       "urgent": "Urgent: {count}",
       "newQuestions": "New questions: {count}",
-      "waitingOpinions": "Waiting for your opinion: {count}"
+      "waitingOpinions": "Waiting for your opinion: {count}",
+      "overdueObligations": "{count, plural, one {# overdue obligation} other {# overdue obligations}}"
     },
     "fund-conditions": {
       "title": "Fund conditions",
@@ -2496,6 +2498,21 @@
         "returnHint": "The company will see this text.",
         "save": "Save"
       }
+    },
+    "obligation-submit": {
+      "heading": "Obligations",
+      "empty": "No obligations for this project",
+      "prove": "Send proof",
+      "proveNamed": "Send proof: {title}",
+      "sent": "Proof sent",
+      "close": "Close",
+      "returned": "The fund returned the proof: {note}",
+      "file": "File",
+      "fileHint": "PDF, JPEG or PNG up to 20 MB.",
+      "choose": "Choose a file",
+      "fileRequired": "Attach a file",
+      "comment": "Comment, optional",
+      "send": "Send"
     }
   },
   "pages": {
@@ -2675,7 +2692,8 @@
       "decisionDue": "Decision by {date}",
       "decisionOverdue": "The decision was due {date}",
       "documentsDraft": "Files will appear once the draft is filled in.",
-      "about": "About the project"
+      "about": "About the project",
+      "project": "Open the project"
     },
     "analyst-applications": {
       "title": "Application list",
@@ -3369,6 +3387,20 @@
       "previous": "Back",
       "next": "Next",
       "page": "{page} of {pages}"
+    },
+    "applicant-project": {
+      "title": "Projects",
+      "description": "Approved projects the fund has joined.",
+      "empty": "No approved projects yet",
+      "notFound": "Project not found",
+      "lead": "Waiting for your reply: {open}, overdue: {overdue}",
+      "leadNone": "Nothing is needed from you now",
+      "application": "Original application",
+      "figures": "Key project figures",
+      "invested": "approved by the fund",
+      "share": "fund share",
+      "investedAt": "decision date",
+      "exitPlanned": "planned fund exit"
     }
   }
 }

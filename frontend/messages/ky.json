@@ -351,7 +351,8 @@
         "calendar": "Календарь",
         "expertQueue": "Суроолор",
         "meetings": "Жыйындар",
-        "adminMail": "Каттар"
+        "adminMail": "Каттар",
+        "applicantProjects": "Долбоорлор"
       },
       "close": "Менюну жабуу",
       "waiting": "Сиздин чечимиңизди күтөт: {count}",
@@ -362,7 +363,8 @@
       "conditions": "Фонддун шарттары",
       "urgent": "Шашылыш: {count}",
       "newQuestions": "Жаңы суроолор: {count}",
-      "waitingOpinions": "Корутундуңузду күтөт: {count}"
+      "waitingOpinions": "Корутундуңузду күтөт: {count}",
+      "overdueObligations": "{count} кечиккен милдеттенме"
     },
     "fund-conditions": {
       "title": "Фонддун шарттары",
@@ -2496,6 +2498,21 @@
         "returnHint": "Бул текстти компания көрөт.",
         "save": "Сактоо"
       }
+    },
+    "obligation-submit": {
+      "heading": "Милдеттенмелер",
+      "empty": "Долбоор боюнча милдеттенме жок",
+      "prove": "Ырастоо жөнөтүү",
+      "proveNamed": "Ырастоо жөнөтүү: {title}",
+      "sent": "Ырастоо жөнөтүлдү",
+      "close": "Жабуу",
+      "returned": "Фонд ырастоону кайтарды: {note}",
+      "file": "Файл",
+      "fileHint": "PDF, JPEG же PNG, 20 МБга чейин.",
+      "choose": "Файлды тандаңыз",
+      "fileRequired": "Файлды тиркеңиз",
+      "comment": "Комментарий, милдеттүү эмес",
+      "send": "Жөнөтүү"
     }
   },
   "pages": {
@@ -2675,7 +2692,8 @@
       "decisionDue": "Чечим {date} чейин",
       "decisionOverdue": "Чечимдин мөөнөтү {date} өттү",
       "documentsDraft": "Файлдар долбоорду толтургандан кийин пайда болот.",
-      "about": "Долбоор жөнүндө"
+      "about": "Долбоор жөнүндө",
+      "project": "Долбоорду ачуу"
     },
     "analyst-applications": {
       "title": "Арыздар тизмеси",
@@ -3369,6 +3387,20 @@
       "previous": "Артка",
       "next": "Алдыга",
       "page": "{pages} ичинен {page}"
+    },
+    "applicant-project": {
+      "title": "Долбоорлор",
+      "description": "Фонд кирген жактырылган долбоорлор.",
+      "empty": "Азырынча жактырылган долбоор жок",
+      "notFound": "Долбоор табылган жок",
+      "lead": "Жообуңузду күтүүдө: {open}, кечиккени: {overdue}",
+      "leadNone": "Азыр сизден эч нерсе керек эмес",
+      "application": "Баштапкы өтүнмө",
+      "figures": "Долбоордун негизги сандары",
+      "invested": "фонд жактырган",
+      "share": "фонддун үлүшү",
+      "investedAt": "чечим күнү",
+      "exitPlanned": "фонддун пландалган чыгышы"
     }
   }
 }

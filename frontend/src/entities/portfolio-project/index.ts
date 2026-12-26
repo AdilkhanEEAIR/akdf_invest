@@ -8,6 +8,7 @@ export {
   saveMetrics,
   useProject,
   useProjects,
+  useOwnProjects,
   usePublicPortfolio,
   useSummary,
   type MetricInput,

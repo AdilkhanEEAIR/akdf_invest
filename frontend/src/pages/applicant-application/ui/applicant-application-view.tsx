@@ -4,10 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useApplication } from "@/entities/application";
 import { DecisionView, useDecision } from "@/entities/decision";
+import { useOwnProjects } from "@/entities/portfolio-project";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { DocumentChecklist } from "@/features/document-upload";
 import { ClosedInfoRequests } from "@/features/info-request";
-import { ErrorState, LoadingState } from "@/shared/ui";
+import { Link } from "@/shared/i18n";
+import { buttonVariants, ErrorState, LoadingState } from "@/shared/ui";
 import { ApplicationPassport, ApplicationSummary } from "@/widgets/application-card";
 import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
@@ -25,6 +27,8 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
   const decided =
     application.data?.status === "approved" || application.data?.status === "rejected";
   const decision = useDecision(applicationId, decided);
+  const projects = useOwnProjects(application.data?.status === "approved");
+  const project = projects.data?.items.find((item) => item.application_id === applicationId);
   const [now] = useState(() => new Date());
 
   if (application.isPending) {
@@ -63,6 +67,14 @@ export function ApplicantApplicationView({ applicationId }: { applicationId: str
       </div>
       <div className="flex min-w-0 flex-col gap-10">
         {decision.data ? <DecisionView decision={decision.data} /> : null}
+        {project ? (
+          <Link
+            href={`/applicant/projects/${project.id}`}
+            className={buttonVariants({ className: "w-fit" })}
+          >
+            {t("project")}
+          </Link>
+        ) : null}
         <section aria-labelledby="documents-title" className="flex flex-col gap-4">
           <h2 id="documents-title" className="text-lg font-semibold text-fg">
             {t("documents")}

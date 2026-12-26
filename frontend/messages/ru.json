@@ -351,7 +351,8 @@
         "calendar": "Календарь",
         "expertQueue": "Запросы",
         "meetings": "Заседания",
-        "adminMail": "Письма"
+        "adminMail": "Письма",
+        "applicantProjects": "Проекты"
       },
       "close": "Закрыть меню",
       "waiting": "Ждут вашего решения: {count}",
@@ -362,7 +363,8 @@
       "conditions": "Условия фонда",
       "urgent": "Срочных: {count}",
       "newQuestions": "Новых вопросов: {count}",
-      "waitingOpinions": "Ждут вашего заключения: {count}"
+      "waitingOpinions": "Ждут вашего заключения: {count}",
+      "overdueObligations": "{count, plural, one {# просроченное обязательство} few {# просроченных обязательства} many {# просроченных обязательств} other {# просроченного обязательства}}"
     },
     "fund-conditions": {
       "title": "Условия фонда",
@@ -2496,6 +2498,21 @@
         "returnHint": "Компания увидит этот текст.",
         "save": "Сохранить"
       }
+    },
+    "obligation-submit": {
+      "heading": "Обязательства",
+      "empty": "Обязательств по проекту нет",
+      "prove": "Отправить подтверждение",
+      "proveNamed": "Отправить подтверждение: {title}",
+      "sent": "Подтверждение отправлено",
+      "close": "Закрыть",
+      "returned": "Фонд вернул подтверждение: {note}",
+      "file": "Файл",
+      "fileHint": "PDF, JPEG или PNG до 20 МБ.",
+      "choose": "Выберите файл",
+      "fileRequired": "Приложите файл",
+      "comment": "Комментарий, необязательно",
+      "send": "Отправить"
     }
   },
   "pages": {
@@ -2675,7 +2692,8 @@
       "decisionDue": "Решение до {date}",
       "decisionOverdue": "Срок решения прошёл {date}",
       "documentsDraft": "Файлы появятся после заполнения черновика.",
-      "about": "О проекте"
+      "about": "О проекте",
+      "project": "Открыть проект"
     },
     "analyst-applications": {
       "title": "Список заявок",
@@ -3369,6 +3387,20 @@
       "previous": "Назад",
       "next": "Вперёд",
       "page": "{page} из {pages}"
+    },
+    "applicant-project": {
+      "title": "Проекты",
+      "description": "Одобренные проекты, в которые вошёл фонд.",
+      "empty": "Одобренных проектов пока нет",
+      "notFound": "Проект не найден",
+      "lead": "Ждут вашего ответа: {open}, просрочено: {overdue}",
+      "leadNone": "Сейчас от вас ничего не нужно",
+      "application": "Исходная заявка",
+      "figures": "Главные цифры проекта",
+      "invested": "одобрено фондом",
+      "share": "доля фонда",
+      "investedAt": "дата решения",
+      "exitPlanned": "плановый выход фонда"
     }
   }
 }
