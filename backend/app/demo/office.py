@@ -10,6 +10,7 @@ from app.core.db import Base
 from app.demo.timeline import stamp
 from app.modules.assignments import public as assignments
 from app.modules.correspondence import public as letters
+from app.modules.integrations import public as integrations
 from app.modules.users import public as users
 
 
@@ -187,6 +188,12 @@ def office_story(office: Office, application_id: UUID) -> None:
     _late(office)
     _fresh(office, application_id)
     _tasks(office, application_id)
+    integrations.request_check(
+        office.session,
+        office.analyst,
+        application_id,
+        integrations.ExternalSystem.COMPANY_REGISTRY,
+    )
     _read_old_notices(office.session)
     users.create_substitution(
         office.session,

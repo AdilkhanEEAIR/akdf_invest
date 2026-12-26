@@ -243,6 +243,13 @@ def awaited_documents(session: Session, application_id: UUID) -> list[str]:
     ]
 
 
+def is_document_accepted(session: Session, application_id: UUID, code: str) -> bool:
+    return any(
+        requirement.code == code and item.status == ItemStatus.ACCEPTED
+        for item, requirement in items_with_requirements(session, application_id)
+    )
+
+
 def pending_codes(session: Session, application_id: UUID) -> list[str]:
     return [
         requirement.code

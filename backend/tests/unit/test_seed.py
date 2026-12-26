@@ -27,6 +27,7 @@ from app.modules.contracts.models import Contract
 from app.modules.correspondence.execution import execution_report
 from app.modules.correspondence.models import Letter
 from app.modules.documents.models import Document, DocumentItem, DocumentRequirement
+from app.modules.integrations.models import IntegrationExchange
 from app.modules.organizations.models import Organization
 from app.modules.portfolio.models import PortfolioProject, ProjectReport, SiteVisit, Tranche
 from app.modules.portfolio.public import portfolio_summary
@@ -436,3 +437,6 @@ def test_the_demo_office_has_letters_and_assignments_in_every_state(
     assert work == {"accepted": 1, "open": 2, "done": 1}
     assert (report.received, report.done_on_time, report.overdue, report.sent) == (4, 1, 1, 1)
     assert db_session.scalar(select(func.count()).select_from(Substitution)) == 1
+    assert [
+        (row.system, row.simulated) for row in db_session.scalars(select(IntegrationExchange))
+    ] == [("company_registry", True)]

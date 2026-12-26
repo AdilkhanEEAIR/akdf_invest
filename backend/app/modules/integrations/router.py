@@ -1,12 +1,13 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.db import get_session
 from app.core.pagination import Pagination
-from app.modules.auth.public import require_roles
-from app.modules.integrations import admin
+from app.modules.auth.public import CurrentUser, require_roles
+from app.modules.integrations import admin, company_checks
 from app.modules.integrations.ports import ExternalSystem
 from app.modules.users.public import UserRead, UserRole
 
@@ -38,3 +39,20 @@ def switch_system(
 @router.post("/admin/integrations/{system}/check")
 def check_system(system: ExternalSystem, user: Admin, session: DbSession) -> admin.SystemList:
     return admin.check_system(session, user, system)
+
+
+@router.get("/applications/{application_id}/company-checks")
+def list_company_checks(
+    application_id: UUID, user: CurrentUser, session: DbSession
+) -> company_checks.CompanyCheckList:
+    return company_checks.list_checks(session, user, application_id)
+
+
+@router.post("/applications/{application_id}/company-checks")
+def request_company_check(
+    application_id: UUID,
+    data: company_checks.CompanyCheckRequest,
+    user: CurrentUser,
+    session: DbSession,
+) -> company_checks.CompanyCheckList:
+    return company_checks.request_check(session, user, application_id, data.system)

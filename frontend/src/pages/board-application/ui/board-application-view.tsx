@@ -11,6 +11,7 @@ import { useRiskScore } from "@/entities/risk-score";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useVoting } from "@/entities/voting";
 import { ReturnToAnalystButton } from "@/features/board-vote";
+import { CompanyChecks } from "@/features/company-check";
 import { DecisionForm } from "@/features/decision-make";
 import { ProjectQuestions } from "@/features/project-question";
 import { cn, numberFormat } from "@/shared/lib";
@@ -326,6 +327,7 @@ function DecisionMemo({ application: data }: { application: Application }) {
           <div className="flex flex-col gap-6">
             <ApplicationSummary application={data} heading="h3" />
             <CompanyPeople snapshot={data.company_snapshot} heading="h3" />
+            <CompanyChecks applicationId={data.id} canAsk={false} heading="h3" />
           </div>
         </Ground>
         <Ground title={t("grounds.questions")} state={t("grounds.questionsState")}>

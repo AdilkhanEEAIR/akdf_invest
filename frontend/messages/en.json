@@ -392,6 +392,15 @@
         "returned": "sent back",
         "decidedBy": "{decision}, answered by the substitute {name}"
       }
+    },
+    "integration": {
+      "simulated": "Simulated",
+      "systems": {
+        "company_registry": "Company registry",
+        "credit_bureau": "Credit bureau",
+        "accounting": "1C accounting",
+        "e_signature": "Electronic signature"
+      }
     }
   },
   "widgets": {
@@ -3396,6 +3405,29 @@
         "noApplication": "No application is linked to this letter, so the document and status templates are unavailable.",
         "nothingMissing": "All documents for this application have already been received.",
         "submit": "Create draft"
+      }
+    },
+    "company-check": {
+      "title": "Company check",
+      "boundary": "The answers are made up by the program and are not facts about a real company.",
+      "notAsked": "Not requested yet.",
+      "asked": "{date}, requested by {name}",
+      "ask": "Request",
+      "again": "Request again",
+      "askFor": "Request: {name}",
+      "againFor": "Request again: {name}",
+      "needsConsent": "First accept the “Consent to a credit history request” in the documents.",
+      "disabled": "An administrator has turned this system off.",
+      "registry": {
+        "active": "The company is active.",
+        "liquidation": "The company is being liquidated.",
+        "not_found": "The registry has no company with this INN."
+      },
+      "bureau": {
+        "score": "Notional score {score}.",
+        "loans": "{count, plural, =0 {No active loans.} one {# active loan.} other {# active loans.}}",
+        "late": "There are overdue payments.",
+        "clean": "No overdue payments."
       }
     }
   },

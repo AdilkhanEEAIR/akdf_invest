@@ -11,6 +11,7 @@ import { useDocumentItems } from "@/entities/document";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useCurrentSession } from "@/entities/session";
 import { useVoting } from "@/entities/voting";
+import { CompanyChecks } from "@/features/company-check";
 import { AssignmentSheet } from "@/features/assignment-manage";
 import { CommentForm } from "@/features/comment-add";
 import { ConclusionEditor } from "@/features/conclusion-edit";
@@ -167,7 +168,12 @@ function AnalystCard({
         )}
       />
     ),
-    form: <ApplicationFormData application={data} />,
+    form: (
+      <div className="flex flex-col gap-10">
+        <ApplicationFormData application={data} />
+        <CompanyChecks applicationId={data.id} canAsk />
+      </div>
+    ),
     documents: (
       <div className="flex flex-col gap-10">
         <DocumentReview application={data} />
