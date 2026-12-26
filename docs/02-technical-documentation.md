@@ -1311,6 +1311,20 @@ erDiagram
 
 Индексы: по `created_at`, по (`actor_id`, `created_at`), по (`entity_type`, `entity_id`). Строки не изменяются и не удаляются.
 
+**`meetings`** (с E8-C2 плана 08)
+
+| Поле | Тип | Ограничения |
+|---|---|---|
+| `number` | Integer | UNIQUE, NOT NULL |
+| `held_at` | DateTime | NOT NULL, UTC |
+| `place` | String(200) | NOT NULL |
+| `status` | String(10) | CHECK: `planned`, `held`, `cancelled` |
+| `created_by_id` | Uuid | FK `users.id` |
+
+**`meeting_items`**: `meeting_id`, `application_id` (UNIQUE вместе), `position`, `speaker_id` NULL, `round_position` NULL. Номер круга заполняется при проведении.
+
+**`votes`** получает поля `dissent` Text NULL и `dissent_at` DateTime NULL (с E8-C3 плана 08).
+
 ## 7. Контракт API
 
 ### 7.1. Общие правила
@@ -1418,6 +1432,17 @@ erDiagram
 | GET | `/expert-opinions` | expert | | `{items: [ExpertOpinion]}` свои: сначала без ответа по сроку, затем отправленные | `auth.forbidden` |
 | POST | `/expert-opinions/{id}/submit` | expert, которому адресован запрос | `{verdict, body}` | `ExpertOpinion` | `expert.not_open`, `resource.not_found` |
 | GET | `/experts` | analyst | | `{items: [{id, full_name, expertise}]}` активные | `auth.forbidden` |
+| GET | `/meetings` | analyst, board, admin | | `{items: [Meeting]}`: запланированные по времени, затем прошедшие от новых к старым (с E8-C2 плана 08) | `auth.forbidden` |
+| GET | `/meetings/candidates` | analyst | `meeting_id?` | `{applications: [{id, number, title, organization_name, requested_amount, analyst_id}], speakers: [{id, full_name}]}`: заявки на комитете, которых нет в другом запланированном заседании | `auth.forbidden` |
+| GET | `/meetings/{id}` | analyst, board, admin | | `Meeting` | `resource.not_found` |
+| POST | `/meetings` | analyst | `{held_at, place, items: [{application_id, speaker_id?}]}` | 201 `Meeting` | `validation.failed`, `meeting.application_busy` |
+| PUT | `/meetings/{id}` | analyst | то же | `Meeting` | `meeting.not_planned`, `meeting.application_busy` |
+| POST | `/meetings/{id}/hold`, `/meetings/{id}/cancel` | analyst | | `Meeting` | `meeting.not_planned`, `meeting.too_early` |
+| GET | `/meetings/{id}/files/{agenda или protocol}` | analyst, board, admin | `locale` | DOCX (с E8-C4) | `meeting.not_held` |
+| GET | `/meetings/{id}/extracts/{application_id}` | analyst, board, admin | `locale` | DOCX (с E8-C4) | `meeting.not_held`, `resource.not_found` |
+| POST | `/applications/{id}/voting/{position}/dissent` | board | `{text}` | `Voting` (с E8-C3) | `voting.dissent_closed`, `voting.dissent_given`, `auth.forbidden` |
+
+`Meeting`: `{id, number, held_at, place, status, can_hold, items: [{application_id, number, title, organization_name, requested_amount, status, speaker_id, speaker_name, result, votes}]}`. `result` и `votes` (`{in_favour, against, abstained, recused, silent}`) есть только у `held`. У голоса в `Voting` добавлены `dissent`, `dissent_at`, у круга `can_dissent` и `dissent_until`.
 
 `Contact`: `{id, application_id, kind, happened_at, participants, summary, next_step, next_step_due, step_done_at, step_done_by_name, author_id, author_name, created_at, is_edited, can_edit}`. `can_edit` считает сервер: автор и меньше суток с `created_at`.
 
