@@ -7,6 +7,7 @@ from app.modules.applications.documents_provider import (
     set_documents_providers,
     set_review_state_provider,
 )
+from app.modules.applications.due_events import due_events
 from app.modules.applications.facts import ApplicationFacts, application_facts
 from app.modules.applications.info_service import create_info_request, respond_to_info_request
 from app.modules.applications.models import ApplicationStatus
@@ -86,6 +87,7 @@ __all__ = [
     "create_info_request",
     "current_stage",
     "decision_record",
+    "due_events",
     "finish_step",
     "get_accessible_application",
     "go_back",

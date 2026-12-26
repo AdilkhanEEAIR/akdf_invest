@@ -14,6 +14,7 @@ CALLS: dict[str, set[str]] = {
     "assistant": {"ai", "audit", "organizations", "rules", "users"},
     "audit": set(),
     "auth": {"audit", "organizations", "users"},
+    "calendar": {"applications", "audit", "portfolio", "rules", "users"},
     "documents": {"applications", "audit", "users"},
     "organizations": {"audit", "rules"},
     "portfolio": {"applications", "audit", "rules", "users"},

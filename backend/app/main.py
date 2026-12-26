@@ -18,6 +18,7 @@ from app.modules.ai import public as ai
 from app.modules.applications import public as applications
 from app.modules.assistant import public as assistant
 from app.modules.auth import public as auth
+from app.modules.calendar import public as calendar
 from app.modules.documents import public as documents
 from app.modules.portfolio import public as portfolio
 from app.modules.reports import public as reports
@@ -93,6 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(scoring.router)
     api.include_router(reports.router)
     api.include_router(portfolio.router)
+    api.include_router(calendar.router)
     api.include_router(assistant.router)
     api.include_router(assistant.questions_router)
     api.include_router(build_jobs_router(auth.get_current_user))

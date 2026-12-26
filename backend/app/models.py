@@ -5,6 +5,7 @@ from app.modules.applications.models import Application, ApplicationStatusHistor
 from app.modules.assistant.models import SupportQuestion
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import RefreshToken
+from app.modules.calendar.models import CalendarSubscription
 from app.modules.documents.models import (
     Document,
     DocumentItem,
@@ -24,6 +25,7 @@ __all__ = [
     "Application",
     "ApplicationStatusHistory",
     "AuditLog",
+    "CalendarSubscription",
     "Document",
     "DocumentItem",
     "DocumentRequirement",
