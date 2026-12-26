@@ -64,7 +64,14 @@
       "stepDone": "Step marked as done",
       "questionAnswered": "Answer sent",
       "questionClosed": "Question closed",
-      "secondStepReset": "The second step is off"
+      "secondStepReset": "The second step is off",
+      "assignmentGiven": "Assignment sent",
+      "assignment": {
+        "finish": "The author will know the work is done",
+        "accept": "Work accepted",
+        "return": "Assignment sent back",
+        "cancel": "Assignment cancelled"
+      }
     },
     "password-input": {
       "show": "Show password",
@@ -340,6 +347,15 @@
       "jobs": "jobs: {value}",
       "comment": "Company comment: {text}",
       "note": "Fund remark: {text}"
+    },
+    "assignment": {
+      "statuses": {
+        "open": "In progress",
+        "done": "Awaiting acceptance",
+        "returned": "Sent back",
+        "accepted": "Accepted",
+        "cancelled": "Cancelled"
+      }
     }
   },
   "widgets": {
@@ -408,7 +424,8 @@
         "meetings": "Meetings",
         "adminMail": "Emails",
         "applicantProjects": "Projects",
-        "contracts": "Contracts"
+        "contracts": "Contracts",
+        "assignments": "Assignments"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -421,7 +438,8 @@
       "newQuestions": "New questions: {count}",
       "waitingOpinions": "Waiting for your opinion: {count}",
       "waitingContracts": "{count, plural, one {# contract waits for approval} other {# contracts wait for approval}}",
-      "overdueItems": "{count, plural, one {# overdue answer to the fund} other {# overdue answers to the fund}}"
+      "overdueItems": "{count, plural, one {# overdue answer to the fund} other {# overdue answers to the fund}}",
+      "waitingAssignments": "{count, plural, one {# assignment is waiting for you} other {# assignments are waiting for you}}"
     },
     "fund-conditions": {
       "title": "Fund conditions",
@@ -665,7 +683,13 @@
         "project_report_overdue": "A report is overdue: {title}",
         "project_report_submitted": "The company sent a report: {title}",
         "project_report_accepted": "Report accepted: {title}",
-        "project_report_returned": "Report returned with a remark: {title}"
+        "project_report_returned": "Report returned with a remark: {title}",
+        "assignment_given": "You have an assignment: {title}",
+        "assignment_done": "Assignment done, please accept: {title}",
+        "assignment_accepted": "Work accepted: {title}",
+        "assignment_returned": "Assignment sent back with a remark: {title}",
+        "assignment_cancelled": "Assignment cancelled: {title}",
+        "assignment_overdue": "Assignment overdue: {title}"
       }
     },
     "decision-queue": {
@@ -3113,6 +3137,57 @@
       "unread": "Not readable: {names}.",
       "generated": "Generated automatically, check it against the document.",
       "showAll": "Show all ({count})"
+    },
+    "assignment-manage": {
+      "form": {
+        "title": "Give an assignment",
+        "hint": "The assignee will be notified. The text and the due date cannot be changed later.",
+        "hintApplication": "The assignment will be linked to this application. The text and the due date cannot be changed later.",
+        "close": "Close",
+        "assignee": "Assignee",
+        "choose": "Choose a colleague",
+        "substitute": "Currently away. The substitute will see it too: {name}",
+        "text": "What to do",
+        "due": "Due date",
+        "give": "Give assignment",
+        "roles": {
+          "analyst": "analyst",
+          "board": "board member",
+          "admin": "administrator"
+        },
+        "errors": {
+          "assignee": "Choose who should do it",
+          "text": "Describe what needs to be done",
+          "due": "Pick a date from today onwards",
+          "noAccess": "This colleague cannot see the application. Choose someone else or give the assignment without it"
+        }
+      },
+      "actions": {
+        "back": "Back",
+        "finish": {
+          "button": "Mark as done",
+          "title": "Report that the work is done?",
+          "description": "The author will be notified and will accept the work or send it back with a remark.",
+          "field": "What was done, optional"
+        },
+        "accept": {
+          "button": "Accept",
+          "title": "Accept the work?",
+          "description": "The assignment will be closed. You will not be able to send it back."
+        },
+        "return": {
+          "button": "Send back",
+          "title": "Send the work back?",
+          "description": "The assignee will see your remark and continue.",
+          "field": "What to fix"
+        },
+        "cancel": {
+          "button": "Cancel assignment",
+          "title": "Cancel the assignment?",
+          "description": "The assignee will be notified. It cannot be restored, but you can give a new one.",
+          "field": "Reason, optional"
+        }
+      }
     }
   },
   "pages": {
@@ -3343,7 +3418,8 @@
         "open": "More",
         "rerun": "Rerun the check",
         "return": "Return to the previous stage",
-        "invite": "Link for the company"
+        "invite": "Link for the company",
+        "assign": "Give an assignment"
       },
       "panel": {
         "title": {
@@ -4109,6 +4185,50 @@
       "dismiss": "Remove",
       "dismissLabel": "Remove the question: {question}",
       "previous": "Back",
+      "next": "Next",
+      "current": "Page {page} of {pages}"
+    },
+    "staff-assignments": {
+      "title": "Assignments",
+      "lead": "{count, plural, =0 {Nothing is waiting for you right now} one {# assignment is waiting for you} other {# assignments are waiting for you}}",
+      "give": "Give assignment",
+      "tabs": {
+        "label": "Whose assignments to show",
+        "mine": "For me",
+        "given": "From me"
+      },
+      "closed": "Completed",
+      "overdue": "due {date}, overdue",
+      "until": "due {date}",
+      "from": "from {name}",
+      "to": "to {name}",
+      "instead": "for {name}",
+      "loading": "Loading assignments",
+      "details": "Assignment",
+      "close": "Close",
+      "facts": {
+        "author": "Given by",
+        "assignee": "Assignee",
+        "due": "Due",
+        "given": "Given",
+        "done": "Submitted",
+        "closed": "Closed",
+        "application": "Application"
+      },
+      "report": "Assignee's report",
+      "note": "Author's remark",
+      "reason": "Reason for cancelling",
+      "empty": {
+        "mine": "You have no assignments",
+        "given": "You have not given any assignments",
+        "closed": "No completed assignments"
+      },
+      "emptyHint": {
+        "mine": "When a colleague asks you to do something, it will appear here.",
+        "given": "Give an assignment and follow its progress here.",
+        "closed": "Accepted and cancelled assignments are kept here."
+      },
+      "previous": "Previous",
       "next": "Next",
       "current": "Page {page} of {pages}"
     }

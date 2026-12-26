@@ -11,6 +11,7 @@ import { useDocumentItems } from "@/entities/document";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useCurrentSession } from "@/entities/session";
 import { useVoting } from "@/entities/voting";
+import { AssignmentSheet } from "@/features/assignment-manage";
 import { CommentForm } from "@/features/comment-add";
 import { ConclusionEditor } from "@/features/conclusion-edit";
 import { ContactLog } from "@/features/contact-log";
@@ -122,7 +123,9 @@ function AnalystCard({
   const voting = useVoting(data.id);
   const position = useStagePosition(data);
   const [now] = useState(() => new Date());
-  const [dialog, setDialog] = useState<"ask" | "rerun" | "return" | "invite" | null>(null);
+  const [dialog, setDialog] = useState<"ask" | "assign" | "rerun" | "return" | "invite" | null>(
+    null,
+  );
   const requested = searchParams?.get("tab");
   const tab: AnalystTab = isAnalystTab(requested) ? requested : "summary";
   const userId = session.data?.user.id ?? null;
@@ -230,6 +233,13 @@ function AnalystCard({
   const tabs = analystTabs.map((id) => ({ id, label: tabLabel(id) }));
   const more: MenuItem[] = [
     {
+      id: "assign",
+      label: t("more.assign"),
+      onSelect: () => {
+        setDialog("assign");
+      },
+    },
+    {
       id: "reports",
       label: t("openReports"),
       onSelect: () => {
@@ -333,6 +343,7 @@ function AnalystCard({
         <TabPanel id={tab}>{panels[tab]}</TabPanel>
       </div>
       <InfoRequestSheet application={data} open={dialog === "ask"} onOpenChange={close} />
+      <AssignmentSheet applicationId={data.id} open={dialog === "assign"} onOpenChange={close} />
       <RerunRulesDialog applicationId={data.id} open={dialog === "rerun"} onOpenChange={close} />
       <InviteDialog applicationId={data.id} open={dialog === "invite"} onOpenChange={close} />
       <ReturnStageDialog application={data} open={dialog === "return"} onOpenChange={close} />

@@ -18,8 +18,14 @@ export function notificationHref(
   role: UserRole,
   applicationId: string | null,
   type?: NotificationType,
-  projectId?: unknown,
+  params: Record<string, unknown> = {},
 ): string | null {
+  const { project_id: projectId, assignment_id: assignmentId } = params;
+  if (typeof assignmentId === "string") {
+    return role === "analyst" || role === "board" || role === "admin"
+      ? `/${role}/assignments?open=${assignmentId}`
+      : null;
+  }
   if (type === "question.answered") {
     return role === "applicant" ? "/applicant/questions" : null;
   }

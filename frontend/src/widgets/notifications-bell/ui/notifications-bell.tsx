@@ -56,6 +56,12 @@ const typeKeys = {
   "expert.submitted": "expert_submitted",
   "meeting.planned": "meeting_planned",
   "meeting.cancelled": "meeting_cancelled",
+  "assignment.given": "assignment_given",
+  "assignment.done": "assignment_done",
+  "assignment.accepted": "assignment_accepted",
+  "assignment.returned": "assignment_returned",
+  "assignment.cancelled": "assignment_cancelled",
+  "assignment.overdue": "assignment_overdue",
 } as const satisfies Record<NotificationType, string>;
 
 export function NotificationsBell() {
@@ -96,12 +102,7 @@ export function NotificationsBell() {
       readOne.mutate(item.id);
     }
     setOpen(false);
-    const href = notificationHref(
-      user.role,
-      item.application_id,
-      item.type,
-      item.params.project_id,
-    );
+    const href = notificationHref(user.role, item.application_id, item.type, item.params);
     if (href) {
       router.push(href);
     }
