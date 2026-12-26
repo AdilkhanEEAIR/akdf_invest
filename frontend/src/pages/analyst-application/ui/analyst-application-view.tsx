@@ -16,6 +16,7 @@ import { ConclusionEditor } from "@/features/conclusion-edit";
 import { ContactLog } from "@/features/contact-log";
 import { DocumentReview } from "@/features/document-review";
 import { InfoRequestHistory, InfoRequestSheet } from "@/features/info-request";
+import { ProjectQuestions } from "@/features/project-question";
 import { RerunRulesDialog, RunRulesButton } from "@/features/rule-evaluation-rerun";
 import { ReturnStageDialog, useStagePosition } from "@/features/stage-advance";
 import { Link, usePathname, useRouter } from "@/shared/i18n";
@@ -164,7 +165,17 @@ function AnalystCard({
       />
     ),
     form: <ApplicationFormData application={data} />,
-    documents: <DocumentReview application={data} />,
+    documents: (
+      <div className="flex flex-col gap-10">
+        <DocumentReview application={data} />
+        <section aria-labelledby="project-questions-title" className="flex flex-col gap-4">
+          <h2 id="project-questions-title" className="text-lg font-semibold text-fg">
+            {t("questions")}
+          </h2>
+          <ProjectQuestions applicationId={data.id} />
+        </section>
+      </div>
+    ),
     rules: evaluation.data ? (
       <RuleResults evaluation={evaluation.data} dense />
     ) : (

@@ -5,6 +5,7 @@ export {
   DOCUMENTS_REFRESH_MS,
   downloadUrl,
   fetchDocumentItems,
+  pageUrl,
   returnDocumentItems,
   uploadDocument,
   useDocumentItems,

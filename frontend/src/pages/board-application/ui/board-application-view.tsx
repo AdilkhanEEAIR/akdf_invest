@@ -12,6 +12,7 @@ import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useVoting } from "@/entities/voting";
 import { ReturnToAnalystButton } from "@/features/board-vote";
 import { DecisionForm } from "@/features/decision-make";
+import { ProjectQuestions } from "@/features/project-question";
 import { cn, numberFormat } from "@/shared/lib";
 import { Button, ErrorState, Skeleton } from "@/shared/ui";
 import { ApplicationPassport, ApplicationSummary, CompanyPeople } from "@/widgets/application-card";
@@ -326,6 +327,9 @@ function DecisionMemo({ application: data }: { application: Application }) {
             <ApplicationSummary application={data} heading="h3" />
             <CompanyPeople snapshot={data.company_snapshot} heading="h3" />
           </div>
+        </Ground>
+        <Ground title={t("grounds.questions")} state={t("grounds.questionsState")}>
+          <ProjectQuestions applicationId={data.id} />
         </Ground>
         <Ground title={t("grounds.documents")}>
           <div className="flex flex-col gap-8">

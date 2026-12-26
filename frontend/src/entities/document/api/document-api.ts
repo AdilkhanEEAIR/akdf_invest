@@ -39,6 +39,10 @@ export function downloadUrl(documentId: string): string {
   return `${API_PREFIX}/documents/${documentId}/download`;
 }
 
+export function pageUrl(documentId: string, page: number): string {
+  return `${downloadUrl(documentId)}?inline=true#page=${String(page)}`;
+}
+
 export function fetchDocumentItems(applicationId: string): Promise<DocumentItemList> {
   return apiRequest(`/applications/${applicationId}/document-items`, {
     schema: documentItemListSchema,

@@ -3087,6 +3087,32 @@
         "action": "Close",
         "stay": "Keep editing"
       }
+    },
+    "project-question": {
+      "label": "Your question",
+      "hint": "Answers come only from this application's documents, with the page.",
+      "ask": "Ask",
+      "retry": "Try again",
+      "short": "Write a question, at least {min} characters.",
+      "searching": "Searching the documents, usually up to 20 seconds",
+      "failed": "The AI is unavailable right now. Your question is still in the field, try again shortly.",
+      "noText": "This application has no documents with text, so there is nothing to ask about yet.",
+      "examplesLabel": "Example questions",
+      "examples": {
+        "buyers": "Who will buy the products?",
+        "jobs": "How many permanent jobs will be created?",
+        "risks": "What risks does the plan name?"
+      },
+      "source": "{name}, p. {page}",
+      "newTab": "(opens in a new tab)",
+      "replaced": "document replaced",
+      "notFound": "The documents do not say this.",
+      "hidden": "The AI suggested an answer without a real quote, so we hid it. Try asking differently.",
+      "viewed": "Checked: {pages}.",
+      "viewedDocument": "{name}, p. {pages}",
+      "unread": "Not readable: {names}.",
+      "generated": "Generated automatically, check it against the document.",
+      "showAll": "Show all ({count})"
     }
   },
   "pages": {
@@ -3393,7 +3419,8 @@
         "copy": "Copy",
         "copied": "Copied",
         "close": "Close"
-      }
+      },
+      "questions": "Ask about the documents"
     },
     "board-application": {
       "conclusion": "Analyst conclusion",
@@ -3418,7 +3445,9 @@
         "about": "About the project",
         "documents": "Documents and protocols",
         "experts": "Expert opinions",
-        "expertsState": "positive {positive}, with remarks {remarks}, negative {negative}"
+        "expertsState": "positive {positive}, with remarks {remarks}, negative {negative}",
+        "questions": "Ask about the documents",
+        "questionsState": "an answer with the document page"
       },
       "notGiven": "Not given by the analyst"
     },
@@ -3506,7 +3535,8 @@
         "model_rows": "Financial model rows",
         "plan_sections": "Business plan completeness",
         "conclusion_draft": "Conclusion draft",
-        "meeting_notes": "Meeting notes"
+        "meeting_notes": "Meeting notes",
+        "project_question": "Question about a project"
       },
       "outcomes": {
         "success": "success",
