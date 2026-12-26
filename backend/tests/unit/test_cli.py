@@ -139,3 +139,17 @@ def test_train_risk_model_prints_metrics(monkeypatch: pytest.MonkeyPatch, tmp_pa
     assert "baseline: ROC-AUC" in output
     assert output.endswith("risk-v1 is active\n")
     assert (tmp_path / "models" / "risk-v1.json").exists()
+
+
+def test_backup_and_restore_commands(cli_database: Session, tmp_path: Path) -> None:
+    create_board_member()
+    cli_database.commit()
+
+    code, output = run("backup", "--to", str(tmp_path / "copies"))
+    assert code == 0, output
+    archive = output.splitlines()[0]
+    code, output = run("restore", "--from", archive, "--to", str(tmp_path / "back"))
+
+    assert code == 0, output
+    assert "/back/database.db" in output
+    assert run("restore", "--from", archive, "--to", str(tmp_path / "back"))[0] == 1

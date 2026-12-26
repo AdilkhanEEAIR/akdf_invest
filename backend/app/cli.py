@@ -7,6 +7,8 @@ from typing import TextIO, get_args
 
 from pydantic import BaseModel, ValidationError
 
+from app.core.backup import BackupError, Source, make_backup, restore_backup
+from app.core.clock import utc_now
 from app.core.config import get_settings
 from app.core.db import Database
 from app.core.errors import AppError
@@ -175,6 +177,36 @@ def _build_report_templates(args: argparse.Namespace, stdout: TextIO) -> int:
     return 0
 
 
+def _backup(args: argparse.Namespace, stdout: TextIO) -> int:
+    settings = get_settings()
+    source = Source(settings.database_url, settings.storage_dir, settings.models_dir)
+    try:
+        report = make_backup(source, Path(args.to), utc_now())
+    except BackupError as error:
+        stdout.write(f"{error}\n")
+        return 1
+    stdout.write(f"{report.archive}\n{report.files} files, old backups removed: {report.removed}\n")
+    return 0
+
+
+def _restore(args: argparse.Namespace, stdout: TextIO) -> int:
+    try:
+        report = restore_backup(Path(args.source), Path(args.to))
+    except BackupError as error:
+        stdout.write(f"{error}\n")
+        return 1
+    if not report.sum_checked:
+        stdout.write("No .sha256 file next to the backup, only the files inside were checked\n")
+    stdout.write(
+        f"Restored, migration {report.migration or 'unknown'}. Put this into .env:\n"
+        f"DATABASE_URL={report.database_url}\n"
+        f"STORAGE_DIR={report.storage.as_posix()}\n"
+        f"MODELS_DIR={report.models.as_posix()}\n"
+        "Then run: uv run alembic upgrade head\n"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -201,6 +233,11 @@ def build_parser() -> argparse.ArgumentParser:
     training = commands.add_parser("train-risk-model", help="train and activate the risk model")
     training.add_argument("--rows", type=int, default=5000)
     training.add_argument("--seed", type=int, default=42)
+    backup = commands.add_parser("backup", help="copy the database, files and models to an archive")
+    backup.add_argument("--to", required=True)
+    restore = commands.add_parser("restore", help="unpack a backup into an empty folder")
+    restore.add_argument("--from", dest="source", required=True)
+    restore.add_argument("--to", required=True)
     return parser
 
 
@@ -216,6 +253,8 @@ def main(
         "llm-check": lambda: _llm_check(stdout),
         "build-report-templates": lambda: _build_report_templates(args, stdout),
         "train-risk-model": lambda: _train_risk_model(args, stdout),
+        "backup": lambda: _backup(args, stdout),
+        "restore": lambda: _restore(args, stdout),
     }
     command = commands.get(str(args.command))
     return command() if command else 1
