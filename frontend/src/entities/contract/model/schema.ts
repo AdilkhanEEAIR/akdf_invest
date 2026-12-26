@@ -65,6 +65,16 @@ export const approverListSchema = z.object({
   ),
 });
 
+export const termChangesSchema = z.object({
+  items: z.array(
+    z.object({
+      field: z.string(),
+      before: z.union([z.string(), z.number(), z.null()]),
+      after: z.union([z.string(), z.number(), z.null()]),
+    }),
+  ),
+});
+
 export type Contract = z.infer<typeof contractSchema>;
 export type ContractKind = Contract["kind"];
 export type ContractStatus = Contract["status"];

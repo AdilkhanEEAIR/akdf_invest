@@ -9,6 +9,7 @@ from app.core import clock
 from app.core.security import hash_password
 from app.core.storage import FileStorage
 from app.core.workdays import add_working_days
+from app.demo.contracts import signed_story, waiting_story
 from app.demo.documents import DemoFile, PlanFigures, committee_files, files_for
 from app.demo.financial import ModelKind
 from app.demo.holidays import KYRGYZ_HOLIDAYS_2027
@@ -1015,6 +1016,19 @@ def _meetings(context: SeedContext) -> None:
     )
 
 
+def _contracts(context: SeedContext) -> None:
+    staff = context.staff
+    people = [
+        staff["analyst1@example.test"],
+        staff[EXPERTS["legal"][0]],
+        staff[BOARD[0][0]],
+    ]
+    for title, story in zip(HELD_MEETING, (signed_story, waiting_story), strict=True):
+        project = portfolio.create_project(context.session, context.projects[title])
+        if project is not None:
+            story(context.session, context.storage, project.id, people)
+
+
 def seed(session: Session, auth: AuthService, password: str, storage: FileStorage) -> SeedReport:
     report = SeedReport()
     staff = _staff(session, auth, password, report)
@@ -1025,4 +1039,5 @@ def seed(session: Session, auth: AuthService, password: str, storage: FileStorag
     if report.companies:
         _questions(session, staff["analyst1@example.test"])
         _meetings(context)
+        _contracts(context)
     return report

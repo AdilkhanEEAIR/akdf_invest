@@ -283,3 +283,16 @@ def test_the_company_learns_about_an_agreed_contract(
 
     assert (own["id"], own["approvals"]) == (contract, [])
     assert "contract.approved" in {item["type"] for item in news}
+
+
+def test_two_versions_are_compared_field_by_field(
+    analyst: TestClient, expert: TestClient, project: str, contract: str
+) -> None:
+    second = build(analyst, project, special_terms="Возврат за 60 дней").json()["id"]
+
+    changes = analyst.get(f"{BASE}/{second}/compare/{contract}")
+
+    assert changes.json()["items"] == [
+        {"field": "special_terms", "before": None, "after": "Возврат за 60 дней"}
+    ]
+    assert expert.get(f"{BASE}/{second}/compare/{contract}").status_code == 403

@@ -7,6 +7,7 @@ export {
   sendContract,
   signContract,
   useApprovers,
+  useContractChanges,
   useContracts,
   useContractsToApprove,
 } from "./api/contract-api";

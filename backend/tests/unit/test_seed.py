@@ -22,6 +22,7 @@ from app.modules.applications.models import (
 from app.modules.applications.stages import current_stage
 from app.modules.assistant.models import SupportQuestion
 from app.modules.auth.public import AuthService
+from app.modules.contracts.models import Contract
 from app.modules.documents.models import Document, DocumentItem, DocumentRequirement
 from app.modules.organizations.models import Organization
 from app.modules.reports.models import GeneratedReport
@@ -321,3 +322,24 @@ def test_demo_meetings_cover_the_past_and_the_future(
     assert len(items) == 4
     assert sorted(item.round_position or 0 for item in items) == [0, 0, 1, 1]
     assert len(dissents) == 1
+
+
+def test_seed_shows_a_signed_and_a_waiting_contract(
+    db_session: Session, settings: Settings
+) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+
+    contracts = db_session.scalars(select(Contract))
+    found = Counter((row.kind, row.version_no, row.status) for row in contracts)
+
+    assert found == {
+        ("investment", 1, "cancelled"): 1,
+        ("investment", 2, "signed"): 1,
+        ("shareholders", 1, "approved"): 1,
+        ("investment", 1, "on_approval"): 1,
+    }

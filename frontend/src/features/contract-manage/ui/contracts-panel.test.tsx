@@ -70,6 +70,13 @@ beforeEach(() => {
           : Response.json(contract),
       );
     }
+    if (url.includes("/compare/")) {
+      return Promise.resolve(
+        Response.json({
+          items: [{ field: "special_terms", before: null, after: "Возврат за 60 дней" }],
+        }),
+      );
+    }
     return Promise.resolve(
       Response.json({ items: url.endsWith("/approvers") ? approvers : [contract, returned] }),
     );
@@ -131,6 +138,10 @@ describe("ContractsPanel", () => {
 
     expect(await screen.findByText("Нет срока возврата")).toBeTruthy();
     expect(screen.getByText("Прежние версии: 1")).toBeTruthy();
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: "На согласование" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Сравнить с версией 2" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(await dialog.findByText("Возврат за 60 дней")).toBeTruthy();
+    expect(dialog.getByText("не указано")).toBeTruthy();
   });
 });

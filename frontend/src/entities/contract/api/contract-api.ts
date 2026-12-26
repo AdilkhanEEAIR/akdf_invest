@@ -4,6 +4,7 @@ import {
   approverListSchema,
   contractListSchema,
   contractSchema,
+  termChangesSchema,
   toApproveSchema,
   type Contract,
   type ContractKind,
@@ -36,6 +37,13 @@ export function useContractsToApprove(enabled = true) {
     queryKey: contractKeys.toApprove,
     queryFn: () => apiRequest("/contracts/to-approve", { schema: toApproveSchema }),
     enabled,
+  });
+}
+
+export function useContractChanges(id: string, otherId: string) {
+  return useQuery({
+    queryKey: [...contractKeys.all, "compare", id, otherId] as const,
+    queryFn: () => apiRequest(`/contracts/${id}/compare/${otherId}`, { schema: termChangesSchema }),
   });
 }
 

@@ -10,7 +10,7 @@ from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
-from app.modules.contracts import approvals, drafting, lifecycle, reading
+from app.modules.contracts import approvals, comparison, drafting, lifecycle, reading
 from app.modules.contracts.reading import ContractList, ContractRead
 from app.modules.documents.public import read_limited
 
@@ -99,6 +99,13 @@ def sign_contract(
     storage: Storage,
 ) -> ContractRead:
     return lifecycle.sign_contract(session, user, contract_id, storage, scan)
+
+
+@router.get("/contracts/{contract_id}/compare/{other_id}")
+def compare_contracts(
+    contract_id: UUID, other_id: UUID, user: CurrentUser, session: DbSession
+) -> comparison.TermChanges:
+    return comparison.compare_contracts(session, user, contract_id, other_id)
 
 
 @router.get("/contracts/{contract_id}/file")

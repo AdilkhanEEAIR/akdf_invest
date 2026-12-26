@@ -2575,7 +2575,8 @@
       "titles": {
         "build": "Сборка: {kind}",
         "send": "Согласование: {kind}",
-        "sign": "Подпись: {kind}"
+        "sign": "Подпись: {kind}",
+        "compare": "Что изменилось: {kind}"
       },
       "cancel": {
         "title": "Отменить договор?",
@@ -2612,6 +2613,12 @@
         "choose": "Выберите файл",
         "scanRequired": "Приложите скан",
         "submit": "Отметить подпись"
+      },
+      "compare": {
+        "open": "Сравнить с версией {version}",
+        "version": "Версия {version}",
+        "none": "не указано",
+        "same": "Условия одинаковые"
       }
     },
     "contract-decide": {

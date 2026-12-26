@@ -29,6 +29,7 @@ import {
 import { BuildForm } from "./build-form";
 import { SendForm } from "./send-form";
 import { SignForm } from "./sign-form";
+import { VersionChanges } from "./version-changes";
 
 interface ContractsPanelProps {
   projectId: string;
@@ -37,7 +38,8 @@ interface ContractsPanelProps {
 
 type Opened =
   | { mode: "build"; kind: ContractKind; previous: Contract | null }
-  | { mode: "send" | "sign" | "cancel"; contract: Contract };
+  | { mode: "send" | "sign" | "cancel"; contract: Contract }
+  | { mode: "compare"; contract: Contract; earlier: Contract };
 
 type MainAction = "build" | "rebuild" | "send" | "sign" | null;
 
@@ -180,7 +182,7 @@ export function ContractsPanel({ projectId, canManage }: ContractsPanelProps) {
                   {contract && contract.approvals.length > 0 ? (
                     <ApprovalChain approvals={contract.approvals} />
                   ) : null}
-                  {earlier.length > 0 ? (
+                  {contract && earlier.length > 0 ? (
                     <details className="group">
                       <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm font-semibold text-fg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand [&::-webkit-details-marker]:hidden">
                         {t("earlier", { count: earlier.length })}
@@ -194,6 +196,17 @@ export function ContractsPanel({ projectId, canManage }: ContractsPanelProps) {
                           <li key={item.id} className="flex flex-col gap-1.5">
                             <p className="text-sm text-fg-muted">{made(item)}</p>
                             <ContractLinks contract={item} />
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="sm"
+                              className="w-fit px-0"
+                              onClick={() => {
+                                setOpened({ mode: "compare", contract, earlier: item });
+                              }}
+                            >
+                              {t("compare.open", { version: contract.version_no })}
+                            </Button>
                             {item.approvals.length > 0 ? (
                               <ApprovalChain approvals={item.approvals} />
                             ) : null}
@@ -228,6 +241,9 @@ export function ContractsPanel({ projectId, canManage }: ContractsPanelProps) {
         ) : null}
         {opened?.mode === "send" ? <SendForm contract={opened.contract} onSaved={saved} /> : null}
         {opened?.mode === "sign" ? <SignForm contract={opened.contract} onSaved={saved} /> : null}
+        {opened?.mode === "compare" ? (
+          <VersionChanges contract={opened.contract} earlier={opened.earlier} />
+        ) : null}
       </Sheet>
       <ConfirmDialog
         open={opened?.mode === "cancel"}

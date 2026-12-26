@@ -2575,7 +2575,8 @@
       "titles": {
         "build": "Build: {kind}",
         "send": "Approval: {kind}",
-        "sign": "Signature: {kind}"
+        "sign": "Signature: {kind}",
+        "compare": "What changed: {kind}"
       },
       "cancel": {
         "title": "Cancel the contract?",
@@ -2612,6 +2613,12 @@
         "choose": "Choose a file",
         "scanRequired": "Attach the scan",
         "submit": "Record the signature"
+      },
+      "compare": {
+        "open": "Compare with version {version}",
+        "version": "Version {version}",
+        "none": "not set",
+        "same": "The terms are the same"
       }
     },
     "contract-decide": {
