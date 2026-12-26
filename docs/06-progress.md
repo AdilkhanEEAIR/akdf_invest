@@ -2,7 +2,7 @@
 
 Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md), [05-redesign-plan.md](05-redesign-plan.md) и [07-process-plan.md](07-process-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
 
-Обновлено: 2026-12-26.
+Обновлено: 2026-12-27.
 
 ## Сводка
 
@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 126 | 74 | 52 |
+| [План расширения](08-extension-plan.md) | 126 | 87 | 39 |
 
 ## 1. Основной план
 
@@ -332,6 +332,19 @@
 | E18-C2 | `feat(portfolio): calculate actual returns` | `e53f6a4` | 2026-12-26 | готово |
 | E18-C3 | `feat(portfolio-exit): plan share buyout` | `b821b77` | 2026-12-26 | готово |
 | E18-C4 | `feat(portfolio-dashboard): show returns by project` | `0ad91ec` | 2026-12-26 | готово |
+| E22-C1 | `docs: describe account and data protection` | `f4d3a2c` | 2026-12-27 | готово |
+| E22-C2 | `feat(auth): add one time codes` | `1214f4b` | 2026-12-27 | готово |
+| E22-C3 | `feat(auth): require a second step by role` | `42c80c0` | 2026-12-27 | готово |
+| E22-C4 | `feat(auth): ask for a one time code` | `ae907e4` | 2026-12-27 | готово |
+| E22-C7 | `feat(core): add backup and restore commands` | `a758647` | 2026-12-27 | готово |
+| E24-C1 | `docs: describe the assistant knowledge base` | `718e644` | 2026-12-27 | готово |
+| E24-C2 | `feat(assistant): answer from knowledge articles` | `a8ecf8f` | 2026-12-27 | готово |
+| E24-C3 | `feat(assistant): log questions without answers` | `44214a3` | 2026-12-27 | готово |
+| E24-C4 | `feat(assistant-chat): show sources and feedback` | `4522181` | 2026-12-27 | готово |
+| E24-C5 | `feat(admin-knowledge): edit assistant articles` | `51abf72` | 2026-12-27 | готово |
+| E25-C1 | `docs: describe meeting notes` | `5f0cc19` | 2026-12-27 | готово |
+| E25-C2 | `feat(ai): extract decisions from meeting notes` | `f09b973` | 2026-12-27 | готово |
+| E25-C3 | `feat(contact-log): fill the log from notes` | `990b8d5` | 2026-12-27 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -339,6 +352,9 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `dadaec8` | 2026-12-27 | `fix(forms): clear fixed errors and keep focus between steps` |
+| `3fcc74f` | 2026-12-27 | `fix(ai): answer from articles without a provider` |
+| `8db87c8` | 2026-12-27 | `docs: describe sign in codes, backups and new ai tools` |
 | `758cda4` | 2026-12-26 | `docs: refresh the readme and screenshots` |
 | `a825006` | 2026-12-26 | `fix(application-card): show readable form values` |
 | `0acbecb` | 2026-12-26 | `fix(contracts): name the fund in contracts and letters` |
