@@ -1,1 +1,1 @@
-export { PortfolioProjectPage } from "./ui/portfolio-project-page";
+export { AnalystProjectPage, BoardProjectPage } from "./ui/portfolio-project-page";

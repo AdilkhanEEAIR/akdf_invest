@@ -27,6 +27,8 @@ export const projectSchema = z.object({
   exited_at: z.string().nullable(),
   exit_note: z.string().nullable(),
   signals: z.array(signalSchema),
+  overdue_obligations: z.number(),
+  breached_obligations: z.number(),
 });
 
 export const metricSchema = z.object({

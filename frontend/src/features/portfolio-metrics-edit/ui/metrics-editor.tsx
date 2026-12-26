@@ -72,7 +72,12 @@ function changesOf(before: Grid, after: Grid): MetricInput[] {
     );
 }
 
-export function MetricsEditor({ project }: { project: ProjectDetail }) {
+interface MetricsEditorProps {
+  project: ProjectDetail;
+  canEdit: boolean;
+}
+
+export function MetricsEditor({ project, canEdit }: MetricsEditorProps) {
   const t = useTranslations("features.portfolio-metrics-edit");
   const tProject = useTranslations("entities.portfolio-project");
   const tToast = useTranslations("shared.toast");
@@ -120,7 +125,6 @@ export function MetricsEditor({ project }: { project: ProjectDetail }) {
   const suggested =
     free.find((period) => period === (latest ? nextQuarter(latest) : invested)) ?? free[0] ?? "";
   const next = free.includes(chosen) ? chosen : suggested;
-  const canEdit = project.status === "active";
 
   const start = () => {
     save.reset();

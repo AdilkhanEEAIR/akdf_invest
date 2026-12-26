@@ -261,6 +261,30 @@
         "with_remarks": "With remarks",
         "negative": "Negative"
       }
+    },
+    "obligation": {
+      "kinds": {
+        "before_funding": "Before funding",
+        "one_time": "One-time",
+        "recurring": "Recurring"
+      },
+      "periods": {
+        "quarter": "Every quarter",
+        "year": "Every year"
+      },
+      "statuses": {
+        "open": "Open",
+        "submitted": "Waiting for a check",
+        "fulfilled": "Fulfilled",
+        "breached": "Breached",
+        "waived": "Waived"
+      },
+      "sent": "The fund is checking",
+      "overdue": "Overdue",
+      "due": "due {date}",
+      "noDue": "no due date",
+      "comment": "Company: {text}",
+      "note": "Fund: {text}"
     }
   },
   "widgets": {
@@ -555,7 +579,11 @@
         "expert_requested": "Your opinion is needed on application {number}",
         "expert_submitted": "An expert opinion on application {number} is ready",
         "meeting_planned": "Meeting No. {number} is planned",
-        "meeting_cancelled": "Meeting No. {number} is cancelled"
+        "meeting_cancelled": "Meeting No. {number} is cancelled",
+        "obligation_due_soon": "Due soon: {title}",
+        "obligation_overdue": "Overdue: {title}",
+        "obligation_submitted": "Proof received: {title}",
+        "obligation_returned": "Proof returned: {title}"
       }
     },
     "decision-queue": {
@@ -911,7 +939,8 @@
       },
       "bySector": "By sector",
       "byRegion": "By region",
-      "projectsShort": "{count, plural, one {# project} other {# projects}}"
+      "projectsShort": "{count, plural, one {# project} other {# projects}}",
+      "obligations": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}"
     },
     "portfolio-map": {
       "title": "Project map",
@@ -2423,6 +2452,50 @@
         "confirm": "Cancel the meeting",
         "done": "Meeting cancelled"
       }
+    },
+    "obligation-manage": {
+      "heading": "Obligations",
+      "create": "Add an obligation",
+      "editTitle": "Edit the obligation",
+      "empty": "No obligations",
+      "allClosed": "No open obligations",
+      "closed": "Closed: {count}",
+      "check": "Check",
+      "mark": "Update",
+      "edit": "Edit",
+      "saved": "Saved",
+      "close": "Close",
+      "title": "What has to be done",
+      "kind": "Type",
+      "kindHints": {
+        "before_funding": "Tranches are not approved until it is fulfilled.",
+        "one_time": "Done once by the due date.",
+        "recurring": "The next one appears after it is fulfilled."
+      },
+      "period": "How often",
+      "due": "Due date",
+      "firstDue": "First due date",
+      "add": "Add",
+      "save": "Save",
+      "errors": {
+        "title": "Describe the obligation, at least three letters",
+        "due": "Enter the first due date"
+      },
+      "review": {
+        "legend": "What to record",
+        "actions": {
+          "accept": "Fulfilled",
+          "return": "Return the proof",
+          "breach": "Breached",
+          "waive": "Waive the obligation"
+        },
+        "actionRequired": "Choose what to record",
+        "note": "Reason or remark",
+        "noteOptional": "Comment, optional",
+        "noteRequired": "Write the reason",
+        "returnHint": "The company will see this text.",
+        "save": "Save"
+      }
     }
   },
   "pages": {
@@ -2982,6 +3055,15 @@
           "held": "Meeting held",
           "cancelled": "Meeting cancelled",
           "file_downloaded": "Meeting document downloaded"
+        },
+        "obligation": {
+          "breached": "obligation marked as breached",
+          "changed": "obligation edited",
+          "created": "new obligation",
+          "fulfilled": "obligation fulfilled",
+          "returned": "proof returned",
+          "submitted": "proof sent",
+          "waived": "obligation waived"
         }
       }
     },
@@ -3002,7 +3084,13 @@
       "exitPlanned": "planned exit",
       "exited": "Exit {date}: {note}",
       "lagging": "Behind plan",
-      "threshold": "Metrics are listed when the actual value is more than {threshold}% below plan."
+      "threshold": "Metrics are listed when the actual value is more than {threshold}% below plan.",
+      "tabs": {
+        "label": "Project sections",
+        "overview": "Overview",
+        "obligations": "Obligations"
+      },
+      "troubles": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}"
     },
     "public-results": {
       "title": "Fund portfolio results",

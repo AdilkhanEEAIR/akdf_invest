@@ -2,18 +2,42 @@
 
 import { ChevronDown, LogOut, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { LagText, ProjectStatus, useProject } from "@/entities/portfolio-project";
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
+import { ObligationsPanel } from "@/features/obligation-manage";
 import { ExitDialog } from "@/features/portfolio-exit";
 import { MetricsEditor } from "@/features/portfolio-metrics-edit";
-import { Link } from "@/shared/i18n";
+import { Link, usePathname, useRouter } from "@/shared/i18n";
 import { dateTimeFormat, numberFormat } from "@/shared/lib";
-import { Breadcrumbs, Button, ErrorState, LoadingState, Menu, PageHeader } from "@/shared/ui";
+import {
+  Breadcrumbs,
+  Button,
+  ErrorState,
+  LoadingState,
+  Menu,
+  PageHeader,
+  TabPanel,
+  Tabs,
+} from "@/shared/ui";
 
-export function PortfolioProjectView({ projectId }: { projectId: string }) {
+const tabs = ["overview", "obligations"] as const;
+type ProjectTab = (typeof tabs)[number];
+
+interface PortfolioProjectViewProps {
+  projectId: string;
+  area: "analyst" | "board";
+}
+
+export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewProps) {
   const t = useTranslations("pages.portfolio-project");
   const locale = useLocale();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const wanted = searchParams?.get("tab");
+  const tab: ProjectTab = tabs.find((item) => item === wanted) ?? "overview";
   const project = useProject(projectId);
   const sectors = useSectors();
   const regions = useRegions();
@@ -40,6 +64,8 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
     );
   }
   const data = project.data;
+  const troubles = data.overdue_obligations + data.breached_obligations;
+  const canManage = area === "analyst" && data.status === "active";
   const day = (value: string) => short.format(new Date(`${value}T00:00:00Z`));
   const sector = (sectors.data ?? []).find((item) => item.id === data.sector_id);
   const region = (regions.data ?? []).find((item) => item.id === data.region_id);
@@ -62,7 +88,7 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
         <PageHeader
           breadcrumbs={
             <Breadcrumbs
-              items={[{ label: t("back"), href: "/analyst/portfolio" }]}
+              items={[{ label: t("back"), href: `/${area}/portfolio` }]}
               current={data.title}
             />
           }
@@ -72,7 +98,7 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
             <>
               <ProjectStatus status={data.status} />
               <Link
-                href={`/analyst/applications/${data.application_id}`}
+                href={`/${area}/applications/${data.application_id}`}
                 className="rounded-sm text-fg-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
               >
                 {data.application_number
@@ -82,7 +108,7 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
             </>
           }
           actions={
-            data.status === "active" ? (
+            canManage ? (
               <Menu
                 trigger={
                   <Button variant="outline">
@@ -127,31 +153,60 @@ export function PortfolioProjectView({ projectId }: { projectId: string }) {
           ))}
         </dl>
       </div>
-      {data.signals.length > 0 ? (
-        <section aria-labelledby="project-lagging" className="flex flex-col gap-2">
-          <h2
-            id="project-lagging"
-            className="flex items-center gap-2 text-lg font-semibold text-fg"
-          >
-            <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-fg-warning" />
-            {t("lagging")}
-          </h2>
-          <ul className="flex flex-col gap-1 text-fg">
-            {data.signals.map((signal) => (
-              <li key={`${signal.metric}-${signal.period}`} className="first-letter:uppercase">
-                <LagText signal={signal} />
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-fg-muted">
-            {t("threshold", { threshold: numbers.format(data.signal_threshold_percent) })}
-          </p>
-        </section>
-      ) : null}
-      <MetricsEditor project={data} />
-      {data.status === "active" ? (
-        <ExitDialog project={data} open={exiting} onOpenChange={setExiting} />
-      ) : null}
+      <Tabs
+        label={t("tabs.label")}
+        tabs={tabs.map((id) => ({ id, label: t(`tabs.${id}`) }))}
+        value={tab}
+        onChange={(next) => {
+          router.replace(next === "overview" ? pathname : `${pathname}?tab=${next}`);
+        }}
+      />
+      <TabPanel id={tab}>
+        {tab === "obligations" ? (
+          <ObligationsPanel projectId={projectId} canManage={canManage} />
+        ) : null}
+        {tab === "overview" ? (
+          <div className="flex flex-col gap-8">
+            {troubles > 0 ? (
+              <p className="flex items-center gap-2 text-fg">
+                <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-fg-warning" />
+                <Link
+                  href={`${pathname}?tab=obligations`}
+                  className="font-semibold text-fg-brand underline-offset-4 hover:underline"
+                >
+                  {t("troubles", { count: troubles })}
+                </Link>
+              </p>
+            ) : null}
+            {data.signals.length > 0 ? (
+              <section aria-labelledby="project-lagging" className="flex flex-col gap-2">
+                <h2
+                  id="project-lagging"
+                  className="flex items-center gap-2 text-lg font-semibold text-fg"
+                >
+                  <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-fg-warning" />
+                  {t("lagging")}
+                </h2>
+                <ul className="flex flex-col gap-1 text-fg">
+                  {data.signals.map((signal) => (
+                    <li
+                      key={`${signal.metric}-${signal.period}`}
+                      className="first-letter:uppercase"
+                    >
+                      <LagText signal={signal} />
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-sm text-fg-muted">
+                  {t("threshold", { threshold: numbers.format(data.signal_threshold_percent) })}
+                </p>
+              </section>
+            ) : null}
+            <MetricsEditor project={data} canEdit={canManage} />
+          </div>
+        ) : null}
+      </TabPanel>
+      {canManage ? <ExitDialog project={data} open={exiting} onOpenChange={setExiting} /> : null}
     </div>
   );
 }

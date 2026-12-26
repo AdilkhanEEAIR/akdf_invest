@@ -35,6 +35,10 @@ const typeKeys = {
   "application.stage_overdue": "stage_overdue",
   "application.returned": "returned",
   "question.answered": "question_answered",
+  "obligation.due_soon": "obligation_due_soon",
+  "obligation.overdue": "obligation_overdue",
+  "obligation.submitted": "obligation_submitted",
+  "obligation.returned": "obligation_returned",
   "expert.requested": "expert_requested",
   "expert.submitted": "expert_submitted",
   "meeting.planned": "meeting_planned",
@@ -63,15 +67,23 @@ export function NotificationsBell() {
   const unread = notifications.data?.unread_total ?? 0;
   const items = notifications.data?.items ?? [];
   const text = (item: Notification) => {
-    const number = item.params.number;
-    return t(`types.${typeKeys[item.type]}`, { number: typeof number === "string" ? number : "" });
+    const param = (key: string) => {
+      const value = item.params[key];
+      return typeof value === "string" ? value : "";
+    };
+    return t(`types.${typeKeys[item.type]}`, { number: param("number"), title: param("title") });
   };
   const openItem = (item: Notification) => {
     if (!item.is_read) {
       readOne.mutate(item.id);
     }
     setOpen(false);
-    const href = notificationHref(user.role, item.application_id, item.type);
+    const href = notificationHref(
+      user.role,
+      item.application_id,
+      item.type,
+      item.params.project_id,
+    );
     if (href) {
       router.push(href);
     }

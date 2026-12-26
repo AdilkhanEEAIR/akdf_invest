@@ -5,12 +5,19 @@ export function notificationHref(
   role: UserRole,
   applicationId: string | null,
   type?: NotificationType,
+  projectId?: unknown,
 ): string | null {
   if (type === "question.answered") {
     return role === "applicant" ? "/applicant/questions" : null;
   }
   if (type === "meeting.planned" || type === "meeting.cancelled") {
     return role === "analyst" || role === "board" ? `/${role}/meetings` : null;
+  }
+  if (typeof projectId === "string") {
+    if (role === "applicant") {
+      return `/applicant/projects/${projectId}`;
+    }
+    return role === "analyst" || role === "board" ? `/${role}/portfolio/${projectId}` : null;
   }
   if (!applicationId) {
     return null;

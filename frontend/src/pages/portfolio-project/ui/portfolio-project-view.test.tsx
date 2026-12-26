@@ -23,6 +23,8 @@ const garden = {
   planned_exit_date: "2031-10-01",
   exited_at: null,
   exit_note: null,
+  overdue_obligations: 0,
+  breached_obligations: 0,
   signals: [
     {
       metric: "revenue",
@@ -35,10 +37,12 @@ const garden = {
 };
 
 const sent: unknown[] = [];
+let search = "";
 
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePathname: () => "/ru/analyst/portfolio/p1",
+  useSearchParams: () => new URLSearchParams(search),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
 }));
 
@@ -62,6 +66,27 @@ let detail: Omit<typeof initial, "status" | "exited_at" | "exit_note"> & {
   exit_note: string | null;
 } = initial;
 
+const proof = {
+  id: "o1",
+  project_id: "p1",
+  title: "Заключить договор залога",
+  kind: "before_funding",
+  period: null,
+  due_on: null,
+  status: "submitted",
+  overdue: false,
+  comment: "Подписан вчера",
+  note: null,
+  file: { id: "f1", filename: "zalog.pdf", mime_type: "application/pdf", size_bytes: 10 },
+  submitted_on: "2026-12-20",
+  closed_on: null,
+  checked_by: null,
+};
+const obligations = [
+  proof,
+  { ...proof, id: "o2", title: "Сдать баланс", status: "open", overdue: true, file: null },
+];
+
 function urlOf(input: string | URL | Request): string {
   return input instanceof Request ? input.url : input.toString();
 }
@@ -78,6 +103,13 @@ beforeEach(() => {
         metrics: [{ ...detail.metrics[0], fact_value: 215000 }] as typeof detail.metrics,
       };
       return Promise.resolve(Response.json(detail));
+    }
+    if (url.endsWith("/obligations")) {
+      return Promise.resolve(Response.json({ items: obligations }));
+    }
+    if (url.includes("/portfolio/obligations/") && typeof init?.body === "string") {
+      sent.push(JSON.parse(init.body));
+      return Promise.resolve(Response.json({ ...proof, status: "fulfilled" }));
     }
     if (init?.method === "POST" && typeof init.body === "string") {
       detail = {
@@ -97,15 +129,16 @@ beforeEach(() => {
 afterEach(() => {
   fetchMock.mockReset();
   sent.length = 0;
+  search = "";
   detail = initial;
   vi.unstubAllGlobals();
 });
 
-function renderProject() {
+function renderProject(area: "analyst" | "board" = "analyst") {
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider client={new QueryClient()}>
-        <PortfolioProjectView projectId="p1" />
+        <PortfolioProjectView projectId="p1" area={area} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
@@ -208,5 +241,34 @@ describe("PortfolioProjectView", () => {
     expect(exits().length).toBe(1);
     expect(screen.queryByRole("button", { name: "Ещё" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Внести данные" })).toBeNull();
+  });
+
+  it("records what happened with an obligation", async () => {
+    search = "tab=obligations";
+    renderProject();
+
+    expect(await screen.findByText("Просрочено")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "zalog.pdf" }).getAttribute("href")).toBe(
+      "/api/v1/portfolio/files/f1",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Проверить" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    fireEvent.click(dialog.getByRole("radio", { name: "Нарушено" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Сохранить" }));
+    expect(dialog.getByText("Напишите причину")).toBeTruthy();
+    fireEvent.click(dialog.getByRole("radio", { name: "Выполнено" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Сохранить" }));
+    await waitFor(() => {
+      expect(sent).toEqual([{ action: "accept", note: null }]);
+    });
+  });
+
+  it("shows the board the same project without actions", async () => {
+    search = "tab=obligations";
+    renderProject("board");
+
+    expect(await screen.findByText("Сдать баланс")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Проверить" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ещё" })).toBeNull();
   });
 });

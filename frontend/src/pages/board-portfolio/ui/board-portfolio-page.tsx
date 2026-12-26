@@ -13,7 +13,7 @@ export function BoardPortfolioPage() {
   return (
     <section className="flex flex-col gap-6">
       <PageHeader title={t("title")} />
-      <PortfolioDashboard map={map} />
+      <PortfolioDashboard map={map} cardHref="/board/portfolio" />
     </section>
   );
 }

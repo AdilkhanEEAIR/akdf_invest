@@ -32,6 +32,8 @@ const garden = {
   planned_exit_date: "2031-10-01",
   exited_at: null,
   exit_note: null,
+  overdue_obligations: 0,
+  breached_obligations: 0,
   signals: [
     {
       metric: "revenue",

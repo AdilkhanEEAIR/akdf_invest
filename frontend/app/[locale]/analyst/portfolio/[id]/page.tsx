@@ -1,1 +1,1 @@
-export { PortfolioProjectPage as default } from "@/pages/portfolio-project";
+export { AnalystProjectPage as default } from "@/pages/portfolio-project";

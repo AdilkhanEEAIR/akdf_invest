@@ -113,7 +113,12 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
   if (data.projects_total === 0) {
     return <EmptyState title={t("empty")} />;
   }
-  const lagging = projects.data.items.filter((project) => project.signals.length > 0);
+  const troubles = (project: PortfolioProject) =>
+    project.overdue_obligations + project.breached_obligations;
+  const lagging = projects.data.items.filter(
+    (project) =>
+      project.signals.length > 0 || (project.status === "active" && troubles(project) > 0),
+  );
   const figures = [
     ["invested", money(data.invested_amount)],
     ["active", t("activeValue", { active: data.active, total: data.projects_total })],
@@ -156,6 +161,9 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
                         <LagText signal={signal} />
                       </li>
                     ))}
+                    {troubles(project) > 0 ? (
+                      <li>{t("obligations", { count: troubles(project) })}</li>
+                    ) : null}
                   </ul>
                 </div>
               </li>
