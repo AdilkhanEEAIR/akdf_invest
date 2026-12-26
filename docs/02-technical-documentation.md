@@ -1371,6 +1371,11 @@ erDiagram
 **`site_visits`** (с E17-C3): `project_id` FK, `visited_on` Date, `participants` String(500), `findings` Text, `created_by_id`. **`visit_photos`**: `visit_id` FK, `file_id` FK на `project_files`.
 
 Данные камеры удаляет `portfolio/photos.py` без перекодирования: из JPEG убираются служебные сегменты и всё после конца снимка, из PNG текстовые блоки. Поворот сохраняется, иначе снимки с телефона легли бы на бок.
+**`project_cashflows`** (с E18-C2 плана 08, модуль `portfolio`): `project_id` FK, `paid_on` Date, `amount` BigInteger больше нуля, `kind` (`investment`, `dividend`, `buyout`, `other`), `note` NULL, `created_by_id`. Выплаченные транши сюда не копируются, расчёт берёт их из `tranches`.
+
+**`exit_plans`** (с E18-C2): `project_id` UNIQUE, `way` (`founders_buyback`, `strategic_sale`, `third_party_sale`, `other`), `planned_on` Date, `note` NULL. **`exit_payments`**: `plan_id` FK, `position`, `due_on`, `amount`.
+
+Поиск ставки общий с проверкой финансовой модели и лежит в `core/returns.py`: сетка ставок, затем деление пополам. Если решений несколько или денег не вкладывали, IRR пуст.
 
 Списки меняются целиком: `PATCH /organizations/me` принимает `founders`, `managers`, `accounts`, старые строки удаляются. Те же три списка есть в `Organization` и поэтому попадают в `company_snapshot`. Миграция добавляет каждой компании руководителя из `director_full_name`.
 
@@ -1522,6 +1527,11 @@ erDiagram
 | POST | `/portfolio/reports/{id}/review` | analyst | `{accept, note?}`, возврат только с `note` | `ProjectReport` | `resource.conflict`, `validation.failed` |
 | GET | `/portfolio/projects/{id}/visits` | analyst, board, admin | | `{items: [SiteVisit]}` (с E17-C3) | `resource.not_found` |
 | POST | `/portfolio/projects/{id}/visits` | analyst | `multipart`: `visited_on`, `participants`, `findings`, `photos` до 10 | 201 `SiteVisit` | `document.type_not_allowed`, `document.too_large` |
+| GET | `/portfolio/projects/{id}/returns` | analyst, board, admin | | `{basis: actual, estimate или none, invested, received, expected, moic, irr_percent, cashflows, plan}` (с E18-C2 плана 08) | `resource.not_found` |
+| POST | `/portfolio/projects/{id}/cashflows` | analyst | `{paid_on, amount, kind, note?}` | 201 `Returns` | `validation.failed` |
+| DELETE | `/portfolio/cashflows/{id}` | analyst | | `Returns` | `resource.not_found` |
+| PUT | `/portfolio/projects/{id}/exit-plan` | analyst | `{way, planned_on, note?, payments: [{due_on, amount}]}` | `Returns` | `resource.conflict`, если проект `exited` |
+| GET | `/portfolio/returns` | analyst, board, admin | | `{items: [{project_id, title, status, basis, invested, received, moic, irr_percent}]}` (с E18-C4) | |
 | GET | `/meetings` | analyst, board, admin | | `{items: [Meeting]}`: запланированные по времени, затем прошедшие от новых к старым (с E8-C2 плана 08) | `auth.forbidden` |
 | GET | `/meetings/candidates` | analyst | `meeting_id?` | `{applications: [{id, number, title, organization_name, requested_amount, analyst_id}], speakers: [{id, full_name}]}`: заявки на комитете, которых нет в другом запланированном заседании | `auth.forbidden` |
 | GET | `/meetings/{id}` | analyst, board, admin | | `Meeting` | `resource.not_found` |
