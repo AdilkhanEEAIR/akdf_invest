@@ -4333,6 +4333,11 @@
         "api_key": {
           "issued": "access key issued",
           "revoked": "access key revoked"
+        },
+        "company_link": {
+          "added": "company link added",
+          "removed": "company link removed",
+          "match_decided": "name match decided"
         }
       }
     },
