@@ -73,6 +73,8 @@ class NotificationType(StrEnum):
     QUESTION_ANSWERED = "question.answered"
     EXPERT_REQUESTED = "expert.requested"
     EXPERT_SUBMITTED = "expert.submitted"
+    MEETING_PLANNED = "meeting.planned"
+    MEETING_CANCELLED = "meeting.cancelled"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

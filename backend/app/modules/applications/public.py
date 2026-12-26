@@ -17,6 +17,8 @@ from app.modules.applications.experts import (
 from app.modules.applications.experts_router import router as experts_router
 from app.modules.applications.facts import ApplicationFacts, application_facts
 from app.modules.applications.info_service import create_info_request, respond_to_info_request
+from app.modules.applications.meetings import MeetingWrite, hold_meeting, plan_meeting
+from app.modules.applications.meetings_router import router as meetings_router
 from app.modules.applications.models import ApplicationStatus
 from app.modules.applications.overview import Overview, overview
 from app.modules.applications.overview_router import router as overview_router
@@ -74,6 +76,7 @@ __all__ = [
     "DocumentCodesProvider",
     "InfoRequestCreate",
     "InfoRequestRespond",
+    "MeetingWrite",
     "OpinionRequest",
     "OpinionSubmit",
     "Overview",
@@ -102,10 +105,13 @@ __all__ = [
     "get_accessible_application",
     "go_back",
     "history_records",
+    "hold_meeting",
     "make_decision",
+    "meetings_router",
     "move_to_stage",
     "overview",
     "overview_router",
+    "plan_meeting",
     "register_jobs",
     "related_router",
     "request_opinion",

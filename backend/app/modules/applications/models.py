@@ -279,6 +279,34 @@ class Vote(IdMixin, CreatedMixin, Base):
     comment: Mapped[str | None] = mapped_column(Text)
 
 
+class MeetingStatus(StrEnum):
+    PLANNED = "planned"
+    HELD = "held"
+    CANCELLED = "cancelled"
+
+
+class Meeting(IdMixin, TimestampMixin, Base):
+    __tablename__ = "meetings"
+    __table_args__ = (CheckConstraint(enum_check("status", MeetingStatus), name="status"),)
+
+    number: Mapped[int] = mapped_column(unique=True)
+    held_at: Mapped[datetime]
+    place: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(10), default=MeetingStatus.PLANNED)
+    created_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+
+
+class MeetingItem(IdMixin, Base):
+    __tablename__ = "meeting_items"
+    __table_args__ = (UniqueConstraint("meeting_id", "application_id"),)
+
+    meeting_id: Mapped[UUID] = mapped_column(ForeignKey("meetings.id"))
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), index=True)
+    position: Mapped[int]
+    speaker_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    round_position: Mapped[int | None]
+
+
 class Decision(IdMixin, CreatedMixin, Base):
     __tablename__ = "decisions"
     __table_args__ = (CheckConstraint(enum_check("outcome", DecisionOutcome), name="outcome"),)
