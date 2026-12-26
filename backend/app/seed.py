@@ -9,6 +9,7 @@ from app.core import clock
 from app.core.security import hash_password
 from app.core.storage import FileStorage
 from app.core.workdays import add_working_days
+from app.demo.articles import demo_articles
 from app.demo.contracts import old_story, signed_story, waiting_story
 from app.demo.documents import DemoFile, PlanFigures, committee_files, files_for
 from app.demo.financial import ModelKind
@@ -1047,6 +1048,11 @@ def _questions(session: Session, analyst: UserRead) -> None:
     assistant.ask_as_guest(session, question(GUEST_QUESTION))
 
 
+def _knowledge(session: Session, admin: UserRead) -> None:
+    for article in demo_articles(clock.utc_now().date()):
+        assistant.create_article(session, admin, article)
+
+
 MEETING_PLACE = "Малый зал, второй этаж"
 HELD_MEETING = ("Интенсивный сад", "Цех упаковки")
 NEXT_MEETING = ("Гостевой комплекс", "Оптовый склад")
@@ -1178,6 +1184,7 @@ def seed(session: Session, auth: AuthService, password: str, storage: FileStorag
         _company(context, company)
     if report.companies:
         _questions(session, staff["analyst1@example.test"])
+        _knowledge(session, staff["admin@example.test"])
         _meetings(context)
         _contracts(context)
         _history(context)

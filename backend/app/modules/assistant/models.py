@@ -1,17 +1,23 @@
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
+from typing import Any
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, Text
+from sqlalchemy import JSON, CheckConstraint, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.db import Base, CreatedMixin, IdMixin, enum_check
+from app.core.db import Base, CreatedMixin, IdMixin, TimestampMixin, enum_check
 
 
 class QuestionStatus(StrEnum):
     NEW = "new"
     ANSWERED = "answered"
     CLOSED = "closed"
+
+
+class ArticleStatus(StrEnum):
+    DRAFT = "draft"
+    PUBLISHED = "published"
 
 
 class SupportQuestion(IdMixin, CreatedMixin, Base):
@@ -31,3 +37,17 @@ class SupportQuestion(IdMixin, CreatedMixin, Base):
     answer: Mapped[str | None] = mapped_column(Text)
     handled_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     handled_at: Mapped[datetime | None]
+
+
+class KnowledgeArticle(IdMixin, TimestampMixin, Base):
+    __tablename__ = "knowledge_articles"
+    __table_args__ = (CheckConstraint(enum_check("status", ArticleStatus), name="status"),)
+
+    texts: Mapped[dict[str, Any]] = mapped_column(JSON)
+    source_title: Mapped[str] = mapped_column(String(200))
+    source_url: Mapped[str] = mapped_column(String(500))
+    checked_on: Mapped[date | None]
+    review_due_on: Mapped[date | None]
+    status: Mapped[str] = mapped_column(String(10), index=True)
+    version: Mapped[int]
+    updated_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))

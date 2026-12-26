@@ -20,7 +20,7 @@ from app.modules.applications.models import (
     VotingRound,
 )
 from app.modules.applications.stages import current_stage
-from app.modules.assistant.models import SupportQuestion
+from app.modules.assistant.models import KnowledgeArticle, SupportQuestion
 from app.modules.auth.public import AuthService
 from app.modules.contracts.models import Contract
 from app.modules.documents.models import Document, DocumentItem, DocumentRequirement
@@ -64,6 +64,8 @@ def test_seed_builds_the_demo_story_once(db_session: Session, settings: Settings
     assert roles == {"applicant": 6, "analyst": 2, "board": 5, "expert": 3, "admin": 1}
     questions = Counter(db_session.scalars(select(SupportQuestion.status)))
     assert questions == {"new": 2, "answered": 1}
+    articles = Counter(db_session.scalars(select(KnowledgeArticle.status)))
+    assert articles == {"published": 3, "draft": 1}
 
 
 def test_seed_spreads_deadlines_and_keeps_side_records(

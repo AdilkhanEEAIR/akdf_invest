@@ -115,6 +115,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(calendar.router)
     api.include_router(assistant.router)
     api.include_router(assistant.questions_router)
+    api.include_router(assistant.knowledge_router)
     api.include_router(build_jobs_router(auth.get_current_user))
     app.include_router(api)
     return app

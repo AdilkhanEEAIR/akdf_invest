@@ -9,6 +9,7 @@ from app.core.i18n.translator import Locale
 from app.modules.ai.public import AllProvidersFailedError, LLMGateway, LLMRequest, LLMTask
 from app.modules.assistant import prompt
 from app.modules.assistant.attachment import MAX_TEXT_CHARS, clean_name, clean_text, clip
+from app.modules.assistant.knowledge import ArticleSource, find_articles
 from app.modules.rules.public import active_profile_texts
 
 KYRGYZ_LETTERS = re.compile("[ңөүҢӨҮ]")
@@ -50,12 +51,13 @@ class ChatAnswer(BaseModel):
     citations: list[str]
     in_scope: bool
     needs_person: bool = False
+    sources: list[ArticleSource] = Field(default_factory=list)
 
 
 class AssistantAnswer(BaseModel):
     in_scope: bool
     answer: str = Field(default="", max_length=1500)
-    citations: list[str] = Field(default_factory=list, max_length=6)
+    citations: list[str] = Field(default_factory=list, max_length=9)
     needs_person: bool = False
 
 
@@ -73,10 +75,15 @@ def language_of(text: str, interface: Locale) -> Locale:
 def chat(session: Session, gateway: LLMGateway, data: ChatRequest, interface: Locale) -> ChatAnswer:
     language = language_of(data.message, interface)
     conditions = active_profile_texts(session, language)
+    articles = {
+        f"a{number}": article
+        for number, article in enumerate(find_articles(session, data.message, language), start=1)
+    }
     user = prompt.build_user(
         [(item.id, item.title, item.body) for item in conditions],
         [(item.role, item.content) for item in data.history],
         data.message,
+        [(key, item.question, item.answer) for key, item in articles.items()],
     )
     if data.document is not None:
         text, truncated = clip(clean_text(data.document.text))
@@ -96,7 +103,9 @@ def chat(session: Session, gateway: LLMGateway, data: ChatRequest, interface: Lo
     except AllProvidersFailedError as error:
         raise AppError("ai.unavailable", 503) from error
     known = {item.id for item in conditions}
-    citations = [key for key in dict.fromkeys(result.data.citations) if key in known]
+    named = list(dict.fromkeys(result.data.citations))
+    citations = [key for key in named if key in known]
+    sources = [articles[key].source for key in named if key in articles and key not in known]
     answer = result.data.answer.strip()
     if not result.data.in_scope:
         fits = 0 < len(answer) <= REFUSAL_LIMIT and (language == "en" or CYRILLIC.search(answer))
@@ -109,4 +118,5 @@ def chat(session: Session, gateway: LLMGateway, data: ChatRequest, interface: Lo
         citations=citations,
         in_scope=True,
         needs_person=result.data.needs_person,
+        sources=sources,
     )

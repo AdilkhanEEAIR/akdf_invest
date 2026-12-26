@@ -84,6 +84,7 @@ def test_off_topic_questions_get_a_short_refusal(client: TestClient, app: FastAP
         "citations": [],
         "in_scope": False,
         "needs_person": False,
+        "sources": [],
     }
     assert kyrgyz.json()["answer"].startswith("Мен фонддун шарттары")
     assert worded.json() == {
@@ -91,6 +92,7 @@ def test_off_topic_questions_get_a_short_refusal(client: TestClient, app: FastAP
         "citations": [],
         "in_scope": False,
         "needs_person": False,
+        "sources": [],
     }
     assert rambling.json()["answer"].startswith("Я отвечаю только")
     assert english.json()["answer"].startswith("Я отвечаю только")
@@ -113,6 +115,7 @@ def test_greetings_get_an_answer_and_latin_follows_the_interface(
         "citations": [],
         "in_scope": True,
         "needs_person": False,
+        "sources": [],
     }
     assert "[share] Доля фонда:" in adapter.requests[0].user
     assert adapter.requests[0].system.endswith("Write the answer in Russian.")
@@ -145,6 +148,7 @@ def test_the_prompt_uses_the_conditions_and_unknown_citations_are_dropped(
         "citations": ["share"],
         "in_scope": True,
         "needs_person": False,
+        "sources": [],
     }
     user = adapter.requests[0].user
     assert "[share] Fund share:" in user
