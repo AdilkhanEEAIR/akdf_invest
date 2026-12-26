@@ -18,6 +18,7 @@ import {
   Mail,
   ListTodo,
   Mails,
+  Plug,
   MessagesSquare,
   Scale,
   SlidersHorizontal,
@@ -60,6 +61,7 @@ type ItemLabel =
   | "adminFundProfile"
   | "adminAi"
   | "adminAudit"
+  | "adminIntegrations"
   | "adminMail";
 
 interface NavItem {
@@ -124,6 +126,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/admin/fund-profile", label: "adminFundProfile", icon: SlidersHorizontal },
     { href: "/admin/ai", label: "adminAi", icon: Cpu, cards: "/admin/knowledge" },
     { href: "/admin/audit", label: "adminAudit", icon: History },
+    { href: "/admin/integrations", label: "adminIntegrations", icon: Plug },
     { href: "/admin/mail", label: "adminMail", icon: Mail },
   ],
 };

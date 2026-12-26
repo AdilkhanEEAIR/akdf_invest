@@ -471,7 +471,8 @@
         "applicantProjects": "Projects",
         "contracts": "Contracts",
         "assignments": "Assignments",
-        "letters": "Correspondence"
+        "letters": "Correspondence",
+        "adminIntegrations": "External systems"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -4575,6 +4576,67 @@
         "cancelled": "The letter was cancelled."
       },
       "word": "Download Word"
+    },
+    "admin-integrations": {
+      "title": "External systems",
+      "lead": "For now the program makes up every answer: no request leaves the platform.",
+      "on": "On",
+      "off": "Off",
+      "about": {
+        "company_registry": "Company status by INN in the application card.",
+        "credit_bureau": "Company loans and overdue payments in the application card, with the applicant's consent.",
+        "accounting": "A file with entries for a payment. Connection test only for now.",
+        "e_signature": "A dated document signature. Connection test only for now."
+      },
+      "last": {
+        "ok": "Last answer: {date}",
+        "failed": "Last request got no answer: {date}",
+        "none": "No requests yet"
+      },
+      "needsTitle": "What a real connection needs",
+      "needs": {
+        "company_registry": "Access to the Tunduk system and a data exchange agreement.",
+        "credit_bureau": "A contract with the credit bureau and an approved applicant consent form.",
+        "accounting": "An exchange specification and a 1C test database.",
+        "e_signature": "A contract with a certification authority and a signature library."
+      },
+      "check": "Test connection",
+      "checkFor": "Test connection: {name}",
+      "switch": "Active: {name}",
+      "answered": "Answer received: {name}",
+      "switchedOn": "Turned on: {name}",
+      "switchedOff": "Turned off: {name}",
+      "confirm": {
+        "title": "Turn off: {name}?",
+        "button": "Turn off",
+        "back": "Back"
+      },
+      "stops": {
+        "company_registry": "Analysts will not be able to request a company's status. Earlier answers stay in the cards.",
+        "credit_bureau": "Analysts will not be able to request loan information. Earlier answers stay in the cards.",
+        "accounting": "The connection test will stop working. Payments and reports are not affected.",
+        "e_signature": "The connection test will stop working. Contracts are still marked as signed from a scan."
+      },
+      "journal": {
+        "title": "Request journal",
+        "system": "System",
+        "anySystem": "All systems",
+        "empty": "No requests yet.",
+        "columns": {
+          "when": "When",
+          "system": "System",
+          "what": "Action",
+          "who": "Who",
+          "outcome": "Outcome"
+        },
+        "check": "Connection test",
+        "request": "Application request",
+        "ok": "Answer received",
+        "failed": "No answer",
+        "previous": "Previous",
+        "next": "Next",
+        "current": "Page {page} of {pages}"
+      }
     }
   }
 }
