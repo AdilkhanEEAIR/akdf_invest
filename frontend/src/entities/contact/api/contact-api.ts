@@ -1,6 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/shared/api";
-import { contactListSchema, contactSchema, type Contact, type ContactInput } from "../model/schema";
+import {
+  contactListSchema,
+  contactSchema,
+  meetingNotesSchema,
+  type Contact,
+  type ContactInput,
+  type MeetingNotes,
+} from "../model/schema";
 
 export const contactKeys = {
   list: (applicationId: string) => ["contacts", applicationId] as const,
@@ -24,6 +31,17 @@ export function addContact(applicationId: string, input: ContactInput): Promise<
     method: "POST",
     body: input,
     schema: contactSchema,
+  });
+}
+
+export function readMeetingNotes(
+  applicationId: string,
+  input: { text: string; happened_on: string },
+): Promise<MeetingNotes> {
+  return apiRequest(`/applications/${applicationId}/meeting-notes`, {
+    method: "POST",
+    body: input,
+    schema: meetingNotesSchema,
   });
 }
 

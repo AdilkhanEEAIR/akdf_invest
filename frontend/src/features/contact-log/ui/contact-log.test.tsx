@@ -169,4 +169,103 @@ describe("ContactLog", () => {
     });
     expect(sent("PATCH").url).toContain("/contacts/1");
   });
+
+  it("fills an entry from meeting notes and asks before replacing the text", async () => {
+    const notes = {
+      summary: "Обсудили тариф.",
+      participants: ["Азамат", "Гульнара"],
+      decisions: [
+        { text: "Закупать после договора", quote: "после договора", verified: true },
+        { text: "Снизить долю", quote: "x", verified: false },
+      ],
+      tasks: [
+        {
+          text: "Уточнить тариф",
+          quote: "уточнит",
+          verified: true,
+          owner: "Гульнара",
+          due_on: null,
+          due_quote: "до пятницы",
+        },
+        {
+          text: "Прислать разрешение",
+          quote: "пришлёт",
+          verified: true,
+          owner: "Азамат",
+          due_on: "2099-01-15",
+          due_quote: "до 15 января",
+        },
+      ],
+    };
+    fetchMock.mockImplementation((input, init) => {
+      const url = urlOf(input);
+      return Promise.resolve(
+        Response.json(
+          url.endsWith("/meeting-notes")
+            ? notes
+            : init?.method === "POST"
+              ? contact("saved")
+              : { items },
+        ),
+      );
+    });
+    renderLog();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Записать контакт" }));
+    type("О чём говорили", "Своя запись");
+    fireEvent.click(screen.getByRole("button", { name: "Заполнить из текста" }));
+    type("Заметки или расшифровка", "мало");
+    fireEvent.click(screen.getByRole("button", { name: "Разобрать" }));
+    expect(screen.getByText("Нужно хотя бы 50 знаков")).toBeTruthy();
+    expect(sent("POST").url).toBeNull();
+
+    type("Заметки или расшифровка", "Гульнара уточнит тариф до пятницы. ".repeat(3));
+    fireEvent.click(screen.getByRole("button", { name: "Разобрать" }));
+    expect(await screen.findByText("Гульнара, в заметках: до пятницы")).toBeTruthy();
+    expect(screen.getAllByText("Проверьте: в заметках не найдено")).toHaveLength(1);
+    expect(screen.getByLabelText("Следующий шаг")).toHaveProperty("value", "1");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Снизить долю" }));
+    fireEvent.click(screen.getByRole("button", { name: "Перенести в запись" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Заменить" }));
+
+    expect(await screen.findByLabelText("О чём говорили")).toHaveProperty(
+      "value",
+      [
+        "Обсудили тариф.",
+        "",
+        "Решили:",
+        "- Закупать после договора",
+        "",
+        "Поручения:",
+        "- Уточнить тариф (Гульнара, в заметках: до пятницы)",
+        "- Прислать разрешение (Азамат, до 15 января 2099 г.)",
+      ].join("\n"),
+    );
+    expect(screen.getByLabelText("Вид контакта")).toHaveProperty("value", "meeting");
+    expect(screen.getByLabelText("Кто участвовал")).toHaveProperty("value", "Азамат; Гульнара");
+    expect(screen.getByLabelText("Срок шага")).toHaveProperty("value", "2099-01-15");
+  });
+
+  it("keeps the notes when they could not be read", async () => {
+    fetchMock.mockImplementation((_, init) =>
+      Promise.resolve(
+        init?.method === "POST"
+          ? Response.json(
+              { error: { code: "ai.unavailable", message: "x", request_id: "r" } },
+              { status: 503 },
+            )
+          : Response.json({ items }),
+      ),
+    );
+    renderLog();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Записать контакт" }));
+    fireEvent.click(screen.getByRole("button", { name: "Заполнить из текста" }));
+    const text = "Договорились о сроках поставки оборудования и встрече.";
+    type("Заметки или расшифровка", text);
+    fireEvent.click(screen.getByRole("button", { name: "Разобрать" }));
+
+    expect(await screen.findByText(/^Разобрать не получилось/)).toBeTruthy();
+    expect(screen.getByLabelText("Заметки или расшифровка")).toHaveProperty("value", text);
+  });
 });

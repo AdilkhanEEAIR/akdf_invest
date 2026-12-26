@@ -22,6 +22,27 @@ export const contactSchema = z.object({
 
 export const contactListSchema = z.object({ items: z.array(contactSchema) });
 
+const noteDecisionSchema = z.object({
+  text: z.string(),
+  quote: z.string(),
+  verified: z.boolean(),
+});
+
+const noteTaskSchema = noteDecisionSchema.extend({
+  owner: z.string().nullable(),
+  due_on: z.string().nullable(),
+  due_quote: z.string().nullable(),
+});
+
+export const meetingNotesSchema = z.object({
+  summary: z.string(),
+  participants: z.array(z.string()),
+  decisions: z.array(noteDecisionSchema),
+  tasks: z.array(noteTaskSchema),
+});
+
+export type MeetingNotes = z.infer<typeof meetingNotesSchema>;
+export type NoteTask = z.infer<typeof noteTaskSchema>;
 export type ContactKind = (typeof contactKinds)[number];
 export type Contact = z.infer<typeof contactSchema>;
 

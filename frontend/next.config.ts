@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
     proxyClientMaxBodySize: "25mb",
+    proxyTimeout: 180_000,
   },
   rewrites() {
     return Promise.resolve([{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }]);

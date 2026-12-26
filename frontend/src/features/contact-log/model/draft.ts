@@ -12,11 +12,13 @@ export interface ContactDraft {
 export type DraftErrors = Partial<
   Record<
     "happenedAt" | "participants" | "summary" | "nextStepDue",
-    "required" | "short" | "in_future" | "before_contact"
+    "required" | "short" | "long" | "in_future" | "before_contact"
   >
 >;
 
 const SUMMARY_MIN = 3;
+export const SUMMARY_MAX = 2000;
+export const PARTICIPANTS_MAX = 300;
 
 function two(value: number): string {
   return String(value).padStart(2, "0");
@@ -50,10 +52,14 @@ export function validateDraft(draft: ContactDraft, now: Date): DraftErrors {
   }
   if (draft.participants.trim() === "") {
     errors.participants = "required";
+  } else if (draft.participants.trim().length > PARTICIPANTS_MAX) {
+    errors.participants = "long";
   }
   const summary = draft.summary.trim();
   if (summary.length < SUMMARY_MIN) {
     errors.summary = summary === "" ? "required" : "short";
+  } else if (summary.length > SUMMARY_MAX) {
+    errors.summary = "long";
   }
   if (draft.nextStep.trim() !== "") {
     if (draft.nextStepDue === "") {

@@ -2546,7 +2546,41 @@
         "required": "Fill in this field",
         "short": "Write at least 3 characters",
         "in_future": "This time has not come yet",
-        "before_contact": "The due date cannot be before the contact"
+        "before_contact": "The due date cannot be before the contact",
+        "long": "Too long: keep it under {max} characters"
+      },
+      "notes": {
+        "offer": "Have meeting notes?",
+        "open": "Fill in from text",
+        "label": "Notes or transcript",
+        "hint": "We remove phone numbers and emails before sending. The notes are not stored.",
+        "count": "{count, number} of {max, number}",
+        "short": "At least {min} characters are needed",
+        "read": "Read the notes",
+        "back": "Back to the entry",
+        "failed": "The notes could not be read. Your text is still here: try again or fill in the entry yourself.",
+        "generated": "Generated automatically, please check. Clear anything you do not need.",
+        "summary": "Summary",
+        "participants": "Participants",
+        "noParticipants": "No names found in the notes",
+        "decisions": "Decisions",
+        "noDecisions": "No decisions in the notes",
+        "tasks": "Tasks",
+        "noTasks": "No tasks in the notes",
+        "notFound": "Check: not found in the notes",
+        "due": "by {date}",
+        "dueQuote": "in the notes: {quote}",
+        "nextStep": "Next step",
+        "noStep": "None",
+        "apply": "Move to the entry",
+        "backToNotes": "Back to the notes",
+        "decided": "Decided:",
+        "assigned": "Tasks:",
+        "replace": {
+          "title": "Replace the text of the entry?",
+          "description": "The entry already has text. Participants, summary and next step will be replaced.",
+          "action": "Replace"
+        }
       }
     },
     "question-reply": {

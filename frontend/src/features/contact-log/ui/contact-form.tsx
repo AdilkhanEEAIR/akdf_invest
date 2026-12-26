@@ -24,12 +24,16 @@ import {
 import {
   draftOf,
   inputOf,
+  localDay,
   localMinute,
+  PARTICIPANTS_MAX,
+  SUMMARY_MAX,
   validateDraft,
   type ContactDraft,
   type DraftErrors,
 } from "../model/draft";
 import { refreshAfterContact } from "../model/refresh";
+import { NotesStep } from "./notes-step";
 
 interface ContactFormProps {
   applicationId: string;
@@ -58,6 +62,7 @@ export function ContactForm({ applicationId, contact, onSaved }: ContactFormProp
   const [opened] = useState(() => new Date());
   const [draft, setDraft] = useState<ContactDraft>(() => draftOf(contact, opened));
   const [errors, setErrors] = useState<DraftErrors>({});
+  const [readingNotes, setReadingNotes] = useState(false);
   const saving = useMutation({
     mutationFn: () => {
       const input = inputOf(draft, contact);
@@ -74,8 +79,37 @@ export function ContactForm({ applicationId, contact, onSaved }: ContactFormProp
   };
   const errorOf = (field: keyof DraftErrors) => {
     const code = errors[field];
-    return code ? t(`errors.${code}`) : undefined;
+    return code
+      ? t(`errors.${code}`, { max: field === "summary" ? SUMMARY_MAX : PARTICIPANTS_MAX })
+      : undefined;
   };
+
+  if (readingNotes) {
+    return (
+      <NotesStep
+        applicationId={applicationId}
+        happenedOn={draft.happenedAt.slice(0, 10) || localDay(opened)}
+        hasText={[draft.participants, draft.summary, draft.nextStep].some((value) => value.trim())}
+        onBack={() => {
+          setReadingNotes(false);
+        }}
+        onApply={(found) => {
+          const filled = {
+            ...draft,
+            ...found,
+            kind: draft.kind === "call" ? "meeting" : draft.kind,
+          };
+          const { participants, summary } = validateDraft(filled, new Date());
+          setErrors({
+            ...(participants === "long" ? { participants } : {}),
+            ...(summary === "long" ? { summary } : {}),
+          });
+          setDraft(filled);
+          setReadingNotes(false);
+        }}
+      />
+    );
+  }
 
   return (
     <form
@@ -94,6 +128,20 @@ export function ContactForm({ applicationId, contact, onSaved }: ContactFormProp
       }}
     >
       <FormError message={saving.error ? errorMessage(saving.error) : undefined} />
+      {contact ? null : (
+        <p className="text-sm text-fg-muted">
+          {t("notes.offer")}{" "}
+          <button
+            type="button"
+            className="rounded-sm font-medium text-fg-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+            onClick={() => {
+              setReadingNotes(true);
+            }}
+          >
+            {t("notes.open")}
+          </button>
+        </p>
+      )}
       <FormField id="contact-kind" label={t("kind")}>
         <NativeSelect
           id="contact-kind"
@@ -130,7 +178,7 @@ export function ContactForm({ applicationId, contact, onSaved }: ContactFormProp
       >
         <Input
           {...fieldA11yProps("contact-people", errorOf("participants"), true)}
-          maxLength={300}
+          maxLength={PARTICIPANTS_MAX}
           value={draft.participants}
           onChange={(event) => {
             change({ participants: event.target.value });
@@ -141,7 +189,7 @@ export function ContactForm({ applicationId, contact, onSaved }: ContactFormProp
         <Textarea
           {...fieldA11yProps("contact-summary", errorOf("summary"))}
           rows={5}
-          maxLength={2000}
+          maxLength={SUMMARY_MAX}
           value={draft.summary}
           onChange={(event) => {
             change({ summary: event.target.value });

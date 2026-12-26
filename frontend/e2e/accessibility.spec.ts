@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { E2E } from "./environment";
 import {
   check,
@@ -270,6 +271,19 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await page.goto(`/ru/analyst${applicationPath}?tab=contacts`);
     await page.getByRole("button", { name: "Записать контакт" }).click();
     const contactForm = page.getByRole("dialog", { name: "Записать контакт" });
+    await contactForm.getByRole("button", { name: "Заполнить из текста" }).click();
+    await contactForm
+      .getByLabel("Заметки или расшифровка")
+      .fill(await readFile("../backend/demo/meeting_notes.txt", "utf8"));
+    await expectAccessible(page, "meeting notes");
+    await contactForm.getByRole("button", { name: "Разобрать" }).click();
+    await expect(contactForm.getByText("Азамат Осмонов, до 15 января")).toBeVisible();
+    await expectAccessible(page, "meeting notes review");
+    await contactForm.getByRole("button", { name: "Перенести в запись" }).click();
+    await expect(contactForm.getByLabel("Следующий шаг, необязательно")).toHaveValue(
+      "Прислать разрешение на водопользование",
+    );
+    await contactForm.getByLabel("Вид контакта").selectOption("call");
     await contactForm.getByLabel("Кто участвовал").fill("Директор компании");
     await contactForm.getByLabel("О чём говорили").fill("Уточнили срок поставки линии");
     await contactForm.getByLabel("Следующий шаг, необязательно").fill("Получить договор поставки");
