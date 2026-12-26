@@ -13,6 +13,7 @@ from app.core.i18n.translator import Locale
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.reports import service
+from app.modules.reports.letter import decision_letter
 from app.modules.reports.meeting_files import (
     WORD_MIME,
     FileRequest,
@@ -146,3 +147,10 @@ def download_extract(
 ) -> Response:
     target = (meeting_id, application_id)
     return _file(meeting_extract(session, user, target, options), WORD_MIME)
+
+
+@router.get("/applications/{application_id}/decision-letter")
+def download_decision_letter(
+    application_id: UUID, user: CurrentUser, session: DbSession, options: FileOptions
+) -> Response:
+    return _file(decision_letter(session, user, application_id, options), WORD_MIME)

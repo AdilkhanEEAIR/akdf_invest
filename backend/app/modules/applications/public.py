@@ -27,7 +27,7 @@ from app.modules.applications.meetings import (
     plan_meeting,
 )
 from app.modules.applications.meetings_router import router as meetings_router
-from app.modules.applications.models import ApplicationStatus, MeetingStatus
+from app.modules.applications.models import ApplicationStatus, DecisionOutcome, MeetingStatus
 from app.modules.applications.overview import Overview, overview
 from app.modules.applications.overview_router import router as overview_router
 from app.modules.applications.prescreening import check_deadlines, register_jobs, run_prescreening
@@ -84,6 +84,7 @@ __all__ = [
     "ConclusionWrite",
     "ContactFields",
     "DecisionCreate",
+    "DecisionOutcome",
     "DissentCreate",
     "DocumentCodesProvider",
     "InfoRequestCreate",

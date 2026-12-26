@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from pathlib import Path
 
+from app.modules.reports.letter import build_approval_letter, build_rejection_letter
 from app.modules.reports.meeting_templates import (
     build_agenda_template,
     build_extract_template,
@@ -25,6 +26,8 @@ BUILDERS: dict[str, Callable[[Path], None]] = {
     "agenda.docx": build_agenda_template,
     "meeting_protocol.docx": build_meeting_protocol_template,
     "meeting_extract.docx": build_extract_template,
+    "letter_approved.docx": build_approval_letter,
+    "letter_rejected.docx": build_rejection_letter,
 }
 
 

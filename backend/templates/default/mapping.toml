@@ -559,6 +559,16 @@ actor = "Who"
 comment = "Comment"
 system = "System"
 
+[labels.ru.letter]
+title = "Письмо о решении по заявке"
+to = "Кому"
+attention = "Вниманию"
+date = "Дата решения"
+approved = "Правление фонда рассмотрело вашу заявку и одобрило инвестиции на следующих условиях."
+rejected = "Правление фонда рассмотрело вашу заявку и отказало в инвестициях. Причины указаны ниже."
+next = "Подробности и дальнейшие шаги смотрите в кабинете заявителя."
+signature = "Подпись"
+
 [labels.ru.meeting]
 agenda_title = "Повестка заседания правления"
 protocol_title = "Протокол заседания правления"
@@ -576,6 +586,16 @@ votes = "Голоса"
 chair = "Председатель"
 secretary = "Секретарь заседания"
 
+[labels.ky.letter]
+title = "Өтүнмө боюнча чечим жөнүндө кат"
+to = "Кимге"
+attention = "Көңүлүнө"
+date = "Чечимдин күнү"
+approved = "Фонддун башкармалыгы өтүнмөңүздү карап чыгып, төмөнкү шарттарда инвестицияны жактырды."
+rejected = "Фонддун башкармалыгы өтүнмөңүздү карап чыгып, инвестициядан баш тартты. Себептери төмөндө көрсөтүлгөн."
+next = "Толугураак маалыматты жана кийинки кадамдарды өтүнмө ээсинин кабинетинен көрүңүз."
+signature = "Колу"
+
 [labels.ky.meeting]
 agenda_title = "Башкарма жыйынынын күн тартиби"
 protocol_title = "Башкарма жыйынынын протоколу"
@@ -592,6 +612,16 @@ outcome = "Жыйынтык"
 votes = "Добуштар"
 chair = "Төрага"
 secretary = "Жыйындын катчысы"
+
+[labels.en.letter]
+title = "Decision letter"
+to = "To"
+attention = "Attention"
+date = "Decision date"
+approved = "The fund board has reviewed your application and approved the investment on the terms below."
+rejected = "The fund board has reviewed your application and declined the investment. The reasons are below."
+next = "See your account for details and next steps."
+signature = "Signature"
 
 [labels.en.meeting]
 agenda_title = "Board meeting agenda"

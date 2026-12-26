@@ -88,7 +88,7 @@ def _dissents(session: Session, meeting: MeetingRead, locale: Locale) -> list[ob
     return rows or [{"application": DASH, "name": DASH, "text": DASH}]
 
 
-def _profile(session: Session) -> ProfileInfo:
+def fund_info(session: Session) -> ProfileInfo:
     profile = profile_info(session, active_profile(session).id)
     if profile is None:
         raise AppError("resource.not_found", 404)
@@ -117,7 +117,7 @@ def _context(session: Session, user: UserRead, meeting: MeetingRead, labels: Lab
             ],
         },
         "meta": {
-            "fund_name": _profile(session).name,
+            "fund_name": fund_info(session).name,
             "generated_at": clock.utc_now().astimezone(zone).replace(microsecond=0),
             "generated_by": user.full_name,
             "disclaimer": labels.text("disclaimer"),
@@ -145,7 +145,7 @@ def meeting_file(
     meeting = get_meeting(session, user, meeting_id)
     if kind == MeetingFile.PROTOCOL:
         _held(meeting)
-    folder = request.folder(_profile(session).code)
+    folder = request.folder(fund_info(session).code)
     labels = load_labels(folder, request.locale)
     context = _context(session, user, meeting, labels)
     if kind == MeetingFile.PROTOCOL and isinstance(context["meeting"], dict):
@@ -167,7 +167,7 @@ def meeting_extract(
     item = next((row for row in meeting.items if row.application_id == application_id), None)
     if item is None:
         raise AppError("resource.not_found", 404)
-    folder = request.folder(_profile(session).code)
+    folder = request.folder(fund_info(session).code)
     labels = load_labels(folder, request.locale)
     alone = meeting.model_copy(update={"items": [item]})
     approved = item.result == RoundResult.APPROVED or (
