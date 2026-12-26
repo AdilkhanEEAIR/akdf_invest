@@ -16,6 +16,7 @@ describe("month", () => {
     expect(shiftMonth("2026-12", 1)).toBe("2027-01");
     expect(shiftMonth("2027-01", -1)).toBe("2026-12");
     expect(readMonth("2027-13", "2026-12-26")).toBe("2026-12");
+    expect(readMonth("9999-12", "2026-12-26")).toBe("2026-12");
     expect(readMonth("2027-03", "2026-12-26")).toBe("2027-03");
   });
 

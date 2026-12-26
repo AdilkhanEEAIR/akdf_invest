@@ -56,7 +56,7 @@ export function MonthGrid({ month, title, today, events, role, dayHref }: MonthG
                   aria-current={day === today ? "date" : undefined}
                   className={cn(
                     "h-24 border border-line p-1.5 align-top",
-                    isWeekend(day) && "bg-canvas",
+                    isWeekend(day) ? "bg-canvas" : "bg-surface",
                     day === today && "outline-2 -outline-offset-2 outline-line-brand",
                   )}
                 >
@@ -89,7 +89,12 @@ export function MonthGrid({ month, title, today, events, role, dayHref }: MonthG
                             />
                             <span className="min-w-0 break-words">
                               {t(`short.${event.kind}`)}{" "}
-                              <span className={event.is_overdue ? undefined : "text-fg-muted"}>
+                              <span
+                                className={cn(
+                                  "whitespace-nowrap",
+                                  !event.is_overdue && "text-fg-muted",
+                                )}
+                              >
                                 {event.number}
                               </span>
                               {event.is_overdue ? (

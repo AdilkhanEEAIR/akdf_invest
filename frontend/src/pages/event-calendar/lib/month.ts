@@ -1,6 +1,6 @@
 const DAY_MS = 86_400_000;
 const WEEK = 7;
-const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+const MONTH_PATTERN = /^20\d{2}-(0[1-9]|1[0-2])$/;
 
 function utc(day: string): Date {
   return new Date(`${day}T00:00:00Z`);

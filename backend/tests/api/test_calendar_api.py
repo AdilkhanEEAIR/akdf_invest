@@ -195,5 +195,7 @@ def test_the_calendar_needs_a_role_and_a_short_period(
     long = analyst.get("/api/v1/calendar", params={"from": "2026-12-01", "to": "2027-12-31"})
     backwards = analyst.get("/api/v1/calendar", params={"from": "2026-12-31", "to": "2026-12-01"})
 
+    distant = analyst.get("/api/v1/calendar", params={"from": "9999-12-01", "to": "9999-12-31"})
+
     assert codes == [403, 403]
-    assert (long.status_code, backwards.status_code) == (422, 422)
+    assert [answer.status_code for answer in (long, backwards, distant)] == [422, 422, 422]

@@ -14,6 +14,7 @@ from app.modules.rules.public import active_profile
 from app.modules.users.public import UserRead
 
 MAX_DAYS = 62
+YEARS = range(1999, 2101)
 
 
 class EventKind(StrEnum):
@@ -79,7 +80,8 @@ def collect(
 def events_between(
     session: Session, user: UserRead, first: date, last: date, *, mine: bool
 ) -> CalendarEvents:
-    if not timedelta(0) <= last - first < timedelta(days=MAX_DAYS):
+    fits = timedelta(0) <= last - first < timedelta(days=MAX_DAYS)
+    if not fits or first.year not in YEARS or last.year not in YEARS:
         detail = ErrorDetail(field="to", code="period", message="period")
         raise AppError("validation.failed", 422, details=[detail])
     return CalendarEvents(items=collect(session, user, first, last, mine=mine))

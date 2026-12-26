@@ -1462,7 +1462,7 @@ erDiagram
 | GET | `/support/questions` | analyst (с E4-C2 плана 08) | `handled` (по умолчанию `false`, только новые), `page`, `page_size` | список `{id, question, locale, asked_by, organization, status, answer, handled_by, created_at, handled_at}`, поле `new_total` | |
 | POST | `/support/questions/{id}/answer` | analyst (с E4-C2 плана 08) | `{answer}` | вопрос | `resource.not_found`, `resource.conflict`, если вопрос уже разобран |
 | POST | `/support/questions/{id}/close` | analyst (с E4-C2 плана 08) | | вопрос | те же |
-| GET | `/calendar` | analyst, board (с E6-C2 плана 08) | `from`, `to`, `mine` | `{items: [{kind, day, application_id, number, title, project_id, text, is_overdue}]}`, `kind`: `stage`, `decision`, `answer`, `contact`, `exit` | `validation.failed`, если период больше 62 дней |
+| GET | `/calendar` | analyst, board (с E6-C2 плана 08) | `from`, `to`, `mine` | `{items: [{kind, day, application_id, number, title, project_id, text, is_overdue}]}`, `kind`: `stage`, `decision`, `answer`, `contact`, `exit` | `validation.failed`, если период больше 62 дней или вне 1999–2100 годов |
 | GET | `/calendar/subscription` | analyst, board (с E6-C2 плана 08) | | `{active, created_at}` | |
 | POST | `/calendar/subscription` | analyst, board (с E6-C2 плана 08) | `{locale?}` | 201 `{token}`: показывается один раз, прежний перестаёт работать | |
 | DELETE | `/calendar/subscription` | analyst, board (с E6-C2 плана 08) | | 204 | |
