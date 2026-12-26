@@ -23,6 +23,7 @@ from app.modules.correspondence.reading import (
     today,
     visible_letter,
 )
+from app.modules.correspondence.resolutions import ResolutionCreate, add_resolution
 from app.modules.documents.public import check_proof, clean_filename
 from app.modules.users.public import NotificationType, UserRead, UserRole, notify, staff_ids
 
@@ -169,5 +170,15 @@ def file_away(
     letter.note = data.note
     letter.closed_at = clock.utc_now()
     log(session, user, letter, "filed")
+    session.commit()
+    return read_letter(session, user, letter)
+
+
+def resolve(
+    session: Session, user: UserRead, letter_id: UUID, data: ResolutionCreate
+) -> LetterRead:
+    letter = visible_letter(session, user, letter_id)
+    add_resolution(session, user, letter, data)
+    log(session, user, letter, "resolved", executors=len(data.executor_ids))
     session.commit()
     return read_letter(session, user, letter)

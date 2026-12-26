@@ -1,6 +1,7 @@
 from app.core import events
 from app.modules.ai import public as ai
 from app.modules.applications.public import set_documents_providers, set_review_state_provider
+from app.modules.correspondence import public as correspondence
 from app.modules.documents.public import (
     create_items,
     missing_codes,
@@ -21,3 +22,4 @@ def connect_modules() -> None:
     events.subscribe(events.WorkbookChecked, ai.on_workbook_checked)
     events.subscribe(events.PrescreeningCompleted, scoring.on_prescreening_completed)
     events.subscribe(events.ApplicationApproved, portfolio.on_application_approved)
+    events.subscribe(events.AssignmentChanged, correspondence.on_assignment_changed)

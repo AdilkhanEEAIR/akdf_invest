@@ -10,7 +10,7 @@ from app.core.db import get_session
 from app.core.pagination import Pagination
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
-from app.modules.correspondence import reading, register
+from app.modules.correspondence import reading, register, resolutions
 from app.modules.correspondence.models import LetterDirection, LetterStatus
 from app.modules.correspondence.reading import LetterPage, LetterRead
 from app.modules.documents.public import read_limited
@@ -34,8 +34,11 @@ def _filters(
     letter_status: Annotated[LetterStatus | None, Query(alias="status")] = None,
     q: Annotated[str, Query(max_length=100)] = "",
     waiting: bool = False,
+    overdue: bool = False,
 ) -> reading.LetterFilters:
-    return reading.LetterFilters(direction=direction, status=letter_status, q=q, waiting=waiting)
+    return reading.LetterFilters(
+        direction=direction, status=letter_status, q=q, waiting=waiting, overdue=overdue
+    )
 
 
 Storage = Annotated[FileStorage, Depends(_storage)]
@@ -97,3 +100,10 @@ def file_away(
     letter_id: UUID, data: register.LetterFileAway, user: CurrentUser, session: DbSession
 ) -> LetterRead:
     return register.file_away(session, user, letter_id, data)
+
+
+@router.post("/{letter_id}/resolutions")
+def add_resolution(
+    letter_id: UUID, data: resolutions.ResolutionCreate, user: CurrentUser, session: DbSession
+) -> LetterRead:
+    return register.resolve(session, user, letter_id, data)

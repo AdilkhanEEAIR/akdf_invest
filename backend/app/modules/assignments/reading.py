@@ -77,6 +77,14 @@ class PeopleList(BaseModel):
     items: list[PersonRead]
 
 
+def late_condition(day: date) -> ColumnElement[bool]:
+    return and_(Assignment.status.in_(WORKING), Assignment.due_on < day)
+
+
+def is_late(row: Assignment, day: date) -> bool:
+    return row.status in WORKING and row.due_on < day
+
+
 def today(session: Session) -> date:
     return local_date(clock.utc_now(), active_profile(session).config.utc_offset_hours)
 
@@ -150,7 +158,7 @@ def read_many(session: Session, user: UserRead, rows: list[Assignment]) -> list[
             text=row.text,
             due_on=row.due_on,
             status=AssignmentStatus(row.status),
-            is_overdue=row.status in WORKING and row.due_on < day,
+            is_overdue=is_late(row, day),
             author_name=names.get(row.author_id, ""),
             assignee_name=names.get(row.assignee_id, ""),
             instead_of=replaced.get(row.assignee_id) if row.author_id != user.id else None,

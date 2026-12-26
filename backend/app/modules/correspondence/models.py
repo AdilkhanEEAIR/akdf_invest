@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import CheckConstraint, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.db import Base, IdMixin, TimestampMixin, enum_check
+from app.core.db import Base, CreatedMixin, IdMixin, TimestampMixin, enum_check
 
 
 class LetterDirection(StrEnum):
@@ -59,3 +59,21 @@ class Letter(IdMixin, TimestampMixin, Base):
     note: Mapped[str | None] = mapped_column(Text)
     created_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     closed_at: Mapped[datetime | None]
+
+
+class Resolution(IdMixin, CreatedMixin, Base):
+    __tablename__ = "resolutions"
+
+    letter_id: Mapped[UUID] = mapped_column(ForeignKey("letters.id"), index=True)
+    author_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    text: Mapped[str] = mapped_column(String(700))
+    due_on: Mapped[date]
+
+
+class ResolutionAssignment(Base):
+    __tablename__ = "resolution_assignments"
+
+    resolution_id: Mapped[UUID] = mapped_column(ForeignKey("resolutions.id"), primary_key=True)
+    assignment_id: Mapped[UUID] = mapped_column(
+        ForeignKey("assignments.id"), primary_key=True, unique=True
+    )

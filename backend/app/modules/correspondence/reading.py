@@ -11,8 +11,16 @@ from app.core.errors import AppError
 from app.core.pagination import PageParams
 from app.core.workdays import local_date
 from app.modules.applications.public import visible_facts
+from app.modules.assignments.public import Assignment, is_late
 from app.modules.audit.public import AuditActor, AuditEvent, record
 from app.modules.correspondence.models import Letter, LetterDirection, LetterStatus
+from app.modules.correspondence.resolutions import (
+    ResolutionRead,
+    has_late_work,
+    nearest_due,
+    resolutions_of,
+    work_of,
+)
 from app.modules.rules.public import active_profile
 from app.modules.users.public import UserRead, UserRole, full_names
 
@@ -68,8 +76,10 @@ class LetterRead(LetterItem):
     application: LinkedApplication | None
     reply_to: LinkedLetter | None
     replies: list[LinkedLetter]
+    resolutions: list[ResolutionRead]
     can_edit: bool
     can_file: bool
+    can_resolve: bool
 
 
 @dataclass(frozen=True)
@@ -78,6 +88,7 @@ class LetterFilters:
     status: LetterStatus | None = None
     q: str = ""
     waiting: bool = False
+    overdue: bool = False
 
 
 def today(session: Session) -> date:
@@ -126,7 +137,7 @@ def _waiting(user: UserRead) -> ColumnElement[bool]:
     )
 
 
-def _item(letter: Letter) -> LetterItem:
+def _item(letter: Letter, work: list[Assignment], day: date) -> LetterItem:
     return LetterItem(
         id=letter.id,
         direction=LetterDirection(letter.direction),
@@ -135,8 +146,8 @@ def _item(letter: Letter) -> LetterItem:
         counterparty=letter.counterparty,
         subject=letter.subject,
         status=LetterStatus(letter.status),
-        due_on=None,
-        is_overdue=False,
+        due_on=nearest_due(work),
+        is_overdue=any(is_late(row, day) for row in work),
         created_at=letter.created_at,
     )
 
@@ -165,8 +176,10 @@ def read_letter(session: Session, user: UserRead, letter: Letter) -> LetterRead:
         select(Letter).where(Letter.reply_to_id == letter.id).order_by(Letter.created_at)
     )
     registrar = user.role in REGISTRARS
+    day = today(session)
+    resolvable = {LetterStatus.REGISTERED, LetterStatus.IN_WORK, LetterStatus.DONE}
     return LetterRead(
-        **_item(letter).model_dump(),
+        **_item(letter, work_of(session, [letter.id])[letter.id], day).model_dump(),
         body=letter.body,
         their_number=letter.their_number,
         their_date=letter.their_date,
@@ -177,8 +190,10 @@ def read_letter(session: Session, user: UserRead, letter: Letter) -> LetterRead:
         application=_application(session, user, letter),
         reply_to=_linked(source) if source else None,
         replies=[_linked(row) for row in replies],
+        resolutions=resolutions_of(session, letter, day),
         can_edit=registrar and letter.status in EDITABLE,
         can_file=registrar and letter.status == LetterStatus.REGISTERED,
+        can_resolve=user.role == UserRole.BOARD and letter.status in resolvable,
     )
 
 
@@ -199,6 +214,9 @@ def list_letters(
     if words := filters.q.strip():
         columns = (Letter.number, Letter.their_number, Letter.counterparty, Letter.subject)
         query = query.where(or_(*(column.ilike(_like(words), escape="\\") for column in columns)))
+    day = today(session)
+    if filters.overdue:
+        query = query.where(has_late_work(day))
     if filters.waiting:
         query = query.where(_waiting(user))
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
@@ -206,9 +224,10 @@ def list_letters(
         query.order_by(Letter.created_at.desc(), Letter.id)
         .offset(pagination.offset)
         .limit(pagination.page_size)
-    )
+    ).all()
+    work = work_of(session, [row.id for row in rows])
     return LetterPage(
-        items=[_item(row) for row in rows],
+        items=[_item(row, work[row.id], day) for row in rows],
         page=pagination.page,
         page_size=pagination.page_size,
         total=total,
