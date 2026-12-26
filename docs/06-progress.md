@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 126 | 109 | 17 |
+| [План расширения](08-extension-plan.md) | 126 | 125 | 1 |
 
 ## 1. Основной план
 
@@ -345,11 +345,19 @@
 | E20-C6 | `feat(letter-process): register and resolve letters` | `9a666a1` | 2026-12-27 | готово |
 | E20-C7 | `feat(correspondence): draft replies from templates` | `145e7dc` | 2026-12-27 | готово |
 | E20-C8 | `feat(correspondence): report on execution` | `44821f1` | 2026-12-27 | готово |
+| E21-C1 | `docs: describe counterparties and links` | `8c712da` | 2026-12-27 | готово |
+| E21-C2 | `feat(counterparties): collect company links` | `69ea496` | 2026-12-27 | готово |
+| E21-C3 | `feat(company-links): show links between companies` | `be5a175` | 2026-12-27 | готово |
+| E21-C4 | `feat(board-vote): warn about conflicts of interest` | `19c8d4e` | 2026-12-27 | готово |
 | E22-C1 | `docs: describe account and data protection` | `f4d3a2c` | 2026-12-27 | готово |
 | E22-C2 | `feat(auth): add one time codes` | `1214f4b` | 2026-12-27 | готово |
 | E22-C3 | `feat(auth): require a second step by role` | `42c80c0` | 2026-12-27 | готово |
 | E22-C4 | `feat(auth): ask for a one time code` | `ae907e4` | 2026-12-27 | готово |
+| E22-C5 | `feat(documents): scan uploaded files` | `130cbd6` | 2026-12-27 | готово |
+| E22-C6 | `feat(document-review): show file scan status` | `43f6731` | 2026-12-27 | готово |
 | E22-C7 | `feat(core): add backup and restore commands` | `a758647` | 2026-12-27 | готово |
+| E22-C8 | `feat(admin): issue read only api keys` | `dfeaf0f` | 2026-12-27 | готово |
+| E22-C9 | `feat(api-key-manage): issue and revoke keys` | `c1597e3` | 2026-12-27 | готово |
 | E23-C1 | `docs: describe questions about a project` | `1f1d045` | 2026-12-27 | готово |
 | E23-C2 | `feat(ai): select relevant document pages` | `0ccd235` | 2026-12-27 | готово |
 | E23-C3 | `feat(ai): answer questions about a project` | `728ba90` | 2026-12-27 | готово |
@@ -362,11 +370,19 @@
 | E25-C1 | `docs: describe meeting notes` | `5f0cc19` | 2026-12-27 | готово |
 | E25-C2 | `feat(ai): extract decisions from meeting notes` | `f09b973` | 2026-12-27 | готово |
 | E25-C3 | `feat(contact-log): fill the log from notes` | `990b8d5` | 2026-12-27 | готово |
+| E26-C1 | `docs: describe bank statement checks` | `d4287ed` | 2026-12-27 | готово |
+| E26-C2 | `feat(ai): read bank statements` | `cee3501` | 2026-12-27 | готово |
+| E26-C3 | `feat(ai-analysis-panel): show account turnover` | `5f731c0` | 2026-12-27 | готово |
+| E26-C4 | `feat(seed): add synthetic bank statements` | `d5249df` | 2026-12-27 | готово |
 | E27-C1 | `docs: describe external system ports` | `7748ee5` | 2026-12-27 | готово |
 | E27-C2 | `feat(integrations): add external system ports` | `d65bbcf` | 2026-12-27 | готово |
 | E27-C3 | `feat(integrations): add simulated responses` | `f1f9c50` | 2026-12-27 | готово |
 | E27-C4 | `feat(application-card): show registry check` | `9528f6e` | 2026-12-27 | готово |
 | E27-C5 | `feat(admin-integrations): show system status` | `e8f6c40` | 2026-12-27 | готово |
+| E28-C1 | `docs: describe partner accreditation` | `ad4d618` | 2026-12-27 | готово |
+| E28-C2 | `feat(partners): accredit consultants` | `71400ea` | 2026-12-27 | готово |
+| E28-C3 | `feat(partner-list): show accredited partners` | `114b328` | 2026-12-27 | готово |
+| E28-C4 | `feat(partner-manage): review partner requests` | `e3a07fb` | 2026-12-27 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -374,6 +390,10 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `3fc70b6` | 2026-12-27 | `fix(app-header): keep the row within tablet width` |
+| `167ffcc` | 2026-12-27 | `docs: add new blocks to the demo scenario` |
+| `d278be9` | 2026-12-27 | `feat(seed): add demo links and partners` |
+| `89997b9` | 2026-12-27 | `fix(admin-audit): name company link actions` |
 | `bb6a1c2` | 2026-12-27 | `docs: add internal work to the demo scenario` |
 | `56b590e` | 2026-12-27 | `fix(letter-register): shorten the menu name` |
 | `08ae260` | 2026-12-27 | `fix(board-application): keep grounds within phone width` |
