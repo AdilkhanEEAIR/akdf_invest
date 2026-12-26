@@ -19,6 +19,7 @@ class LLMTask(StrEnum):
     CONCLUSION_DRAFT = "conclusion_draft"
     MEETING_NOTES = "meeting_notes"
     PROJECT_QUESTION = "project_question"
+    STATEMENT_COLUMNS = "statement_columns"
 
 
 class LLMRequest(BaseModel):

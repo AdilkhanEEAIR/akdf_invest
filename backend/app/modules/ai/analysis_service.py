@@ -15,6 +15,7 @@ from app.core.errors import AppError
 from app.core.i18n.translator import Locale
 from app.core.jobs.public import Job, JobRegistry, NewJob, PermanentJobError, enqueue
 from app.core.storage import FileStorage
+from app.modules.ai.bank_statement import StatementInput, read_statement
 from app.modules.ai.classification import ClassificationInput, classify
 from app.modules.ai.comparison import ComparisonInput, compare
 from app.modules.ai.completeness import check_plan
@@ -29,6 +30,7 @@ from app.modules.ai.prompts import conclusion_draft as draft_prompt
 from app.modules.ai.prompts import extraction as extraction_prompt
 from app.modules.ai.prompts import model_rows as model_prompt
 from app.modules.ai.prompts import plan_sections as sections_prompt
+from app.modules.ai.prompts import statement_columns as statement_prompt
 from app.modules.ai.prompts import summary as summary_prompt
 from app.modules.ai.schemas import (
     ComparisonResult,
@@ -41,8 +43,12 @@ from app.modules.ai.types import AllProvidersFailedError, LLMGateway
 from app.modules.applications.public import ApplicationStatus, application_facts
 from app.modules.documents.public import (
     DocumentKind,
+    UnreadableWorkbookError,
+    WorkbookTooLargeError,
+    bank_statement_file,
     business_plan_text,
     financial_model_file,
+    read_operations,
 )
 from app.modules.rules.public import (
     active_profile,
@@ -61,12 +67,14 @@ JOB_KINDS = {
     AnalysisKind.FINANCIAL_MODEL: "ai.read_model",
     AnalysisKind.COMPLETENESS: "ai.check_plan",
     AnalysisKind.CONCLUSION_DRAFT: "ai.draft_conclusion",
+    AnalysisKind.BANK_STATEMENT: "ai.read_statement",
 }
 DEFAULT_PRIORITY = 100
 PRIORITIES = {
     AnalysisKind.FINANCIAL_MODEL: 200,
     AnalysisKind.COMPLETENESS: 200,
     AnalysisKind.CONCLUSION_DRAFT: 50,
+    AnalysisKind.BANK_STATEMENT: 200,
 }
 INACTIVE_STATUSES = frozenset({ApplicationStatus.DRAFT, ApplicationStatus.WITHDRAWN})
 START_KINDS = (
@@ -318,6 +326,43 @@ def prepare_conclusion_draft(session: Session, application_id: UUID) -> Prepared
     )
 
 
+def prepare_bank_statement(session: Session, application_id: UUID) -> Prepared | None:
+    facts = application_facts(session, application_id)
+    file = bank_statement_file(session, application_id)
+    if facts is None or file is None:
+        return None
+    data = StatementInput(
+        document_id=file.document_id,
+        application_id=application_id,
+        form_revenue=facts.current_annual_revenue,
+        tolerance_percent=active_profile(session).config.comparison_tolerance_percent,
+    )
+
+    def execute(run: Execution) -> Outcome:
+        content = run.storage.read(file.storage_key)
+        try:
+            table = read_operations(content, is_pdf=file.is_pdf)
+        except WorkbookTooLargeError as error:
+            raise ModelFileError("ai.file_too_large") from error
+        except UnreadableWorkbookError as error:
+            raise ModelFileError("ai.file_unreadable") from error
+        read = read_statement(run.gateway, data, table, use_cache=run.use_cache)
+        return Outcome(read.result.model_dump(mode="json"), read.provider, read.model)
+
+    return Prepared(
+        digest=digest_of(
+            {
+                "document_id": str(file.document_id),
+                "file": file.sha256,
+                "revenue": facts.current_annual_revenue,
+                "tolerance": data.tolerance_percent,
+            }
+        ),
+        prompt_version=statement_prompt.PROMPT_VERSION,
+        execute=execute,
+    )
+
+
 PREPARERS: dict[AnalysisKind, Preparer] = {
     AnalysisKind.EXTRACTION: prepare_extraction,
     AnalysisKind.CLASSIFICATION: prepare_classification,
@@ -326,6 +371,7 @@ PREPARERS: dict[AnalysisKind, Preparer] = {
     AnalysisKind.FINANCIAL_MODEL: prepare_financial_model,
     AnalysisKind.COMPLETENESS: prepare_completeness,
     AnalysisKind.CONCLUSION_DRAFT: prepare_conclusion_draft,
+    AnalysisKind.BANK_STATEMENT: prepare_bank_statement,
 }
 
 
@@ -483,9 +529,19 @@ def start_model_analysis(session: Session, application_id: UUID) -> None:
         enqueue_analysis(session, RunRequest(application_id, AnalysisKind.FINANCIAL_MODEL))
 
 
+def start_statement_analysis(session: Session, application_id: UUID) -> None:
+    if is_active(session, application_id):
+        enqueue_analysis(session, RunRequest(application_id, AnalysisKind.BANK_STATEMENT))
+
+
 def on_application_submitted(session: Session, event: events.ApplicationSubmitted) -> None:
     start_analysis(session, event.application_id)
     start_model_analysis(session, event.application_id)
+    start_statement_analysis(session, event.application_id)
+
+
+def on_statement_uploaded(session: Session, event: events.StatementUploaded) -> None:
+    start_statement_analysis(session, event.application_id)
 
 
 def on_workbook_checked(session: Session, event: events.WorkbookChecked) -> None:

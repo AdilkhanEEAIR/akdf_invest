@@ -40,6 +40,12 @@ class WorkbookChecked:
 
 
 @dataclass(frozen=True)
+class StatementUploaded:
+    application_id: UUID
+    document_id: UUID
+
+
+@dataclass(frozen=True)
 class AssignmentChanged:
     assignment_id: UUID
 

@@ -28,11 +28,20 @@ from app.modules.documents.review import (
 )
 from app.modules.documents.router import router
 from app.modules.documents.service import NewUpload, upload_document
+from app.modules.documents.tables import (
+    OperationTable,
+    as_amount,
+    as_date,
+    dates_in,
+    read_operations,
+    without_dates,
+)
 from app.modules.documents.texts import (
     DocumentPage,
     ModelFile,
     PlanText,
     ReadableDocuments,
+    bank_statement_file,
     business_plan_text,
     current_document_ids,
     financial_model_file,
@@ -67,6 +76,7 @@ __all__ = [
     "ItemList",
     "ModelFile",
     "NewUpload",
+    "OperationTable",
     "PlanText",
     "RangeError",
     "ReadableDocuments",
@@ -81,13 +91,17 @@ __all__ = [
     "WorkbookTooLargeError",
     "accept_item",
     "accepted_files",
+    "as_amount",
+    "as_date",
     "awaited_documents",
+    "bank_statement_file",
     "business_plan_text",
     "check_proof",
     "clean_filename",
     "create_items",
     "create_requirement",
     "current_document_ids",
+    "dates_in",
     "financial_model_file",
     "find_line",
     "is_document_accepted",
@@ -96,6 +110,7 @@ __all__ = [
     "missing_codes",
     "pending_codes",
     "read_limited",
+    "read_operations",
     "read_sheets",
     "readable_pages",
     "register_jobs",
@@ -105,4 +120,5 @@ __all__ = [
     "submission_kinds",
     "update_requirement",
     "upload_document",
+    "without_dates",
 ]

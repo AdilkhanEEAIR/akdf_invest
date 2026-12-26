@@ -176,3 +176,9 @@ meeting_notes = [
     "gemini/gemini-4-hydrogen",
     "gemini/gemini-3.8-flash",
 ]
+statement_columns = [
+    "groq/openai/gpt-oss-20b",
+    "groq/qwen/qwen3.8-27b",
+    "gemini/gemini-3.5-flash-lite",
+    "openrouter/google/gemma-4-31b-it:free",
+]

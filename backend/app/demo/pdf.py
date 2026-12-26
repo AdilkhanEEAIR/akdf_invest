@@ -7,6 +7,7 @@ MARGIN = 56
 BODY_SIZE = 10.5
 LEADING = 14
 WRAP_WIDTH = 92
+TABLE_SIZE = 8
 TOP = PAGE_HEIGHT - MARGIN
 BOTTOM = MARGIN
 
@@ -81,6 +82,33 @@ def _assemble(streams: list[bytes]) -> bytes:
 def build_pdf(title: str, sections: list[tuple[str, list[str]]]) -> bytes:
     pages = _layout(title, sections)
     return _assemble([_text_stream(lines, number) for number, lines in enumerate(pages, start=1)])
+
+
+def _table_stream(notes: list[str], table: list[list[str]], columns: list[int]) -> bytes:
+    commands = ["BT", f"1 0 0 1 {MARGIN} {TOP} Tm"]
+    top = TOP
+    for note in notes:
+        commands.append(f"/F1 {TABLE_SIZE} Tf 1 0 0 1 {MARGIN} {top} Tm ({_escape(note)}) Tj")
+        top -= LEADING
+    for number, row in enumerate(table):
+        font = "F2" if number == 0 else "F1"
+        for left, text in zip(columns, row, strict=True):
+            commands.append(f"/{font} {TABLE_SIZE} Tf 1 0 0 1 {left} {top} Tm ({_escape(text)}) Tj")
+        top -= LEADING
+    commands.append("ET")
+    return "\n".join(commands).encode("latin-1")
+
+
+def build_table_pdf(notes: list[str], table: list[list[str]], columns: list[int]) -> bytes:
+    header, rows = table[0], table[1:]
+    per_page = int((TOP - BOTTOM) / LEADING) - len(notes) - 1
+    pages = [rows[index : index + per_page] for index in range(0, len(rows), per_page)]
+    return _assemble(
+        [
+            _table_stream(notes if number == 0 else [], [header, *page], columns)
+            for number, page in enumerate(pages)
+        ]
+    )
 
 
 def build_scan_pdf(page_count: int = 2) -> bytes:

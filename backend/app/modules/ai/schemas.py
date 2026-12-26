@@ -1,4 +1,5 @@
 import re
+from datetime import date
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
@@ -221,6 +222,70 @@ class FinancialModelResult(BaseModel):
     below_minimum: bool | None
     tolerance_percent: float
     form: list[FormCheck]
+
+
+ColumnNumber = Annotated[int, Field(ge=1, le=30)]
+
+
+class StatementColumns(BaseModel):
+    date: ColumnNumber | None
+    credit: ColumnNumber | None
+    debit: ColumnNumber | None
+    amount: ColumnNumber | None
+    balance: ColumnNumber | None
+    counterparty: ColumnNumber | None
+
+
+StatementProblem = Literal["no_table", "columns_not_found", "period_too_long"]
+StatementCurrency = Literal["USD", "KGS", "EUR", "RUB"]
+StatementFormReason = Literal["no_form_value", "currency", "short_period"]
+Reconciliation = Literal["match", "mismatch", "unknown"]
+
+
+class StatementPeriod(BaseModel):
+    start: date
+    end: date
+
+
+class MonthTurnover(BaseModel):
+    month: str
+    credit: float
+    debit: float
+
+
+class TopPayer(BaseModel):
+    name: str
+    amount: float
+    share_percent: float
+
+
+class StatementForm(BaseModel):
+    form_value: float | None
+    statement_value: float | None
+    status: ComparisonStatus
+    deviation_percent: float | None
+    reason: StatementFormReason | None
+
+
+class BankStatementResult(BaseModel):
+    document_id: UUID
+    problem: StatementProblem | None = None
+    currency: StatementCurrency | None = None
+    period: StatementPeriod | None = None
+    operations: int = 0
+    months: list[MonthTurnover] = []
+    credit: float = 0
+    debit: float = 0
+    opening: float | None = None
+    closing: float | None = None
+    reconciliation: Reconciliation = "unknown"
+    difference: float | None = None
+    empty_months: int = 0
+    top_payer: TopPayer | None = None
+    payers: int = 0
+    other_tables: int = 0
+    form: StatementForm | None = None
+    tolerance_percent: float
 
 
 SectionStatus = Literal["present", "partial", "missing", "unverified"]

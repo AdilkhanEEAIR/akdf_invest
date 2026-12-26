@@ -4,8 +4,17 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.modules.documents.models import Document, DocumentKind, DocumentText, TextStatus
-from app.modules.documents.validation import XLSX
+from app.modules.documents.models import (
+    Document,
+    DocumentItem,
+    DocumentKind,
+    DocumentRequirement,
+    DocumentText,
+    TextStatus,
+)
+from app.modules.documents.validation import PDF, XLSX
+
+BANK_STATEMENTS = "bank_statements"
 
 
 @dataclass(frozen=True)
@@ -39,6 +48,33 @@ def financial_model_file(session: Session, application_id: UUID) -> ModelFile | 
     if latest is None or latest.mime_type != XLSX:
         return None
     return ModelFile(latest.id, latest.sha256, latest.storage_key)
+
+
+@dataclass(frozen=True)
+class StatementFile:
+    document_id: UUID
+    sha256: str
+    storage_key: str
+    is_pdf: bool
+
+
+def bank_statement_file(session: Session, application_id: UUID) -> StatementFile | None:
+    latest = session.scalars(
+        select(Document)
+        .join(DocumentItem, DocumentItem.id == Document.item_id)
+        .join(DocumentRequirement, DocumentRequirement.id == DocumentItem.requirement_id)
+        .where(
+            Document.application_id == application_id,
+            Document.deleted_at.is_(None),
+            DocumentRequirement.code == BANK_STATEMENTS,
+        )
+        .order_by(Document.created_at.desc())
+    ).first()
+    if latest is None:
+        return None
+    return StatementFile(
+        latest.id, latest.sha256, latest.storage_key, is_pdf=latest.mime_type == PDF
+    )
 
 
 def business_plan_text(session: Session, application_id: UUID) -> PlanText | None:
@@ -80,11 +116,21 @@ def current_document_ids(session: Session, application_id: UUID) -> set[UUID]:
     return {row.id for row in _current_documents(session, application_id)}
 
 
+def _is_bank_statement(session: Session, document: Document) -> bool:
+    code = session.scalar(
+        select(DocumentRequirement.code)
+        .join(DocumentItem, DocumentItem.requirement_id == DocumentRequirement.id)
+        .where(DocumentItem.id == document.item_id)
+    )
+    return code == BANK_STATEMENTS
+
+
 def readable_pages(session: Session, application_id: UUID) -> ReadableDocuments:
     found = ReadableDocuments(pages=[], unread=[])
     for row in _current_documents(session, application_id):
         text = session.get(DocumentText, row.id)
-        if row.text_status != TextStatus.EXTRACTED or text is None:
+        private = _is_bank_statement(session, row)
+        if row.text_status != TextStatus.EXTRACTED or text is None or private:
             found.unread.append(row.original_filename)
             continue
         found.pages.extend(

@@ -5,7 +5,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from app.core import clock
+from app.core import clock, events
 from app.core.errors import AppError
 from app.core.storage import FileStorage
 from app.modules.applications.public import (
@@ -24,6 +24,7 @@ from app.modules.documents.checks import start_check
 from app.modules.documents.extraction import enqueue_extraction
 from app.modules.documents.models import Document, DocumentKind, TextStatus
 from app.modules.documents.repository import DocumentRepository
+from app.modules.documents.texts import BANK_STATEMENTS
 from app.modules.documents.validation import (
     PDF,
     check_file,
@@ -98,6 +99,8 @@ def upload_document(
         enqueue_extraction(session, document)
     if kind == DocumentKind.FINANCIAL_MODEL:
         start_check(session, document)
+    if requirement.code == BANK_STATEMENTS:
+        events.publish(session, events.StatementUploaded(owned_id, document.id))
     record(
         session,
         _actor(user),

@@ -95,6 +95,7 @@ class AnalysisKind(StrEnum):
     FINANCIAL_MODEL = "financial_model"
     COMPLETENESS = "completeness"
     CONCLUSION_DRAFT = "conclusion_draft"
+    BANK_STATEMENT = "bank_statement"
 
 
 class AnalysisStatus(StrEnum):
