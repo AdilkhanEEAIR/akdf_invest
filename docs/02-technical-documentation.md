@@ -722,6 +722,7 @@ erDiagram
     applications ||--o{ comments : "комментарии"
     applications ||--o{ contact_log : "журнал контактов"
     applications ||--o| conclusions : "заключение"
+    applications ||--o{ expert_opinions : "экспертиза"
     applications ||--o| decisions : "решение"
     applications ||--o{ documents : "документы"
     documents ||--o| document_texts : "текст"
@@ -746,7 +747,8 @@ erDiagram
 | `email` | String(254) | NOT NULL, уникален, нижний регистр |
 | `password_hash` | String(255) | NOT NULL |
 | `full_name` | String(150) | NOT NULL |
-| `role` | String(20) | NOT NULL, CHECK: `applicant`, `analyst`, `board`, `admin` |
+| `role` | String(20) | NOT NULL, CHECK: `applicant`, `analyst`, `board`, `admin`, с E7-C2 плана 08 ещё `expert` |
+| `expertise` | String(20) | NULL, CHECK: `legal`, `risk`, `valuation` (с E7-C2 плана 08). Заполнено у роли `expert` и только у неё, проверка в сервисе |
 | `organization_id` | Uuid | FK `organizations.id`, NULL для сотрудников фонда, NOT NULL для `applicant` (проверка в сервисе) |
 | `locale` | String(2) | NOT NULL, по умолчанию `ru`, CHECK: `ru`, `ky`, `en` |
 | `is_active` | Boolean | NOT NULL, по умолчанию true |
@@ -980,6 +982,21 @@ erDiagram
 | `step_done_at` | DateTime | NULL, UTC |
 | `step_done_by_id` | Uuid | FK `users.id`, NULL |
 | `edited_at` | DateTime | NULL, UTC, последняя правка автором |
+
+**`expert_opinions`** (с E7-C3 плана 08)
+
+| Поле | Тип | Ограничения |
+|---|---|---|
+| `application_id` | Uuid | FK `applications.id`, NOT NULL, индекс |
+| `expertise` | String(20) | NOT NULL, CHECK: `legal`, `risk`, `valuation` |
+| `assigned_to_id` | Uuid | FK `users.id`, NOT NULL, индекс |
+| `requested_by_id` | Uuid | FK `users.id`, NOT NULL |
+| `question` | Text | NULL, на что обратить внимание, до 1000 символов |
+| `due_on` | Date | NOT NULL |
+| `status` | String(10) | NOT NULL, CHECK: `requested`, `submitted` |
+| `verdict` | String(20) | NULL, CHECK: `positive`, `with_remarks`, `negative` |
+| `body` | Text | NULL, 20–5000 символов |
+| `submitted_at` | DateTime | NULL, UTC. `verdict`, `body` и `submitted_at` заполнены тогда и только тогда, когда статус `submitted` (CHECK) |
 
 **`conclusions`**
 
@@ -1395,8 +1412,16 @@ erDiagram
 | POST | `/applications/{id}/votes` | board из состава круга | `{choice, comment?, reason_code?}`: `reason_code` обязателен у `against` и только у него, `comment` обязателен у `recused` и у причины `other` | 201, тот же ответ, что у `GET /voting` (с P3-C6) | `voting.closed`, `voting.not_member`, `voting.already_voted` |
 | POST | `/applications/{id}/return` | board | `{reason}` от 20 символов | `Application` (с P3-C7) | `application.invalid_transition`, `application.incomplete` |
 | GET | `/references/rejection-reasons` | public | | `{items: [{code, name}]}` на языке запроса (с P3-C7) | |
+| GET | `/applications/{id}/expert-opinions` | analyst, board, admin | | `{items: [ExpertOpinion], required: [expertise], ready}`: отрицательные первыми, затем с замечаниями, положительные и запросы без ответа (с E7-C3 плана 08) | `auth.forbidden`, `resource.not_found` |
+| POST | `/applications/{id}/expert-opinions` | analyst | `{expertise, assigned_to_id, due_on, question?}` | 201 `ExpertOpinion` | `application.invalid_transition`, `resource.conflict` при запросе того же вида без ответа, `validation.failed` |
+| DELETE | `/expert-opinions/{id}` | analyst | | 204, только запрос без ответа | `expert.not_open` |
+| GET | `/expert-opinions` | expert | | `{items: [ExpertOpinion]}` свои: сначала без ответа по сроку, затем отправленные | `auth.forbidden` |
+| POST | `/expert-opinions/{id}/submit` | expert, которому адресован запрос | `{verdict, body}` | `ExpertOpinion` | `expert.not_open`, `resource.not_found` |
+| GET | `/experts` | analyst | | `{items: [{id, full_name, expertise}]}` активные | `auth.forbidden` |
 
 `Contact`: `{id, application_id, kind, happened_at, participants, summary, next_step, next_step_due, step_done_at, step_done_by_name, author_id, author_name, created_at, is_edited, can_edit}`. `can_edit` считает сервер: автор и меньше суток с `created_at`.
+
+`ExpertOpinion` (с E7-C3 плана 08): `{id, application_id, application_number, application_title, expertise, assigned_to_id, assigned_to_name, requested_by_name, question, due_on, is_overdue, status, verdict, body, created_at, submitted_at, can_submit}`.
 
 Текущий этап в ответах (с P2-C2 плана 07):
 
@@ -1568,6 +1593,8 @@ stateDiagram-v2
 | `application.stage_overdue` | Задача `deadline.check`, срок этапа прошёл (с P2-C2 плана 07) | Те же адресаты. Этап на паузе не считается просроченным |
 | `application.returned` | T10: правление или система вернули заявку с комитета (с P3-C7 плана 07) | Назначенному аналитику |
 | `question.answered` | Аналитик ответил на вопрос из чата (с E4-C2 плана 08). `application_id` пуст, ведёт в «Мои вопросы» | Заявителю, который спросил |
+| `expert.requested` | Аналитик запросил заключение (с E7-C3 плана 08) | Эксперту |
+| `expert.submitted` | Эксперт отправил заключение (с E7-C3 плана 08) | Аналитику, который запросил, и назначенному аналитику |
 
 ### 8.4. Список задач аналитика
 
@@ -1653,6 +1680,7 @@ stateDiagram-v2
 | `analyst` | Любая, кроме `draft` |
 | `board` | В статусах `committee`, `approved`, `rejected`, а также `withdrawn`, если отзыв был из `committee` |
 | `admin` | Любая, только чтение |
+| `expert` | Только та, по которой у него есть строка в `expert_opinions` (с E7-C3 плана 08; до него ни одной) |
 
 Недоступная заявка возвращает `resource.not_found`, а не `auth.forbidden`, чтобы не раскрывать существование объекта. Модули `documents`, `ai`, `scoring`, `reports` получают заявку только через эту функцию.
 
@@ -2045,6 +2073,7 @@ sequenceDiagram
   "decision_deadline_months": 2,
   "deadline_warning_days": 10,
   "required_document_kinds": ["business_plan", "financial_model"],
+  "required_expertise": [],
   "comparison_tolerance_percent": 5,
   "portfolio_signal_threshold_percent": 20,
   "utc_offset_hours": 6,
@@ -2318,6 +2347,7 @@ sequenceDiagram
 | `info_request.created`, `info_request.answered`, `info_request.cancelled` | Запросы уточнений |
 | `conclusion.saved`, `decision.made` | Заключение и решение. С E3-C2 плана 08 у заключения есть `from_draft`: текст начат с черновика ИИ |
 | `contact.created`, `contact.updated`, `contact.step_done` | Журнал контактов: вид контакта, у правки ещё имена изменённых полей, без текста записи (с E2-C2 плана 08) |
+| `expert_opinion.requested`, `expert_opinion.cancelled`, `expert_opinion.submitted` | Заключения экспертов: вид экспертизы и вывод, без текста (с E7-C3 плана 08) |
 | `calendar.subscribed`, `calendar.unsubscribed` | Сотрудник создал ссылку для внешнего календаря или отключил её (с E6-C2 плана 08) |
 | `question.answered`, `question.closed` | Аналитик ответил на вопрос или закрыл его, без текста вопроса и ответа (с E4-C2 плана 08) |
 | `document.uploaded`, `document.deleted`, `document.downloaded` | Документы |
