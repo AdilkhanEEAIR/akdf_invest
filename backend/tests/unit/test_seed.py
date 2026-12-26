@@ -26,9 +26,11 @@ from app.modules.auth.public import AuthService
 from app.modules.contracts.models import Contract
 from app.modules.correspondence.execution import execution_report
 from app.modules.correspondence.models import Letter
+from app.modules.counterparties.links import CompanyLinks, list_links
 from app.modules.documents.models import Document, DocumentItem, DocumentRequirement
 from app.modules.integrations.models import IntegrationExchange
 from app.modules.organizations.models import Organization
+from app.modules.partners.public import Partner
 from app.modules.portfolio.models import PortfolioProject, ProjectReport, SiteVisit, Tranche
 from app.modules.portfolio.public import portfolio_summary
 from app.modules.portfolio.returns import portfolio_returns
@@ -440,3 +442,22 @@ def test_the_demo_office_has_letters_and_assignments_in_every_state(
     assert [
         (row.system, row.simulated) for row in db_session.scalars(select(IntegrationExchange))
     ] == [("company_registry", True)]
+
+
+def test_the_demo_shows_company_links_and_partners(db_session: Session, settings: Settings) -> None:
+    auth = AuthService(db_session, settings)
+    seed(db_session, auth, "demo-password-123", FileStorage(settings.storage_dir))
+    user = db_session.scalars(select(User).where(User.email == "analyst1@example.test")).one()
+    analyst = UserRead.model_validate(user)
+
+    def links(title: str) -> CompanyLinks:
+        application = db_session.scalars(select(Application).where(Application.title == title))
+        return list_links(db_session, analyst, application.one().id)
+
+    [shared] = links("Переработка плодов и ягод").items
+    assert shared.participant.name == "Сатыбалдиев Улан"
+    assert [item.relation for item in shared.other.relations] == ["founder", "manager"]
+    [member] = links("Оптовый склад").members
+    assert member.member_name == "Данияр Голосов"
+    states = Counter(db_session.scalars(select(Partner.status)))
+    assert states == {"accredited": 3, "applied": 1, "suspended": 1}

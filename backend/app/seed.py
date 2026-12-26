@@ -22,6 +22,7 @@ from app.demo.monitoring import (
     planned_story,
 )
 from app.demo.office import Office, office_story
+from app.demo.partners import partner_story
 from app.demo.pdf import build_scan_pdf
 from app.demo.statements import STATEMENTS
 from app.demo.timeline import move_back, read_notifications
@@ -203,13 +204,17 @@ DemoOwner = tuple[str, float, bool]
 OWNERS: dict[str, tuple[DemoOwner, ...]] = {
     "agro@example.test": (
         ("Токтогулова Асель", 60, True),
-        ("Осмонов Нурбек", 40, True),
+        ("Осмонов Нурбек", 25, True),
+        ("Сатыбалдиев Улан", 15, True),
     ),
     "energy@example.test": (
         ("Абдыкадыров Марат", 51, True),
         ("ОсОО «Вымышленная Энергия»", 49, False),
     ),
-    "textile@example.test": (("Жээнбекова Айпери", 100, True),),
+    "textile@example.test": (
+        ("Жээнбекова Айпери", 90, True),
+        ("Голосов Данияр", 10, True),
+    ),
     "tour@example.test": (
         ("Исаков Бакыт", 70, True),
         ("Исакова Жылдыз", 30, True),
@@ -1203,6 +1208,16 @@ def _office(context: SeedContext) -> None:
     office_story(office, context.projects[NEXT_MEETING[0]])
 
 
+def _partners(context: SeedContext) -> None:
+    offset = read_profile(context.session).config.utc_offset_hours
+    partner_story(
+        context.session,
+        context.staff["admin@example.test"],
+        context.ids.regions,
+        local_date(clock.utc_now(), offset),
+    )
+
+
 def seed(session: Session, auth: AuthService, password: str, storage: FileStorage) -> SeedReport:
     report = SeedReport()
     staff = _staff(session, auth, password, report)
@@ -1219,4 +1234,5 @@ def seed(session: Session, auth: AuthService, password: str, storage: FileStorag
         _projects(context)
         _walk_in(context)
         _office(context)
+        _partners(context)
     return report
