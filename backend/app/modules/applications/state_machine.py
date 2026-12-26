@@ -36,6 +36,7 @@ class TransitionContext:
     invalid_fields: tuple[tuple[str, str], ...] = ()
     missing_documents: tuple[str, ...] = ()
     pending_documents: tuple[str, ...] = ()
+    opinion_gaps: tuple[tuple[str, str], ...] = ()
     voting_enabled: bool = False
     proposal_ready: bool = False
     quorum_reachable: bool = False
@@ -82,6 +83,13 @@ def documents_accepted(context: TransitionContext) -> list[ErrorDetail]:
     return [
         ErrorDetail(field=f"documents.{code}", code="not_accepted", message="not_accepted")
         for code in context.pending_documents
+    ]
+
+
+def expert_opinions_ready(context: TransitionContext) -> list[ErrorDetail]:
+    return [
+        ErrorDetail(field=f"expertise.{kind}", code=code, message=code)
+        for kind, code in context.opinion_gaps
     ]
 
 
@@ -206,6 +214,7 @@ TRANSITIONS = MappingProxyType(
                     no_open_info_request,
                     review_stages_complete,
                     documents_accepted,
+                    expert_opinions_ready,
                     proposal_ready,
                     quorum_reachable,
                 ),

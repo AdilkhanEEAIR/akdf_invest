@@ -74,6 +74,7 @@
   "errors.voting.not_member": "Сиз бул добуш берүүнүн курамында жоксуз",
   "errors.voting.already_voted": "Сиз добуш бергенсиз, аны өзгөртүүгө болбойт",
   "errors.contact.not_editable": "Журналдын бул жазуусун өзгөртүүгө болбойт",
+  "errors.expert.not_open": "Бул суроого жооп берүүгө же аны жокко чыгарууга болбойт: корутунду жөнөтүлгөн же кароо аяктаган",
   "overview_export.period": "Мезгил: {date_from} – {date_to}. Жүктөлгөн күнү {exported_on}. Синтетикалык маалымат.",
   "overview_export.unknown": "Көрсөтүлгөн эмес",
   "overview_export.unassigned": "Дайындалган эмес",

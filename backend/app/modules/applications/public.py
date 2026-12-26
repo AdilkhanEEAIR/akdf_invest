@@ -8,6 +8,13 @@ from app.modules.applications.documents_provider import (
     set_review_state_provider,
 )
 from app.modules.applications.due_events import due_events
+from app.modules.applications.experts import (
+    OpinionRequest,
+    OpinionSubmit,
+    request_opinion,
+    submit_opinion,
+)
+from app.modules.applications.experts_router import router as experts_router
 from app.modules.applications.facts import ApplicationFacts, application_facts
 from app.modules.applications.info_service import create_info_request, respond_to_info_request
 from app.modules.applications.models import ApplicationStatus
@@ -67,6 +74,8 @@ __all__ = [
     "DocumentCodesProvider",
     "InfoRequestCreate",
     "InfoRequestRespond",
+    "OpinionRequest",
+    "OpinionSubmit",
     "Overview",
     "ReviewState",
     "RoundRecord",
@@ -88,6 +97,7 @@ __all__ = [
     "current_stage",
     "decision_record",
     "due_events",
+    "experts_router",
     "finish_step",
     "get_accessible_application",
     "go_back",
@@ -98,6 +108,7 @@ __all__ = [
     "overview_router",
     "register_jobs",
     "related_router",
+    "request_opinion",
     "respond_to_info_request",
     "router",
     "run_prescreening",
@@ -106,6 +117,7 @@ __all__ = [
     "set_review_state_provider",
     "spread_stages",
     "submit",
+    "submit_opinion",
     "tasks_router",
     "update_draft",
     "withdraw",

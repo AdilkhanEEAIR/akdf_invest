@@ -8,7 +8,12 @@ from app.modules.applications.models import Application, InfoRequest, InfoReques
 from app.modules.applications.notifications import notify_event
 from app.modules.applications.repository import InfoRequestRepository
 from app.modules.applications.schemas import InfoRequestCreate, InfoRequestRespond
-from app.modules.applications.service import actor_of, audit_actor, get_accessible_application
+from app.modules.applications.service import (
+    actor_of,
+    audit_actor,
+    get_accessible_application,
+    not_for_experts,
+)
 from app.modules.applications.state_machine import TransitionContext, apply_transition
 from app.modules.audit.public import AuditEvent, record
 from app.modules.users.public import NotificationType, UserRead, UserRole
@@ -34,6 +39,7 @@ def assign_if_free(application: Application, user: UserRead) -> None:
 
 
 def list_info_requests(session: Session, user: UserRead, application_id: UUID) -> list[InfoRequest]:
+    not_for_experts(user)
     application = get_accessible_application(session, user, application_id)
     return InfoRequestRepository(session).for_application(application.id)
 

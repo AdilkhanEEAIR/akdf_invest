@@ -2,7 +2,7 @@ import calendar
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Select, false, select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.core import clock, events
@@ -13,6 +13,7 @@ from app.modules.applications.models import (
     Application,
     ApplicationStatus,
     ExitStrategy,
+    ExpertOpinion,
     InfoRequestStatus,
     WizardStep,
 )
@@ -102,6 +103,15 @@ def _withdrawn_from_committee(session: Session, application: Application) -> boo
     return bool(history) and history[-1].from_status == ApplicationStatus.COMMITTEE
 
 
+def _asked(user: UserRead) -> Select[UUID]:
+    return select(ExpertOpinion.application_id).where(ExpertOpinion.assigned_to_id == user.id)
+
+
+def not_for_experts(user: UserRead) -> None:
+    if user.role == UserRole.EXPERT:
+        raise AppError("auth.forbidden", 403)
+
+
 def can_view(session: Session, user: UserRead, application: Application) -> bool:
     status = ApplicationStatus(application.status)
     match user.role:
@@ -115,7 +125,8 @@ def can_view(session: Session, user: UserRead, application: Application) -> bool
                 and _withdrawn_from_committee(session, application)
             )
         case UserRole.EXPERT:
-            return False
+            asked = _asked(user).where(ExpertOpinion.application_id == application.id)
+            return session.scalars(asked).first() is not None
         case UserRole.ADMIN:
             return True
 
@@ -138,7 +149,7 @@ def visible_query(user: UserRead, status: ApplicationStatus | None) -> Select[Ap
     elif user.role == UserRole.BOARD:
         query = query.where(Application.status.in_(BOARD_STATUSES))
     elif user.role == UserRole.EXPERT:
-        query = query.where(false())
+        query = query.where(Application.id.in_(_asked(user)))
     if status is not None:
         query = query.where(Application.status == status)
     return query

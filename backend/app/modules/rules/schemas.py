@@ -89,6 +89,9 @@ def check_review_route(route: list[ReviewStageConfig]) -> None:
         raise ValueError(msg)
 
 
+ExpertiseKind = Literal["legal", "risk", "valuation"]
+
+
 class VotingConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -106,6 +109,7 @@ class FundProfileConfig(BaseModel):
     portfolio_signal_threshold_percent: float = Field(ge=0, le=100)
     parameters: dict[str, list[str] | float]
     rules: list[RuleDefinition] = Field(min_length=1)
+    required_expertise: list[ExpertiseKind] = Field(default_factory=list, max_length=3)
     review_route: list[ReviewStageConfig] = Field(default_factory=default_review_route)
     holidays: list[date] = Field(default_factory=list)
     voting: VotingConfig | None = None
@@ -114,6 +118,9 @@ class FundProfileConfig(BaseModel):
     @model_validator(mode="after")
     def _route_and_calendar_are_consistent(self) -> Self:
         check_review_route(self.review_route)
+        if len(self.required_expertise) != len(set(self.required_expertise)):
+            msg = "required expertise must not repeat"
+            raise ValueError(msg)
         if len(self.holidays) != len(set(self.holidays)):
             msg = "holidays must not repeat"
             raise ValueError(msg)

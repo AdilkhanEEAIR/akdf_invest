@@ -17,6 +17,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedMixin, IdMixin, TimestampMixin, enum_check
 from app.modules.applications.voting import RoundResult, VoteChoice
+from app.modules.users.public import Expertise
 
 
 class ApplicationStatus(StrEnum):
@@ -190,6 +191,42 @@ class ContactEntry(IdMixin, CreatedMixin, Base):
     step_done_at: Mapped[datetime | None]
     step_done_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     edited_at: Mapped[datetime | None]
+
+
+class OpinionStatus(StrEnum):
+    REQUESTED = "requested"
+    SUBMITTED = "submitted"
+
+
+class OpinionVerdict(StrEnum):
+    POSITIVE = "positive"
+    WITH_REMARKS = "with_remarks"
+    NEGATIVE = "negative"
+
+
+class ExpertOpinion(IdMixin, CreatedMixin, Base):
+    __tablename__ = "expert_opinions"
+    __table_args__ = (
+        CheckConstraint(enum_check("expertise", Expertise), name="expertise"),
+        CheckConstraint(enum_check("status", OpinionStatus), name="status"),
+        CheckConstraint(enum_check("verdict", OpinionVerdict), name="verdict"),
+        CheckConstraint(
+            "(status = 'submitted') = (verdict IS NOT NULL AND body IS NOT NULL"
+            " AND submitted_at IS NOT NULL)",
+            name="answer",
+        ),
+    )
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), index=True)
+    expertise: Mapped[str] = mapped_column(String(20))
+    assigned_to_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    requested_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    question: Mapped[str | None] = mapped_column(Text)
+    due_on: Mapped[date]
+    status: Mapped[str] = mapped_column(String(10), default=OpinionStatus.REQUESTED.value)
+    verdict: Mapped[str | None] = mapped_column(String(20))
+    body: Mapped[str | None] = mapped_column(Text)
+    submitted_at: Mapped[datetime | None]
 
 
 class Conclusion(IdMixin, TimestampMixin, Base):

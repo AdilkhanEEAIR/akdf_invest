@@ -71,6 +71,8 @@ class NotificationType(StrEnum):
     STAGE_OVERDUE = "application.stage_overdue"
     RETURNED = "application.returned"
     QUESTION_ANSWERED = "question.answered"
+    EXPERT_REQUESTED = "expert.requested"
+    EXPERT_SUBMITTED = "expert.submitted"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

@@ -184,6 +184,7 @@ def withdraw_application(
 def application_history(
     application_id: UUID, user: CurrentUser, session: DbSession
 ) -> HistoryResponse:
+    service.not_for_experts(user)
     application = service.get_accessible_application(session, user, application_id)
     entries = ApplicationRepository(session).history(application.id)
     return HistoryResponse(items=[StatusHistoryEntry.model_validate(item) for item in entries])

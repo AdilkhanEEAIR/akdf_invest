@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core import clock, events
 from app.core.errors import AppError
 from app.modules.applications.documents_provider import pending_documents
+from app.modules.applications.experts import opinion_gaps
 from app.modules.applications.info_service import assign_if_free
 from app.modules.applications.models import (
     Application,
@@ -22,7 +23,12 @@ from app.modules.applications.schemas import (
     ConclusionWrite,
     DecisionCreate,
 )
-from app.modules.applications.service import actor_of, audit_actor, get_accessible_application
+from app.modules.applications.service import (
+    actor_of,
+    audit_actor,
+    get_accessible_application,
+    not_for_experts,
+)
 from app.modules.applications.stages import review_stages_passed
 from app.modules.applications.state_machine import TransitionContext, apply_transition
 from app.modules.applications.voting_rounds import open_round
@@ -152,6 +158,7 @@ def send_to_committee(session: Session, user: UserRead, application_id: UUID) ->
         pending_documents=tuple(pending_documents(session, application.id)),
         voting_enabled=quorum is not None,
         proposal_ready=proposal_ready(session, application, conclusion),
+        opinion_gaps=tuple(opinion_gaps(session, application.id)),
         quorum_reachable=len(board_members(session)) >= (quorum or 0),
     )
     apply_transition(session, application, "T06", actor_of(user), context)
@@ -208,6 +215,7 @@ def make_decision(
 
 
 def get_decision(session: Session, user: UserRead, application_id: UUID) -> Decision:
+    not_for_experts(user)
     application = get_accessible_application(session, user, application_id)
     decision = ReviewRepository(session).decision(application.id)
     if decision is None:

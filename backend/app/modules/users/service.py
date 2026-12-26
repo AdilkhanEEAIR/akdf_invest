@@ -2,6 +2,7 @@ from collections.abc import Iterable
 from datetime import datetime
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -61,6 +62,15 @@ def set_password_hash(session: Session, user_id: UUID, password_hash: str) -> No
 
 def analyst_ids(session: Session) -> list[UUID]:
     return UserRepository(session).active_ids(UserRole.ANALYST)
+
+
+def experts(session: Session) -> list[UserRead]:
+    query = (
+        select(User)
+        .where(User.role == UserRole.EXPERT, User.is_active.is_(True))
+        .order_by(User.full_name)
+    )
+    return [UserRead.model_validate(row) for row in session.scalars(query)]
 
 
 def full_names(session: Session, user_ids: Iterable[UUID]) -> dict[UUID, str]:
