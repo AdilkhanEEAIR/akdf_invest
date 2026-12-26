@@ -8,6 +8,7 @@ export {
 } from "./api/report-api";
 export {
   analystReportKinds,
+  DOSSIER_KEPT_DAYS,
   reportKinds,
   reportSchema,
   type Report,

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Archive,
   Download,
   FileSpreadsheet,
   FileText,
@@ -12,6 +13,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatSize } from "@/entities/document";
 import {
   analystReportKinds,
+  DOSSIER_KEPT_DAYS,
   reportDownloadUrl,
   useReports,
   type Report,
@@ -27,6 +29,7 @@ const icons: Record<ReportKind, LucideIcon> = {
   memorandum: FileText,
   presentation: Presentation,
   board_protocol: ScrollText,
+  dossier: Archive,
 };
 
 interface ReportsPanelProps {
@@ -40,6 +43,7 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
   const reports = useReports(applicationId);
   const voting = useVoting(applicationId);
   const dates = dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const days = dateTimeFormat(locale, { day: "numeric", month: "short" });
   const finished = voting.data?.rounds.some((round) => round.closed_at !== null) ?? false;
 
   if (reports.isPending) {
@@ -68,9 +72,18 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
     (report) => latest.get(report.kind) !== report && report.status === "ready",
   );
   const generating = (kind: ReportKind) => (kind === "board_protocol" ? finished : canGenerate);
-  const kinds: ReportKind[] = [...analystReportKinds, "board_protocol"];
+  const kinds: ReportKind[] = [...analystReportKinds, "board_protocol", "dossier"];
   const shown = kinds.filter((kind) => latest.has(kind) || generating(kind));
   const nothing = analystReportKinds.every((kind) => !latest.has(kind));
+
+  const keptUntil = (report: Report) => {
+    if (report.kind !== "dossier" || report.status !== "ready") {
+      return "";
+    }
+    const last = new Date(report.updated_at);
+    last.setDate(last.getDate() + DOSSIER_KEPT_DAYS);
+    return ` · ${t("keptUntil", { date: days.format(last) })}`;
+  };
 
   const download = (report: Report) =>
     report.status === "ready" && report.filename ? (
@@ -99,7 +112,9 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
           const report = latest.get(kind);
           const Icon = icons[kind];
           const first = !report;
-          const primary = first && (nothing ? kind === "memorandum" : kind !== "board_protocol");
+          const primary =
+            first &&
+            (nothing ? kind === "memorandum" : analystReportKinds.some((item) => item === kind));
           return (
             <li
               key={kind}
@@ -123,7 +138,7 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
                               report.size_bytes === null
                                 ? ""
                                 : ` · ${formatSize(report.size_bytes, locale)}`,
-                          })
+                          }) + keptUntil(report)
                       : t("never")}
                   </span>
                 </div>

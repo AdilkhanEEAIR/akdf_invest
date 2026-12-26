@@ -73,11 +73,16 @@ function row(kind: string) {
 }
 
 describe("ReportsPanel", () => {
-  it("lists the three files and makes the memorandum the first step", async () => {
+  it("lists the files and makes the memorandum the first step", async () => {
     renderPanel();
 
     const list = await screen.findByRole("list", { name: "Сформированные файлы" });
-    expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(list).getAllByRole("listitem")).toHaveLength(4);
+    expect(
+      row("dossier")
+        .getByRole("button", { name: "Сформировать: Досье проекта" })
+        .getAttribute("data-variant"),
+    ).toBe("outline");
     expect(row("memorandum").getByText("Ещё не формировался")).toBeTruthy();
     expect(
       row("memorandum")
@@ -132,6 +137,24 @@ describe("ReportsPanel", () => {
         .getByRole("link", { name: "Скачать APP-000001-presentation.pptx" })
         .getAttribute("href"),
     ).toBe("/api/v1/reports/r2/download");
+  });
+
+  it("tells how long the dossier is kept and never offers it to viewers", async () => {
+    reports = [
+      report("ready", {
+        id: "r9",
+        kind: "dossier",
+        filename: "APP-000001-dossier.zip",
+        updated_at: "2026-12-26T09:00:00Z",
+      }),
+    ];
+    renderPanel(false);
+
+    expect(
+      await screen.findByRole("link", { name: "Скачать APP-000001-dossier.zip" }),
+    ).toBeTruthy();
+    expect(row("dossier").getByText(/ · хранится до 2 янв\./)).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("only lists ready files for viewers and adds the protocol after the vote", async () => {

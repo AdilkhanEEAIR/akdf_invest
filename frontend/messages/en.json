@@ -833,19 +833,22 @@
         "excel_export": "Excel export",
         "memorandum": "Investment memorandum",
         "presentation": "Presentation",
-        "board_protocol": "Board protocol"
+        "board_protocol": "Board protocol",
+        "dossier": "Project dossier"
       },
       "downloadShort": "Download",
       "inside": {
         "excel_export": "A workbook with the application data, rule check and calculations",
         "memorandum": "A document for the committee: project, check, risk and conclusion",
         "presentation": "Slides for the board meeting",
-        "board_protocol": "Voting results and the board decision"
+        "board_protocol": "Voting results and the board decision",
+        "dossier": "Application, accepted documents, conclusion, decision and inventory in one archive"
       },
       "madeAt": "Generated {date}{size}",
       "failedAt": "Could not be generated {date}",
       "never": "Not generated yet",
-      "older": "Earlier versions: {count}"
+      "older": "Earlier versions: {count}",
+      "keptUntil": "kept until {date}"
     },
     "portfolio-dashboard": {
       "empty": "No approved projects yet",
@@ -1626,7 +1629,8 @@
         "excel_export": "Excel",
         "memorandum": "Memorandum",
         "presentation": "Presentation",
-        "board_protocol": "Board protocol"
+        "board_protocol": "Board protocol",
+        "dossier": "Project dossier"
       },
       "modes": {
         "first": "Generate",
