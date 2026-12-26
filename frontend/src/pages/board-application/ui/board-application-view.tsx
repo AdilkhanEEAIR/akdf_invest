@@ -50,8 +50,10 @@ function Ground({ title, state, tone, open = false, children }: GroundProps) {
         {tone ? (
           <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", dots[tone])} />
         ) : null}
-        <span className="shrink-0 font-semibold text-fg">{title}</span>
-        <span className="min-w-0 flex-1 text-sm text-fg-muted">{state}</span>
+        <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <span className="font-semibold text-fg">{title}</span>
+          {state ? <span className="text-sm text-fg-muted">{state}</span> : null}
+        </span>
         <ChevronDown
           aria-hidden="true"
           className="size-4 shrink-0 text-fg-muted transition-transform duration-(--duration-fast) group-open/ground:rotate-180"
