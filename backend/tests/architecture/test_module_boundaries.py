@@ -23,6 +23,7 @@ CALLS: dict[str, set[str]] = {
         "applications",
         "audit",
         "documents",
+        "portfolio",
         "rules",
         "scoring",
         "users",

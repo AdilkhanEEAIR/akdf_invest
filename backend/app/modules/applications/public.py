@@ -1,6 +1,12 @@
 from app.modules.applications.backdating import record_held_meeting, spread_stages
 from app.modules.applications.contacts import ContactFields, add_contact, finish_step
 from app.modules.applications.contacts_router import router as contacts_router
+from app.modules.applications.discipline import (
+    ManagementReports,
+    OverdueApplication,
+    overdue_applications,
+    reports_data,
+)
 from app.modules.applications.documents_provider import (
     DocumentCodesProvider,
     ReviewState,
@@ -28,7 +34,7 @@ from app.modules.applications.meetings import (
 )
 from app.modules.applications.meetings_router import router as meetings_router
 from app.modules.applications.models import ApplicationStatus, DecisionOutcome, MeetingStatus
-from app.modules.applications.overview import Overview, overview
+from app.modules.applications.overview import Overview, check_manager, overview, overview_data
 from app.modules.applications.overview_router import router as overview_router
 from app.modules.applications.prescreening import check_deadlines, register_jobs, run_prescreening
 from app.modules.applications.prescreening_queue import DEADLINE_CHECK
@@ -89,12 +95,14 @@ __all__ = [
     "DocumentCodesProvider",
     "InfoRequestCreate",
     "InfoRequestRespond",
+    "ManagementReports",
     "MeetingItemRead",
     "MeetingRead",
     "MeetingStatus",
     "MeetingWrite",
     "OpinionRequest",
     "OpinionSubmit",
+    "OverdueApplication",
     "Overview",
     "ReviewState",
     "RoundRecord",
@@ -112,6 +120,7 @@ __all__ = [
     "assign",
     "cast_vote",
     "check_deadlines",
+    "check_manager",
     "closed_round_record",
     "conclusion_record",
     "contacts_router",
@@ -130,12 +139,15 @@ __all__ = [
     "make_decision",
     "meetings_router",
     "move_to_stage",
+    "overdue_applications",
     "overview",
+    "overview_data",
     "overview_router",
     "plan_meeting",
     "record_held_meeting",
     "register_jobs",
     "related_router",
+    "reports_data",
     "request_opinion",
     "respond_to_info_request",
     "router",

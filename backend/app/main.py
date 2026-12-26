@@ -51,7 +51,12 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
         registry,
         poll_interval=settings.job_poll_interval_seconds,
         lock_timeout=timedelta(seconds=settings.job_lock_timeout_seconds),
-        daily_kinds=(applications.DEADLINE_CHECK, assistant.CLEANUP, reports.CLEANUP),
+        daily_kinds=(
+            applications.DEADLINE_CHECK,
+            assistant.CLEANUP,
+            reports.CLEANUP,
+            reports.MONTHLY_PACK,
+        ),
     )
 
 
@@ -98,6 +103,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(ai.router)
     api.include_router(scoring.router)
     api.include_router(reports.router)
+    api.include_router(reports.packs_router)
     api.include_router(portfolio.router)
     api.include_router(calendar.router)
     api.include_router(assistant.router)

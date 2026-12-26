@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, String
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedMixin, IdMixin, current_time, enum_check
@@ -40,3 +40,14 @@ class GeneratedReport(IdMixin, CreatedMixin, Base):
     requested_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     job_id: Mapped[UUID | None] = mapped_column(ForeignKey("jobs.id"))
     updated_at: Mapped[datetime] = mapped_column(default=current_time, onupdate=current_time)
+
+
+class ManagementPack(IdMixin, CreatedMixin, Base):
+    __tablename__ = "management_packs"
+    __table_args__ = (UniqueConstraint("month", "locale"),)
+
+    month: Mapped[str] = mapped_column(String(7))
+    locale: Mapped[str] = mapped_column(String(2))
+    xlsx_key: Mapped[str] = mapped_column(String(100))
+    pptx_key: Mapped[str] = mapped_column(String(100))
+    created_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))

@@ -23,6 +23,7 @@ from app.modules.reports.dossier import DossierSource, build_dossier
 from app.modules.reports.generators import GENERATORS, MIME_TYPES
 from app.modules.reports.labels import load_labels
 from app.modules.reports.models import GeneratedReport, ReportKind, ReportStatus
+from app.modules.reports.packs import register_pack_job
 from app.modules.rules.public import profile_info
 from app.modules.users.public import UserRead, UserRole, get_user
 
@@ -218,3 +219,4 @@ def register_jobs(registry: JobRegistry, files: ReportFiles) -> None:
 
     registry.register(REPORT_GENERATE, handle)
     registry.register(CLEANUP, cleanup)
+    register_pack_job(registry, files.storage)

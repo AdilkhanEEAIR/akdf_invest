@@ -561,7 +561,7 @@ export default AnalystPipelinePage;
 | `documents` | Загрузка, проверка, хранение, извлечение текста | `documents`, `document_texts` |
 | `ai` | Шлюз, адаптеры, лимиты, кэш, журнал, задачи анализа | `ai_analyses`, `llm_calls`, `llm_cache`, `llm_usage_windows`, `llm_provider_states` |
 | `scoring` | Набор данных, обучение, оценка риска, объяснение | `risk_models`, `risk_scores` |
-| `reports` | Excel, меморандум, презентация | `generated_reports` |
+| `reports` | Excel, меморандум, презентация, месячные пакеты | `generated_reports`, `management_packs` |
 | `portfolio` | Проекты портфеля, план и факт, сигналы, сводка | `portfolio_projects`, `portfolio_metrics` |
 | `assistant` | Помощник по условиям фонда, вопросы сотруднику (с E4-C2 плана 08) | `support_questions` |
 | `calendar` | Календарь событий и подписка на него (с E6-C2 плана 08) | `calendar_subscriptions` |
@@ -594,7 +594,7 @@ export default AnalystPipelinePage;
 | `documents` | `applications`, `users`, `audit` |
 | `ai` | `applications`, `documents`, `rules`, `users`, `scoring` (с E3-C2 плана 08, уровень риска для черновика заключения) |
 | `scoring` | `applications`, `rules`, `users` |
-| `reports` | `applications`, `rules`, `ai`, `scoring`, `documents`, `users`, `audit` |
+| `reports` | `applications`, `rules`, `ai`, `scoring`, `documents`, `portfolio`, `users`, `audit` |
 | `portfolio` | `applications`, `rules`, `users`, `audit` |
 | `assistant` | `ai`, `rules`, с E4-C2 плана 08 ещё `users` (имена, уведомление), `organizations` (компания), `audit` |
 | `calendar` | `applications` (сроки заявок), `portfolio` (плановые выходы), `rules` (часы фонда), `users`, `audit` (с E6-C2 плана 08) |
