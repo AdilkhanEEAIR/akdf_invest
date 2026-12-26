@@ -2620,6 +2620,12 @@
         "hint": "At least {min} characters",
         "confirm": "Return",
         "done": "The application went back to the analyst"
+      },
+      "conflict": {
+        "title": "Your name matches a person in the company",
+        "match": "The company profile lists {name}: {relation}.",
+        "advice": "If this is you or your relative, recuse yourself. If it is someone else, vote as usual.",
+        "recuse": "Recuse myself"
       }
     },
     "contact-log": {

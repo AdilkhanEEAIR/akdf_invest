@@ -25,6 +25,7 @@ import {
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
+import { ConflictWarning } from "./conflict-warning";
 
 const OTHER_REASON = "other";
 
@@ -88,8 +89,21 @@ export function VoteForm({ application }: { application: Application }) {
     }
   };
 
+  const choose = (value: VoteChoice) => {
+    setChoice(value);
+    setSubmitted(false);
+  };
+
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-3">
+      <ConflictWarning
+        applicationId={application.id}
+        recused={choice === "recused"}
+        onRecuse={() => {
+          choose("recused");
+          document.querySelector<HTMLInputElement>('input[name="vote"][value="recused"]')?.focus();
+        }}
+      />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium text-fg">{t("question")}</legend>
         <div className="grid grid-cols-2 gap-2">
@@ -110,8 +124,7 @@ export function VoteForm({ application }: { application: Application }) {
                 checked={choice === value}
                 className="sr-only"
                 onChange={() => {
-                  setChoice(value);
-                  setSubmitted(false);
+                  choose(value);
                 }}
               />
               {tVoting(`choices.${value}`)}
