@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useCurrentSession } from "@/entities/session";
 import { EmailChoice, PasswordChangeForm, ProfileForm } from "@/features/profile-edit";
+import { SecondStepSettings } from "@/features/second-step";
 import {
   Card,
   CardContent,
@@ -32,6 +33,15 @@ export function ProfilePage() {
         </CardHeader>
         <CardContent>
           <ProfileForm user={user} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("secondStep")}</CardTitle>
+          <CardDescription>{t("secondStepHint")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SecondStepSettings />
         </CardContent>
       </Card>
       {user.role === "applicant" ? (

@@ -407,11 +407,12 @@ test("the admin cabinet is accessible and staff cabinets fit a phone", async ({ 
       ["/ru/admin/audit", "audit"],
       ["/ru/admin/overview", "admin overview"],
       ["/ru/admin/applications", "admin applications"],
+      ["/ru/profile", "admin profile"],
     ] as const) {
       await page.goto(path);
       await expectAccessible(page, screen);
     }
-    for (const section of ["sectors", "rules", "route", "holidays", "voting", "texts"]) {
+    for (const section of ["sectors", "rules", "route", "holidays", "voting", "access", "texts"]) {
       await page.goto(`/ru/admin/fund-profile?section=${section}`);
       await expectAccessible(page, `fund profile, ${section}`);
     }

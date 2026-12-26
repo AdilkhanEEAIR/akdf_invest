@@ -64,7 +64,7 @@ export function NotificationsBell() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const session = useCurrentSession();
-  const user = session.data?.user ?? null;
+  const user = session.data?.second_step_required ? null : (session.data?.user ?? null);
   const notifications = useNotifications(user !== null);
   const [open, setOpen] = useState(false);
   const refresh = () => {

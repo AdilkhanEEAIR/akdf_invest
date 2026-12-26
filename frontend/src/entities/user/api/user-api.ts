@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { z } from "zod";
 import { apiRequest } from "@/shared/api";
 import {
   managedUserSchema,
@@ -61,6 +62,13 @@ export function useUsers(filters: UserFilters) {
     queryKey: userKeys.list(filters),
     queryFn: () => fetchUsers(filters),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function resetSecondStep(id: string): Promise<undefined> {
+  return apiRequest(`/admin/users/${id}/second-step/reset`, {
+    method: "POST",
+    schema: z.undefined(),
   });
 }
 

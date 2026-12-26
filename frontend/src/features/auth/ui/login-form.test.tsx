@@ -139,6 +139,50 @@ describe("LoginForm", () => {
     });
   });
 
+  it("asks for a code when the account has a second step", async () => {
+    fetchMock.mockImplementation((input) => {
+      const url = urlOf(input);
+      if (url.endsWith("/auth/login")) {
+        return Promise.resolve(
+          jsonResponse(
+            { user: null, second_step: { token: "t1", expires_at: "2026-12-26T10:05:00Z" } },
+            200,
+          ),
+        );
+      }
+      return Promise.resolve(
+        url.endsWith("/auth/login/code")
+          ? jsonResponse({ user: signedInUser }, 200)
+          : jsonResponse({ error: { code: "auth.unauthenticated", message: "x" } }, 401),
+      );
+    });
+    renderForm();
+
+    fill("owner@example.test", "correct-horse-battery");
+    fireEvent.change(await screen.findByLabelText("Код из приложения"), {
+      target: { value: "123456" },
+    });
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Войти" }));
+
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith("/ru/applicant");
+    });
+    const sent = fetchMock.mock.calls.find(([url]) => urlOf(url).endsWith("/auth/login/code"));
+    expect(sent?.[1]?.body).toBe(JSON.stringify({ token: "t1", code: "123456" }));
+  });
+
+  it("sends a person without the required step to connect it", async () => {
+    answerLogin(() => jsonResponse({ user: signedInUser, second_step_required: true }, 200));
+    renderForm();
+
+    fill("owner@example.test", "correct-horse-battery");
+
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith("/ru/second-step");
+    });
+  });
+
   it("leaves the page right away when the session is still alive", async () => {
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({ user: signedInUser }, 200)));
     renderForm();

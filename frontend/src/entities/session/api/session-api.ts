@@ -1,10 +1,11 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiRequest, isApiError } from "@/shared/api";
+import { ApiError, apiRequest, isApiError } from "@/shared/api";
 import {
   sessionUserSchema,
   authUserResponseSchema,
   inviteInfoSchema,
+  loginResponseSchema,
   type AuthUserResponse,
   type InviteInfo,
   type InvitePayload,
@@ -29,10 +30,28 @@ export async function fetchCurrentSession(): Promise<AuthUserResponse | null> {
   }
 }
 
-export function loginRequest(payload: LoginPayload): Promise<AuthUserResponse> {
-  return apiRequest("/auth/login", {
+export type LoginResult =
+  { kind: "entered"; session: AuthUserResponse } | { kind: "code"; token: string };
+
+export async function loginRequest(payload: LoginPayload): Promise<LoginResult> {
+  const { user, second_step, ...rest } = await apiRequest("/auth/login", {
     method: "POST",
     body: payload,
+    schema: loginResponseSchema,
+  });
+  if (user) {
+    return { kind: "entered", session: { ...rest, user } };
+  }
+  if (!second_step) {
+    throw new ApiError({ status: 200, code: "response.invalid", message: "No user in the answer" });
+  }
+  return { kind: "code", token: second_step.token };
+}
+
+export function loginWithCodeRequest(token: string, code: string): Promise<AuthUserResponse> {
+  return apiRequest("/auth/login/code", {
+    method: "POST",
+    body: { token, code },
     schema: authUserResponseSchema,
   });
 }

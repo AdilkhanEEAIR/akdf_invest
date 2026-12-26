@@ -5,7 +5,7 @@ import { routing } from "./src/shared/i18n/routing";
 const API_PATH = "/api/";
 const ACCESS_COOKIE = "akdf_access";
 const CABINET_PATH = new RegExp(
-  `^/(${routing.locales.join("|")})(/(?:applicant|analyst|board|expert|admin|profile)(?:/.*)?)$`,
+  `^/(${routing.locales.join("|")})(/(?:applicant|analyst|board|expert|admin|profile|second-step)(?:/.*)?)$`,
 );
 
 const intlMiddleware = createMiddleware(routing);

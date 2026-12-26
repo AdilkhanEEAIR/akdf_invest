@@ -63,7 +63,8 @@
       "withdrawn": "Application withdrawn",
       "stepDone": "Step marked as done",
       "questionAnswered": "Answer sent",
-      "questionClosed": "Question closed"
+      "questionClosed": "Question closed",
+      "secondStepReset": "The second step is off"
     },
     "password-input": {
       "show": "Show password",
@@ -1334,6 +1335,12 @@
         "invalidTitle": "This link does not work",
         "invalidText": "The link is wrong, already used or older than 7 days. Ask the fund for a new one.",
         "home": "To the home page"
+      },
+      "code": {
+        "label": "Code from the app",
+        "hint": "Six digits or a backup code",
+        "submit": "Sign in",
+        "restart": "Enter the password again"
       }
     },
     "logout": {
@@ -1952,7 +1959,13 @@
         "description": "The user loses access to the previous cabinet and lands in the new one the next time a page opens.",
         "action": "Change"
       },
-      "expertise": "Kind of expertise"
+      "expertise": "Kind of expertise",
+      "secondStepReset": "Reset the second step",
+      "secondStepConfirm": {
+        "title": "Reset the second sign-in step for {name}?",
+        "description": "All sessions will close and the password alone will be enough. Do this only if the person has lost both the phone and the backup codes.",
+        "action": "Reset"
+      }
     },
     "reference-manage": {
       "save": "Save",
@@ -2056,7 +2069,8 @@
         "route": "Route",
         "holidays": "Non-working days",
         "voting": "Voting",
-        "texts": "Condition texts"
+        "texts": "Condition texts",
+        "access": "Sign-in"
       },
       "confirm": {
         "title": "Save the fund profile?",
@@ -2074,7 +2088,9 @@
         "votingOff": "Voting is off",
         "votingQuorum": "Quorum: {from} → {to}",
         "expertise": "Required opinions: {names}.",
-        "expertiseNone": "No required opinions."
+        "expertiseNone": "No required opinions.",
+        "access": "Second sign-in step required: {names}.",
+        "accessNone": "The second sign-in step is not required for anyone."
       },
       "fieldErrors": {
         "string_too_short": "Fill in this field.",
@@ -2145,6 +2161,10 @@
       "expertise": {
         "title": "Required opinions",
         "note": "An application cannot go to the committee without the marked opinions."
+      },
+      "access": {
+        "lead": "The marked roles will need a code from an app to sign in. Those who have not connected it yet will see the connection screen first.",
+        "selfNote": "You will have to connect the second step too: your workspace will not open before that."
       }
     },
     "portfolio-metrics-edit": {
@@ -2928,6 +2948,47 @@
         "tooHeavy": "The file {name} is larger than 5 MB",
         "save": "Save"
       }
+    },
+    "second-step": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "cancel": "Cancel",
+      "next": "Next",
+      "connect": "Connect",
+      "start": "Connect",
+      "password": "Password",
+      "passwordHint": "Enter your password to get a key for the app.",
+      "key": {
+        "title": "Move the key to the app",
+        "label": "Key for the app",
+        "hint": "Any app with one-time codes will do. Choose to enter the key by hand, type “Time based”.",
+        "open": "Open the app on this device"
+      },
+      "code": "Code from the app",
+      "codeHint": "Six digits that change every half a minute.",
+      "anyCode": "Code from the app or a backup code",
+      "codes": {
+        "title": "The second step is on. Save the backup codes",
+        "hint": "Each code replaces the app once if your phone is not at hand. They cannot be shown again.",
+        "saved": "I have saved the codes"
+      },
+      "on": "On",
+      "since": "since {date}",
+      "codesLeft": "{count, plural, one {# backup code left} other {# backup codes left}}",
+      "fewCodes": "Few backup codes left, get new ones",
+      "requiredNote": "The second step is required for your role.",
+      "offHint": "Now off: the password alone is enough to sign in.",
+      "renew": "New backup codes",
+      "disable": "Turn off",
+      "renewDialog": {
+        "title": "Get new backup codes?",
+        "description": "The previous codes will stop working.",
+        "action": "Get codes"
+      },
+      "disableDialog": {
+        "title": "Turn off the second step?",
+        "description": "The password alone will be enough to sign in again."
+      }
     }
   },
   "pages": {
@@ -3066,7 +3127,8 @@
       "add": "Add staff member",
       "close": "Close panel",
       "loading": "Loading users",
-      "reset": "Clear filters"
+      "reset": "Clear filters",
+      "secondStep": "second step"
     },
     "precheck": {
       "title": "Preliminary check",
@@ -3398,7 +3460,12 @@
           "login": "signed in",
           "login_failed": "failed sign-in attempt",
           "logout": "signed out",
-          "password_reset": "password reset by link"
+          "password_reset": "password reset by link",
+          "second_step_enabled": "second sign-in step connected",
+          "second_step_disabled": "second sign-in step turned off",
+          "second_step_codes": "new backup codes",
+          "second_step_failed": "wrong second step code",
+          "backup_code_used": "backup code used"
         },
         "conclusion": {
           "saved": "conclusion saved"
@@ -3463,7 +3530,8 @@
           "disabled": "user blocked",
           "enabled": "user unblocked",
           "reset_link_issued": "recovery link issued",
-          "role_changed": "user role changed"
+          "role_changed": "user role changed",
+          "second_step_reset": "second step of a user reset"
         },
         "vote": {
           "cast": "vote cast",
@@ -3605,7 +3673,9 @@
         "expert": "Expert"
       },
       "emails": "Emails",
-      "emailsHint": "Emails repeat the notifications in your account. They contain no amounts or reasons."
+      "emailsHint": "Emails repeat the notifications in your account. They contain no amounts or reasons.",
+      "secondStep": "Second sign-in step",
+      "secondStepHint": "Besides the password you need a code from an app on your phone. A stranger will not get in even with your password."
     },
     "management-overview": {
       "title": "Review overview",
@@ -3862,6 +3932,12 @@
       "emptyHint": "You will get a notification when an analyst sends one.",
       "version": "version {version}",
       "sent": "Built by {name}, {date}"
+    },
+    "second-step": {
+      "eyebrow": "Account protection",
+      "title": "Connect the second sign-in step",
+      "description": "The fund requires a code from an app for your role. It takes a couple of minutes, then your workspace opens.",
+      "logout": "Sign out"
     }
   }
 }

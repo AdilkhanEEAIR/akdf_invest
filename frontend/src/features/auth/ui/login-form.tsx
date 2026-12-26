@@ -4,15 +4,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
   loginRequest,
   replaceSession,
-  roleHomePath,
   safeNextPath,
+  sessionHomePath,
   useCurrentSession,
+  type AuthUserResponse,
 } from "@/entities/session";
 import { Link, useRouter } from "@/shared/i18n";
 import {
@@ -25,6 +26,7 @@ import {
   useErrorMessage,
 } from "@/shared/ui";
 import { EMAIL_PATTERN } from "../model/validation";
+import { LoginCodeForm } from "./login-code-form";
 
 export function LoginForm() {
   const t = useTranslations("features.auth.login");
@@ -35,10 +37,11 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const requestedPath = safeNextPath(searchParams?.get("next"));
   const { data: currentSession } = useCurrentSession();
+  const [codeToken, setCodeToken] = useState<string | null>(null);
 
   useEffect(() => {
     if (currentSession) {
-      router.replace(requestedPath ?? roleHomePath(currentSession.user.role));
+      router.replace(sessionHomePath(currentSession, requestedPath));
     }
   }, [currentSession, requestedPath, router]);
 
@@ -57,13 +60,33 @@ export function LoginForm() {
   });
   const { errors } = form.formState;
 
+  const enter = (session: AuthUserResponse) => {
+    replaceSession(queryClient, session);
+    router.push(sessionHomePath(session, requestedPath));
+  };
   const login = useMutation({
     mutationFn: loginRequest,
-    onSuccess: (session) => {
-      replaceSession(queryClient, session);
-      router.push(requestedPath ?? roleHomePath(session.user.role));
+    onSuccess: (result) => {
+      if (result.kind === "code") {
+        setCodeToken(result.token);
+        form.resetField("password");
+      } else {
+        enter(result.session);
+      }
     },
   });
+
+  if (codeToken) {
+    return (
+      <LoginCodeForm
+        token={codeToken}
+        onEntered={enter}
+        onRestart={() => {
+          setCodeToken(null);
+        }}
+      />
+    );
+  }
 
   return (
     <form

@@ -169,6 +169,19 @@ describe("apiRequest session refresh", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("does not repeat a request that was refused for a wrong password or code", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ error: { code: "auth.code_invalid", message: "x" } }, { status: 401 }),
+    );
+
+    const error = await captureError(
+      apiRequest("/auth/second-step/codes", { schema: healthSchema }),
+    );
+
+    expect(error.code).toBe("auth.code_invalid");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("does not refresh for the sign-in request itself", async () => {
     fetchMock.mockResolvedValueOnce(unauthenticated());
 

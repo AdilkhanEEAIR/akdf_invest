@@ -55,6 +55,17 @@ beforeEach(() => {
 });
 
 describe("CabinetLayout", () => {
+  it("keeps the cabinet closed until the required step is connected", async () => {
+    vi.mocked(getServerSession).mockResolvedValue({
+      ...sessionFor("analyst"),
+      second_step_required: true,
+    });
+
+    await expect(
+      CabinetLayout({ role: "analyst", locale: "ru", children: <p>Содержимое</p> }),
+    ).rejects.toThrow("NEXT_REDIRECT");
+  });
+
   it("shows the cabinet of the matching role", async () => {
     vi.mocked(getServerSession).mockResolvedValue(sessionFor("analyst"));
 

@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
-import { roleHomePath, useCurrentSession } from "@/entities/session";
+import { sessionHomePath, useCurrentSession } from "@/entities/session";
 import { LocaleSwitch } from "@/features/locale-switch";
 import { LogoutButton } from "@/features/logout";
 import { ThemeSwitch } from "@/features/theme-switch";
@@ -82,7 +82,7 @@ export function MobileNav() {
                       </div>
                     </div>
                     <Link
-                      href={roleHomePath(session.user.role)}
+                      href={sessionHomePath(session)}
                       className="mt-2 rounded-lg px-2 py-2 text-sm font-medium text-fg-brand transition-colors duration-(--duration-fast) hover:bg-brand-subtle"
                       onClick={() => {
                         setOpen(false);

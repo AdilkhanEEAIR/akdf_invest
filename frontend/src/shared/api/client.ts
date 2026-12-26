@@ -91,6 +91,7 @@ async function toApiError(response: Response): Promise<ApiError> {
 
 const PATHS_WITHOUT_REFRESH = new Set([
   "/auth/login",
+  "/auth/login/code",
   "/auth/register",
   "/auth/refresh",
   "/auth/logout",
@@ -110,6 +111,14 @@ function refreshSession(): Promise<boolean> {
       refreshInFlight = null;
     });
   return refreshInFlight;
+}
+
+async function sessionExpired(response: Response): Promise<boolean> {
+  if (response.status !== 401) {
+    return false;
+  }
+  const parsed = apiErrorBodySchema.safeParse(await readJson(response.clone()));
+  return !parsed.success || parsed.data.error.code === "auth.unauthenticated";
 }
 
 async function send(path: string, init: RequestInit): Promise<Response> {
@@ -135,7 +144,11 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>)
   };
 
   let response = await send(path, init);
-  if (response.status === 401 && !PATHS_WITHOUT_REFRESH.has(path) && (await refreshSession())) {
+  if (
+    !PATHS_WITHOUT_REFRESH.has(path) &&
+    (await sessionExpired(response)) &&
+    (await refreshSession())
+  ) {
     response = await send(path, init);
   }
 

@@ -11,6 +11,7 @@ export const managedUserSchema = z.object({
   organization_id: z.string().nullable(),
   locale: z.string(),
   is_active: z.boolean(),
+  second_step: z.boolean().optional(),
 });
 
 export const userPageSchema = z.object({

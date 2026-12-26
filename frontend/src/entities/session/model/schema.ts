@@ -23,7 +23,27 @@ export const sessionOrganizationSchema = z.object({
 export const authUserResponseSchema = z.object({
   user: sessionUserSchema,
   organization: sessionOrganizationSchema.nullable().optional(),
+  second_step_required: z.boolean().optional(),
 });
+
+export const loginResponseSchema = authUserResponseSchema.extend({
+  user: sessionUserSchema.nullable(),
+  second_step: z.object({ token: z.string(), expires_at: z.string() }).nullable().optional(),
+});
+
+export const secondStepSchema = z.object({
+  enabled: z.boolean(),
+  required: z.boolean(),
+  enabled_at: z.string().nullable(),
+  codes_left: z.number(),
+});
+
+export const appKeySchema = z.object({ secret: z.string(), uri: z.string() });
+
+export const backupCodesSchema = z.object({ codes: z.array(z.string()) });
+
+export type SecondStep = z.infer<typeof secondStepSchema>;
+export type AppKey = z.infer<typeof appKeySchema>;
 
 export const inviteInfoSchema = z.object({
   organization_name: z.string(),

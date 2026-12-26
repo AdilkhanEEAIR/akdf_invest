@@ -22,6 +22,10 @@ export async function CabinetLayout({ role, locale, children }: CabinetLayoutPro
     return redirect({ href: "/login", locale });
   }
 
+  if (session.second_step_required) {
+    return redirect({ href: "/second-step", locale });
+  }
+
   if (role !== "any" && session.user.role !== role) {
     const t = await getTranslations({ locale, namespace: "shared.states" });
     return (

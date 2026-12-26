@@ -268,6 +268,22 @@ describe("AdminFundProfileView", () => {
     expect((saved[0] as { config: { voting: unknown } }).config.voting).toBeNull();
   });
 
+  it("requires the second step for a role", async () => {
+    search = "section=access";
+    renderView();
+
+    fireEvent.click(await screen.findByRole("switch", { name: "Аналитик" }));
+    save();
+    const dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByText("Второй шаг входа обязателен: Аналитик.")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+
+    await screen.findByText(/^Версия 4\./);
+    expect((saved[0] as { config: { second_step_roles: unknown } }).config).toMatchObject({
+      second_step_roles: ["analyst"],
+    });
+  });
+
   it("shows server errors next to the route fields", async () => {
     rejectSave = true;
     const { open, show } = renderView();

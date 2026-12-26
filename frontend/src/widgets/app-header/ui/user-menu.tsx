@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { DropdownMenu } from "radix-ui";
 import { useState } from "react";
-import { roleHomePath, useCurrentSession, type AuthUserResponse } from "@/entities/session";
+import { sessionHomePath, useCurrentSession, type AuthUserResponse } from "@/entities/session";
 import { useLogout } from "@/features/logout";
 import { Link, useRouter } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
@@ -64,7 +64,7 @@ function SignedInMenu({ session }: { session: AuthUserResponse }) {
                 <DropdownMenu.Item
                   className={menuItemClass}
                   onSelect={() => {
-                    router.push(roleHomePath(session.user.role));
+                    router.push(sessionHomePath(session));
                   }}
                 >
                   <LayoutDashboard aria-hidden="true" />

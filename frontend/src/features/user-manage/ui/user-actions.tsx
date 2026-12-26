@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Ban, KeyRound, MoreHorizontal, ShieldCheck, UserCog } from "lucide-react";
+import { Ban, KeyRound, MoreHorizontal, ShieldCheck, ShieldOff, UserCog } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { expertises, isExpertise, type Expertise } from "@/entities/expert-opinion";
 import {
   changeUser,
+  resetSecondStep,
   staffRoles,
   userKeys,
   type ManagedUser,
@@ -22,6 +23,7 @@ import {
   NativeSelect,
   SelectField,
   useErrorMessage,
+  useToast,
   type MenuItem,
 } from "@/shared/ui";
 import { ResetLinkDialog } from "./reset-link";
@@ -31,7 +33,7 @@ interface UserActionsProps {
   isSelf: boolean;
 }
 
-type Open = "role" | "state" | "reset" | null;
+type Open = "role" | "state" | "reset" | "second-step" | null;
 
 export function UserActions({ user, isSelf }: UserActionsProps) {
   const t = useTranslations("features.user-manage");
@@ -42,10 +44,21 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
   const tExpertise = useTranslations("entities.expert-opinion.expertises");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
+  const toast = useToast();
+  const tToast = useTranslations("shared.toast");
   const change = useMutation({
     mutationFn: (body: UserChange) => changeUser(user.id, body),
     onSuccess: () => {
       setOpen(null);
+      void queryClient.invalidateQueries({ queryKey: userKeys.all });
+    },
+  });
+
+  const forget = useMutation({
+    mutationFn: () => resetSecondStep(user.id),
+    onSuccess: () => {
+      setOpen(null);
+      toast.show({ title: tToast("secondStepReset"), tone: "success" });
       void queryClient.invalidateQueries({ queryKey: userKeys.all });
     },
   });
@@ -59,6 +72,7 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
   const kind = chosen === "expert" ? (expertise ?? user.expertise ?? "legal") : null;
   const show = (next: Open) => () => {
     change.reset();
+    forget.reset();
     setRole(null);
     setExpertise(null);
     setOpen(next);
@@ -69,6 +83,16 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
       : []),
     ...(user.is_active
       ? [{ id: "reset", label: t("resetLink"), icon: <KeyRound />, onSelect: show("reset") }]
+      : []),
+    ...(user.second_step
+      ? [
+          {
+            id: "second-step",
+            label: t("secondStepReset"),
+            icon: <ShieldOff />,
+            onSelect: show("second-step"),
+          },
+        ]
       : []),
     user.is_active
       ? {
@@ -158,6 +182,21 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
         }}
       >
         {error}
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={open === "second-step"}
+        onOpenChange={closeOn("second-step")}
+        tone="danger"
+        title={t("secondStepConfirm.title", { name: user.full_name })}
+        description={t("secondStepConfirm.description")}
+        confirmLabel={t("secondStepConfirm.action")}
+        cancelLabel={tConfirm("cancel")}
+        pending={forget.isPending}
+        onConfirm={() => {
+          forget.mutate();
+        }}
+      >
+        <FormError message={forget.error ? errorMessage(forget.error) : undefined} />
       </ConfirmDialog>
       <ResetLinkDialog
         userId={user.id}

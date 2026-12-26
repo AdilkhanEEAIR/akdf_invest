@@ -31,6 +31,7 @@ export type ProfileChange =
   | { kind: "texts"; count: number }
   | { kind: "route"; stages: number }
   | { kind: "expertise"; now: string[] }
+  | { kind: "access"; now: string[] }
   | { kind: "holidays"; added: string[]; removed: string[] }
   | { kind: "voting"; from: number | null; to: number | null };
 
@@ -93,6 +94,10 @@ export function profileChanges(before: ProfileState, after: ProfileState): Profi
   const required = after.config.required_expertise ?? [];
   if ([...(before.config.required_expertise ?? [])].sort().join() !== [...required].sort().join()) {
     changes.push({ kind: "expertise", now: required });
+  }
+  const roles = after.config.second_step_roles ?? [];
+  if ([...(before.config.second_step_roles ?? [])].sort().join() !== [...roles].sort().join()) {
+    changes.push({ kind: "access", now: roles });
   }
   const daysBefore = new Set(before.config.holidays ?? []);
   const daysAfter = new Set(after.config.holidays ?? []);

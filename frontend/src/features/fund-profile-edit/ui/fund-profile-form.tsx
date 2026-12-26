@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 import { expertises, isExpertise } from "@/entities/expert-opinion";
+import { useCurrentSession, useSecondStep } from "@/entities/session";
+import { staffRoles } from "@/entities/user";
 import {
   adminProfileKey,
   fundProfileKeys,
@@ -74,6 +76,7 @@ export const profileSections = [
   "route",
   "holidays",
   "voting",
+  "access",
   "texts",
 ] as const;
 export type ProfileSection = (typeof profileSections)[number];
@@ -100,6 +103,9 @@ function sectionOfChange(change: ProfileChange): ProfileSection {
 function sectionOfField(field: string): ProfileSection {
   if (field.startsWith("config.voting")) {
     return "voting";
+  }
+  if (field.startsWith("config.second_step_roles")) {
+    return "access";
   }
   if (field.startsWith("config.holidays")) {
     return "holidays";
@@ -186,6 +192,12 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
   const [route, setRoute] = useState<ReviewStage[]>(profile.config.review_route ?? []);
   const [holidays, setHolidays] = useState<string[]>(profile.config.holidays ?? []);
   const [required, setRequired] = useState(profile.config.required_expertise ?? []);
+  const [guarded, setGuarded] = useState(profile.config.second_step_roles ?? []);
+  const session = useCurrentSession();
+  const ownStep = useSecondStep();
+  const mustConnect =
+    guarded.includes(session.data?.user.role ?? "") && ownStep.data?.enabled === false;
+  const tRole = useTranslations("features.user-manage.roles");
   const tExpertise = useTranslations("entities.expert-opinion.expertises");
   const [votingOn, setVotingOn] = useState(Boolean(profile.config.voting));
   const [quorum, setQuorum] = useState(String(profile.config.voting?.quorum ?? DEFAULT_QUORUM));
@@ -214,6 +226,7 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
       review_route: route,
       holidays,
       required_expertise: required,
+      second_step_roles: guarded,
       voting: votingOn ? { quorum: numberOf(quorum) } : null,
     },
     rules_text: texts,
@@ -280,6 +293,15 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                 .map((kind) => tExpertise(kind))
                 .join(", "),
             });
+      case "access":
+        return change.now.length === 0
+          ? t("confirm.accessNone")
+          : t("confirm.access", {
+              names: staffRoles
+                .filter((role) => change.now.includes(role))
+                .map((role) => tRole(role))
+                .join(", "),
+            });
       case "holidays":
         return t("confirm.holidays", {
           added: change.added.length,
@@ -315,6 +337,7 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
     setRoute(profile.config.review_route ?? []);
     setHolidays(profile.config.holidays ?? []);
     setRequired(profile.config.required_expertise ?? []);
+    setGuarded(profile.config.second_step_roles ?? []);
     setVotingOn(Boolean(profile.config.voting));
     setQuorum(String(profile.config.voting?.quorum ?? DEFAULT_QUORUM));
     save.reset();
@@ -623,6 +646,36 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                   }}
                 />
               </FormField>
+            ) : null}
+          </fieldset>
+        ) : null}
+        {section === "access" ? (
+          <fieldset className="flex flex-col gap-4">
+            <legend className={cn(heading, "float-left mb-1 w-full")}>
+              {t("sections.access")}
+            </legend>
+            <p className="max-w-2xl text-sm text-fg-muted">{t("access.lead")}</p>
+            <ul className="flex flex-col border-t border-line @min-[48rem]:max-w-xl">
+              {staffRoles.map((role) => (
+                <li
+                  key={role}
+                  className="flex min-h-11 items-center justify-between gap-4 border-b border-line py-3"
+                >
+                  <span className="text-sm font-medium text-fg">{tRole(role)}</span>
+                  <Switch
+                    checked={guarded.includes(role)}
+                    label={tRole(role)}
+                    onCheckedChange={(on) => {
+                      setGuarded(on ? [...guarded, role] : guarded.filter((item) => item !== role));
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+            {mustConnect ? (
+              <p role="status" className="text-sm text-fg-warning">
+                {t("access.selfNote")}
+              </p>
             ) : null}
           </fieldset>
         ) : null}

@@ -3,6 +3,7 @@ export {
   createResetLink,
   createStaffUser,
   fetchUsers,
+  resetSecondStep,
   userKeys,
   useUsers,
   type NewStaffUser,

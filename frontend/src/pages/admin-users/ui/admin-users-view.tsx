@@ -192,6 +192,11 @@ export function AdminUsersView() {
                   >
                     {user.is_active ? t("active") : t("blocked")}
                   </span>
+                  {user.second_step ? (
+                    <span className="ml-2 text-xs whitespace-nowrap text-fg-muted">
+                      {t("secondStep")}
+                    </span>
+                  ) : null}
                 </td>
                 <td className="order-2 text-right @min-[48rem]:pl-3">
                   <UserActions user={user} isSelf={user.id === selfId} />
