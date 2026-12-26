@@ -109,11 +109,20 @@ const conclusion = {
   updated_at: "2026-12-02T09:00:00Z",
 };
 
-const card: { analyst: string | null; stage: string; accepted: number; conclusion: boolean } = {
+const noRelated = { same_company: [] as object[], similar: [] as object[] };
+
+const card: {
+  analyst: string | null;
+  stage: string;
+  accepted: number;
+  conclusion: boolean;
+  related: typeof noRelated;
+} = {
   analyst: null,
   stage: "screening",
   accepted: 2,
   conclusion: false,
+  related: noRelated,
 };
 
 function urlOf(input: string | URL | Request): string {
@@ -196,6 +205,9 @@ beforeEach(() => {
     if (url.endsWith("/conclusion")) {
       return Promise.resolve(Response.json(card.conclusion ? conclusion : null));
     }
+    if (url.endsWith("/related")) {
+      return Promise.resolve(Response.json(card.related));
+    }
     if (url.endsWith("/voting")) {
       return Promise.resolve(Response.json({ enabled: false, rounds: [] }));
     }
@@ -218,7 +230,13 @@ afterEach(() => {
   fetchMock.mockReset();
   replace.mockReset();
   search = "";
-  Object.assign(card, { analyst: null, stage: "screening", accepted: 2, conclusion: false });
+  Object.assign(card, {
+    analyst: null,
+    stage: "screening",
+    accepted: 2,
+    conclusion: false,
+    related: noRelated,
+  });
   vi.unstubAllGlobals();
 });
 
@@ -273,6 +291,58 @@ describe("AnalystApplicationView", () => {
     expect(replace).toHaveBeenCalledWith("/ru/analyst/applications/a1?tab=rules");
     fireEvent.change(screen.getByLabelText("Раздел карточки"), { target: { value: "risk" } });
     expect(replace).toHaveBeenLastCalledWith("/ru/analyst/applications/a1?tab=risk");
+  });
+
+  it("shows what the company applied for before and similar applications", async () => {
+    const item = {
+      number: "APP-000009",
+      status: "rejected",
+      organization_name: "ОсОО «Ала-Тоо Агро»",
+      requested_amount: 250_000,
+      approved_amount: null,
+      submitted_at: "2026-10-12T08:00:00Z",
+      decided_at: "2026-11-02T08:00:00Z",
+      refusal_reasons: ["Рынок не доказан", "Риск команды"],
+      same_region: true,
+      amount_difference_percent: null,
+    };
+    card.related = {
+      same_company: [{ ...item, id: "a9", title: "Линия розлива" }],
+      similar: [
+        {
+          ...item,
+          id: "a4",
+          title: "Теплицы",
+          status: "approved",
+          organization_name: "ОсОО «Чуй Сад»",
+          refusal_reasons: [],
+          amount_difference_percent: 4,
+        },
+      ],
+    };
+    renderView();
+
+    const lines = within(await screen.findByRole("list", { name: "Итог проверок" }));
+    expect(
+      (await lines.findByText("Раньше заявок: 1, из них отклонено: 1"))
+        .closest("a")
+        ?.getAttribute("href"),
+    ).toBe("/ru/analyst/applications/a1#related");
+    const earlier = within(screen.getByRole("list", { name: "Компания уже подавала" }));
+    expect(earlier.getByRole("link", { name: "Линия розлива" }).getAttribute("href")).toBe(
+      "/ru/analyst/applications/a9",
+    );
+    expect(earlier.getByText("Причины отказа: Рынок не доказан; Риск команды")).toBeTruthy();
+    const similar = within(screen.getByRole("list", { name: "Похожие заявки" }));
+    expect(similar.getByText("Та же отрасль и регион, сумма отличается на 4%")).toBeTruthy();
+    expect(similar.getByText("APP-000009 · ОсОО «Чуй Сад»")).toBeTruthy();
+  });
+
+  it("keeps the block away when the company applies for the first time", async () => {
+    renderView();
+
+    expect(await screen.findByText("Подаёт заявку впервые")).toBeTruthy();
+    expect(screen.queryByText("Похожие заявки")).toBeNull();
   });
 
   it("opens the tab from the address and reruns the check from the menu", async () => {

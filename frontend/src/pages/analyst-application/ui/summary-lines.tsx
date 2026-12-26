@@ -3,10 +3,12 @@
 import { ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { byKind, resultOf, useAnalyses } from "@/entities/ai-analysis";
+import { useRelated } from "@/entities/application";
 import { useRiskScore } from "@/entities/risk-score";
 import type { EvaluationResult } from "@/entities/rule-evaluation";
 import { Link } from "@/shared/i18n";
 import { cn, numberFormat } from "@/shared/lib";
+import { RELATED_ID } from "@/widgets/application-card";
 
 interface SummaryLinesProps {
   applicationId: string;
@@ -29,6 +31,7 @@ export function SummaryLines({ applicationId, evaluation }: SummaryLinesProps) {
   const locale = useLocale();
   const risk = useRiskScore(applicationId);
   const analyses = useAnalyses(applicationId);
+  const related = useRelated(applicationId, locale);
   const number = numberFormat(locale, { maximumFractionDigits: 1 });
   const card = `/analyst/applications/${applicationId}`;
   const model = analyses.data
@@ -76,10 +79,26 @@ export function SummaryLines({ applicationId, evaluation }: SummaryLinesProps) {
   } else if (model) {
     modelLine = { tone: "warning", text: t("modelUnclear") };
   }
+  const earlier = related.data?.same_company;
+  const refused = earlier?.filter((item) => item.status === "rejected").length ?? 0;
+  let companyLine: { tone: Tone; text: string } = { tone: "none", text: t("noHistory") };
+  if (earlier?.length === 0) {
+    companyLine = { tone: "none", text: t("firstTime") };
+  } else if (earlier) {
+    companyLine = {
+      tone: refused > 0 ? "warning" : "none",
+      text: t(refused > 0 ? "earlierRefused" : "earlier", { count: earlier.length, refused }),
+    };
+  }
   const lines = [
     { key: "rules", href: `${card}?tab=rules`, ...rules },
     { key: "risk", href: `${card}?tab=risk`, ...riskLine },
     { key: "model", href: `${card}?tab=ai`, ...modelLine },
+    {
+      key: "company",
+      href: earlier?.length ? `${card}#${RELATED_ID}` : `${card}?tab=form`,
+      ...companyLine,
+    },
   ] as const;
 
   return (

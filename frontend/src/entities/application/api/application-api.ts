@@ -5,6 +5,7 @@ import {
   applicationSchema,
   boardQueueSchema,
   pipelineSchema,
+  relatedSchema,
   stagesSchema,
   statusHistorySchema,
   taskListSchema,
@@ -13,6 +14,7 @@ import {
   type ApplicationPage,
   type BoardQueue,
   type Pipeline,
+  type Related,
   type Stages,
   type TaskList,
   type ApplicationUpdatePayload,
@@ -151,6 +153,17 @@ export function useStages(id: string, enabled = true) {
     queryKey: applicationKeys.stages(id),
     queryFn: () => fetchStages(id),
     enabled,
+  });
+}
+
+export function fetchRelated(id: string): Promise<Related> {
+  return apiRequest(`/applications/${id}/related`, { schema: relatedSchema });
+}
+
+export function useRelated(id: string, locale: string) {
+  return useQuery({
+    queryKey: applicationKeys.related(id, locale),
+    queryFn: () => fetchRelated(id),
   });
 }
 

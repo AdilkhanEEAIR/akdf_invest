@@ -36,6 +36,7 @@ import {
   ApplicationFormData,
   ApplicationPassport,
   ApplicationSummary,
+  RelatedApplications,
 } from "@/widgets/application-card";
 import { ReviewPath } from "@/widgets/review-path";
 import { RiskScorePanel } from "@/widgets/risk-score-panel";
@@ -138,6 +139,7 @@ function AnalystCard({
       <div className="flex flex-col gap-8">
         <SummaryLines applicationId={data.id} evaluation={evaluation.data ?? undefined} />
         <ApplicationSummary application={data} />
+        <RelatedApplications applicationId={data.id} />
         <div id={CONCLUSION_ID} className="scroll-mt-24">
           <ConclusionEditor application={data} />
         </div>

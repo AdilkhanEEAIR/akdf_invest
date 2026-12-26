@@ -490,6 +490,17 @@
         "own": "свой вклад",
         "term": "срок инвестиции",
         "months": "{count} мес."
+      },
+      "related": {
+        "sameCompany": "Компания уже подавала",
+        "similar": "Похожие заявки",
+        "refused": "Причины отказа: {reasons}",
+        "approved": "Одобрено {amount}",
+        "sector": "Та же отрасль",
+        "sectorAndRegion": "Та же отрасль и регион",
+        "withAmount": "{base}, {percent, plural, =0 {сумма почти такая же} other {сумма отличается на #%}}",
+        "submitted": "подана {date}",
+        "untitled": "Без названия"
       }
     },
     "notifications-bell": {
@@ -2406,7 +2417,8 @@
         "names": {
           "rules": "Правила",
           "risk": "Риск",
-          "model": "Модель"
+          "model": "Модель",
+          "company": "Компания"
         },
         "rules": "{overall}, выполнено {passed} из {total}",
         "noRules": "Проверка ещё не выполнялась",
@@ -2415,7 +2427,11 @@
         "modelAbove": "IRR проекта {irr}%, не ниже порога {minimum}%",
         "modelBelow": "IRR проекта {irr}%, ниже порога {minimum}%",
         "modelUnclear": "Показатели модели не посчитаны",
-        "noModel": "Финансовая модель ещё не разобрана"
+        "noModel": "Финансовая модель ещё не разобрана",
+        "noHistory": "Прежние заявки не загрузились",
+        "firstTime": "Подаёт заявку впервые",
+        "earlier": "Раньше заявок: {count}",
+        "earlierRefused": "Раньше заявок: {count}, из них отклонено: {refused}"
       }
     },
     "board-application": {

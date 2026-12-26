@@ -490,6 +490,17 @@
         "own": "өз салымы",
         "term": "инвестиция мөөнөтү",
         "months": "{count} ай"
+      },
+      "related": {
+        "sameCompany": "Компания мурун да өтүнмө берген",
+        "similar": "Окшош өтүнмөлөр",
+        "refused": "Баш тартуу себептери: {reasons}",
+        "approved": "{amount} жактырылган",
+        "sector": "Тармагы бирдей",
+        "sectorAndRegion": "Тармагы жана аймагы бирдей",
+        "withAmount": "{base}, {percent, plural, =0 {суммасы дээрлик бирдей} other {суммасы #% айырмаланат}}",
+        "submitted": "берилген күнү: {date}",
+        "untitled": "Аталышы жок"
       }
     },
     "notifications-bell": {
@@ -2406,7 +2417,8 @@
         "names": {
           "rules": "Эрежелер",
           "risk": "Тобокелдик",
-          "model": "Модель"
+          "model": "Модель",
+          "company": "Компания"
         },
         "rules": "{overall}, {total} ичинен {passed} аткарылды",
         "noRules": "Текшерүү али жүргүзүлгөн эмес",
@@ -2415,7 +2427,11 @@
         "modelAbove": "Долбоордун IRR {irr}%, {minimum}% босогодон төмөн эмес",
         "modelBelow": "Долбоордун IRR {irr}%, {minimum}% босогодон төмөн",
         "modelUnclear": "Моделдин көрсөткүчтөрү эсептелген жок",
-        "noModel": "Каржы модели али талдана элек"
+        "noModel": "Каржы модели али талдана элек",
+        "noHistory": "Мурунку өтүнмөлөр жүктөлгөн жок",
+        "firstTime": "Өтүнмөнү биринчи жолу берип жатат",
+        "earlier": "Мурунку өтүнмөлөр: {count}",
+        "earlierRefused": "Мурунку өтүнмөлөр: {count}, четке кагылганы: {refused}"
       }
     },
     "board-application": {

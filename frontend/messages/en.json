@@ -490,6 +490,17 @@
         "own": "own contribution",
         "term": "investment term",
         "months": "{count} mo."
+      },
+      "related": {
+        "sameCompany": "Earlier applications from this company",
+        "similar": "Similar applications",
+        "refused": "Reasons for refusal: {reasons}",
+        "approved": "Approved for {amount}",
+        "sector": "Same sector",
+        "sectorAndRegion": "Same sector and region",
+        "withAmount": "{base}, {percent, plural, =0 {almost the same amount} other {amount differs by #%}}",
+        "submitted": "submitted {date}",
+        "untitled": "Untitled"
       }
     },
     "notifications-bell": {
@@ -2406,7 +2417,8 @@
         "names": {
           "rules": "Rules",
           "risk": "Risk",
-          "model": "Model"
+          "model": "Model",
+          "company": "Company"
         },
         "rules": "{overall}, {passed} of {total} met",
         "noRules": "The check has not run yet",
@@ -2415,7 +2427,11 @@
         "modelAbove": "Project IRR {irr}%, not below the {minimum}% threshold",
         "modelBelow": "Project IRR {irr}%, below the {minimum}% threshold",
         "modelUnclear": "Model indicators were not calculated",
-        "noModel": "The financial model has not been read yet"
+        "noModel": "The financial model has not been read yet",
+        "noHistory": "Earlier applications did not load",
+        "firstTime": "First application from this company",
+        "earlier": "Earlier applications: {count}",
+        "earlierRefused": "Earlier applications: {count}, rejected: {refused}"
       }
     },
     "board-application": {

@@ -167,6 +167,29 @@ export const taskListSchema = z.object({
 export type Task = z.infer<typeof taskSchema>;
 export type TaskList = z.infer<typeof taskListSchema>;
 
+const relatedItemSchema = z.object({
+  id: z.string(),
+  number: z.string().nullable(),
+  title: z.string().nullable(),
+  status: applicationStatusSchema,
+  organization_name: z.string().nullable(),
+  requested_amount: z.number().nullable(),
+  approved_amount: z.number().nullable(),
+  submitted_at: z.string().nullable(),
+  decided_at: z.string().nullable(),
+  refusal_reasons: z.array(z.string()),
+  same_region: z.boolean(),
+  amount_difference_percent: z.number().nullable(),
+});
+
+export const relatedSchema = z.object({
+  same_company: z.array(relatedItemSchema),
+  similar: z.array(relatedItemSchema),
+});
+
+export type RelatedItem = z.infer<typeof relatedItemSchema>;
+export type Related = z.infer<typeof relatedSchema>;
+
 export const pipelineSchema = z.object({
   columns: z.array(
     z.object({
