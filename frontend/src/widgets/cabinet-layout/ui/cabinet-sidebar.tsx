@@ -110,7 +110,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/admin/users", label: "adminUsers", icon: Users },
     { href: "/admin/references", label: "adminReferences", icon: BookOpen },
     { href: "/admin/fund-profile", label: "adminFundProfile", icon: SlidersHorizontal },
-    { href: "/admin/ai", label: "adminAi", icon: Cpu },
+    { href: "/admin/ai", label: "adminAi", icon: Cpu, cards: "/admin/knowledge" },
     { href: "/admin/audit", label: "adminAudit", icon: History },
     { href: "/admin/mail", label: "adminMail", icon: Mail },
   ],

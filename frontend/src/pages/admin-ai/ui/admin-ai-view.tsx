@@ -21,6 +21,7 @@ import {
   TabPanel,
   Tabs,
 } from "@/shared/ui";
+import { AiSections } from "@/widgets/ai-sections";
 
 const START: CallFilters = { provider: "", task: "", outcome: "", page: 1 };
 const callColumns = ["time", "task", "model", "outcome", "tokens", "duration"] as const;
@@ -136,6 +137,7 @@ export function AdminAiView() {
             : undefined
         }
       />
+      <AiSections current="providers" />
       <Tabs
         label={t("title")}
         tabs={tabs.map((id) => ({ id, label: t(`tabs.${id}`) }))}

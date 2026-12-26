@@ -404,6 +404,7 @@ test("the admin cabinet is accessible and staff cabinets fit a phone", async ({ 
       ["/ru/admin/references", "references"],
       ["/ru/admin/fund-profile", "fund profile"],
       ["/ru/admin/ai", "ai"],
+      ["/ru/admin/knowledge", "knowledge base"],
       ["/ru/admin/audit", "audit"],
       ["/ru/admin/overview", "admin overview"],
       ["/ru/admin/applications", "admin applications"],

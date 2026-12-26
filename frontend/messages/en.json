@@ -397,7 +397,7 @@
         "analystApplications": "Application list",
         "adminReferences": "References",
         "adminFundProfile": "Fund profile",
-        "adminAi": "AI providers",
+        "adminAi": "AI and assistant",
         "adminAudit": "Audit log",
         "portfolio": "Portfolio",
         "overview": "Overview",
@@ -1242,6 +1242,11 @@
       "overdue": "was due {date}",
       "question": "Question: {text}",
       "text": "Opinion text"
+    },
+    "ai-sections": {
+      "label": "AI sections",
+      "providers": "Providers",
+      "knowledge": "Knowledge base"
     }
   },
   "features": {
@@ -3000,6 +3005,54 @@
         "title": "Turn off the second step?",
         "description": "The password alone will be enough to sign in again."
       }
+    },
+    "article-edit": {
+      "newTitle": "New article",
+      "editTitle": "Article",
+      "close": "Close the panel",
+      "languages": {
+        "label": "Article language",
+        "ru": "Russian",
+        "ky": "Kyrgyz",
+        "en": "English",
+        "empty": "{name}: empty"
+      },
+      "question": "Question",
+      "answer": "Answer",
+      "sourceTitle": "Source name",
+      "sourceUrl": "Source link",
+      "checkedOn": "Checked on",
+      "reviewDueOn": "Check again on",
+      "reviewHint": "If left empty, we set half a year after the check.",
+      "save": "Save",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "delete": "Delete draft",
+      "problems": {
+        "required": "Fill in this field",
+        "invalid": "The link must start with https://",
+        "in_future": "The check date cannot be in the future",
+        "before_check": "The date must be later than the check date"
+      },
+      "incomplete": "The article was not saved: check the marked fields.",
+      "conflict": "Someone else has changed this article. Close the panel and open it again.",
+      "done": {
+        "saved": "Article saved",
+        "published": "Article published",
+        "unpublished": "Article unpublished",
+        "deleted": "Draft deleted"
+      },
+      "deleteConfirm": {
+        "title": "Delete the draft?",
+        "description": "It cannot be restored."
+      },
+      "leave": {
+        "title": "Close without saving?",
+        "description": "Your changes to the article will be lost.",
+        "action": "Close",
+        "stay": "Keep editing"
+      }
     }
   },
   "pages": {
@@ -3608,6 +3661,13 @@
         },
         "exit_plan": {
           "saved": "exit plan saved"
+        },
+        "knowledge": {
+          "created": "new assistant article",
+          "updated": "assistant article changed",
+          "published": "assistant article published",
+          "unpublished": "assistant article unpublished",
+          "deleted": "article draft deleted"
         }
       }
     },
@@ -3949,6 +4009,43 @@
       "title": "Connect the second sign-in step",
       "description": "The fund requires a code from an app for your role. It takes a couple of minutes, then your workspace opens.",
       "logout": "Sign out"
+    },
+    "admin-knowledge": {
+      "title": "Assistant knowledge base",
+      "lead": "{count, plural, =0 {No published articles yet} one {The assistant uses # article} other {The assistant uses # articles}}",
+      "tabs": {
+        "articles": "Articles",
+        "questions": "Unanswered questions"
+      },
+      "add": "New article",
+      "empty": "No articles yet",
+      "emptyHint": "Write an answer to a frequent question: the assistant will use it and show the source.",
+      "untitled": "No question",
+      "noSource": "no source given",
+      "checked": "checked {date}",
+      "states": {
+        "overdue": "Time to check",
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "noQuestions": "All done",
+      "noQuestionsHint": "Questions the assistant could not answer, or answered poorly, appear here.",
+      "questionsLead": "Questions are kept for 30 days. Phone numbers and emails are hidden.",
+      "reasons": {
+        "noAnswer": "No answer",
+        "disliked": "Did not help"
+      },
+      "languages": {
+        "ru": "Russian",
+        "ky": "Kyrgyz",
+        "en": "English"
+      },
+      "write": "Write an article",
+      "dismiss": "Remove",
+      "dismissLabel": "Remove the question: {question}",
+      "previous": "Back",
+      "next": "Next",
+      "current": "Page {page} of {pages}"
     }
   }
 }
