@@ -443,6 +443,7 @@ export default AnalystPipelinePage;
 | `/[locale]/admin/overview` | `management-overview` | D-06 |
 | `/[locale]/admin/applications` | `staff-applications` | D-07 |
 | `/[locale]/admin/knowledge` | `admin-knowledge` | D-08 (с E24-C5 плана 08) |
+| `/[locale]/{analyst,board,admin}/assignments` | `staff-assignments` | N-11, B-07, D-09 (с E19-C4 плана 08) |
 
 Роль члена правления называется `board`, поэтому доска заявок аналитика называется `pipeline`. Слово `board` в коде означает только роль.
 
@@ -563,7 +564,7 @@ export default AnalystPipelinePage;
 | Модуль | Ответственность | Таблицы |
 |---|---|---|
 | `auth` | Регистрация, вход, второй шаг входа, обновление сессии, выход, восстановление доступа, зависимости проверки ролей | `refresh_tokens`, `password_reset_tokens`, `company_invites`, с E22 плана 08 `second_factors`, `backup_codes`, `login_challenges` |
-| `users` | Пользователи, профиль, уведомления | `users`, `notifications` |
+| `users` | Пользователи, профиль, уведомления, замещение (с E19-C3 плана 08) | `users`, `notifications`, `substitutions` |
 | `organizations` | Компании заявителей | `organizations` |
 | `rules` | Профиль фонда, справочники, движок правил, предварительная проверка | `fund_profiles`, `sectors`, `regions`, `rule_evaluations` |
 | `applications` | Заявки, конечный автомат, история, запросы уточнений, комментарии, заключение, решение | `applications`, `application_status_history`, `info_requests`, `comments`, `conclusions`, `decisions` |
@@ -575,6 +576,7 @@ export default AnalystPipelinePage;
 | `contracts` (с E15 плана 08) | Договоры: сборка из шаблона, согласование, подпись | `contracts`, `contract_approvals` |
 | `assistant` | Помощник по условиям фонда, вопросы сотруднику (с E4-C2 плана 08), база знаний и журнал вопросов (с E24 плана 08) | `support_questions`, `knowledge_articles`, `assistant_dialogs` |
 | `calendar` | Календарь событий и подписка на него (с E6-C2 плана 08) | `calendar_subscriptions` |
+| `assignments` (с E19-C2 плана 08) | Поручения сотрудников | `assignments` |
 | `audit` | Журнал действий | `audit_log` |
 | `admin` | Маршруты администратора поверх публичных интерфейсов других модулей | нет |
 
@@ -609,6 +611,7 @@ export default AnalystPipelinePage;
 | `contracts` (с E15 плана 08) | `applications`, `organizations`, `portfolio`, `reports`, `documents`, `rules`, `users`, `audit` |
 | `assistant` | `ai`, `rules`, с E4-C2 плана 08 ещё `users` (имена, уведомление), `organizations` (компания), `audit` |
 | `calendar` | `applications` (сроки заявок), `portfolio` (плановые выходы), `rules` (часы фонда), `users`, `audit` (с E6-C2 плана 08) |
+| `assignments` (с E19-C2 плана 08) | `applications` (видна ли заявка), `rules` (часы фонда и праздники), `users`, `audit` |
 | `audit` | никого |
 | `admin` | `users`, `rules`, `documents` (справочник требований), `ai`, `audit`, `auth` (создание сотрудника и отзыв сессий при блокировке) |
 
@@ -622,6 +625,7 @@ export default AnalystPipelinePage;
 | `ApplicationApproved` | `applications` | `portfolio` | Создаёт проект портфеля: сумма и доля из решения, название, отрасль, регион и рабочие места из заявки, дата инвестиции равна дате решения, плановый выход через срок инвестиций. Повторное событие проект не дублирует. Миграция 0021 создаёт проекты для заявок, одобренных раньше |
 | `ApplicationWithdrawn` | `applications` | `core/jobs` | Отменяет незавершённые задачи заявки |
 | `DocumentTextExtracted` | `documents` | `ai` | Ставит задачи анализа, если заявка уже подана |
+| `AssignmentChanged` (с E19-C2 плана 08) | `assignments` | с E20-C3 `correspondence` | Пересчитывает состояние письма, если поручение пришло из резолюции |
 
 События описаны в `core/events.py` как неизменяемые классы данных. Модуль публикует событие функцией `events.publish(session, event)` до фиксации транзакции, подписку задаёт `app/wiring.py:connect_modules()` через `events.subscribe`. Перед подпиской список очищается, поэтому повторный вызов не создаёт дублей. С дня 8 действуют `ApplicationSubmitted` (публикует `submit`) и `DocumentTextExtracted` (публикует извлечение текста), подписан модуль `ai`.
 
@@ -669,6 +673,7 @@ export default AnalystPipelinePage;
 | `auth.code_locked` | 429 | Пять неверных кодов подряд, второй шаг закрыт на 15 минут. В параметрах `minutes` (с E22-C3 плана 08) |
 | `auth.second_step_required` | 403 | Роли обязателен второй шаг, а он не подключён. Доступны только `/auth/me`, `/auth/second-step*`, выход. Тот же код при попытке отключить обязательный шаг (с E22-C3 плана 08) |
 | `auth.second_step_enabled` | 409 | Второй шаг уже подключён (с E22-C3 плана 08) |
+| `assignment.not_active` | 409 | Поручение уже закрыто или ещё не сдано (с E19-C2 плана 08) |
 | `question.no_text` | 409 | Ни из одного документа заявки не извлечён текст, спрашивать не по чему (с E23-C3 плана 08) |
 | `auth.token_invalid` | 400 | Ссылка восстановления неверна или просрочена |
 | `resource.not_found` | 404 | Объект не найден или недоступен заявителю, а также несуществующий маршрут |
@@ -1414,6 +1419,10 @@ erDiagram
 **`obligations`** (с E14-C2 плана 08, модуль `portfolio`): `project_id` FK, `title` String(500), `kind` (`before_funding`, `one_time`, `recurring`), `period` NULL (`quarter`, `year`, обязателен только у `recurring`, CHECK), `due_on` Date NULL, `status` (`open`, `submitted`, `fulfilled`, `breached`, `waived`), `comment` Text NULL (от компании), `note` Text NULL (от аналитика), `file_id` FK NULL, `submitted_at`, `closed_at`, `checked_by_id` NULL, `warned_at`, `overdue_at` NULL (когда ушли уведомления). Индекс по `project_id`, `status`.
 
 **`project_files`** (с E14-C2): `project_id` FK, `filename`, `mime_type`, `size_bytes`, `storage_key`, `uploaded_by_id`. Файлы проекта после одобрения: подтверждения, приложения к отчётам, фотографии. Отдельно от `documents`, потому что те принадлежат заявке и закрыты для правки после подачи. Подтверждение: PDF, JPEG или PNG до 20 МБ.
+**`assignments`** (с E19-C2 плана 08, модуль `assignments`): `author_id` FK, `assignee_id` FK, индекс, `text` String(1000), `due_on` Date, `application_id` FK NULL, `status` (`open`, `done`, `accepted`, `returned`, `cancelled`), `report` Text NULL, `done_by_id` FK NULL (исполнитель или его заместитель), `done_at`, `note` Text NULL (замечание автора или причина отмены), `closed_at`, `overdue_at` (когда автора предупредили), `created_at`, `updated_at`. CHECK: автор не исполнитель.
+
+**`substitutions`** (с E19-C3 плана 08, модуль `users`): `user_id` FK, индекс, `substitute_id` FK, индекс, `starts_on`, `ends_on` Date, `starts_at`, `ends_at` DateTime, `created_by_id` FK, `cancelled_at` NULL. Даты показываются людям, моменты времени считает вызывающий модуль по часам фонда. Так `users` не зависит от `rules`.
+
 **`project_questions`** (с E23-C3 плана 08, модуль `ai`): `application_id` FK, индекс вместе с `created_at`, `author_id` FK, `question` String(300), `statements` JSON, `viewed` JSON, `unread` JSON, `hidden` Integer (сколько утверждений скрыто без цитаты), `provider` String(30), `model` String(100), `created_at`. Строка появляется только после ответа.
 
 **`contracts`** (с E15-C2 плана 08, модуль `contracts`): `project_id` FK, `kind` (`investment`, `shareholders`), `version_no`, `status` (`draft`, `on_approval`, `approved`, `signed`, `cancelled`), `terms` JSON (все значения, которые попали в текст), `file_key`, `signed_on` Date NULL, `scan_key`, `scan_mime` NULL, `created_by_id`. UNIQUE(`project_id`, `kind`, `version_no`). Каждая строка — одна версия.
@@ -1710,6 +1719,16 @@ erDiagram
 | GET | `/admin/ai/providers` | admin | | `{mode, items: [{provider, model, enabled, has_key, limits, usage, cooldown_until, last_error}]}` | |
 | GET | `/admin/ai/calls` | admin | `provider`, `task`, `outcome`, `date_from`, `date_to`, `page`, `page_size` | список `LlmCall` | |
 | GET | `/admin/audit` | admin | `actor_id`, `action`, `entity_type`, `entity_id`, `date_from`, `date_to`, `page`, `page_size` | список `AuditEntry` | |
+| GET | `/assignments` | analyst, board, admin (с E19-C2 плана 08) | `box` `mine` или `given`, `state` `active` или `closed`, `page`, `page_size` | список `Assignment` и `waiting`: сколько поручений ждёт меня. `Assignment`: `{id, text, due_on, status, is_overdue, author_name, assignee_name, instead_of, done_by_name, report, note, application, created_at, done_at, closed_at, can_finish, can_judge, can_cancel}`. `application`: `{id, title, number}`, если заявка открыта этому сотруднику | |
+| POST | `/assignments` | analyst, board, admin (с E19-C2) | `{assignee_id, text, due_on, application_id?}` | 201 `Assignment` | `validation.failed` с кодами `invalid`, `in_past`, `no_access` у поля |
+| GET | `/assignments/people` | analyst, board, admin (с E19-C2) | | `{items: [{id, full_name, role, substitute_name}]}`: кому можно поручить, `substitute_name` с E19-C3, если человек сейчас отсутствует | |
+| GET | `/assignments/{id}` | автор, исполнитель, заместитель (с E19-C2) | | `Assignment` | `resource.not_found` |
+| POST | `/assignments/{id}/finish` | исполнитель, заместитель (с E19-C2) | `{report?}` | `Assignment` | `assignment.not_active` |
+| POST | `/assignments/{id}/accept`, `/assignments/{id}/return`, `/assignments/{id}/cancel` | автор (с E19-C2) | `return`: `{note}`, `cancel`: `{note?}` | `Assignment` | `assignment.not_active`, `auth.forbidden` |
+| GET | `/users/me/substitutions` | analyst, board, admin (с E19-C3 плана 08) | | `{items: [Substitution], replacing: [{full_name, ends_on}], people: [{id, full_name}]}`. `Substitution`: `{id, substitute_id, substitute_name, starts_on, ends_on, state}`, `state`: `planned`, `active`, `finished`, `cancelled` | |
+| POST | `/users/me/substitutions` | analyst, board, admin (с E19-C3) | `{substitute_id, starts_on, ends_on}` | 201 `Substitution` | `validation.failed` с кодами `invalid`, `in_past`, `before_start`, `too_long`, `overlap`, `busy` |
+| POST | `/users/me/substitutions/{id}/cancel` | analyst, board, admin (с E19-C3) | | `Substitution` | `resource.not_found`, `resource.conflict`, если срок уже прошёл |
+| GET, POST | `/admin/users/{id}/substitutions`, `/admin/users/{id}/substitutions/{id}/cancel` | admin (с E19-C3) | как выше | как выше, для другого сотрудника | как выше |
 
 Публичные `GET /references/sectors` и `GET /references/regions` принимают `include_inactive=true`: так интерфейс показывает название отключённого значения в старых заявках, а мастер по умолчанию получает только активные. Поиск `q` в списке пользователей сравнивает текст без учёта регистра в Python, потому что `lower()` в SQLite не меняет регистр кириллицы.
 
@@ -1792,6 +1811,14 @@ stateDiagram-v2
 | `question.answered` | Аналитик ответил на вопрос из чата (с E4-C2 плана 08). `application_id` пуст, ведёт в «Мои вопросы» | Заявителю, который спросил |
 | `expert.requested` | Аналитик запросил заключение (с E7-C3 плана 08) | Эксперту |
 | `expert.submitted` | Эксперт отправил заключение (с E7-C3 плана 08) | Аналитику, который запросил, и назначенному аналитику |
+| `assignment.given`, `assignment.returned`, `assignment.accepted`, `assignment.cancelled` | Автор дал, вернул, принял или отменил поручение (с E19-C2 плана 08) | Исполнителю |
+| `assignment.done` | Исполнитель отчитался (с E19-C2) | Автору |
+| `assignment.overdue` | Задача `assignment.check`: срок прошёл 2 рабочих дня назад (с E19-C2) | Автору |
+| `substitution.set` | Сотрудника назначили заместителем (с E19-C3 плана 08) | Заместителю |
+
+**Заместители** (с E19-C3 плана 08). `notify` добавляет к получателям тех, кто замещает их сейчас, в `params` этих копий есть `instead_of` с именем. Не копируется `application.sent_to_committee`: это приглашение голосовать. Письма заместителям не дублируются.
+
+**Поручения** (модуль `assignments`): правила в разделах 9.26 и 9.27 документа 01. Действие от имени другого узнаёт `users.public.instead_of(session, user_id, responsible_id)`: возвращает `responsible_id`, если пользователь сейчас замещает ответственного. Это значение попадает в `details.instead_of` журнала.
 
 ### 8.4. Список задач аналитика
 
@@ -1968,6 +1995,7 @@ stateDiagram-v2
 | `deadline.check` | `applications` | Создаёт уведомления о близком сроке | 1 | `deadline:{дата}` |
 | `support.cleanup` | `assistant` | Удаляет вопросы сотруднику старше 90 дней (с E4-C2 плана 08) | 1 | `support:{дата}` |
 | `dialog.cleanup` | `assistant` | Удаляет вопросы помощнику старше 30 дней (с E24-C3 плана 08) | 1 | `dialog:{дата}` |
+| `assignment.check` | `assignments` | Предупреждает авторов о просроченных поручениях раз в день (с E19-C2 плана 08) | 1 | `assignment:{дата}` |
 
 Порядок анализа заявки: `ai.extract_indicators` и `ai.classify` ставятся, когда выполнены оба условия: заявка подана и текст бизнес-плана извлечён. Успешное извлечение ставит `ai.compare` и `ai.summarize`.
 
@@ -2600,6 +2628,8 @@ sequenceDiagram
 | `calendar.subscribed`, `calendar.unsubscribed` | Сотрудник создал ссылку для внешнего календаря или отключил её (с E6-C2 плана 08) |
 | `question.answered`, `question.closed` | Аналитик ответил на вопрос или закрыл его, без текста вопроса и ответа (с E4-C2 плана 08) |
 | `knowledge.created`, `knowledge.updated`, `knowledge.published`, `knowledge.unpublished`, `knowledge.deleted` | Статьи базы знаний, без их текста (с E24-C2 плана 08) |
+| `assignment.given`, `assignment.done`, `assignment.accepted`, `assignment.returned`, `assignment.cancelled` | Поручения, без текста (с E19-C2 плана 08) |
+| `substitution.created`, `substitution.cancelled` | Замещение: кто, кого и даты (с E19-C3 плана 08) |
 | `document.uploaded`, `document.deleted`, `document.downloaded` | Документы |
 | `rules.reevaluated` | Перезапуск проверки |
 | `report.generated`, `report.downloaded` | Отчёты |
