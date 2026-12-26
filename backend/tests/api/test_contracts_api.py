@@ -1,14 +1,17 @@
+import io
 from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
 import pytest
+from docx import Document
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.modules.contracts.models import Contract, ContractKind, ContractStatus
+from app.modules.organizations.models import AccountCurrency, Organization, OrganizationAccount
 from app.modules.users.models import User
 from tests.api.auth_helpers import CLIENT
 from tests.api.conftest import StaffLogin
@@ -112,3 +115,76 @@ def test_the_company_sees_only_agreed_contracts(
     cancelled = analyst.post(f"{BASE}/{agreed}/cancel", headers=CLIENT).json()
     assert cancelled["status"] == "cancelled"
     assert listed(applicant, project) == []
+
+
+def build(analyst: TestClient, project: str, **fields: Any) -> Any:
+    body = {"kind": "investment", "fund_signatory": "Асанов Марат", **fields}
+    return analyst.post(
+        f"/api/v1/portfolio/projects/{project}/contracts", json=body, headers=CLIENT
+    )
+
+
+def add_account(db_session: Session) -> None:
+    organization = db_session.scalars(select(Organization.id)).one()
+    db_session.add(
+        OrganizationAccount(
+            organization_id=organization,
+            position_no=1,
+            bank="Банк «Пример»",
+            currency=AccountCurrency.USD,
+            last_digits="4821",
+        )
+    )
+    db_session.commit()
+
+
+def text_of(client: TestClient, contract: str) -> str:
+    response = client.get(f"{BASE}/{contract}/file")
+    assert response.status_code == 200, response.text
+    document = Document(io.BytesIO(response.content))
+    cells = [cell.text for table in document.tables for row in table.rows for cell in row.cells]
+    text = "\n".join([paragraph.text for paragraph in document.paragraphs] + cells)
+    assert "{{" not in text
+    return text.replace("\u00a0", " ")
+
+
+def test_a_draft_takes_its_figures_from_the_decision(
+    analyst: TestClient, project: str, db_session: Session
+) -> None:
+    missing = build(analyst, project)
+    assert missing.status_code == 409
+    assert missing.json()["error"]["code"] == "contract.data_missing"
+    assert [item["field"] for item in missing.json()["error"]["details"]] == ["company_account"]
+
+    add_account(db_session)
+    first = build(analyst, project).json()
+    second = build(analyst, project, special_terms="Отчёт каждый месяц").json()
+
+    assert (second["version_no"], second["status"]) == (2, "draft")
+    assert {item["id"]: item["status"] for item in listed(analyst, project)} == {
+        first["id"]: "cancelled",
+        second["id"]: "draft",
+    }
+    detail = analyst.get(f"/api/v1/portfolio/projects/{project}").json()
+    assert second["terms"]["amount"] == detail["invested_amount"]
+    text = text_of(analyst, second["id"])
+    assert f"{detail['invested_amount']:,}".replace(",", " ") in text
+    for part in ("Образец", "Асанов Марат", "оканчивается на 4821", "Отчёт каждый месяц"):
+        assert part in text
+    assert "Заключить договор залога" in text
+
+
+def test_a_signed_contract_gets_no_new_versions(
+    analyst: TestClient, board: TestClient, project: str, db_session: Session
+) -> None:
+    add_account(db_session)
+    contract = build(analyst, project).json()["id"]
+    row = db_session.get_one(Contract, UUID(contract))
+    row.status = ContractStatus.APPROVED
+    db_session.commit()
+    sign(analyst, contract, clock.utc_now().date().isoformat())
+
+    refused = build(analyst, project)
+
+    assert refused.json()["error"]["code"] == "contract.already_signed"
+    assert build(board, project).status_code == 403

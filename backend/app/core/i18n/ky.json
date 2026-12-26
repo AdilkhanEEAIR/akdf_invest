@@ -182,5 +182,7 @@
   "management_pack.months.9": "Сентябрь",
   "management_pack.months.10": "Октябрь",
   "management_pack.months.11": "Ноябрь",
-  "management_pack.months.12": "Декабрь"
+  "management_pack.months.12": "Декабрь",
+  "errors.contract.data_missing": "Келишим түзүлгөн жок: маалымат жетишсиз",
+  "errors.contract.already_signed": "Бул түрдөгү келишимге кол коюлган"
 }

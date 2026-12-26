@@ -182,5 +182,7 @@
   "management_pack.months.9": "September",
   "management_pack.months.10": "October",
   "management_pack.months.11": "November",
-  "management_pack.months.12": "December"
+  "management_pack.months.12": "December",
+  "errors.contract.data_missing": "The contract was not built: some data is missing",
+  "errors.contract.already_signed": "A contract of this kind is already signed"
 }

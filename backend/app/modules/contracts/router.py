@@ -2,7 +2,7 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
@@ -10,7 +10,7 @@ from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
-from app.modules.contracts import lifecycle, reading
+from app.modules.contracts import drafting, lifecycle, reading
 from app.modules.contracts.reading import ContractList, ContractRead
 from app.modules.documents.public import read_limited
 
@@ -21,6 +21,10 @@ DbSession = Annotated[Session, Depends(get_session)]
 
 def _storage(settings: Annotated[Settings, Depends(get_app_settings)]) -> FileStorage:
     return FileStorage(settings.storage_dir)
+
+
+def _files(settings: Annotated[Settings, Depends(get_app_settings)]) -> drafting.ContractFiles:
+    return drafting.ContractFiles(FileStorage(settings.storage_dir), settings.templates_dir)
 
 
 Storage = Annotated[FileStorage, Depends(_storage)]
@@ -44,6 +48,17 @@ def _send(found: lifecycle.ContractFile) -> FileResponse:
 @router.get("/portfolio/projects/{project_id}/contracts")
 def list_contracts(project_id: UUID, user: CurrentUser, session: DbSession) -> ContractList:
     return reading.list_contracts(session, user, project_id)
+
+
+@router.post("/portfolio/projects/{project_id}/contracts", status_code=status.HTTP_201_CREATED)
+def create_contract(
+    project_id: UUID,
+    body: drafting.ContractCreate,
+    user: CurrentUser,
+    session: DbSession,
+    files: Annotated[drafting.ContractFiles, Depends(_files)],
+) -> ContractRead:
+    return drafting.create_contract(session, user, project_id, files, body)
 
 
 @router.post("/contracts/{contract_id}/cancel")

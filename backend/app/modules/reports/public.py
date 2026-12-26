@@ -1,3 +1,5 @@
+from app.modules.reports.contract_files import contract_document
+from app.modules.reports.meeting_files import fund_info
 from app.modules.reports.models import ReportKind
 from app.modules.reports.pack_router import router as packs_router
 from app.modules.reports.packs import MONTHLY_PACK
@@ -11,6 +13,8 @@ __all__ = [
     "ReportFiles",
     "ReportKind",
     "build_templates",
+    "contract_document",
+    "fund_info",
     "packs_router",
     "register_jobs",
     "request_report",
