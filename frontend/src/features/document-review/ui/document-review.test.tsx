@@ -170,6 +170,26 @@ describe("DocumentReview", () => {
     });
   });
 
+  it("does not offer to accept a file with a virus", async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        Response.json({
+          ...checklist,
+          items: [
+            item("plan", "Бизнес-план", "business_plan", {
+              versions: [{ ...version("plan-v1", 1), scan_status: "infected" }],
+            }),
+          ],
+        }),
+      ),
+    );
+    renderReview();
+
+    expect(await screen.findByText("Найден вирус")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Принять/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Вернуть/ })).toBeTruthy();
+  });
+
   it("returns two documents in one message", async () => {
     renderReview();
 

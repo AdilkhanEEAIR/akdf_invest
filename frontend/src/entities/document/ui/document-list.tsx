@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
 import { downloadUrl } from "../api/document-api";
 import type { Document } from "../model/schema";
+import { isFileOpen, ScanMark } from "./scan-mark";
 
 const statusTones = {
   pending: "bg-info-soft text-fg-info",
@@ -50,12 +51,18 @@ export function DocumentList({ documents, action }: DocumentListProps) {
               <span className="w-full text-center">{extensionOf(document.original_filename)}</span>
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
-              <a
-                href={downloadUrl(document.id)}
-                className="font-semibold break-all text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
-              >
-                {document.original_filename}
-              </a>
+              {isFileOpen(document) ? (
+                <a
+                  href={downloadUrl(document.id)}
+                  className="font-semibold break-all text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
+                >
+                  {document.original_filename}
+                </a>
+              ) : (
+                <span className="font-semibold break-all text-fg">
+                  {document.original_filename}
+                </span>
+              )}
               <span className="text-xs text-fg-muted">
                 {t("version", { number: document.version_no ?? 1 })} ·{" "}
                 {formatSize(document.size_bytes, locale)} ·{" "}
@@ -64,7 +71,7 @@ export function DocumentList({ documents, action }: DocumentListProps) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {document.text_status === "not_applicable" ? null : (
+            {document.text_status === "not_applicable" || !isFileOpen(document) ? null : (
               <span
                 className={cn(
                   "rounded-full px-2.5 py-0.5 text-xs font-medium",
@@ -78,6 +85,7 @@ export function DocumentList({ documents, action }: DocumentListProps) {
             )}
             {action?.(document)}
           </div>
+          <ScanMark document={document} />
         </li>
       ))}
     </ul>

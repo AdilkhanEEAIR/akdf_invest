@@ -31,6 +31,7 @@ export const auditActions = [
   "decision.made",
   "document.deleted",
   "document.downloaded",
+  "document.infected",
   "document.uploaded",
   "document_item.accepted",
   "document_item.returned",

@@ -38,3 +38,4 @@ export {
 export { DocumentList, formatSize } from "./ui/document-list";
 export { ItemStatusBadge } from "./ui/item-status-badge";
 export { WorkbookCheckView } from "./ui/workbook-check";
+export { isFileOpen, ScanMark } from "./ui/scan-mark";

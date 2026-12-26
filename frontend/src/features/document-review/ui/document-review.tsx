@@ -10,9 +10,11 @@ import {
   documentKeys,
   downloadUrl,
   formatSize,
+  isFileOpen,
   ItemStatusBadge,
   requirementGroups,
   returnDocumentItems,
+  ScanMark,
   useDocumentItems,
   WorkbookCheckView,
   type DocumentItem,
@@ -45,17 +47,30 @@ function VersionLink({
 }) {
   const locale = useLocale();
   const date = dateTimeFormat(locale, { dateStyle: "medium" });
+  const content = (
+    <>
+      <span className="min-w-0 break-all">{version.original_filename}</span>
+      <span className="shrink-0 text-xs text-fg-muted">
+        {label} · {date.format(new Date(version.created_at))} ·{" "}
+        {formatSize(version.size_bytes, locale)}
+      </span>
+    </>
+  );
+  if (!isFileOpen(version)) {
+    return (
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg">{content}</p>
+        <ScanMark document={version} />
+      </div>
+    );
+  }
   return (
     <a
       href={downloadUrl(version.id)}
       className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
     >
       <Download aria-hidden="true" className="size-4 shrink-0" />
-      <span className="min-w-0 break-all">{version.original_filename}</span>
-      <span className="shrink-0 text-xs text-fg-muted">
-        {label} · {date.format(new Date(version.created_at))} ·{" "}
-        {formatSize(version.size_bytes, locale)}
-      </span>
+      {content}
     </a>
   );
 }
@@ -132,6 +147,9 @@ export function DocumentReview({ application }: { application: Application }) {
   const { accepted, required } = checklist.data.ready;
   const error = accepting.error ?? returning.error;
   const outdated = isApiError(error) && error.code === "document.version_outdated";
+  const unscanned = checklist.data.items.some((item) =>
+    item.versions.some((version) => version.scan_status === "off"),
+  );
   const nameOf = (id: string) =>
     checklist.data.items.find((item) => item.id === id)?.requirement.name ?? "";
 
@@ -160,6 +178,7 @@ export function DocumentReview({ application }: { application: Application }) {
           </p>
         )}
       </div>
+      {unscanned ? <p className="text-sm text-fg-muted">{t("scanOff")}</p> : null}
       {requirementGroups.map((group) => {
         const items = checklist.data.items.filter((item) => item.requirement.group_code === group);
         if (items.length === 0) {
@@ -235,7 +254,7 @@ export function DocumentReview({ application }: { application: Application }) {
                     ) : null}
                     {editable && item.status !== "accepted" ? (
                       <div className="flex flex-wrap gap-2">
-                        {latest ? (
+                        {latest && isFileOpen(latest) ? (
                           <Button
                             size="sm"
                             loading={accepting.isPending && accepting.variables.id === item.id}

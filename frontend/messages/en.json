@@ -235,6 +235,20 @@
           "too_large": "The file is too large, the check has stopped. Limit: {total}."
         },
         "places": "Where: {items}"
+      },
+      "scan": {
+        "pending": {
+          "mark": "Being scanned",
+          "text": "The file opens after the virus scan."
+        },
+        "failed": {
+          "mark": "Not scanned",
+          "text": "The antivirus does not respond. The scan will be repeated automatically."
+        },
+        "infected": {
+          "mark": "Virus found",
+          "text": "The file is closed. Another file is needed."
+        }
       }
     },
     "ai-analysis": {
@@ -2657,7 +2671,8 @@
       "requestLabel": "Request “{name}” from the applicant",
       "unrequest": "Do not request",
       "unmarkLabel": "Do not return “{name}”",
-      "unrequestLabel": "Do not request “{name}”"
+      "unrequestLabel": "Do not request “{name}”",
+      "scanOff": "Files are not scanned for viruses: no antivirus is connected."
     },
     "board-vote": {
       "question": "Approve the investment on these terms?",
@@ -4185,7 +4200,8 @@
         "document": {
           "deleted": "document deleted",
           "downloaded": "document downloaded",
-          "uploaded": "document uploaded"
+          "uploaded": "document uploaded",
+          "infected": "virus found in a document"
         },
         "document_item": {
           "accepted": "document accepted",

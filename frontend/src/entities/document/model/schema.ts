@@ -8,6 +8,8 @@ export const documentKinds = [
   "other",
 ] as const;
 
+export const scanStatuses = ["off", "pending", "clean", "infected", "failed"] as const;
+
 export const documentSchema = z.object({
   id: z.string(),
   application_id: z.string(),
@@ -21,6 +23,7 @@ export const documentSchema = z.object({
   created_at: z.string(),
   item_id: z.string().nullable().optional(),
   version_no: z.number().optional(),
+  scan_status: z.enum(scanStatuses).optional(),
 });
 
 export const findingCodes = [
@@ -52,6 +55,7 @@ const versionSchema = documentSchema.extend({
 });
 
 export type WorkbookCheck = z.infer<typeof workbookCheckSchema>;
+export type ScanStatus = (typeof scanStatuses)[number];
 export type Document = z.infer<typeof documentSchema>;
 
 export const itemStatuses = ["requested", "received", "accepted", "returned"] as const;

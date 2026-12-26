@@ -56,7 +56,10 @@ export function useDocumentItems(applicationId: string) {
     refetchInterval: (query) =>
       query.state.data?.items.some((item) =>
         item.versions.some(
-          (version) => version.text_status === "pending" || version.check?.status === "pending",
+          (version) =>
+            version.text_status === "pending" ||
+            version.check?.status === "pending" ||
+            version.scan_status === "pending",
         ),
       )
         ? DOCUMENTS_REFRESH_MS
