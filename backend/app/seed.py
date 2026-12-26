@@ -13,6 +13,8 @@ from app.demo.contracts import signed_story, waiting_story
 from app.demo.documents import DemoFile, PlanFigures, committee_files, files_for
 from app.demo.financial import ModelKind
 from app.demo.holidays import KYRGYZ_HOLIDAYS_2027
+from app.demo.monitoring import People, Scene, monitored_story, planned_story
+from app.demo.timeline import move_back, read_notifications
 from app.modules.applications import public as applications
 from app.modules.assistant import public as assistant
 from app.modules.auth.public import AuthService, StaffUserCreate
@@ -363,6 +365,16 @@ COMPANIES = (
     ),
 )
 
+MONITORED = "Трикотажная линия"
+MONITORED_DAYS = 405
+HISTORY: tuple[tuple[str, DemoApplication, int], ...] = (
+    (
+        "textile@example.test",
+        DemoApplication(MONITORED, "textile", "approved", days_ago=52, votes=APPROVING),
+        MONITORED_DAYS,
+    ),
+)
+
 SUMMARY = (
     "Проект соответствует приоритетам фонда, финансовая модель реалистична, "
     "команда имеет опыт в отрасли."
@@ -402,6 +414,13 @@ class SeedContext:
 
 
 STORIES: dict[str, tuple[str, str]] = {
+    "Трикотажная линия": (
+        "Линия по выпуску школьного трикотажа в Оше: четыре вязальные машины, участок пошива и "
+        "утюжки. Пряжа поставляется по годовому договору, готовые изделия покупают городские "
+        "магазины и школы области. Сейчас школьный трикотаж привозят из соседних стран, местного "
+        "производителя такого объёма в городе нет.",
+        "Выпускать 60 тысяч изделий в год и создать 25 рабочих мест за первые два года работы.",
+    ),
     "Переработка плодов и ягод": (
         "Завод в Чуйской области перерабатывает яблоки, абрикосы и ягоды в замороженные "
         "фрукты, пюре и сушёные снеки. Сырьё закупаем примерно у трёхсот фермерских хозяйств "
@@ -1029,6 +1048,38 @@ def _contracts(context: SeedContext) -> None:
             story(context.session, context.storage, project.id, people)
 
 
+def _scene(context: SeedContext, title: str, email: str) -> Scene | None:
+    project = portfolio.create_project(context.session, context.projects[title])
+    if project is None:
+        return None
+    people = People(
+        applicant=_existing_user(context.session, email),
+        analyst=context.staff["analyst1@example.test"],
+        member=context.staff[BOARD[0][0]],
+    )
+    return Scene(context.session, context.storage, people, project.id)
+
+
+def _history(context: SeedContext) -> None:
+    companies = {company.email: company for company in COMPANIES}
+    for email, demo, days in HISTORY:
+        applicant = _existing_user(context.session, email)
+        _move(context, demo, applicant, companies[email])
+        context.report.applications += 1
+        application_id = context.projects[demo.title]
+        read_notifications(context.session, application_id)
+        move_back(context.session, application_id, timedelta(days=days))
+
+
+def _projects(context: SeedContext) -> None:
+    monitored = _scene(context, MONITORED, "textile@example.test")
+    if monitored is not None:
+        monitored_story(monitored, context.projects[MONITORED])
+    planned = _scene(context, HELD_MEETING[0], "garden@example.test")
+    if planned is not None:
+        planned_story(planned)
+
+
 def seed(session: Session, auth: AuthService, password: str, storage: FileStorage) -> SeedReport:
     report = SeedReport()
     staff = _staff(session, auth, password, report)
@@ -1040,4 +1091,6 @@ def seed(session: Session, auth: AuthService, password: str, storage: FileStorag
         _questions(session, staff["analyst1@example.test"])
         _meetings(context)
         _contracts(context)
+        _history(context)
+        _projects(context)
     return report

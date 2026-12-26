@@ -76,6 +76,11 @@ def add_missing_reports(
     return added
 
 
+def open_reports(session: Session, project_id: UUID) -> None:
+    add_missing_reports(session, session.get_one(PortfolioProject, project_id), today(session))
+    session.commit()
+
+
 def check_reports(session: Session) -> dict[str, Any]:
     day = today(session)
     created = overdue = 0
