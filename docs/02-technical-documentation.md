@@ -1354,6 +1354,7 @@ erDiagram
 `users` получает `muted_emails` JSON: список отключённых видов.
 
 Письмо ставит `users.mail.queue_mail` в той же транзакции, что и событие. Отправляет задача `mail.send` (`users/mail_jobs.py`), модуль `smtplib` из стандартной библиотеки. Паузы между попытками 1, 5, 30 и 120 минут. Настройки: `MAIL_MODE` (`off`, `file`, `smtp`), `MAIL_FROM`, `MAIL_DIR`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_TLS`. При `off` строка получает статус `off`, а `data` не сохраняется.
+**`management_packs`** (с E13-C3 плана 08, модуль `reports`): `month` String(7) `YYYY-MM`, `locale` String(2), UNIQUE вместе, `xlsx_key`, `pptx_key`, `created_by_id` NULL (NULL значит по расписанию). Собирает задача `packs.monthly`: ежедневная проверка, есть ли пакет за прошлый месяц.
 
 Списки меняются целиком: `PATCH /organizations/me` принимает `founders`, `managers`, `accounts`, старые строки удаляются. Те же три списка есть в `Organization` и поэтому попадают в `company_snapshot`. Миграция добавляет каждой компании руководителя из `director_full_name`.
 
@@ -1473,6 +1474,10 @@ erDiagram
 | GET | `/applications/{id}/decision-letter` | analyst, board, admin | `locale` | DOCX (с E11-C4 плана 08) | `report.not_ready` |
 | GET | `/admin/mail` | admin | `page`, `status`, `template` | `{items: [{id, address, template, locale, status, attempts, created_at, sent_at, error}], total}`, адрес скрыт (с E11-C2) | |
 | PATCH | `/users/me` | все | `muted_emails: [вид]` | `User` (с E11-C2) | `validation.failed` |
+| GET | `/overview/reports` | board, admin | `date_from`, `date_to` | `{regions: [{id, title, submitted, requested_amount, approved, approved_amount, jobs}], stages: [{code, title, finished, on_time}], analysts: [{analyst_id, name, applications, finished, on_time}], pauses: [{application_id, number, title, days}]}` (с E13-C2 плана 08) | `auth.forbidden` |
+| GET | `/overview/packs` | board, admin | | `{items: [{id, month, locale, created_at}], latest_month}` (с E13-C3) | `auth.forbidden` |
+| POST | `/overview/packs` | board, admin | `{month, locale}`, месяц уже закончился | 201 пакет, готовый не собирается заново (с E13-C3) | `validation.failed` |
+| GET | `/overview/packs/{id}/{xlsx или pptx}` | board, admin | | файл (с E13-C3) | `resource.not_found` |
 | GET | `/meetings` | analyst, board, admin | | `{items: [Meeting]}`: запланированные по времени, затем прошедшие от новых к старым (с E8-C2 плана 08) | `auth.forbidden` |
 | GET | `/meetings/candidates` | analyst | `meeting_id?` | `{applications: [{id, number, title, organization_name, requested_amount, analyst_id}], speakers: [{id, full_name}]}`: заявки на комитете, которых нет в другом запланированном заседании | `auth.forbidden` |
 | GET | `/meetings/{id}` | analyst, board, admin | | `Meeting` | `resource.not_found` |
