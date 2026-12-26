@@ -3,7 +3,7 @@ from pathlib import Path
 from docx import Document
 from docx.document import Document as DocxDocument
 from docx.enum.section import WD_ORIENT
-from docx.shared import Pt
+from docx.shared import Cm, Pt
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.worksheet import Worksheet
@@ -17,6 +17,7 @@ MONEY = "#,##0"
 DECIMAL = "#,##0.0"
 HEADER_FILL = PatternFill("solid", fgColor="DDE6F0")
 BOLD = Font(bold=True)
+INVENTORY_MARGIN = Cm(1.9)
 INVENTORY_WIDTHS = (0.4, 2.2, 1.9, 1.7, 0.7, 0.9, 1.7)
 
 APPLICATION_ROWS = (
@@ -380,6 +381,10 @@ def build_inventory_template(path: Path) -> None:
     section = document.sections[0]
     section.orientation = WD_ORIENT.LANDSCAPE
     section.page_width, section.page_height = section.page_height, section.page_width
+    section.left_margin = INVENTORY_MARGIN
+    section.right_margin = INVENTORY_MARGIN
+    section.top_margin = INVENTORY_MARGIN
+    section.bottom_margin = INVENTORY_MARGIN
     _pairs(
         document,
         (
