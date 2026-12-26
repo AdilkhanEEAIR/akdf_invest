@@ -16,6 +16,11 @@ def local_date(moment: datetime, utc_offset_hours: int) -> date:
     return moment.astimezone(fund_zone(utc_offset_hours)).date()
 
 
+def end_of_day(day: date, utc_offset_hours: int) -> datetime:
+    end = datetime.combine(day, END_OF_DAY, tzinfo=fund_zone(utc_offset_hours))
+    return end.astimezone(UTC)
+
+
 def is_working_day(day: date, holidays: Collection[date]) -> bool:
     return day.weekday() < SATURDAY and day not in holidays
 
@@ -32,8 +37,7 @@ def add_working_days(
         day += timedelta(days=1)
         if is_working_day(day, holidays):
             counted += 1
-    end = datetime.combine(day, END_OF_DAY, tzinfo=fund_zone(utc_offset_hours))
-    return end.astimezone(UTC)
+    return end_of_day(day, utc_offset_hours)
 
 
 def working_days_between(

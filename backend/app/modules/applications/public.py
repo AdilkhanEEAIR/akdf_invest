@@ -67,6 +67,7 @@ from app.modules.applications.service import (
     get_accessible_application,
     submit,
     update_draft,
+    visible_facts,
     withdraw,
 )
 from app.modules.applications.stage_service import go_back, move_to_stage
@@ -163,6 +164,7 @@ __all__ = [
     "submit_opinion",
     "tasks_router",
     "update_draft",
+    "visible_facts",
     "withdraw",
     "write_conclusion",
 ]

@@ -54,6 +54,7 @@
   "errors.risk.input_missing": "The application lacks data for the risk score",
   "errors.risk.model_integrity": "The risk model file failed the checksum check",
   "errors.report.not_ready": "The file is not ready yet",
+  "errors.assignment.not_active": "The assignment is already closed or not submitted yet",
   "errors.question.no_text": "The application documents have no readable text",
   "errors.ai.unavailable": "The assistant is temporarily unavailable. Open the fund conditions page or try again later",
   "errors.assistant.file_unsafe": "The file was not accepted: it contains macros, scripts, automatic actions, embedded objects, attachments or encryption",

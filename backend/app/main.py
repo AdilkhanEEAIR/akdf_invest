@@ -16,6 +16,7 @@ from app.core.storage import FileStorage
 from app.modules.admin import public as admin
 from app.modules.ai import public as ai
 from app.modules.applications import public as applications
+from app.modules.assignments import public as assignments
 from app.modules.assistant import public as assistant
 from app.modules.auth import public as auth
 from app.modules.calendar import public as calendar
@@ -44,6 +45,7 @@ def build_registry(settings: Settings, database: Database) -> JobRegistry:
     assistant.register_jobs(registry)
     assistant.register_dialog_jobs(registry)
     portfolio.register_jobs(registry)
+    assignments.register_jobs(registry)
     reports.register_jobs(registry, reports.ReportFiles(storage, settings.templates_dir))
     return registry
 
@@ -56,6 +58,7 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
         lock_timeout=timedelta(seconds=settings.job_lock_timeout_seconds),
         daily_kinds=(
             applications.DEADLINE_CHECK,
+            assignments.ASSIGNMENT_CHECK,
             assistant.CLEANUP,
             assistant.DIALOG_CLEANUP,
             portfolio.MONITORING_CHECK,
@@ -115,6 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(portfolio.project_router)
     api.include_router(contracts.router)
     api.include_router(calendar.router)
+    api.include_router(assignments.router)
     api.include_router(assistant.router)
     api.include_router(assistant.questions_router)
     api.include_router(assistant.knowledge_router)

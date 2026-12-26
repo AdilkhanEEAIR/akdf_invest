@@ -92,6 +92,12 @@ class NotificationType(StrEnum):
     REPORT_SUBMITTED = "project_report.submitted"
     REPORT_ACCEPTED = "project_report.accepted"
     REPORT_RETURNED = "project_report.returned"
+    ASSIGNMENT_GIVEN = "assignment.given"
+    ASSIGNMENT_DONE = "assignment.done"
+    ASSIGNMENT_ACCEPTED = "assignment.accepted"
+    ASSIGNMENT_RETURNED = "assignment.returned"
+    ASSIGNMENT_CANCELLED = "assignment.cancelled"
+    ASSIGNMENT_OVERDUE = "assignment.overdue"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

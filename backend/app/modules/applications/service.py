@@ -9,6 +9,7 @@ from app.core import clock, events
 from app.core.errors import AppError, ErrorDetail
 from app.core.i18n.translator import Locale
 from app.modules.applications.documents_provider import missing_documents
+from app.modules.applications.facts import ApplicationFacts, application_facts
 from app.modules.applications.models import (
     Application,
     ApplicationSource,
@@ -143,6 +144,15 @@ def get_accessible_application(
     if application is None or not can_view(session, user, application):
         raise _not_found()
     return application
+
+
+def visible_facts(
+    session: Session, user: UserRead, application_id: UUID
+) -> ApplicationFacts | None:
+    application = ApplicationRepository(session).get(application_id)
+    if application is None or not can_view(session, user, application):
+        return None
+    return application_facts(session, application_id)
 
 
 def visible_query(user: UserRead, status: ApplicationStatus | None) -> Select[Application]:

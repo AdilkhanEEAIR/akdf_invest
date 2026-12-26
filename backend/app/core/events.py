@@ -39,6 +39,11 @@ class WorkbookChecked:
     document_id: UUID
 
 
+@dataclass(frozen=True)
+class AssignmentChanged:
+    assignment_id: UUID
+
+
 Listener = Callable[[Session, object], None]
 _listeners: dict[type, list[Listener]] = {}
 
