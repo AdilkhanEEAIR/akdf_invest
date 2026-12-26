@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useApplication, type Application } from "@/entities/application";
+import { useCompanyLinks } from "@/entities/company-link";
 import { useConclusion, type Conclusion } from "@/entities/conclusion";
 import { DecisionView, useDecision } from "@/entities/decision";
 import { useApplicationOpinions, type OpinionVerdict } from "@/entities/expert-opinion";
@@ -17,6 +18,7 @@ import { ProjectQuestions } from "@/features/project-question";
 import { cn, numberFormat } from "@/shared/lib";
 import { Button, ErrorState, Skeleton } from "@/shared/ui";
 import { ApplicationPassport, ApplicationSummary, CompanyPeople } from "@/widgets/application-card";
+import { LinkList } from "@/widgets/company-links";
 import { OpinionList } from "@/widgets/expert-opinions";
 import { ReportsPanel } from "@/widgets/reports-panel";
 import { ReviewPath } from "@/widgets/review-path";
@@ -176,6 +178,7 @@ function DecisionMemo({ application: data }: { application: Application }) {
   const conclusion = useConclusion(data.id);
   const voting = useVoting(data.id);
   const risk = useRiskScore(data.id);
+  const companyLinks = useCompanyLinks(data.id);
   const opinions = useApplicationOpinions(data.id);
   const decided = data.status === "approved" || data.status === "rejected";
   const decision = useDecision(data.id, decided);
@@ -187,6 +190,7 @@ function DecisionMemo({ application: data }: { application: Application }) {
   });
   const number = numberFormat(locale, { maximumFractionDigits: 1 });
   const rounds = voting.data?.rounds ?? [];
+  const links = (companyLinks.data?.items ?? []).filter((item) => item.match !== "rejected");
   const openRound = rounds.find((round) => round.closed_at === null);
   const alone = data.status === "committee" && voting.isSuccess && !openRound;
   const acting = alone || openRound?.can_vote === true;
@@ -332,6 +336,18 @@ function DecisionMemo({ application: data }: { application: Application }) {
             <CompanyChecks applicationId={data.id} canAsk={false} heading="h3" />
           </div>
         </Ground>
+        {links.length > 0 ? (
+          <Ground
+            title={t("grounds.links")}
+            state={t("grounds.linksState", { count: links.length })}
+          >
+            <LinkList
+              items={links}
+              label={t("grounds.links")}
+              applicationHref={(id) => `/board/applications/${id}`}
+            />
+          </Ground>
+        ) : null}
         <Ground title={t("grounds.questions")} state={t("grounds.questionsState")}>
           <ProjectQuestions applicationId={data.id} />
         </Ground>

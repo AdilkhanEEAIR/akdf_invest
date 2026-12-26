@@ -34,6 +34,7 @@ import {
   Tabs,
   type MenuItem,
 } from "@/shared/ui";
+import { CompanyLinksPanel } from "@/widgets/company-links";
 import { AiAnalysisPanel } from "@/widgets/ai-analysis-panel";
 import {
   ApplicationFormData,
@@ -172,6 +173,7 @@ function AnalystCard({
       <div className="flex flex-col gap-10">
         <ApplicationFormData application={data} />
         <CompanyChecks applicationId={data.id} canAsk />
+        <CompanyLinksPanel applicationId={data.id} />
       </div>
     ),
     documents: (

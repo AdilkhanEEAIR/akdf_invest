@@ -34,6 +34,9 @@
     },
     "rate_limit": {
       "exceeded": "Too many attempts. Please try again later"
+    },
+    "company_link": {
+      "exists": "This company already has such a link"
     }
   },
   "shared": {
@@ -400,6 +403,22 @@
         "credit_bureau": "Credit bureau",
         "accounting": "1C accounting",
         "e_signature": "Electronic signature"
+      }
+    },
+    "company-link": {
+      "relations": {
+        "founder": "founder",
+        "manager": "manager",
+        "director": "director",
+        "relative": "relative",
+        "affiliate": "other link"
+      },
+      "matches": {
+        "exact": "Exact match",
+        "confirmed": "Confirmed",
+        "possible": "Possibly the same person",
+        "possibleCompany": "Possibly the same company",
+        "rejected": "Someone else"
       }
     }
   },
@@ -1325,6 +1344,19 @@
       "label": "AI sections",
       "providers": "Providers",
       "knowledge": "Knowledge base"
+    },
+    "company-links": {
+      "title": "Links with other companies",
+      "boundary": "A matching name is a reason to ask, not a conclusion. Links do not affect the rule check or the risk score.",
+      "empty": "The people of this company do not appear in other applications.",
+      "applicant": "the company itself",
+      "alsoApplied": "has applied to the fund",
+      "untitled": "Untitled",
+      "decidedBy": "answered by {name}",
+      "rejected": "Other people: {count}",
+      "manual": "Added by hand",
+      "addedBy": "Added by {name}",
+      "boardMember": "A board member has the same name as a person in the company: {member}. In the company this is {name}, {relation}."
     }
   },
   "features": {
@@ -3430,6 +3462,47 @@
         "late": "There are overdue payments.",
         "clean": "No overdue payments."
       }
+    },
+    "company-link-edit": {
+      "match": {
+        "same": "Same person",
+        "sameCompany": "Same company",
+        "different": "Someone else",
+        "sameFor": "{name} and the participant of “{company}” are the same",
+        "differentFor": "{name} and the participant of “{company}” are different"
+      },
+      "remove": {
+        "open": "Remove",
+        "openFor": "Remove link: {name}",
+        "title": "Remove the link “{name}”?",
+        "description": "The entry will disappear from the card. The removal is written to the audit log.",
+        "confirm": "Remove"
+      },
+      "add": {
+        "open": "Add link",
+        "title": "Company link",
+        "description": "Analysts see this entry. Do not enter identity documents or personal tax numbers.",
+        "close": "Close",
+        "kind": "Who is it",
+        "kinds": {
+          "person": "Person",
+          "company": "Company"
+        },
+        "personName": "Full name",
+        "companyName": "Company name",
+        "inn": "Company tax number, if known",
+        "innHint": "14 digits. A matching number counts as an exact match.",
+        "relation": "Relation to the company",
+        "detail": "Explanation",
+        "detailHint": "For example: the founder’s brother, according to the director.",
+        "save": "Add",
+        "saved": "Link added",
+        "errors": {
+          "name": "Enter a name.",
+          "inn": "The tax number must have 14 digits.",
+          "detail": "Explain how this is known."
+        }
+      }
     }
   },
   "pages": {
@@ -3766,7 +3839,9 @@
         "experts": "Expert opinions",
         "expertsState": "positive {positive}, with remarks {remarks}, negative {negative}",
         "questions": "Ask about the documents",
-        "questionsState": "an answer with the document page"
+        "questionsState": "an answer with the document page",
+        "links": "Company links",
+        "linksState": "matches: {count}"
       },
       "notGiven": "Not given by the analyst"
     },
