@@ -14,7 +14,7 @@ import { ReturnToAnalystButton } from "@/features/board-vote";
 import { DecisionForm } from "@/features/decision-make";
 import { cn, numberFormat } from "@/shared/lib";
 import { Button, ErrorState, Skeleton } from "@/shared/ui";
-import { ApplicationPassport, ApplicationSummary } from "@/widgets/application-card";
+import { ApplicationPassport, ApplicationSummary, CompanyPeople } from "@/widgets/application-card";
 import { OpinionList } from "@/widgets/expert-opinions";
 import { ReportsPanel } from "@/widgets/reports-panel";
 import { ReviewPath } from "@/widgets/review-path";
@@ -322,7 +322,10 @@ function DecisionMemo({ application: data }: { application: Application }) {
           <RiskScorePanel applicationId={data.id} canRecalculate={false} />
         </Ground>
         <Ground title={t("grounds.about")}>
-          <ApplicationSummary application={data} heading="h3" />
+          <div className="flex flex-col gap-6">
+            <ApplicationSummary application={data} heading="h3" />
+            <CompanyPeople snapshot={data.company_snapshot} heading="h3" />
+          </div>
         </Ground>
         <Ground title={t("grounds.documents")}>
           <div className="flex flex-col gap-8">

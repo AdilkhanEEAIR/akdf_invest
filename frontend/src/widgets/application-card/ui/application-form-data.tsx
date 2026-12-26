@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { prohibitedFlagNames, type Application } from "@/entities/application";
+import { CompanyPeople } from "./company-people";
 import { formatters, snapshotText } from "./format";
 
 export function ApplicationFormData({ application }: { application: Application }) {
@@ -73,6 +74,7 @@ export function ApplicationFormData({ application }: { application: Application 
           </dl>
         </section>
       ))}
+      <CompanyPeople snapshot={company} />
     </div>
   );
 }
