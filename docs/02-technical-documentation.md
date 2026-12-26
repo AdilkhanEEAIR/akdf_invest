@@ -568,7 +568,7 @@ export default AnalystPipelinePage;
 | `rules` | Профиль фонда, справочники, движок правил, предварительная проверка | `fund_profiles`, `sectors`, `regions`, `rule_evaluations` |
 | `applications` | Заявки, конечный автомат, история, запросы уточнений, комментарии, заключение, решение | `applications`, `application_status_history`, `info_requests`, `comments`, `conclusions`, `decisions` |
 | `documents` | Загрузка, проверка, хранение, извлечение текста | `documents`, `document_texts` |
-| `ai` | Шлюз, адаптеры, лимиты, кэш, журнал, задачи анализа | `ai_analyses`, `llm_calls`, `llm_cache`, `llm_usage_windows`, `llm_provider_states` |
+| `ai` | Шлюз, адаптеры, лимиты, кэш, журнал, задачи анализа, вопросы по проекту (с E23 плана 08) | `ai_analyses`, `llm_calls`, `llm_cache`, `llm_usage_windows`, `llm_provider_states`, `project_questions` |
 | `scoring` | Набор данных, обучение, оценка риска, объяснение | `risk_models`, `risk_scores` |
 | `reports` | Excel, меморандум, презентация, месячные пакеты | `generated_reports`, `management_packs` |
 | `portfolio` | Проекты портфеля, план и факт, обязательства, транши, отчёты, выход, сводка | `portfolio_projects`, `portfolio_metrics`, `obligations`, `project_files` |
@@ -669,6 +669,7 @@ export default AnalystPipelinePage;
 | `auth.code_locked` | 429 | Пять неверных кодов подряд, второй шаг закрыт на 15 минут. В параметрах `minutes` (с E22-C3 плана 08) |
 | `auth.second_step_required` | 403 | Роли обязателен второй шаг, а он не подключён. Доступны только `/auth/me`, `/auth/second-step*`, выход. Тот же код при попытке отключить обязательный шаг (с E22-C3 плана 08) |
 | `auth.second_step_enabled` | 409 | Второй шаг уже подключён (с E22-C3 плана 08) |
+| `question.no_text` | 409 | Ни из одного документа заявки не извлечён текст, спрашивать не по чему (с E23-C3 плана 08) |
 | `auth.token_invalid` | 400 | Ссылка восстановления неверна или просрочена |
 | `resource.not_found` | 404 | Объект не найден или недоступен заявителю, а также несуществующий маршрут |
 | `http.method_not_allowed` | 405 | Маршрут существует, но не принимает этот метод |
@@ -1413,6 +1414,8 @@ erDiagram
 **`obligations`** (с E14-C2 плана 08, модуль `portfolio`): `project_id` FK, `title` String(500), `kind` (`before_funding`, `one_time`, `recurring`), `period` NULL (`quarter`, `year`, обязателен только у `recurring`, CHECK), `due_on` Date NULL, `status` (`open`, `submitted`, `fulfilled`, `breached`, `waived`), `comment` Text NULL (от компании), `note` Text NULL (от аналитика), `file_id` FK NULL, `submitted_at`, `closed_at`, `checked_by_id` NULL, `warned_at`, `overdue_at` NULL (когда ушли уведомления). Индекс по `project_id`, `status`.
 
 **`project_files`** (с E14-C2): `project_id` FK, `filename`, `mime_type`, `size_bytes`, `storage_key`, `uploaded_by_id`. Файлы проекта после одобрения: подтверждения, приложения к отчётам, фотографии. Отдельно от `documents`, потому что те принадлежат заявке и закрыты для правки после подачи. Подтверждение: PDF, JPEG или PNG до 20 МБ.
+**`project_questions`** (с E23-C3 плана 08, модуль `ai`): `application_id` FK, индекс вместе с `created_at`, `author_id` FK, `question` String(300), `statements` JSON, `viewed` JSON, `unread` JSON, `hidden` Integer (сколько утверждений скрыто без цитаты), `provider` String(30), `model` String(100), `created_at`. Строка появляется только после ответа.
+
 **`contracts`** (с E15-C2 плана 08, модуль `contracts`): `project_id` FK, `kind` (`investment`, `shareholders`), `version_no`, `status` (`draft`, `on_approval`, `approved`, `signed`, `cancelled`), `terms` JSON (все значения, которые попали в текст), `file_key`, `signed_on` Date NULL, `scan_key`, `scan_mime` NULL, `created_by_id`. UNIQUE(`project_id`, `kind`, `version_no`). Каждая строка — одна версия.
 
 **`contract_approvals`** (с E15-C2): `contract_id` FK, `position`, `approver_id` FK, `decision` (`pending`, `approved`, `returned`), `note` Text NULL, `decided_at`. UNIQUE(`contract_id`, `position`).
@@ -1526,6 +1529,8 @@ erDiagram
 | GET | `/applications/{id}/contacts` | analyst | | `{items: [Contact]}`, новые сверху (с E2-C2 плана 08) | `auth.forbidden`, `resource.not_found` |
 | POST | `/applications/{id}/contacts` | analyst | `{kind, happened_at, participants, summary, next_step?, next_step_due?}` | 201 `Contact` (с E2-C2) | `resource.not_found` для черновика, `validation.failed` с кодами полей `in_future`, `required`, `before_contact` |
 | POST | `/applications/{id}/meeting-notes` | analyst (с E25-C2 плана 08) | `{text, happened_on}` | `{summary, participants, decisions: [{text, verified}], tasks: [{text, owner, due_on, due_quote, verified}]}`. Ничего не сохраняется | `resource.not_found`, `ai.unavailable` |
+| GET | `/applications/{id}/project-questions` | analyst, board (с E23-C3 плана 08) | | `{items: [ProjectQuestion], has_text}`, новые сверху, не больше 50. `has_text: false` значит, что читать нечего. `ProjectQuestion`: `{id, question, author_name, created_at, statements: [{text, quote, document_id, document_name, page, is_current}], viewed: [{document_id, document_name, page}], unread: [string], hidden}` | `resource.not_found` |
+| POST | `/applications/{id}/project-questions` | analyst, board (с E23-C3) | `{question}` от 3 до 300 символов | 201 `ProjectQuestion`. `text: null` значит, что показывать нужно только цитату. Пустой `statements` значит «не нашлось» | `resource.not_found`, `question.no_text`, если читать нечего, `ai.unavailable` |
 | PATCH | `/contacts/{id}` | analyst, автор записи | те же поля, все необязательные; `next_step: null` убирает и срок | `Contact` (с E2-C2) | `contact.not_editable`, `validation.failed` |
 | POST | `/contacts/{id}/step-done` | analyst | | `Contact` (с E2-C2). Повторный вызов ничего не меняет | `contact.not_editable`, если шага нет |
 | GET | `/applications/{id}/related` | analyst | | `{same_company: [RelatedItem], similar: [RelatedItem]}` (с E5-C2 плана 08). `RelatedItem`: `{id, number, title, status, organization_name, requested_amount, approved_amount, submitted_at, decided_at, refusal_reasons, same_region, amount_difference_percent}` | `auth.forbidden`, `resource.not_found` |
@@ -1635,7 +1640,7 @@ erDiagram
 | GET | `/applications/{id}/document-items` | по матрице прав | | `{items: [{id, requirement: {code, group_code, name, hint, required_for, extensions, kind}, status, note, versions: [Document]}], ready: {accepted, required}}` (с P2-C8 плана 07). Заявитель не видит `reviewed_by_id`. С P5-C1 у версии есть `check: {status, findings, checked_at}` или `null`, заявителю всегда `null` | `resource.not_found` |
 | POST | `/document-items/{id}/accept` | analyst, заявка в `in_review` | `{document_id}` — последняя версия пункта | `{id, status, info_request_id}` (с P3-C1) | `document.version_outdated`, `application.not_editable`, `auth.forbidden` |
 | POST | `/applications/{id}/document-items/return` | analyst, заявка в `in_review` | `{items: [{id, note}], message?, due_at?}`, замечание от 5 символов | `{items: [{id, status, info_request_id}]}`: все пункты связаны с одним новым запросом уточнений, текст запроса собран из названий пунктов и замечаний (с P3-C1) | `application.invalid_transition`, если запрос уже открыт; `validation.failed` |
-| GET | `/documents/{id}/download` | по матрице прав | | файл | `resource.not_found` |
+| GET | `/documents/{id}/download` | по матрице прав | `inline=true` открывает PDF в браузере вместо скачивания (с E23-C4 плана 08) | файл | `resource.not_found` |
 | DELETE | `/documents/{id}` | applicant свои, в `draft` и `info_requested` | | 204 | `application.not_editable` |
 | GET | `/jobs/{id}` | создатель задачи, analyst, admin | | `{id, kind, status, attempts, error_code?, finished_at?}` | `resource.not_found` |
 
@@ -1906,6 +1911,7 @@ stateDiagram-v2
 | `/assistant/questions/read` (с E4-C2 плана 08) | 30 запросов в минуту |
 | `/assistant/dialogs/{id}/rating` (с E24-C3 плана 08) | 30 запросов в минуту |
 | `/applications/{id}/meeting-notes` (с E25-C2 плана 08) | 10 запросов в минуту |
+| отправка `/applications/{id}/project-questions` (с E23-C3 плана 08) | 10 запросов в минуту |
 | `/calendar.ics` (с E6-C2 плана 08) | 30 запросов в минуту |
 
 Помощник (`assistant/service.py`, промпт `assistant-v7`): язык вопроса определяется по буквам: ң, ө, ү означают кыргызский, другая кириллица русский. Если кириллицы нет, берётся язык интерфейса из заголовка `Accept-Language`, поэтому русское слово, набранное в английской раскладке («ghbdtn»), не уводит разговор на английский; промпт отдельно просит читать такие слова как русские. По языку берутся текст условий профиля и шаблон отказа, а в конец системной инструкции добавляется строка с языком ответа: слабые модели иначе отвечают на отказ по-английски. Системная инструкция содержит открытые сведения о фонде из раздела 1.1 документа 01 (название и сокращения АКФР и AKDF, учредители, соглашение от 11 октября 2022 года, Бишкек, цель, капитал) и короткое описание работы платформы: предварительная проверка без регистрации, регистрация компании, шаги мастера заявки, нужные документы (бизнес-план в PDF и финансовая модель), автоматическая проверка, работа аналитика, решение члена правления, названия статусов, серьёзность правил (страна, форма, доля, срок, запреты, пределы суммы и собственный вклад блокирующие, но заявку не останавливают, отрасль вне приоритетных даёт только предупреждение), двухмесячный срок от подачи без паузы на уточнения, пометка о прототипе на синтетических данных. Инструкция запрещает добавлять «обычные» сроки, средние суммы и шансы, которых нет в фактах. Факты о фонде модель берёт только из условий и этого описания, общие деловые понятия объясняет без привязки к фонду, считает по условиям (доля фонда от названной стоимости проекта), неясный вопрос уточняет, а при отсутствии ответа говорит, что в условиях этого нет, ставит `needs_person` и предлагает форму под ответом (раздел 8.5). Молчание условий ответом не считается: модель не должна выводить из него, что чего-то не требуется или что это разрешено. На живых моделях без этого правила помощник уверенно отвечал, что нотариальное заверение не нужно. Просьба позвать сотрудника считается вопросом по теме. Ответ до 1 000 знаков, перечни строками с «• ». Синтетические цифры портфеля платформы в инструкцию не попадают, чтобы помощник не выдавал их за данные реального фонда. В промпт попадают пункты условий с их идентификаторами, история до шести сообщений и вопрос, кэш выключен, температура 0,4: при нуле модель отвечает одними и теми же фразами. На приветствие, «как дела», благодарность и вопрос о возможностях модель отвечает сама разными словами, не здоровается повторно и предлагает помощь (`in_scope = true`, без ссылок). Вне темы считаются только явно посторонние просьбы: модель ставит `in_scope = false` и пишет отказ в одну фразу с предложением, с чем может помочь; сервис отдаёт этот текст, если он не длиннее 400 знаков и для русского и кыргызского написан кириллицей, иначе или при пустом тексте возвращает шаблон отказа на языке вопроса. Ссылки на пункты, которых нет в условиях, отбрасываются, при отказе ссылок нет. Отказ всех провайдеров даёт 503 `ai.unavailable`. Шлюз для запросов помощника создаётся при старте приложения и лежит в `app.state.gateway`. Для заглушки записаны ответы на демо-вопросы «Какой максимальный срок инвестиции?», «What is the maximum investment term?», «Какая минимальная сумма инвестиции?» и «Какая завтра погода в Бишкеке?» при тексте условий по умолчанию. Имя файла ответа — хэш промпта пользователя, поэтому при любой правке текста условий по умолчанию файлы пересчитываются. Для остальных вопросов заглушка отвечает общим текстом.
@@ -2114,6 +2120,7 @@ class ProviderAdapter(Protocol):
 | `plan_sections` (с P5-C3) | Документ целиком, JSON | Та же, что у `extraction` |
 | `conclusion_draft` (с E3-C2 плана 08) | Короткий вход, связный текст, JSON | Та же, что у `extraction` |
 | `meeting_notes` (с E25-C2 плана 08) | Длинный вход, JSON | Та же, что у `extraction` |
+| `project_question` (с E23-C3 плана 08) | До 24 000 символов, JSON | Та же, что у `extraction` |
 | `assistant` | Короткий вход, живой разговор | `groq/openai/gpt-oss-120b`, `groq/openai/gpt-oss-20b`, `groq/qwen/qwen3.8-27b`, `gemini/gemini-3.5-flash-lite`, `openrouter/google/gemma-4-31b-it:free` |
 
 Помощник начинает с `groq/openai/gpt-oss-120b`: эта модель не занята другими задачами, её суточный лимит свободен, а разговор у неё заметно естественнее, чем у `gpt-oss-20b`, которая идёт следующей. Для `classification` вход ограничен 6 000 токенов: описание проекта из формы и начало текста бизнес-плана. Так запрос помещается в минутный лимит Groq.
@@ -2231,6 +2238,18 @@ class ProviderAdapter(Protocol):
 - **Журнал вызовов.** Для ответа, не прошедшего проверку схемы, шлюз пишет только поле и причину, без самого текста. Это касается всех задач.
 - **Демо.** `backend/demo/meeting_notes.txt` — вымышленные заметки с готовым ответом заглушки. На любой другой текст заглушка отвечает, что это заготовка.
 - **День встречи** приходит из формы контакта, это дата поля «Когда».
+
+### 11.5.5. Функция AI-9
+
+Требования в разделе 11.3 документа 01. Код в `ai/project_questions.py` и `ai/page_search.py`, промпт в `ai/prompts/project_question.py` (с E23 плана 08).
+
+- **Страницы** отдаёт `documents.public.readable_pages`: последние неудалённые файлы заявки с извлечённым текстом. Там же список файлов, из которых текст не извлечён.
+- **Поиск** без векторов и внешних служб. Основы слов режет `core/words.py`, общий с базой знаний помощника. Оценка страницы по формуле BM25: редкое слово весит больше, длинная страница не выигрывает за счёт длины. Лучшие страницы берутся по порядку, пока вместе не больше 24 000 символов и не больше 12 штук. Небольшой план так уходит целиком. Если слов вопроса нигде нет, например вопрос по-русски, а план на английском, места занимают первые страницы бизнес-плана: в длинном документе на другом языке дальние страницы могут не попасть в поиск, это видно по списку просмотренных. Страница длиннее 6 000 символов обрезается.
+- **Запрос** идёт синхронно, кэш шлюза работает: тот же вопрос по тем же страницам не тратит лимит. Личные данные в вопросе скрывает `core/privacy.py`.
+- **Выход модели:** до шести `statements`, у каждого `text` до 400 символов, `source` (номер страницы из запроса) и `quote` до 400 символов.
+- **Проверка.** Цитата ищется на названной странице, затем на остальных отправленных. Модель иногда соединяет два места страницы многоточием: такая цитата верна, только если каждая часть есть на одной и той же странице. Не нашлась нигде: утверждение отбрасывается и попадает в счётчик `hidden`. Числа сверяет `draft_numbers.unsupported_numbers`, тот же код, что у черновика заключения.
+- **Открыть страницу.** `GET /documents/{id}/download?inline=true` отдаёт PDF для просмотра, номер страницы передаётся в адресе как `#page=7`. Для остальных форматов параметр не действует, файл скачивается.
+- **Заглушка.** Для трёх заявок с большим планом записаны ответы на три вопроса-примера, их проверяет тест `test_demo_stubs.py`. На любой другой вопрос заглушка отвечает предложением со страницы, где больше всего слов вопроса.
 
 ### 11.6. Заглушка и тесты
 
@@ -2536,7 +2555,7 @@ sequenceDiagram
 | Количество | Не больше одного файла вида, кроме `other` (до пяти) |
 
 - Имя на диске создаёт сервер: `STORAGE_DIR/<первые два символа ключа>/<storage_key>`. Исходное имя хранится только для показа и очищается от путей и управляющих символов.
-- Каталог хранения лежит вне раздаваемых каталогов. Файл отдаётся только маршрутом скачивания после проверки прав, с заголовками `Content-Disposition: attachment` и `X-Content-Type-Options: nosniff`.
+- Каталог хранения лежит вне раздаваемых каталогов. Файл отдаётся только маршрутом скачивания после проверки прав, с заголовками `Content-Disposition: attachment` и `X-Content-Type-Options: nosniff`. С E23-C4 плана 08 файл PDF по параметру `inline=true` отдаётся для просмотра: браузер показывает его своим изолированным просмотрщиком, другие форматы так не открываются.
 - Содержимое файлов не исполняется и не отображается в странице.
 
 ### 15.2. Защита от типовых атак
