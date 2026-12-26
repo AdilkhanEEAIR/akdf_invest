@@ -19,6 +19,7 @@ from app.modules.applications import public as applications
 from app.modules.assistant import public as assistant
 from app.modules.auth import public as auth
 from app.modules.calendar import public as calendar
+from app.modules.contracts import public as contracts
 from app.modules.documents import public as documents
 from app.modules.portfolio import public as portfolio
 from app.modules.reports import public as reports
@@ -108,6 +109,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(reports.packs_router)
     api.include_router(portfolio.router)
     api.include_router(portfolio.project_router)
+    api.include_router(contracts.router)
     api.include_router(calendar.router)
     api.include_router(assistant.router)
     api.include_router(assistant.questions_router)

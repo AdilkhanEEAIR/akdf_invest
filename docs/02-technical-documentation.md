@@ -597,7 +597,7 @@ export default AnalystPipelinePage;
 | `scoring` | `applications`, `rules`, `users` |
 | `reports` | `applications`, `rules`, `ai`, `scoring`, `documents`, `portfolio`, `users`, `audit` |
 | `portfolio` | `applications`, `documents`, `rules`, `users`, `audit` |
-| `contracts` (с E15 плана 08) | `applications`, `portfolio`, `reports`, `documents`, `rules`, `users`, `audit` |
+| `contracts` (с E15 плана 08) | `applications`, `organizations`, `portfolio`, `reports`, `documents`, `rules`, `users`, `audit` |
 | `assistant` | `ai`, `rules`, с E4-C2 плана 08 ещё `users` (имена, уведомление), `organizations` (компания), `audit` |
 | `calendar` | `applications` (сроки заявок), `portfolio` (плановые выходы), `rules` (часы фонда), `users`, `audit` (с E6-C2 плана 08) |
 | `audit` | никого |
@@ -1507,8 +1507,8 @@ erDiagram
 | POST | `/portfolio/obligations/{id}/submit` | applicant | `multipart`: `file`, `comment?` | `Obligation` | `document.type_not_allowed`, `document.too_large`, `resource.conflict` |
 | POST | `/portfolio/obligations/{id}/review` | analyst | `{action: accept, return, breach или waive, note?}`. Без `note` можно только принять присланное подтверждение | `Obligation` | `validation.failed`, `resource.conflict` |
 | GET | `/portfolio/files/{id}` | как у проекта | | файл | `resource.not_found` |
-| GET | `/projects/{id}/contracts` | applicant (свой: `approved`, `signed`), analyst, board, admin | | `{items: [Contract]}`, у каждого `approvals` и `terms`. Компании `approvals` не отдаются (с E15-C2 плана 08) | `resource.not_found` |
-| POST | `/projects/{id}/contracts` | analyst | `{kind, fund_signatory, special_terms?}` | 201 новая версия | `contract.data_missing` с полями в `details`, `contract.already_signed` |
+| GET | `/portfolio/projects/{id}/contracts` | applicant (свой: `approved`, `signed`), analyst, board, admin | | `{items: [Contract]}`, у каждого `approvals` и `terms`. Компании `approvals` не отдаются (с E15-C2 плана 08) | `resource.not_found` |
+| POST | `/portfolio/projects/{id}/contracts` | analyst | `{kind, fund_signatory, special_terms?}` | 201 новая версия | `contract.data_missing` с полями в `details`, `contract.already_signed` |
 | POST | `/contracts/{id}/send` | analyst | `{approver_ids}` по порядку, 1–5 | `Contract` | `contract.needs_new_version`, `resource.conflict`, `validation.failed` |
 | POST | `/contracts/{id}/decide` | expert, board | `{decision: approved или returned, note?}` | `Contract` | `contract.not_your_turn`, `validation.failed` |
 | POST | `/contracts/{id}/sign` | analyst | `multipart`: `signed_on`, `file` | `Contract` | `resource.conflict`, `document.type_not_allowed` |
