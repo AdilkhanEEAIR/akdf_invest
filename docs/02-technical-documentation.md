@@ -562,7 +562,7 @@ export default AnalystPipelinePage;
 | `ai` | Шлюз, адаптеры, лимиты, кэш, журнал, задачи анализа | `ai_analyses`, `llm_calls`, `llm_cache`, `llm_usage_windows`, `llm_provider_states` |
 | `scoring` | Набор данных, обучение, оценка риска, объяснение | `risk_models`, `risk_scores` |
 | `reports` | Excel, меморандум, презентация, месячные пакеты | `generated_reports`, `management_packs` |
-| `portfolio` | Проекты портфеля, план и факт, сигналы, сводка | `portfolio_projects`, `portfolio_metrics` |
+| `portfolio` | Проекты портфеля, план и факт, обязательства, транши, отчёты, выход, сводка | `portfolio_projects`, `portfolio_metrics`, `obligations`, `project_files` |
 | `assistant` | Помощник по условиям фонда, вопросы сотруднику (с E4-C2 плана 08) | `support_questions` |
 | `calendar` | Календарь событий и подписка на него (с E6-C2 плана 08) | `calendar_subscriptions` |
 | `audit` | Журнал действий | `audit_log` |
@@ -595,7 +595,7 @@ export default AnalystPipelinePage;
 | `ai` | `applications`, `documents`, `rules`, `users`, `scoring` (с E3-C2 плана 08, уровень риска для черновика заключения) |
 | `scoring` | `applications`, `rules`, `users` |
 | `reports` | `applications`, `rules`, `ai`, `scoring`, `documents`, `portfolio`, `users`, `audit` |
-| `portfolio` | `applications`, `rules`, `users`, `audit` |
+| `portfolio` | `applications`, `documents`, `rules`, `users`, `audit` |
 | `assistant` | `ai`, `rules`, с E4-C2 плана 08 ещё `users` (имена, уведомление), `organizations` (компания), `audit` |
 | `calendar` | `applications` (сроки заявок), `portfolio` (плановые выходы), `rules` (часы фонда), `users`, `audit` (с E6-C2 плана 08) |
 | `audit` | никого |
@@ -1355,6 +1355,9 @@ erDiagram
 
 Письмо ставит `users.mail.queue_mail` в той же транзакции, что и событие. Отправляет задача `mail.send` (`users/mail_jobs.py`), модуль `smtplib` из стандартной библиотеки. Паузы между попытками 1, 5, 30 и 120 минут. Настройки: `MAIL_MODE` (`off`, `file`, `smtp`), `MAIL_FROM`, `MAIL_DIR`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_TLS`. При `off` строка получает статус `off`, а `data` не сохраняется.
 **`management_packs`** (с E13-C3 плана 08, модуль `reports`): `month` String(7) `YYYY-MM`, `locale` String(2), UNIQUE вместе, `xlsx_key`, `pptx_key`, `created_by_id` NULL (NULL значит по расписанию). Собирает задача `packs.monthly`: ежедневная проверка, есть ли пакет за прошлый месяц.
+**`obligations`** (с E14-C2 плана 08, модуль `portfolio`): `project_id` FK, `title` String(500), `kind` (`before_funding`, `one_time`, `recurring`), `period` NULL (`quarter`, `year`, обязателен только у `recurring`, CHECK), `due_on` Date NULL, `status` (`open`, `submitted`, `fulfilled`, `breached`, `waived`), `comment` Text NULL (от компании), `note` Text NULL (от аналитика), `file_id` FK NULL, `submitted_at`, `closed_at`, `checked_by_id` NULL, `warned_at`, `overdue_at` NULL (когда ушли уведомления). Индекс по `project_id`, `status`.
+
+**`project_files`** (с E14-C2): `project_id` FK, `filename`, `mime_type`, `size_bytes`, `storage_key`, `uploaded_by_id`. Файлы проекта после одобрения: подтверждения, приложения к отчётам, фотографии. Отдельно от `documents`, потому что те принадлежат заявке и закрыты для правки после подачи. Подтверждение: PDF, JPEG или PNG до 20 МБ.
 
 Списки меняются целиком: `PATCH /organizations/me` принимает `founders`, `managers`, `accounts`, старые строки удаляются. Те же три списка есть в `Organization` и поэтому попадают в `company_snapshot`. Миграция добавляет каждой компании руководителя из `director_full_name`.
 
@@ -1479,6 +1482,13 @@ erDiagram
 | GET | `/overview/packs` | board, admin | | `{items: [{id, month, locale, created_at}], latest_month}` (с E13-C3) | `auth.forbidden` |
 | POST | `/overview/packs` | board, admin | `{month, locale}`, месяц уже закончился | 201 пакет, готовый не собирается заново (с E13-C3) | `validation.failed` |
 | GET | `/overview/packs/{id}/{xlsx или pptx}` | board, admin | | файл (с E13-C3) | `resource.not_found` |
+| GET | `/portfolio/my-projects` | applicant | | `{items: [{id, application_id, title, status, invested_amount, fund_share_percent, investment_date, planned_exit_date, open_obligations, overdue_obligations}]}` (с E14-C2 плана 08) | |
+| GET | `/portfolio/projects/{id}/obligations` | applicant (свой), analyst, board, admin | | `{items: [Obligation]}`, у каждого `overdue`. Компании не отдаётся `checked_by` | `resource.not_found` |
+| POST | `/portfolio/projects/{id}/obligations` | analyst | `{title, kind, period?, due_on?}` | 201 `Obligation` | `resource.conflict` |
+| PATCH | `/portfolio/obligations/{id}` | analyst | те же поля | `Obligation` | `resource.conflict`, если выполнено или снято |
+| POST | `/portfolio/obligations/{id}/submit` | applicant | `multipart`: `file`, `comment?` | `Obligation` | `document.type_not_allowed`, `document.too_large`, `resource.conflict` |
+| POST | `/portfolio/obligations/{id}/review` | analyst | `{action: accept, return, breach или waive, note?}`. Без `note` можно только принять присланное подтверждение | `Obligation` | `validation.failed`, `resource.conflict` |
+| GET | `/portfolio/files/{id}` | как у проекта | | файл | `resource.not_found` |
 | GET | `/meetings` | analyst, board, admin | | `{items: [Meeting]}`: запланированные по времени, затем прошедшие от новых к старым (с E8-C2 плана 08) | `auth.forbidden` |
 | GET | `/meetings/candidates` | analyst | `meeting_id?` | `{applications: [{id, number, title, organization_name, requested_amount, analyst_id}], speakers: [{id, full_name}]}`: заявки на комитете, которых нет в другом запланированном заседании | `auth.forbidden` |
 | GET | `/meetings/{id}` | analyst, board, admin | | `Meeting` | `resource.not_found` |
@@ -1815,6 +1825,7 @@ stateDiagram-v2
 | `ai.check_plan` | `ai` | Функция AI-6 (с P5-C3) | 5 | `ai.completeness:{application_id}:{input_hash}` |
 | `ai.draft_conclusion` | `ai` | Функция AI-8 (с E3-C2 плана 08), `priority = 50`: аналитик ждёт ответа | 5 | `ai.conclusion_draft:{application_id}:{input_hash}:run<N>` |
 | `scoring.score_application` | `scoring` | Считает оценку риска | 3 | `score:{application_id}:{features_hash}:{model_version}`, ручной пересчёт добавляет `:run<N>` |
+| `obligation.check` | `portfolio` | Предупреждает о сроках обязательств раз в день (с E14-C3 плана 08) | 1 | `obligation:{дата}` |
 | `report.cleanup` | `reports` | Удаляет досье старше 7 дней (с E12-C2 плана 08) | 1 | `report:{дата}` |
 | `report.generate` | `reports` | Формирует файл отчёта | 3 | `report:{report_id}` |
 | `deadline.check` | `applications` | Создаёт уведомления о близком сроке | 1 | `deadline:{дата}` |
