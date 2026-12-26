@@ -806,8 +806,8 @@
       "errors": {
         "unavailable": "All AI providers are unavailable. Try again later.",
         "input_changed": "The application changed during the analysis. Run the analysis again.",
-        "file_unreadable": "The model file does not open. A new version from the applicant is needed.",
-        "file_too_large": "The model file is too large to calculate.",
+        "file_unreadable": "The file cannot be opened. A new version from the applicant is needed.",
+        "file_too_large": "The file is too large to calculate.",
         "file_without_values": "The file has no saved formula values. It must be opened and saved in Excel.",
         "other": "The analysis failed."
       },
@@ -819,7 +819,8 @@
         "comparison": "Form versus documents",
         "summary": "Summary and weaknesses",
         "financial_model": "Financial model",
-        "completeness": "Business plan completeness"
+        "completeness": "Business plan completeness",
+        "bank_statement": "Bank statement"
       },
       "summary": {
         "strengths": "Strengths",
@@ -992,7 +993,46 @@
         "mismatches": "{count, plural, =0 {no discrepancies} one {# discrepancy} other {# discrepancies}}",
         "failed": "error",
         "running": "running",
-        "none": "not started"
+        "none": "not started",
+        "notCounted": "not calculated",
+        "balanceBroken": "the balance does not add up",
+        "emptyMonths": "{count, plural, =0 {receipts every month} one {# month without receipts} other {# months without receipts}}"
+      },
+      "statement": {
+        "noFile": "No statement is attached. You can request it in the documents, item “Bank statements”.",
+        "answer": "{count, plural, one {Over # month} other {Over # months}} the account received {credit}. {empty, plural, =0 {Money came in every month.} one {# month had no receipts.} other {# months had no receipts.}}",
+        "payer": "Largest payer",
+        "payerMost": "More than half of receipts",
+        "payerUnknown": "The file has no payer names.",
+        "balance": "Closing balance",
+        "difference": "Difference {value}",
+        "reconciliation": {
+          "match": "Matches the turnover",
+          "mismatch": "Does not match the turnover",
+          "unknown": "Not checked"
+        },
+        "form": "Yearly receipts and the form",
+        "formValue": "Current revenue in the form: {value}",
+        "formDiffers": "Differs",
+        "deviation": "Deviation {value}%",
+        "formReasons": {
+          "no_form_value": "The form has no current revenue to compare with.",
+          "currency": "The account is not in dollars, so it is not compared with the form.",
+          "short_period": "The statement covers less than 12 months, so it is not compared with the form."
+        },
+        "byMonth": "By month",
+        "table": "Show as a table",
+        "monthName": "Month",
+        "credit": "Receipts",
+        "debit": "Payments",
+        "month": "{month}: received {credit}, paid {debit}",
+        "boundary": "Turnover is not revenue: it includes loans and transfers between the company’s own accounts.",
+        "otherTables": "{count, plural, one {The file has # more sheet with operations, it is not counted.} other {The file has # more sheets with operations, they are not counted.}}",
+        "problems": {
+          "no_table": "No table of operations was found in the file. Scans are not read; an XLSX or a PDF with text is needed.",
+          "columns_not_found": "It was not possible to tell where the date, receipts and payments are. Please check the file by hand.",
+          "period_too_long": "The dates in the file cover more than ten years. Please check the file by hand."
+        }
       }
     },
     "comparison-table": {

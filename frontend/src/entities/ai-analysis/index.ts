@@ -19,6 +19,7 @@ export {
   type AnalysisKind,
   type AnalysisSet,
   type AnalysisStatus,
+  type BankStatementResult,
   type ClassificationResult,
   type CompletenessResult,
   type ComparisonResult,

@@ -7,6 +7,7 @@ export const analysisKinds = [
   "summary",
   "financial_model",
   "completeness",
+  "bank_statement",
 ] as const;
 export const analysisStatuses = ["pending", "running", "succeeded", "failed"] as const;
 export const indicatorNames = [
@@ -172,6 +173,29 @@ export const completenessResultSchema = z.object({
   }),
 });
 
+export const bankStatementResultSchema = z.object({
+  problem: z.enum(["no_table", "columns_not_found", "period_too_long"]).nullable(),
+  currency: z.string().nullable(),
+  months: z.array(z.object({ month: z.string(), credit: z.number(), debit: z.number() })),
+  credit: z.number(),
+  debit: z.number(),
+  closing: z.number().nullable(),
+  reconciliation: z.enum(["match", "mismatch", "unknown"]),
+  difference: z.number().nullable(),
+  empty_months: z.number(),
+  top_payer: z.object({ name: z.string(), share_percent: z.number() }).nullable(),
+  other_tables: z.number(),
+  form: z
+    .object({
+      form_value: z.number().nullable(),
+      statement_value: z.number().nullable(),
+      status: z.enum(["match", "mismatch", "missing_in_document", "not_comparable"]),
+      deviation_percent: z.number().nullable(),
+      reason: z.enum(["no_form_value", "currency", "short_period"]).nullable(),
+    })
+    .nullable(),
+});
+
 export const analysisSchema = z.object({
   kind: z.enum(analysisKinds),
   status: z.enum(analysisStatuses),
@@ -208,6 +232,7 @@ export type FlowIndicators = z.infer<typeof flowIndicatorsSchema>;
 export type FormCheck = FinancialModelResult["form"][number];
 export type CompletenessResult = z.infer<typeof completenessResultSchema>;
 export type PlanSection = CompletenessResult["sections"][number];
+export type BankStatementResult = z.infer<typeof bankStatementResultSchema>;
 export type ComparisonView = z.infer<typeof comparisonViewSchema>;
 
 export interface AnalysisSet {
@@ -217,6 +242,7 @@ export interface AnalysisSet {
   summary?: Analysis;
   financial_model?: Analysis;
   completeness?: Analysis;
+  bank_statement?: Analysis;
 }
 
 export function byKind(items: Analysis[]): AnalysisSet {
@@ -246,4 +272,5 @@ export const resultOf = {
   summary: (analysis: Analysis | undefined) => parsed(summaryResultSchema, analysis),
   financial_model: (analysis: Analysis | undefined) => parsed(financialModelResultSchema, analysis),
   completeness: (analysis: Analysis | undefined) => parsed(completenessResultSchema, analysis),
+  bank_statement: (analysis: Analysis | undefined) => parsed(bankStatementResultSchema, analysis),
 };

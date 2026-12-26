@@ -16,12 +16,14 @@ import { cn } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
 import { AnalysisSection } from "./analysis-section";
 import { ClassificationView, ExtractionView, SummaryView } from "./analysis-results";
+import { BankStatementView } from "./bank-statement-view";
 import { CompletenessView } from "./completeness-view";
 import { FinancialModelView } from "./financial-model-view";
 
 const kindOrder = [
   "summary",
   "financial_model",
+  "bank_statement",
   "completeness",
   "classification",
   "extraction",
@@ -60,6 +62,10 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
   const comparison = resultOf.comparison(set.comparison);
   const model = resultOf.financial_model(set.financial_model);
   const completeness = resultOf.completeness(set.completeness);
+  const statement = resultOf.bank_statement(set.bank_statement);
+  const statementFile = documents.data?.items.find(
+    (item) => item.requirement.code === "bank_statements",
+  )?.versions[0];
   const modelFile = documents.data?.items.find(
     (item) => item.requirement.kind === "financial_model",
   )?.versions[0];
@@ -80,6 +86,19 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
               ? t("states.irrBelow")
               : t("states.findings", { count: findings }),
           flagged: model.below_minimum === true || findings > 0,
+        }
+      : null,
+    bank_statement: statement
+      ? {
+          state: statement.problem
+            ? t("states.notCounted")
+            : statement.reconciliation === "mismatch"
+              ? t("states.balanceBroken")
+              : t("states.emptyMonths", { count: statement.empty_months }),
+          flagged:
+            statement.problem !== null ||
+            statement.reconciliation === "mismatch" ||
+            statement.empty_months > 0,
         }
       : null,
     completeness: completeness
@@ -174,6 +193,14 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
           >
             {countable && modelFile?.check ? <WorkbookCheckView check={modelFile.check} /> : null}
             {model ? <FinancialModelView result={model} /> : null}
+          </AnalysisSection>
+          <AnalysisSection
+            kind="bank_statement"
+            analysis={set.bank_statement}
+            retry={retry("bank_statement")}
+            emptyText={documents.isSuccess && !statementFile ? t("statement.noFile") : undefined}
+          >
+            {statement ? <BankStatementView result={statement} /> : null}
           </AnalysisSection>
           <AnalysisSection
             kind="completeness"
