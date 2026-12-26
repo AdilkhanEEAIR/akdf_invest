@@ -27,5 +27,6 @@ function roleLayout(role: UserRole | "any") {
 export const ApplicantLayout = roleLayout("applicant");
 export const AnalystLayout = roleLayout("analyst");
 export const BoardLayout = roleLayout("board");
+export const ExpertLayout = roleLayout("expert");
 export const AdminLayout = roleLayout("admin");
 export const ProfileLayout = roleLayout("any");

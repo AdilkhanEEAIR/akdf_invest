@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
+import { expertises, isExpertise, type Expertise } from "@/entities/expert-opinion";
 import { createStaffUser, staffRoles, userKeys, type StaffRole } from "@/entities/user";
 import {
   Button,
@@ -11,11 +12,18 @@ import {
   FormField,
   Input,
   NativeSelect,
+  SelectField,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
 
-const EMPTY = { email: "", full_name: "", role: "analyst" as StaffRole, password: "" };
+const EMPTY = {
+  email: "",
+  full_name: "",
+  role: "analyst" as StaffRole,
+  expertise: null as Expertise | null,
+  password: "",
+};
 
 function isStaffRole(value: string): value is StaffRole {
   return staffRoles.some((role) => role === value);
@@ -23,6 +31,7 @@ function isStaffRole(value: string): value is StaffRole {
 
 export function CreateUserForm() {
   const t = useTranslations("features.user-manage");
+  const tExpertise = useTranslations("entities.expert-opinion.expertises");
   const toast = useToast();
   const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
@@ -73,7 +82,7 @@ export function CreateUserForm() {
           onChange={(event) => {
             const role = event.target.value;
             if (isStaffRole(role)) {
-              setValues({ ...values, role });
+              setValues({ ...values, role, expertise: role === "expert" ? "legal" : null });
             }
           }}
         >
@@ -84,6 +93,19 @@ export function CreateUserForm() {
           ))}
         </NativeSelect>
       </FormField>
+      {values.expertise ? (
+        <SelectField
+          id="new-user-expertise"
+          label={t("expertise")}
+          value={values.expertise}
+          options={expertises.map((value) => ({ value, label: tExpertise(value) }))}
+          onValue={(value) => {
+            if (isExpertise(value)) {
+              setValues({ ...values, expertise: value });
+            }
+          }}
+        />
+      ) : null}
       <FormField id="new-user-password" label={t("password")}>
         <Input
           id="new-user-password"

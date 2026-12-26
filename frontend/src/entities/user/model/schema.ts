@@ -1,12 +1,13 @@
 import { z } from "zod";
 
-export const staffRoles = ["analyst", "board", "admin"] as const;
+export const staffRoles = ["analyst", "board", "expert", "admin"] as const;
 
 export const managedUserSchema = z.object({
   id: z.string(),
   email: z.string(),
   full_name: z.string(),
   role: z.enum(["applicant", ...staffRoles]),
+  expertise: z.enum(["legal", "risk", "valuation"]).nullable().optional(),
   organization_id: z.string().nullable(),
   locale: z.string(),
   is_active: z.boolean(),
@@ -20,6 +21,7 @@ export const userPageSchema = z.object({
 });
 
 export type ManagedUser = z.infer<typeof managedUserSchema>;
+export type StaffExpertise = NonNullable<ManagedUser["expertise"]>;
 export type StaffRole = (typeof staffRoles)[number];
 export type UserPage = z.infer<typeof userPageSchema>;
 

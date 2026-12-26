@@ -248,6 +248,18 @@
     "support-question": {
       "staff": "Fund staff, {date}",
       "closed": "The question was closed without an answer"
+    },
+    "expert-opinion": {
+      "expertises": {
+        "legal": "Legal review",
+        "risk": "Risk review",
+        "valuation": "Valuation"
+      },
+      "verdicts": {
+        "positive": "Positive",
+        "with_remarks": "With remarks",
+        "negative": "Negative"
+      }
     }
   },
   "widgets": {
@@ -282,7 +294,8 @@
         "applicant": "Applicant",
         "analyst": "Analyst",
         "board": "Board member",
-        "admin": "Administrator"
+        "admin": "Administrator",
+        "expert": "Expert"
       },
       "myCabinet": "My workspace"
     },
@@ -292,7 +305,8 @@
         "applicant": "Applicant cabinet",
         "analyst": "Analyst cabinet",
         "board": "Board cabinet",
-        "admin": "Administration"
+        "admin": "Administration",
+        "expert": "Expert workspace"
       },
       "items": {
         "applicantOverview": "My applications",
@@ -309,7 +323,8 @@
         "overview": "Overview",
         "analystTasks": "My tasks",
         "analystQuestions": "Questions",
-        "calendar": "Calendar"
+        "calendar": "Calendar",
+        "expertQueue": "Requests"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -319,7 +334,8 @@
       "disclaimer": "A prototype, not an official service of the fund. All data is synthetic.",
       "conditions": "Fund conditions",
       "urgent": "Urgent: {count}",
-      "newQuestions": "New questions: {count}"
+      "newQuestions": "New questions: {count}",
+      "waitingOpinions": "Waiting for your opinion: {count}"
     },
     "fund-conditions": {
       "title": "Fund conditions",
@@ -523,7 +539,9 @@
         "stage_due_soon": "The stage deadline for application {number} is near",
         "stage_overdue": "The stage deadline for application {number} has passed",
         "returned": "The board returned application {number} for rework",
-        "question_answered": "Your question has been answered"
+        "question_answered": "Your question has been answered",
+        "expert_requested": "Your opinion is needed on application {number}",
+        "expert_submitted": "An expert opinion on application {number} is ready"
       }
     },
     "decision-queue": {
@@ -1654,7 +1672,8 @@
       "roles": {
         "analyst": "Analyst",
         "board": "Board member",
-        "admin": "Administrator"
+        "admin": "Administrator",
+        "expert": "Expert"
       },
       "resetLink": "Reset link",
       "resetLinkFor": "Reset link for {name}",
@@ -1681,7 +1700,8 @@
         "title": "Role: {name}",
         "description": "The user loses access to the previous cabinet and lands in the new one the next time a page opens.",
         "action": "Change"
-      }
+      },
+      "expertise": "Kind of expertise"
     },
     "reference-manage": {
       "save": "Save",
@@ -2176,6 +2196,20 @@
       "copy": "Copy",
       "copied": "Copied",
       "howTo": "In your calendar choose “Add by URL” and paste the link."
+    },
+    "opinion-submit": {
+      "title": "Opinion",
+      "verdict": "Verdict",
+      "chooseVerdict": "Choose a verdict",
+      "body": "Opinion text",
+      "bodyHint": "Analysts and the board will see it. The applicant will not.",
+      "shortBody": "Write at least {min} characters",
+      "send": "Send opinion",
+      "sent": "Opinion sent",
+      "confirm": {
+        "title": "Send the opinion?",
+        "description": "You cannot change the verdict or the text after sending."
+      }
     }
   },
   "pages": {
@@ -2308,7 +2342,8 @@
         "applicant": "Applicant",
         "analyst": "Analyst",
         "board": "Board member",
-        "admin": "Administrator"
+        "admin": "Administrator",
+        "expert": "Expert"
       },
       "add": "Add staff member",
       "close": "Close panel",
@@ -2751,7 +2786,8 @@
         "applicant": "Applicant",
         "analyst": "Analyst",
         "board": "Board member",
-        "admin": "Administrator"
+        "admin": "Administrator",
+        "expert": "Expert"
       }
     },
     "management-overview": {
@@ -2901,6 +2937,29 @@
         "contact": "Step",
         "exit": "Exit"
       }
+    },
+    "expert-queue": {
+      "title": "Opinion requests",
+      "lead": "The fund analysts ask for your opinion on these applications.",
+      "waiting": "Waiting for an answer",
+      "done": "Sent and closed",
+      "due": "by {date}",
+      "overdue": "was due {date}",
+      "closed": "The review is over",
+      "empty": "No requests",
+      "emptyHint": "When an analyst asks for an opinion, the application appears here."
+    },
+    "expert-application": {
+      "back": "Opinion requests",
+      "form": "Application form",
+      "documents": "Documents",
+      "noDocuments": "No documents",
+      "rules": "Rule check",
+      "due": "Answer by {date}",
+      "overdue": "It was due {date}, answers are still accepted",
+      "asks": "{name}: {question}",
+      "yourOpinion": "Your opinion",
+      "closed": "The review is over, the opinion is no longer needed."
     }
   }
 }

@@ -26,6 +26,7 @@ const allRoles = ["applicant", ...staffRoles] as const;
 export function AdminUsersView() {
   const t = useTranslations("pages.admin-users");
   const tManage = useTranslations("features.user-manage");
+  const tExpertise = useTranslations("entities.expert-opinion.expertises");
   const session = useCurrentSession();
   const [filters, setFilters] = useState(START);
   const [creating, setCreating] = useState(false);
@@ -176,7 +177,9 @@ export function AdminUsersView() {
                   </span>
                 </th>
                 <td className="order-3 col-span-2 pl-12 text-fg-muted @min-[48rem]:px-3 @min-[48rem]:text-fg">
-                  {t(`roles.${user.role}`)}
+                  {[t(`roles.${user.role}`), user.expertise ? tExpertise(user.expertise) : null]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </td>
                 <td className="order-4 col-span-2 pl-12 @min-[48rem]:px-3">
                   <span

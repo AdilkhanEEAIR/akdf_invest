@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const userRoles = ["applicant", "analyst", "board", "admin"] as const;
+export const userRoles = ["applicant", "analyst", "board", "expert", "admin"] as const;
 export const userRoleSchema = z.enum(userRoles);
 
 export const sessionUserSchema = z.object({

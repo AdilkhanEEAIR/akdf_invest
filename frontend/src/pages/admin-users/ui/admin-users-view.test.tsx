@@ -89,6 +89,7 @@ describe("AdminUsersView", () => {
     expect(await screen.findByText("Новый Член")).toBeTruthy();
     expect(sent.find((item) => item.method === "POST")?.body).toEqual({
       email: "new@example.test",
+      expertise: null,
       full_name: "Новый Член",
       role: "board",
       password: "board-password-1",

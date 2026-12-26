@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarDays,
   ChartColumn,
+  ClipboardPenLine,
   Cpu,
   History,
   Kanban,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useBoardQueue, useTasks } from "@/entities/application";
+import { useOwnOpinions } from "@/entities/expert-opinion";
 import type { UserRole } from "@/entities/session";
 import { useStaffQuestions } from "@/entities/support-question";
 import { Link, usePathname } from "@/shared/i18n";
@@ -27,9 +29,27 @@ import { cn } from "@/shared/lib";
 import type { NavMode } from "../model/nav-mode";
 import { labelClass, navItemClass, NavTooltip } from "./nav-item";
 
+type ItemLabel =
+  | "applicantOverview"
+  | "applicantCompany"
+  | "analystTasks"
+  | "analystPipeline"
+  | "analystApplications"
+  | "analystQuestions"
+  | "calendar"
+  | "portfolio"
+  | "boardQueue"
+  | "expertQueue"
+  | "overview"
+  | "adminUsers"
+  | "adminReferences"
+  | "adminFundProfile"
+  | "adminAi"
+  | "adminAudit";
+
 interface NavItem {
   href: string;
-  label: string;
+  label: ItemLabel;
   icon: LucideIcon;
   cards?: string;
 }
@@ -63,6 +83,14 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/board/overview", label: "overview", icon: ChartColumn },
     { href: "/board/portfolio", label: "portfolio", icon: Briefcase },
   ],
+  expert: [
+    {
+      href: "/expert/queue",
+      label: "expertQueue",
+      icon: ClipboardPenLine,
+      cards: "/expert/applications/",
+    },
+  ],
   admin: [
     { href: "/admin/overview", label: "overview", icon: ChartColumn },
     { href: "/admin/users", label: "adminUsers", icon: Users },
@@ -72,43 +100,6 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/admin/audit", label: "adminAudit", icon: History },
   ],
 };
-
-type ItemLabel =
-  | "applicantOverview"
-  | "applicantCompany"
-  | "analystTasks"
-  | "analystPipeline"
-  | "analystApplications"
-  | "analystQuestions"
-  | "calendar"
-  | "portfolio"
-  | "boardQueue"
-  | "overview"
-  | "adminUsers"
-  | "adminReferences"
-  | "adminFundProfile"
-  | "adminAi"
-  | "adminAudit";
-
-function isItemLabel(value: string): value is ItemLabel {
-  return [
-    "applicantOverview",
-    "applicantCompany",
-    "analystTasks",
-    "analystPipeline",
-    "analystApplications",
-    "analystQuestions",
-    "calendar",
-    "portfolio",
-    "boardQueue",
-    "overview",
-    "adminUsers",
-    "adminReferences",
-    "adminFundProfile",
-    "adminAi",
-    "adminAudit",
-  ].includes(value);
-}
 
 function isActive(pathname: string, item: NavItem, items: readonly NavItem[]): boolean {
   if (pathname === item.href) {
@@ -143,7 +134,9 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
   const queue = useBoardQueue(role === "board");
   const tasks = useTasks(role === "analyst");
   const questions = useStaffQuestions(false, 1, role === "analyst");
-  const badges: Partial<Record<string, { count: number; label: string }>> = {
+  const opinions = useOwnOpinions(role === "expert");
+  const waiting = opinions.data?.items.filter((item) => item.can_submit).length ?? 0;
+  const badges: Partial<Record<ItemLabel, { count: number; label: string }>> = {
     boardQueue: {
       count: queue.data?.waiting.length ?? 0,
       label: t("waiting", { count: queue.data?.waiting.length ?? 0 }),
@@ -156,6 +149,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
       count: questions.data?.new_total ?? 0,
       label: t("newQuestions", { count: questions.data?.new_total ?? 0 }),
     },
+    expertQueue: { count: waiting, label: t("waitingOpinions", { count: waiting }) },
   };
 
   return (
@@ -168,7 +162,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
           const active = isActive(pathname, item, items);
           const Icon = item.icon;
           const badge = badges[item.label];
-          const label = isItemLabel(item.label) ? t(`items.${item.label}`) : item.label;
+          const label = t(`items.${item.label}`);
           return (
             <li key={item.href}>
               <NavTooltip mode={mode} label={label}>

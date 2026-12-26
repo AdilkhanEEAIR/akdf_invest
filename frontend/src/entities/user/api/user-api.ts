@@ -6,6 +6,7 @@ import {
   userPageSchema,
   type ManagedUser,
   type ResetLink,
+  type StaffExpertise,
   type StaffRole,
   type UserPage,
 } from "../model/schema";
@@ -21,11 +22,13 @@ export interface NewStaffUser {
   email: string;
   full_name: string;
   role: StaffRole;
+  expertise: StaffExpertise | null;
   password: string;
 }
 
 export interface UserChange {
   role?: StaffRole;
+  expertise?: StaffExpertise;
   is_active?: boolean;
   full_name?: string;
 }

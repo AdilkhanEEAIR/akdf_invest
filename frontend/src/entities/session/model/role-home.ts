@@ -4,6 +4,7 @@ const roleHomePaths: Record<UserRole, string> = {
   applicant: "/applicant",
   analyst: "/analyst/tasks",
   board: "/board/queue",
+  expert: "/expert/queue",
   admin: "/admin/users",
 };
 

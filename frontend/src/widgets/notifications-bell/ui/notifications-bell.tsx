@@ -35,6 +35,8 @@ const typeKeys = {
   "application.stage_overdue": "stage_overdue",
   "application.returned": "returned",
   "question.answered": "question_answered",
+  "expert.requested": "expert_requested",
+  "expert.submitted": "expert_submitted",
 } as const satisfies Record<NotificationType, string>;
 
 export function NotificationsBell() {

@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ban, KeyRound, MoreHorizontal, ShieldCheck, UserCog } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { expertises, isExpertise, type Expertise } from "@/entities/expert-opinion";
 import {
   changeUser,
   staffRoles,
@@ -19,6 +20,7 @@ import {
   FormField,
   Menu,
   NativeSelect,
+  SelectField,
   useErrorMessage,
   type MenuItem,
 } from "@/shared/ui";
@@ -36,6 +38,8 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
   const tConfirm = useTranslations("shared.confirm");
   const [open, setOpen] = useState<Open>(null);
   const [role, setRole] = useState<StaffRole | null>(null);
+  const [expertise, setExpertise] = useState<Expertise | null>(null);
+  const tExpertise = useTranslations("entities.expert-opinion.expertises");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const change = useMutation({
@@ -52,9 +56,11 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
 
   const current = staffRoles.find((item) => item === user.role);
   const chosen = role ?? current ?? null;
+  const kind = chosen === "expert" ? (expertise ?? user.expertise ?? "legal") : null;
   const show = (next: Open) => () => {
     change.reset();
     setRole(null);
+    setExpertise(null);
     setOpen(next);
   };
   const items: MenuItem[] = [
@@ -100,9 +106,9 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
           confirmLabel={t("roleDialog.action")}
           cancelLabel={tConfirm("cancel")}
           pending={change.isPending}
-          confirmDisabled={chosen === current}
+          confirmDisabled={chosen === current && (kind === null || kind === user.expertise)}
           onConfirm={() => {
-            change.mutate({ role: chosen });
+            change.mutate({ role: chosen, ...(kind ? { expertise: kind } : {}) });
           }}
         >
           <FormField id={`role-${user.id}`} label={t("role")}>
@@ -120,6 +126,19 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
               ))}
             </NativeSelect>
           </FormField>
+          {kind ? (
+            <SelectField
+              id={`expertise-${user.id}`}
+              label={t("expertise")}
+              value={kind}
+              options={expertises.map((value) => ({ value, label: tExpertise(value) }))}
+              onValue={(value) => {
+                if (isExpertise(value)) {
+                  setExpertise(value);
+                }
+              }}
+            />
+          ) : null}
           {error}
         </ConfirmDialog>
       ) : null}

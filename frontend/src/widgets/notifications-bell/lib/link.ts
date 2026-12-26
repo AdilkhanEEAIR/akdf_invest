@@ -19,6 +19,8 @@ export function notificationHref(
       return `/analyst/applications/${applicationId}`;
     case "board":
       return `/board/applications/${applicationId}`;
+    case "expert":
+      return `/expert/applications/${applicationId}`;
     case "admin":
       return null;
   }
