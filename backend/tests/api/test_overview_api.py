@@ -52,9 +52,9 @@ class Workshop:
             organization_id=source.organization_id,
             created_by_id=source.created_by_id,
             review_route=source.review_route,
-            title="Проект",
             status=status,
             **{
+                "title": "Проект",
                 "submitted_at": START,
                 "requested_amount": 300_000,
                 "sector_id": source.sector_id,
@@ -352,3 +352,71 @@ def test_the_export_is_audited_and_closed_to_others(
         select(AuditLog).where(AuditLog.action == "overview.exported")
     ).all()
     assert [entry.details for entry in entries] == [{**PERIOD, "locale": "ky"}]
+
+
+def reports_of(client: TestClient, **params: str) -> Any:
+    response = client.get(
+        "/api/v1/overview/reports", params=params or PERIOD, headers={"Accept-Language": "ru"}
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_a_stage_is_on_time_when_it_meets_its_shifted_due_date(
+    workshop: Workshop, board: TestClient
+) -> None:
+    due = add_working_days(START, 5, [], 6)
+    analyst_id = workshop.analyst.id
+    first = workshop.application("in_review", assigned_analyst_id=analyst_id, title="Сад")
+    workshop.stage(first, "screening", 5, due_at=due)
+    workshop.stage(first, "concept", 6, due_at=due, outcome="returned")
+    second = workshop.application("in_review", assigned_analyst_id=analyst_id, title="Цех")
+    workshop.stage(
+        second, "screening", 9, due_at=add_working_days(due, 4, [], 6), paused_working_days=4
+    )
+    workshop.stage(second, "committee", 9, due_at=due)
+    workshop.stage(second, "appraisal", 60, due_at=due)
+    workshop.session.commit()
+
+    body = reports_of(board)
+
+    assert {row["code"]: (row["finished"], row["on_time"]) for row in body["stages"]} == {
+        "screening": (2, 2),
+        "concept": (1, 0),
+        "committee": (1, 0),
+    }
+    assert [
+        (r["name"], r["applications"], r["finished"], r["on_time"]) for r in body["analysts"]
+    ] == [(workshop.analyst.full_name, 2, 3, 2)]
+    assert [(row["title"], row["days"]) for row in body["pauses"]] == [("Цех", 4)]
+
+
+def test_regions_count_submitted_and_approved_projects(filled: Workshop, board: TestClient) -> None:
+    approved = filled.session.scalars(
+        select(Application).where(Application.status == "approved")
+    ).one()
+    approved.new_jobs_count = 14
+    filled.rejection(approved, "weak_market")
+    filled.session.scalars(
+        select(Decision).where(Decision.application_id == approved.id)
+    ).one().outcome = "approved"
+    filled.session.scalars(
+        select(Decision).where(Decision.application_id == approved.id)
+    ).one().approved_amount = 850_000
+    filled.session.commit()
+
+    regions = reports_of(board)["regions"]
+
+    assert [(r["submitted"], r["approved"], r["approved_amount"], r["jobs"]) for r in regions] == [
+        (3, 1, 850_000, 14),
+        (1, 0, 0, 0),
+    ]
+    assert regions[0]["title"]
+
+
+def test_only_managers_read_the_reports(
+    applicant: TestClient, analyst: TestClient, board: TestClient
+) -> None:
+    assert reports_of(board, date_from="2020-01-01", date_to="2020-01-31")["stages"] == []
+    assert analyst.get("/api/v1/overview/reports").status_code == 403
+    assert applicant.get("/api/v1/overview/reports").status_code == 403

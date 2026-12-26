@@ -144,7 +144,7 @@ def rejected_for(reason_code: str) -> Select[UUID]:
     )
 
 
-def _stage_titles(
+def stage_titles(
     session: Session, config: FundProfileConfig, codes: set[str], locale: Locale
 ) -> dict[str, str]:
     titles = {stage.code: str(getattr(stage.names, locale)) for stage in config.review_route}
@@ -305,6 +305,11 @@ def _submitted(session: Session, period: Period) -> tuple[int, int, int]:
     return int(total), int(approved), int(amount)
 
 
+def check_manager(user: UserRead) -> None:
+    if user.role not in {UserRole.BOARD, UserRole.ADMIN}:
+        raise AppError("auth.forbidden", 403)
+
+
 def overview(
     session: Session,
     user: UserRead,
@@ -312,15 +317,20 @@ def overview(
     date_from: date | None = None,
     date_to: date | None = None,
 ) -> Overview:
-    if user.role not in {UserRole.BOARD, UserRole.ADMIN}:
-        raise AppError("auth.forbidden", 403)
+    check_manager(user)
+    return overview_data(session, locale, date_from, date_to)
+
+
+def overview_data(
+    session: Session, locale: Locale, date_from: date | None, date_to: date | None
+) -> Overview:
     config = active_profile(session).config
     period = period_of(date_from, date_to, config)
     now = clock.utc_now()
     reached = _reached(session, period)
     late = _overdue(session, now)
     lengths = _lengths(session, period, config)
-    titles = _stage_titles(session, config, {*reached, *late, *lengths}, locale)
+    titles = stage_titles(session, config, {*reached, *late, *lengths}, locale)
     norms = {stage.code: stage.working_days for stage in config.review_route}
     submitted, approved, amount = _submitted(session, period)
     name = f"name_{locale}"
