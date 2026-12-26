@@ -1368,6 +1368,7 @@ erDiagram
 | POST | `/applications/{id}/contacts` | analyst | `{kind, happened_at, participants, summary, next_step?, next_step_due?}` | 201 `Contact` (с E2-C2) | `resource.not_found` для черновика, `validation.failed` с кодами полей `in_future`, `required`, `before_contact` |
 | PATCH | `/contacts/{id}` | analyst, автор записи | те же поля, все необязательные; `next_step: null` убирает и срок | `Contact` (с E2-C2) | `contact.not_editable`, `validation.failed` |
 | POST | `/contacts/{id}/step-done` | analyst | | `Contact` (с E2-C2). Повторный вызов ничего не меняет | `contact.not_editable`, если шага нет |
+| GET | `/applications/{id}/related` | analyst | | `{same_company: [RelatedItem], similar: [RelatedItem]}` (с E5-C2 плана 08). `RelatedItem`: `{id, number, title, status, organization_name, requested_amount, approved_amount, submitted_at, decided_at, refusal_reasons, same_region, amount_difference_percent}` | `auth.forbidden`, `resource.not_found` |
 | GET | `/applications/{id}/conclusion` | analyst, board, admin | | `Conclusion` или `null`, если заключения ещё нет (с F-C7 плана 07, до него 404) | `resource.not_found` для недоступной заявки |
 | PUT | `/applications/{id}/conclusion` | analyst | `{recommendation, summary, strengths?, risks?, conditions?, from_draft?}`, `from_draft` с E3-C2 плана 08 | `Conclusion` | `application.invalid_transition` |
 | GET | `/applications/{id}/conclusion-draft` | analyst | | `{available, draft}` (с E3-C2 плана 08). `available` ложно, если статус не тот или нет проверки по правилам. `draft` — `ConclusionDraft` или `null` | `resource.not_found` |
@@ -1575,6 +1576,14 @@ stateDiagram-v2
 - **Ограничение частоты** считает адрес посетителя. Сайт передаёт его серверу в заголовке `X-Forwarded-For`: для этого `proxy.ts` обрабатывает и запросы `/api/*`. Без этого все посетители делили бы один счётчик. Uvicorn верит заголовку, только если запрос пришёл с `127.0.0.1`. Если сайт и сервер стоят на разных машинах, адрес сайта задаётся в `FORWARDED_ALLOW_IPS`. Перед сайтом должен стоять веб-сервер, который сам дописывает адрес: иначе посетитель может подставить в заголовок чужой.
 - **Размер запроса.** Для запросов через `proxy.ts` в Next.js по умолчанию действует предел 10 МБ. В `next.config.ts` он поднят до 25 МБ, чтобы бизнес-план до 20 МБ доходил целиком.
 - **IP-адрес** в таблицу не пишется. Отправка вопроса в журнал действий не попадает: у записи журнала есть адрес.
+
+### 8.6. История компании и похожие заявки
+
+Правила описаны в разделе 9.9 документа 01. Собирает `applications/related.py`, работает с E5-C2 плана 08. Новых таблиц нет.
+
+- Два запроса: заявки той же организации и заявки той же отрасли с условием на регион или сумму. Порядок и предел в пять строк считаются в Python: заявок одной отрасли немного.
+- Процент считается от суммы текущей заявки и округляется до целого. Граница 10% проверяется до округления.
+- Причины отказа берутся из голосов «против», как в решении (`decision_reasons`).
 
 ## 9. Аутентификация и авторизация
 

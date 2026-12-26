@@ -271,6 +271,15 @@
 | E4-C2 | `feat(assistant): pass questions to staff` | `794e345` | 2026-12-25 | готово |
 | E4-C3 | `feat(assistant-chat): offer to ask a person` | `baf0e20` | 2026-12-25 | готово |
 | E4-C4 | `feat(support-questions): answer visitor questions` | `4436feb` | 2026-12-25 | готово |
+| E5-C1 | `docs: describe related applications` | | | не начато |
+| E5-C2 | `feat(applications): find related applications` | | | не начато |
+| E5-C3 | `feat(application-card): show company history` | | | не начато |
+| E6-C1 | `docs: describe the event calendar` | | | не начато |
+| E6-C2 | `feat(applications): add event calendar feed` | | | не начато |
+| E6-C3 | `feat(event-calendar): add month and list views` | | | не начато |
+| E12-C1 | `docs: describe the project dossier` | | | не начато |
+| E12-C2 | `feat(reports): build the project dossier` | | | не начато |
+| E12-C3 | `feat(reports-panel): download the dossier` | | | не начато |
 
 ## 5. Коммиты вне таблиц планов
 
