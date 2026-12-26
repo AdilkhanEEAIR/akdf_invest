@@ -1,8 +1,14 @@
 export {
+  createLetter,
   letterFileUrl,
   letterKeys,
+  moveLetter,
+  updateLetter,
+  uploadLetterFile,
   useLetter,
   useLetters,
+  type LetterInput,
+  type LetterMove,
   type LetterQuery,
 } from "./api/letter-api";
 export {

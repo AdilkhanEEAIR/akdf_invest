@@ -99,10 +99,14 @@ export function fetchApplications(query: ApplicationQuery): Promise<ApplicationP
   return apiRequest(`/applications?${toSearch(query)}`, { schema: applicationPageSchema });
 }
 
-export function useApplications(query: ApplicationQuery = { page_size: APPLICANT_PAGE_SIZE }) {
+export function useApplications(
+  query: ApplicationQuery = { page_size: APPLICANT_PAGE_SIZE },
+  enabled = true,
+) {
   return useQuery({
     queryKey: applicationKeys.list(query),
     queryFn: () => fetchApplications(query),
+    enabled,
   });
 }
 

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { API_PREFIX, apiRequest } from "@/shared/api";
+import { API_PREFIX, apiRequest, apiUpload } from "@/shared/api";
 import {
   letterPageSchema,
   letterSchema,
@@ -50,4 +50,47 @@ export function useLetter(id: string) {
 
 export function letterFileUrl(id: string): string {
   return `${API_PREFIX}/letters/${id}/file`;
+}
+
+export interface LetterInput {
+  counterparty: string;
+  subject: string;
+  body: string | null;
+  their_number: string | null;
+  their_date: string | null;
+  application_id: string | null;
+}
+
+export type LetterMove =
+  | { action: "resolutions"; body: { text: string; due_on: string; executor_ids: string[] } }
+  | { action: "file-away"; body: { note: string } }
+  | { action: "send"; body: { approver_ids: string[] } }
+  | { action: "decide"; body: { decision: "approved" | "returned"; note: string | null } }
+  | { action: "mark-sent" }
+  | { action: "cancel" };
+
+export function createLetter(direction: LetterDirection, input: LetterInput): Promise<Letter> {
+  return apiRequest("/letters", {
+    method: "POST",
+    body: { direction, ...input },
+    schema: letterSchema,
+  });
+}
+
+export function updateLetter(id: string, input: LetterInput): Promise<Letter> {
+  return apiRequest(`/letters/${id}`, { method: "PATCH", body: input, schema: letterSchema });
+}
+
+export function uploadLetterFile(id: string, file: File): Promise<Letter> {
+  const form = new FormData();
+  form.set("file", file);
+  return apiUpload(`/letters/${id}/file`, { form, schema: letterSchema });
+}
+
+export function moveLetter(id: string, move: LetterMove): Promise<Letter> {
+  return apiRequest(`/letters/${id}/${move.action}`, {
+    method: "POST",
+    ...("body" in move ? { body: move.body } : {}),
+    schema: letterSchema,
+  });
 }

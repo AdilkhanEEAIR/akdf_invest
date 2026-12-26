@@ -73,7 +73,19 @@
         "cancel": "Assignment cancelled"
       },
       "substitutionSet": "Substitute set",
-      "substitutionEnded": "Substitution ended"
+      "substitutionEnded": "Substitution ended",
+      "letter": {
+        "registered": "Letter registered as {number}",
+        "drafted": "Draft letter saved",
+        "updated": "Letter updated",
+        "resolutions": "Assignments sent to the people chosen",
+        "file-away": "Letter closed without a resolution",
+        "send": "Letter sent for approval",
+        "approved": "You approved the letter",
+        "returned": "Letter sent back to its author",
+        "mark-sent": "Letter marked as sent, number {number}",
+        "cancel": "Letter cancelled"
+      }
     },
     "password-input": {
       "show": "Show password",
@@ -363,7 +375,7 @@
     "letter": {
       "boundary": "There is no electronic signature and these documents have no legal force.",
       "statuses": {
-        "registered": "Awaiting resolution",
+        "registered": "Registered",
         "in_work": "In progress",
         "done": "Completed",
         "filed": "Filed",
@@ -3265,6 +3277,104 @@
           "busy": "On these days this person stands in for a colleague"
         }
       }
+    },
+    "letter-process": {
+      "form": {
+        "title": {
+          "incoming": "Register a letter",
+          "outgoing": "New letter",
+          "edit": "Edit letter"
+        },
+        "close": "Close",
+        "from": "From",
+        "to": "To",
+        "subject": "Subject",
+        "theirNumber": "Sender's number",
+        "theirDate": "Letter date",
+        "summary": "What the letter is about",
+        "summaryHint": "Briefly, in your own words. Attach the full text as a file.",
+        "body": "Letter text",
+        "application": "Link to an application",
+        "applicationHint": "Optional. The list shows applications now in review.",
+        "noApplication": "No application",
+        "file": "File",
+        "fileHint": "PDF, JPG or PNG, one file.",
+        "fileReplace": "The new file replaces the attached one.",
+        "chooseFile": "Choose a file",
+        "fileFailed": "The letter is saved, but the file was not uploaded",
+        "restart": "Approval starts over if you change the letter.",
+        "register": "Register",
+        "draft": "Save draft",
+        "save": "Save",
+        "errors": {
+          "counterparty": "Enter an organization or person",
+          "subject": "Enter a subject",
+          "theirDate": "The date cannot be in the future"
+        }
+      },
+      "resolution": {
+        "title": "Resolution",
+        "lead": "Each person gets an assignment. You accept the work.",
+        "text": "What to do",
+        "executors": "Responsible people",
+        "due": "Due date",
+        "submit": "Issue resolution",
+        "errors": {
+          "text": "Describe what to do",
+          "due": "Choose today or a later date",
+          "executors": "Select at least one person"
+        }
+      },
+      "send": {
+        "title": "Approval",
+        "lead": "Approvers answer in turn, from top to bottom.",
+        "add": "Add an approver",
+        "hint": "One to five people.",
+        "choose": "Choose a colleague",
+        "order": "Approval order",
+        "up": "Move up: {name}",
+        "remove": "Remove: {name}",
+        "required": "Add at least one approver",
+        "submit": "Send for approval"
+      },
+      "actions": {
+        "resolve": "Issue resolution",
+        "resolveAgain": "Another resolution",
+        "send": "Send for approval",
+        "edit": "Edit",
+        "more": "More",
+        "back": "Back"
+      },
+      "noteWhy": "Why no reply is needed",
+      "noteFix": "What to fix",
+      "noteFree": "Comment, if needed",
+      "questions": {
+        "approve": {
+          "button": "Approve",
+          "title": "Approve the letter?",
+          "description": "The letter goes to the next approver. The last approval allows it to be sent."
+        },
+        "return": {
+          "button": "Send back",
+          "title": "Send the letter back?",
+          "description": "The author sees your remark and sends the letter for approval again."
+        },
+        "file": {
+          "button": "Close without a resolution",
+          "title": "Close without a resolution?",
+          "description": "The letter is filed and can no longer receive a resolution."
+        },
+        "markSent": {
+          "button": "Mark as sent",
+          "title": "Has the letter been sent?",
+          "description": "The system does not send letters. Mark it once you have sent it yourself: it gets a number and can no longer be changed."
+        },
+        "cancel": {
+          "button": "Cancel letter",
+          "title": "Cancel the letter?",
+          "description": "A cancelled letter cannot be reopened."
+        }
+      }
     }
   },
   "pages": {
@@ -4345,7 +4455,9 @@
       "nothingFoundHint": "Change the search or clear the filters.",
       "previous": "Previous",
       "next": "Next",
-      "current": "Page {page} of {pages}"
+      "current": "Page {page} of {pages}",
+      "register": "Register letter",
+      "draft": "New letter"
     },
     "letter-card": {
       "register": "Correspondence",

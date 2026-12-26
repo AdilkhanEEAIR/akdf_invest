@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/shared/ui";
@@ -19,6 +19,12 @@ const letter = {
   created_at: "2026-12-20T04:00:00Z",
 };
 const fetchMock = vi.fn<typeof fetch>();
+const push = vi.hoisted(() => vi.fn());
+
+vi.mock("@/shared/i18n", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouter: () => ({ push }),
+}));
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
@@ -42,12 +48,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function show() {
+function show(area: "board" | "analyst" = "board") {
   render(
     <NextIntlClientProvider locale="ru" messages={messages} timeZone="UTC">
       <QueryClientProvider client={new QueryClient()}>
         <ToastProvider>
-          <LetterRegisterView area="board" />
+          <LetterRegisterView area={area} />
         </ToastProvider>
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -93,5 +99,22 @@ describe("LetterRegisterView", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Исходящие" }));
     expect(await screen.findByText("Исходящих писем пока нет")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Просроченные" })).toBeNull();
+  });
+
+  it("checks the form before registering", async () => {
+    show("analyst");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Зарегистрировать" }));
+    const sheet = within(await screen.findByRole("dialog", { name: "Регистрация письма" }));
+    fireEvent.click(sheet.getByRole("button", { name: "Зарегистрировать" }));
+
+    expect(sheet.getByText("Напишите тему")).toBeTruthy();
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  });
+
+  it("does not offer registration to the board", async () => {
+    show();
+    await screen.findByText("IN-2026-0001");
+    expect(screen.queryByRole("button", { name: "Зарегистрировать" })).toBeNull();
   });
 });

@@ -45,6 +45,7 @@ export {
 } from "./menu";
 export { Mark, type MarkTone } from "./mark";
 export { NativeSelect } from "./native-select";
+export { OrderedPicker } from "./ordered-picker";
 export { Pager } from "./pager";
 export { QueryState } from "./query-state";
 export { Skeleton } from "./skeleton";

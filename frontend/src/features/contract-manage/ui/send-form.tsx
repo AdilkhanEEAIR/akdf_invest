@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowUp, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -11,7 +10,7 @@ import {
   type Approver,
   type Contract,
 } from "@/entities/contract";
-import { Button, FormError, QueryState, SelectField, useErrorMessage } from "@/shared/ui";
+import { Button, FormError, OrderedPicker, QueryState, useErrorMessage } from "@/shared/ui";
 
 const MAX_APPROVERS = 5;
 
@@ -53,69 +52,20 @@ export function SendForm({ contract, onSaved }: SendFormProps) {
           }}
         >
           <FormError message={send.error ? errorMessage(send.error) : undefined} />
-          <SelectField
+          <OrderedPicker
             id="contract-approver"
             label={t("add")}
             hint={t("hint")}
-            value=""
             placeholder={t("choose")}
-            disabled={chosen.length >= MAX_APPROVERS}
-            onValue={(id) => {
-              if (id) {
-                setChosen([...chosen, id]);
-              }
-            }}
-            options={items
-              .filter((person) => !chosen.includes(person.id))
-              .map((person) => ({ value: person.id, label: nameOf(person) }))}
+            orderLabel={t("order")}
+            upLabel={(name) => t("up", { name })}
+            removeLabel={(name) => t("remove", { name })}
+            options={items.map((person) => ({ value: person.id, label: nameOf(person) }))}
+            value={chosen}
+            onValue={setChosen}
+            max={MAX_APPROVERS}
             error={checked && chosen.length === 0 ? t("required") : undefined}
           />
-          {chosen.length > 0 ? (
-            <ol aria-label={t("order")} className="flex flex-col border-t border-line">
-              {chosen.map((id, index) => {
-                const person = items.find((item) => item.id === id);
-                const name = person ? nameOf(person) : id;
-                return (
-                  <li
-                    key={id}
-                    className="flex items-center justify-between gap-2 border-b border-line py-2"
-                  >
-                    <span className="min-w-0 break-words text-fg">
-                      {`${String(index + 1)}. ${name}`}
-                    </span>
-                    <span className="flex shrink-0">
-                      {index > 0 ? (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={t("up", { name })}
-                          onClick={() => {
-                            const next = chosen.filter((item) => item !== id);
-                            next.splice(index - 1, 0, id);
-                            setChosen(next);
-                          }}
-                        >
-                          <ArrowUp aria-hidden="true" />
-                        </Button>
-                      ) : null}
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t("remove", { name })}
-                        onClick={() => {
-                          setChosen(chosen.filter((item) => item !== id));
-                        }}
-                      >
-                        <X aria-hidden="true" />
-                      </Button>
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          ) : null}
           <Button type="submit" className="w-fit" loading={send.isPending}>
             {t("submit")}
           </Button>
