@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 126 | 22 | 104 |
+| [План расширения](08-extension-plan.md) | 126 | 74 | 52 |
 
 ## 1. Основной план
 
@@ -277,9 +277,61 @@
 | E6-C1 | `docs: describe the event calendar` | `9fe8851` | 2026-12-26 | готово |
 | E6-C2 | `feat(calendar): add event feed and subscription` | `73877b1` | 2026-12-26 | готово |
 | E6-C3 | `feat(event-calendar): add month and list views` | `9e8e964` | 2026-12-26 | готово |
+| E7-C1 | `docs: describe expert opinions` | `180add6` | 2026-12-26 | готово |
+| E7-C2 | `feat(users): add expert role` | `3e58f13` | 2026-12-26 | готово |
+| E7-C3 | `feat(applications): request expert opinions` | `90aa457` | 2026-12-26 | готово |
+| E7-C4 | `feat(expert-queue): add expert workspace` | `8e873b2` | 2026-12-26 | готово |
+| E7-C5 | `feat(application-card): show expert opinions` | `6f070be` | 2026-12-26 | готово |
+| E8-C1 | `docs: describe board meetings` | `8da4e48` | 2026-12-26 | готово |
+| E8-C2 | `feat(applications): plan board meetings` | `9724c67` | 2026-12-26 | готово |
+| E8-C3 | `feat(applications): record dissenting opinions` | `f13525c` | 2026-12-26 | готово |
+| E8-C4 | `feat(reports): generate agenda and extract` | `2f5d11e` | 2026-12-26 | готово |
+| E8-C5 | `feat(board-meetings): add meeting page` | `8c40c0d` | 2026-12-26 | готово |
+| E9-C1 | `docs: describe the extended company profile` | `ad0193b` | 2026-12-26 | готово |
+| E9-C2 | `feat(organizations): add owners and management` | `dbdf9c5` | 2026-12-26 | готово |
+| E9-C3 | `feat(company-edit): edit owners and management` | `f66d538` | 2026-12-26 | готово |
+| E9-C4 | `feat(application-card): show owners and management` | `b212c86` | 2026-12-26 | готово |
+| E10-C1 | `docs: describe applications entered by staff` | `376275f` | 2026-12-26 | готово |
+| E10-C2 | `feat(applications): enter applications for companies` | `a8a7ce6` | 2026-12-26 | готово |
+| E10-C3 | `feat(application-wizard): support staff entry` | `80aa9f5` | 2026-12-26 | готово |
+| E11-C1 | `docs: describe outgoing emails` | `3ddff31` | 2026-12-26 | готово |
+| E11-C2 | `feat(users): queue outgoing emails` | `6b89604` | 2026-12-26 | готово |
+| E11-C3 | `feat(users): add email templates` | `7138a56` | 2026-12-26 | готово |
+| E11-C4 | `feat(reports): generate the decision letter` | `2ef6464` | 2026-12-26 | готово |
+| E11-C5 | `feat(profile-edit): choose email notifications` | `34e3bde` | 2026-12-26 | готово |
 | E12-C1 | `docs: describe the project dossier` | `8c21f96` | 2026-12-26 | готово |
 | E12-C2 | `feat(reports): build the project dossier` | `fe0acc8` | 2026-12-26 | готово |
 | E12-C3 | `feat(reports-panel): download the dossier` | `e008bc3` | 2026-12-26 | готово |
+| E13-C1 | `docs: describe management reports` | `1cbda51` | 2026-12-26 | готово |
+| E13-C2 | `feat(applications): calculate deadline discipline` | `12adf75` | 2026-12-26 | готово |
+| E13-C3 | `feat(reports): build the monthly pack` | `7d91555` | 2026-12-26 | готово |
+| E13-C4 | `feat(management-overview): add reports tab` | `f81265d` | 2026-12-26 | готово |
+| E14-C1 | `docs: describe project obligations` | `1a01d0a` | 2026-12-26 | готово |
+| E14-C2 | `feat(portfolio): track obligations` | `9dd9b98` | 2026-12-26 | готово |
+| E14-C3 | `feat(portfolio): alert on overdue obligations` | `2e5ea30` | 2026-12-26 | готово |
+| E14-C4 | `feat(obligation-manage): track project conditions` | `c49be7f` | 2026-12-26 | готово |
+| E14-C5 | `feat(applicant-project): submit obligation proofs` | `d59e8e0` | 2026-12-26 | готово |
+| E15-C1 | `docs: describe contract drafting` | `aab4e6e` | 2026-12-26 | готово |
+| E15-C2 | `feat(contracts): add contract lifecycle` | `66f7fa2` | 2026-12-26 | готово |
+| E15-C3 | `feat(contracts): build drafts from templates` | `5bc613b` | 2026-12-26 | готово |
+| E15-C4 | `feat(contracts): approve contracts in order` | `568f87e` | 2026-12-26 | готово |
+| E15-C5 | `feat(contract-manage): prepare and approve drafts` | `24b0cce` | 2026-12-26 | готово |
+| E15-C6 | `feat(contracts): compare contract versions` | `ad0db1f` | 2026-12-26 | готово |
+| E16-C1 | `docs: describe funding tranches` | `771db6e` | 2026-12-26 | готово |
+| E16-C2 | `feat(portfolio): plan funding tranches` | `df3d0e3` | 2026-12-26 | готово |
+| E16-C3 | `feat(portfolio): release tranches by conditions` | `6e4afd5` | 2026-12-26 | готово |
+| E16-C4 | `feat(tranche-manage): plan and release tranches` | `267983b` | 2026-12-26 | готово |
+| E16-C5 | `feat(portfolio-dashboard): show funds released` | `c5cda02` | 2026-12-26 | готово |
+| E17-C1 | `docs: describe project monitoring` | `bef7fa2` | 2026-12-26 | готово |
+| E17-C2 | `feat(portfolio): collect company reports` | `32d31bf` | 2026-12-26 | готово |
+| E17-C3 | `feat(portfolio): record site visits` | `1e59653` | 2026-12-26 | готово |
+| E17-C4 | `feat(applicant-project): submit quarterly reports` | `605b5f3` | 2026-12-26 | готово |
+| E17-C5 | `feat(portfolio-project): review reports and visits` | `92d46e1` | 2026-12-26 | готово |
+| E17-C6 | `feat(seed): add monitoring history` | `5c50dda` | 2026-12-26 | готово |
+| E18-C1 | `docs: describe project exit and returns` | `3f1b4ab` | 2026-12-26 | готово |
+| E18-C2 | `feat(portfolio): calculate actual returns` | `e53f6a4` | 2026-12-26 | готово |
+| E18-C3 | `feat(portfolio-exit): plan share buyout` | `b821b77` | 2026-12-26 | готово |
+| E18-C4 | `feat(portfolio-dashboard): show returns by project` | `0ad91ec` | 2026-12-26 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -287,6 +339,11 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `758cda4` | 2026-12-26 | `docs: refresh the readme and screenshots` |
+| `a825006` | 2026-12-26 | `fix(application-card): show readable form values` |
+| `0acbecb` | 2026-12-26 | `fix(contracts): name the fund in contracts and letters` |
+| `0a444db` | 2026-12-26 | `test: copy one migrated database` |
+| `3e0ad3d` | 2026-12-26 | `fix(ui): show keyboard focus on buttons and tabs` |
 | `95b8f17` | 2026-12-26 | `docs: refresh the readme and screenshots` |
 | `aed6fd7` | 2026-12-26 | `test(e2e): cover the calendar and the dossier` |
 | `5750444` | 2026-12-26 | `fix(calendar): refuse far dates and shade weekends` |
