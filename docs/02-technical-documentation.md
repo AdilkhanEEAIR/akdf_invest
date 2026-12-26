@@ -563,6 +563,7 @@ export default AnalystPipelinePage;
 | `scoring` | Набор данных, обучение, оценка риска, объяснение | `risk_models`, `risk_scores` |
 | `reports` | Excel, меморандум, презентация, месячные пакеты | `generated_reports`, `management_packs` |
 | `portfolio` | Проекты портфеля, план и факт, обязательства, транши, отчёты, выход, сводка | `portfolio_projects`, `portfolio_metrics`, `obligations`, `project_files` |
+| `contracts` (с E15 плана 08) | Договоры: сборка из шаблона, согласование, подпись | `contracts`, `contract_approvals` |
 | `assistant` | Помощник по условиям фонда, вопросы сотруднику (с E4-C2 плана 08) | `support_questions` |
 | `calendar` | Календарь событий и подписка на него (с E6-C2 плана 08) | `calendar_subscriptions` |
 | `audit` | Журнал действий | `audit_log` |
@@ -596,6 +597,7 @@ export default AnalystPipelinePage;
 | `scoring` | `applications`, `rules`, `users` |
 | `reports` | `applications`, `rules`, `ai`, `scoring`, `documents`, `portfolio`, `users`, `audit` |
 | `portfolio` | `applications`, `documents`, `rules`, `users`, `audit` |
+| `contracts` (с E15 плана 08) | `applications`, `portfolio`, `reports`, `documents`, `rules`, `users`, `audit` |
 | `assistant` | `ai`, `rules`, с E4-C2 плана 08 ещё `users` (имена, уведомление), `organizations` (компания), `audit` |
 | `calendar` | `applications` (сроки заявок), `portfolio` (плановые выходы), `rules` (часы фонда), `users`, `audit` (с E6-C2 плана 08) |
 | `audit` | никого |
@@ -1358,6 +1360,9 @@ erDiagram
 **`obligations`** (с E14-C2 плана 08, модуль `portfolio`): `project_id` FK, `title` String(500), `kind` (`before_funding`, `one_time`, `recurring`), `period` NULL (`quarter`, `year`, обязателен только у `recurring`, CHECK), `due_on` Date NULL, `status` (`open`, `submitted`, `fulfilled`, `breached`, `waived`), `comment` Text NULL (от компании), `note` Text NULL (от аналитика), `file_id` FK NULL, `submitted_at`, `closed_at`, `checked_by_id` NULL, `warned_at`, `overdue_at` NULL (когда ушли уведомления). Индекс по `project_id`, `status`.
 
 **`project_files`** (с E14-C2): `project_id` FK, `filename`, `mime_type`, `size_bytes`, `storage_key`, `uploaded_by_id`. Файлы проекта после одобрения: подтверждения, приложения к отчётам, фотографии. Отдельно от `documents`, потому что те принадлежат заявке и закрыты для правки после подачи. Подтверждение: PDF, JPEG или PNG до 20 МБ.
+**`contracts`** (с E15-C2 плана 08, модуль `contracts`): `project_id` FK, `kind` (`investment`, `shareholders`), `version_no`, `status` (`draft`, `on_approval`, `approved`, `signed`, `cancelled`), `terms` JSON (все значения, которые попали в текст), `file_key`, `signed_on` Date NULL, `scan_key`, `scan_mime` NULL, `created_by_id`. UNIQUE(`project_id`, `kind`, `version_no`). Каждая строка — одна версия.
+
+**`contract_approvals`** (с E15-C2): `contract_id` FK, `position`, `approver_id` FK, `decision` (`pending`, `approved`, `returned`), `note` Text NULL, `decided_at`. UNIQUE(`contract_id`, `position`).
 
 Списки меняются целиком: `PATCH /organizations/me` принимает `founders`, `managers`, `accounts`, старые строки удаляются. Те же три списка есть в `Organization` и поэтому попадают в `company_snapshot`. Миграция добавляет каждой компании руководителя из `director_full_name`.
 
@@ -1489,6 +1494,15 @@ erDiagram
 | POST | `/portfolio/obligations/{id}/submit` | applicant | `multipart`: `file`, `comment?` | `Obligation` | `document.type_not_allowed`, `document.too_large`, `resource.conflict` |
 | POST | `/portfolio/obligations/{id}/review` | analyst | `{action: accept, return, breach или waive, note?}`. Без `note` можно только принять присланное подтверждение | `Obligation` | `validation.failed`, `resource.conflict` |
 | GET | `/portfolio/files/{id}` | как у проекта | | файл | `resource.not_found` |
+| GET | `/projects/{id}/contracts` | applicant (свой: `approved`, `signed`), analyst, board, admin | | `{items: [Contract]}`, у каждого `approvals` и `terms`. Компании `approvals` не отдаются (с E15-C2 плана 08) | `resource.not_found` |
+| POST | `/projects/{id}/contracts` | analyst | `{kind, fund_signatory, special_terms?}` | 201 новая версия | `contract.data_missing` с полями в `details`, `contract.already_signed` |
+| POST | `/contracts/{id}/send` | analyst | `{approver_ids}` по порядку, 1–5 | `Contract` | `contract.needs_new_version`, `resource.conflict`, `validation.failed` |
+| POST | `/contracts/{id}/decide` | expert, board | `{decision: approved или returned, note?}` | `Contract` | `contract.not_your_turn`, `validation.failed` |
+| POST | `/contracts/{id}/sign` | analyst | `multipart`: `signed_on`, `file` | `Contract` | `resource.conflict`, `document.type_not_allowed` |
+| POST | `/contracts/{id}/cancel` | analyst | | `Contract` | `resource.conflict` |
+| GET | `/contracts/{id}/compare/{other_id}` | analyst, board, admin | | `{items: [{field, before, after}]}` (с E15-C6) | `resource.not_found` |
+| GET | `/contracts/{id}/file`, `/contracts/{id}/scan` | кто видит договор | | DOCX, скан | `resource.not_found` |
+| GET | `/contracts/to-approve` | expert, board | | `{items: [Contract]}`, где сейчас очередь пользователя (с E15-C4) | |
 | GET | `/meetings` | analyst, board, admin | | `{items: [Meeting]}`: запланированные по времени, затем прошедшие от новых к старым (с E8-C2 плана 08) | `auth.forbidden` |
 | GET | `/meetings/candidates` | analyst | `meeting_id?` | `{applications: [{id, number, title, organization_name, requested_amount, analyst_id}], speakers: [{id, full_name}]}`: заявки на комитете, которых нет в другом запланированном заседании | `auth.forbidden` |
 | GET | `/meetings/{id}` | analyst, board, admin | | `Meeting` | `resource.not_found` |
