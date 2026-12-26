@@ -3471,7 +3471,8 @@
         "assistant": "Жардамчы",
         "model_rows": "Каржы моделинин саптары",
         "plan_sections": "Бизнес-пландын толуктугу",
-        "conclusion_draft": "Корутундунун долбоору"
+        "conclusion_draft": "Корутундунун долбоору",
+        "meeting_notes": "Жолугушуунун протоколу"
       },
       "outcomes": {
         "success": "ийгиликтүү",

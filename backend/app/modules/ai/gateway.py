@@ -54,6 +54,15 @@ def _parse[T: BaseModel](schema: type[T], text: str) -> T:
     return schema.model_validate(json.loads(text))
 
 
+def _journal_text(error: ValueError) -> str:
+    if isinstance(error, ValidationError):
+        problems = error.errors(include_input=False, include_url=False, include_context=False)
+        return "; ".join(
+            f"{'.'.join(map(str, item['loc'])) or 'answer'}: {item['msg']}" for item in problems
+        )
+    return str(error)
+
+
 class Gateway:
     def __init__(
         self,
@@ -119,7 +128,7 @@ class Gateway:
             self.usage.settle(link.model, estimate, response)
             try:
                 data = _parse(schema, response.text)
-            except (ValidationError, ValueError) as error:
+            except ValueError as error:
                 self._record(
                     request,
                     link,
@@ -129,7 +138,7 @@ class Gateway:
                         position,
                         duration,
                         response,
-                        str(error),
+                        _journal_text(error),
                     ),
                 )
                 current = _retry_request(request, response.text, str(error))

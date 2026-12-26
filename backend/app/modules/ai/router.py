@@ -1,12 +1,13 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 from pydantic import AfterValidator, BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.db import get_session
 from app.core.errors import AppError
+from app.core.rate_limit import MEETING_NOTES_RULE, rate_limited
 from app.modules.ai.analysis_service import (
     ALL_KINDS,
     AnalysisRead,
@@ -15,8 +16,10 @@ from app.modules.ai.analysis_service import (
     run_manually,
 )
 from app.modules.ai.draft_service import ConclusionDraftView, conclusion_draft, request_draft
+from app.modules.ai.meeting_notes import MeetingNotes, NotesInput, read_notes
 from app.modules.ai.models import AnalysisKind
 from app.modules.ai.schemas import ComparisonResult, ComparisonRow
+from app.modules.ai.types import LLMGateway
 from app.modules.applications.public import application_facts
 from app.modules.auth.public import require_roles
 from app.modules.users.public import UserRead, UserRole
@@ -28,6 +31,14 @@ Reviewer = Annotated[
     UserRead, Depends(require_roles(UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN))
 ]
 Analyst = Annotated[UserRead, Depends(require_roles(UserRole.ANALYST))]
+
+
+def get_gateway(request: Request) -> LLMGateway:
+    gateway: LLMGateway = request.app.state.gateway
+    return gateway
+
+
+Gateway = Annotated[LLMGateway, Depends(get_gateway)]
 
 
 class AnalysisList(BaseModel):
@@ -79,6 +90,15 @@ def read_draft(application_id: UUID, _: Analyst, session: DbSession) -> Conclusi
 @router.post("/conclusion-draft", status_code=status.HTTP_202_ACCEPTED)
 def start_draft(application_id: UUID, user: Analyst, session: DbSession) -> DraftStarted:
     return DraftStarted(job_id=request_draft(session, application_id, user.id))
+
+
+@router.post("/meeting-notes", dependencies=[Depends(rate_limited(MEETING_NOTES_RULE))])
+def meeting_notes(
+    application_id: UUID, data: NotesInput, _: Analyst, session: DbSession, gateway: Gateway
+) -> MeetingNotes:
+    if application_facts(session, application_id) is None:
+        raise AppError("resource.not_found", 404)
+    return read_notes(gateway, application_id, data)
 
 
 ComparisonState = Literal["not_started", "pending", "running", "succeeded", "failed"]

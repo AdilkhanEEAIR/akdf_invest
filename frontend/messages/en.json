@@ -3471,7 +3471,8 @@
         "assistant": "Assistant",
         "model_rows": "Financial model rows",
         "plan_sections": "Business plan completeness",
-        "conclusion_draft": "Conclusion draft"
+        "conclusion_draft": "Conclusion draft",
+        "meeting_notes": "Meeting notes"
       },
       "outcomes": {
         "success": "success",

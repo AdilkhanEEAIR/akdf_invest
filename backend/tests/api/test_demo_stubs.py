@@ -56,7 +56,7 @@ def test_every_prepared_stub_response_answers_a_demo_request(
     prepared = {
         path.relative_to(STUB_DIR).as_posix()
         for path in STUB_DIR.glob("*/*.json")
-        if path.name != "default.json" and path.parent.name != "assistant"
+        if path.name != "default.json" and path.parent.name not in {"assistant", "meeting_notes"}
     }
     assert len(prepared) == 19
     assert prepared - asked == set()

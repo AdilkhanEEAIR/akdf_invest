@@ -29,6 +29,7 @@ RATING_RULE = RateLimitRule(group="assistant-rating", limit=30, window_seconds=6
 QUESTION_HOUR_RULE = RateLimitRule(group="question-hour", limit=5, window_seconds=3600)
 QUESTION_DAY_RULE = RateLimitRule(group="question-day", limit=20, window_seconds=86_400)
 QUESTION_READ_RULE = RateLimitRule(group="question-read", limit=30, window_seconds=60)
+MEETING_NOTES_RULE = RateLimitRule(group="meeting-notes", limit=10, window_seconds=60)
 CALENDAR_FILE_RULE = RateLimitRule(group="calendar-file", limit=30, window_seconds=60)
 
 

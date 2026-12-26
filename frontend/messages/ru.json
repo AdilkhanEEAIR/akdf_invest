@@ -3471,7 +3471,8 @@
         "assistant": "Помощник",
         "model_rows": "Строки финансовой модели",
         "plan_sections": "Полнота бизнес-плана",
-        "conclusion_draft": "Черновик заключения"
+        "conclusion_draft": "Черновик заключения",
+        "meeting_notes": "Протокол встречи"
       },
       "outcomes": {
         "success": "успешно",
