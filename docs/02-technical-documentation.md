@@ -444,6 +444,7 @@ export default AnalystPipelinePage;
 | `/[locale]/admin/applications` | `staff-applications` | D-07 |
 | `/[locale]/admin/knowledge` | `admin-knowledge` | D-08 (с E24-C5 плана 08) |
 | `/[locale]/{analyst,board,admin}/assignments` | `staff-assignments` | N-11, B-07, D-09 (с E19-C4 плана 08) |
+| `/[locale]/{analyst,board,admin}/letters`, `…/letters/[id]` | `letter-register`, `letter-card` | N-12, B-08, D-10 (с E20-C5 плана 08) |
 
 Роль члена правления называется `board`, поэтому доска заявок аналитика называется `pipeline`. Слово `board` в коде означает только роль.
 
@@ -577,6 +578,7 @@ export default AnalystPipelinePage;
 | `assistant` | Помощник по условиям фонда, вопросы сотруднику (с E4-C2 плана 08), база знаний и журнал вопросов (с E24 плана 08) | `support_questions`, `knowledge_articles`, `assistant_dialogs` |
 | `calendar` | Календарь событий и подписка на него (с E6-C2 плана 08) | `calendar_subscriptions` |
 | `assignments` (с E19-C2 плана 08) | Поручения сотрудников | `assignments` |
+| `correspondence` (с E20-C2 плана 08) | Входящие и исходящие письма, резолюции, согласование | `letters`, `letter_number_counters`, `resolutions`, `resolution_assignments`, `letter_approvals` |
 | `audit` | Журнал действий | `audit_log` |
 | `admin` | Маршруты администратора поверх публичных интерфейсов других модулей | нет |
 
@@ -612,6 +614,7 @@ export default AnalystPipelinePage;
 | `assistant` | `ai`, `rules`, с E4-C2 плана 08 ещё `users` (имена, уведомление), `organizations` (компания), `audit` |
 | `calendar` | `applications` (сроки заявок), `portfolio` (плановые выходы), `rules` (часы фонда), `users`, `audit` (с E6-C2 плана 08) |
 | `assignments` (с E19-C2 плана 08) | `applications` (видна ли заявка), `rules` (часы фонда и праздники), `users`, `audit` |
+| `correspondence` (с E20-C2 плана 08) | `applications` (видна ли заявка, её этап), `assignments` (поручения по резолюции), `documents` (проверка файла), `reports` (Word), `rules` (часы фонда), `users`, `audit` |
 | `audit` | никого |
 | `admin` | `users`, `rules`, `documents` (справочник требований), `ai`, `audit`, `auth` (создание сотрудника и отзыв сессий при блокировке) |
 
@@ -673,6 +676,8 @@ export default AnalystPipelinePage;
 | `auth.code_locked` | 429 | Пять неверных кодов подряд, второй шаг закрыт на 15 минут. В параметрах `minutes` (с E22-C3 плана 08) |
 | `auth.second_step_required` | 403 | Роли обязателен второй шаг, а он не подключён. Доступны только `/auth/me`, `/auth/second-step*`, выход. Тот же код при попытке отключить обязательный шаг (с E22-C3 плана 08) |
 | `auth.second_step_enabled` | 409 | Второй шаг уже подключён (с E22-C3 плана 08) |
+| `letter.closed` | 409 | В этом состоянии с письмом нельзя сделать запрошенное (с E20-C2 плана 08) |
+| `letter.not_your_turn` | 409 | Письмо ждёт ответа другого согласующего (с E20-C4 плана 08) |
 | `assignment.not_active` | 409 | Поручение уже закрыто или ещё не сдано (с E19-C2 плана 08) |
 | `question.no_text` | 409 | Ни из одного документа заявки не извлечён текст, спрашивать не по чему (с E23-C3 плана 08) |
 | `auth.token_invalid` | 400 | Ссылка восстановления неверна или просрочена |
@@ -1423,6 +1428,14 @@ erDiagram
 
 **`substitutions`** (с E19-C3 плана 08, модуль `users`): `user_id` FK, индекс, `substitute_id` FK, индекс, `starts_on`, `ends_on` Date, `starts_at`, `ends_at` DateTime, `created_by_id` FK, `cancelled_at` NULL. Даты показываются людям, моменты времени считает вызывающий модуль по часам фонда. Так `users` не зависит от `rules`.
 
+**`letters`** (с E20-C2 плана 08, модуль `correspondence`): `direction` (`incoming`, `outgoing`), `number` String(20) UNIQUE NULL, `registered_on` Date NULL (день регистрации или отправки), `their_number` String(60) NULL, `their_date` Date NULL, `counterparty` String(300), `subject` String(300), `body` Text NULL, `file_key`, `file_name`, `file_mime` NULL, `application_id` FK NULL, `reply_to_id` FK `letters` NULL, `status`, `revision` Integer, `note` Text NULL (почему закрыто без резолюции), `created_by_id` FK, `closed_at` NULL, `created_at`, `updated_at`.
+
+**`letter_number_counters`** (с E20-C2): `year` и `direction` составной ключ, `last` Integer. Номер выдаёт один запрос `INSERT ... ON CONFLICT DO UPDATE SET last = last + 1 RETURNING last`, поэтому два одновременных запроса не получат одно число.
+
+**`resolutions`** (с E20-C3): `letter_id` FK, `author_id` FK, `text` String(700), `due_on` Date, `created_at`. **`resolution_assignments`**: `resolution_id` FK, `assignment_id` FK UNIQUE, вместе ключ. Состояние письма пересчитывается по событию `AssignmentChanged`.
+
+**`letter_approvals`** (с E20-C4): `letter_id` FK, `revision`, `position`, `approver_id` FK, `decided_by_id` FK NULL, `decision` (`pending`, `approved`, `returned`), `note` Text NULL, `decided_at` NULL. UNIQUE(`letter_id`, `revision`, `position`). Текущими считаются строки с редакцией письма, остальные показываются как прежние.
+
 **`project_questions`** (с E23-C3 плана 08, модуль `ai`): `application_id` FK, индекс вместе с `created_at`, `author_id` FK, `question` String(300), `statements` JSON, `viewed` JSON, `unread` JSON, `hidden` Integer (сколько утверждений скрыто без цитаты), `provider` String(30), `model` String(100), `created_at`. Строка появляется только после ответа.
 
 **`contracts`** (с E15-C2 плана 08, модуль `contracts`): `project_id` FK, `kind` (`investment`, `shareholders`), `version_no`, `status` (`draft`, `on_approval`, `approved`, `signed`, `cancelled`), `terms` JSON (все значения, которые попали в текст), `file_key`, `signed_on` Date NULL, `scan_key`, `scan_mime` NULL, `created_by_id`. UNIQUE(`project_id`, `kind`, `version_no`). Каждая строка — одна версия.
@@ -1729,6 +1742,19 @@ erDiagram
 | POST | `/users/me/substitutions` | analyst, board, admin (с E19-C3) | `{substitute_id, starts_on, ends_on}` | 201 `Substitution` | `validation.failed` с кодами `invalid`, `in_past`, `before_start`, `too_long`, `overlap`, `busy` |
 | POST | `/users/me/substitutions/{id}/cancel` | analyst, board, admin (с E19-C3) | | `Substitution` | `resource.not_found`, `resource.conflict`, если срок уже прошёл |
 | GET, POST | `/admin/users/{id}/substitutions`, `/admin/users/{id}/substitutions/{id}/cancel` | admin (с E19-C3) | как выше | как выше, для другого сотрудника | как выше |
+| GET | `/letters` | analyst, board, admin (с E20-C2 плана 08) | `direction`, `status`, `q`, `overdue`, `waiting`, `page`, `page_size` | список `LetterItem` и `waiting`: сколько писем ждёт меня. `LetterItem`: `{id, direction, number, registered_on, counterparty, subject, status, due_on, is_overdue, created_at}` | |
+| POST | `/letters` | analyst, admin (с E20-C2) | `{direction, counterparty, subject, body?, their_number?, their_date?, application_id?, reply_to_id?}` | 201 `Letter` | `validation.failed` |
+| GET | `/letters/{id}` | analyst, board, admin (с E20-C2) | | `Letter`: поля `LetterItem` и `{body, their_number, their_date, note, file_name, revision, created_by, application, reply_to, replies, resolutions, approvals, past_approvals, can_edit, can_resolve, can_file, can_send, can_decide, can_mark_sent, can_cancel, can_reply}` | `resource.not_found` |
+| PATCH | `/letters/{id}` | analyst, admin (с E20-C2) | те же поля, кроме `direction` и `reply_to_id` | `Letter`. У исходящего сбрасывает согласование | `letter.closed` |
+| POST, GET | `/letters/{id}/file` | analyst, admin, GET ещё board (с E20-C2) | файл | `Letter` или файл | `document.type_not_allowed`, `document.too_large`, `letter.closed` |
+| POST | `/letters/{id}/file-away` | analyst, admin (с E20-C2) | `{note}` | `Letter` | `letter.closed` |
+| POST | `/letters/{id}/resolutions` | board (с E20-C3) | `{text, due_on, executor_ids}` | `Letter` | `letter.closed`, `validation.failed` |
+| POST | `/letters/{id}/send` | analyst, admin (с E20-C4) | `{approver_ids}` | `Letter` | `letter.closed`, `validation.failed` |
+| POST | `/letters/{id}/decide` | согласующий, чья очередь, или его заместитель (с E20-C4) | `{decision, note?}` | `Letter` | `letter.not_your_turn`, `validation.failed` |
+| POST | `/letters/{id}/mark-sent`, `/letters/{id}/cancel` | analyst, admin (с E20-C4) | | `Letter` | `letter.closed` |
+| POST | `/letters/{id}/reply` | analyst, admin (с E20-C7) | `{template}`: `received`, `documents`, `status`, `blank` | 201 `Letter`, черновик ответа | `validation.failed`: `no_application`, если к письму не привязана заявка, `nothing_missing`, если ждать нечего |
+| GET | `/letters/{id}/word` | analyst, board, admin (с E20-C7) | | Word, только исходящее | `resource.not_found` |
+| GET | `/letters/execution` | analyst, board, admin (с E20-C8) | `date_from`, `date_to` | `{date_from, date_to, received, unresolved, in_work, filed, done_on_time, done_late, overdue, sent, people: [{name, total, on_time, late, overdue}]}` | `validation.failed` |
 
 Публичные `GET /references/sectors` и `GET /references/regions` принимают `include_inactive=true`: так интерфейс показывает название отключённого значения в старых заявках, а мастер по умолчанию получает только активные. Поиск `q` в списке пользователей сравнивает текст без учёта регистра в Python, потому что `lower()` в SQLite не меняет регистр кириллицы.
 
@@ -1815,6 +1841,9 @@ stateDiagram-v2
 | `assignment.done` | Исполнитель отчитался (с E19-C2) | Автору |
 | `assignment.overdue` | Задача `assignment.check`: срок прошёл 2 рабочих дня назад (с E19-C2) | Автору |
 | `substitution.set` | Сотрудника назначили заместителем (с E19-C3 плана 08) | Заместителю |
+| `letter.registered` | Зарегистрировано входящее письмо (с E20-C2 плана 08) | Всем членам правления |
+| `letter.approval_requested` | Исходящее письмо ждёт согласования (с E20-C4 плана 08) | Следующему согласующему |
+| `letter.returned`, `letter.approved` | Письмо вернули или согласовали все (с E20-C4) | Кто готовил письмо |
 
 **Заместители** (с E19-C3 плана 08). `notify` добавляет к получателям тех, кто замещает их сейчас, в `params` этих копий есть `instead_of` с именем. Не копируется `application.sent_to_committee`: это приглашение голосовать. Письма заместителям не дублируются.
 
@@ -2630,6 +2659,7 @@ sequenceDiagram
 | `knowledge.created`, `knowledge.updated`, `knowledge.published`, `knowledge.unpublished`, `knowledge.deleted` | Статьи базы знаний, без их текста (с E24-C2 плана 08) |
 | `assignment.given`, `assignment.done`, `assignment.accepted`, `assignment.returned`, `assignment.cancelled` | Поручения, без текста (с E19-C2 плана 08) |
 | `substitution.created`, `substitution.cancelled` | Замещение: кто, кого и даты (с E19-C3 плана 08) |
+| `letter.registered`, `letter.drafted`, `letter.updated`, `letter.file_added`, `letter.filed`, `letter.resolved`, `letter.sent_for_approval`, `letter.approved`, `letter.returned`, `letter.sent`, `letter.cancelled` | Письма: номер и направление, без текста (с E20 плана 08) |
 | `document.uploaded`, `document.deleted`, `document.downloaded` | Документы |
 | `rules.reevaluated` | Перезапуск проверки |
 | `report.generated`, `report.downloaded` | Отчёты |
