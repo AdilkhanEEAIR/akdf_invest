@@ -310,6 +310,18 @@ test("an application goes from registration to the board decision", async ({ bro
     ).toBe("PK");
   });
 
+  await test.step("the analyst downloads the dossier with the inventory", async () => {
+    await analyst.getByRole("button", { name: "Сформировать: Досье проекта" }).click();
+    const link = analyst.getByRole("link", { name: /^Скачать .+-dossier\.zip$/ });
+    await expect(link).toBeVisible();
+    const download = analyst.waitForEvent("download");
+    await link.click();
+    const names = readFileSync(await (await download).path()).toString("latin1");
+    for (const name of ["00-inventory.docx", "04-board-protocol.docx", "documents/01-"]) {
+      expect(names).toContain(name);
+    }
+  });
+
   await test.step("the applicant sees the decision without the votes", async () => {
     await company.reload();
     await expect(company.getByText("Одобрена").first()).toBeVisible();

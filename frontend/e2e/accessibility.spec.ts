@@ -277,6 +277,18 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await expectAccessible(page, "analyst contacts");
     await page.goto("/ru/analyst/tasks");
     await expect(page.getByText("Получить договор поставки")).toBeVisible();
+    await page.goto("/ru/analyst/calendar");
+    await expect(page.getByRole("table")).toBeVisible();
+    await expectAccessible(page, "calendar month");
+    await page.goto("/ru/analyst/calendar?month=2099-01&view=list");
+    await expect(page.getByText(/Получить договор поставки/)).toBeVisible();
+    await page.getByRole("button", { name: "Подписаться" }).click();
+    await page.getByRole("button", { name: "Создать ссылку" }).click();
+    const feedLink = page.getByRole("textbox", { name: "Ссылка на календарь" });
+    await expect(feedLink).toBeVisible();
+    await expectAccessible(page, "calendar subscription");
+    const feed = await page.request.get(await feedLink.inputValue());
+    expect(await feed.text()).toMatch(/SUMMARY:Срок этапа · APP-\d{6}/);
     await page.goto(`/ru/analyst${applicationPath}?tab=contacts`);
     await page.getByRole("button", { name: "Сделано: Получить договор поставки" }).click();
     await expect(page.getByText(/^сделано/)).toBeVisible();
@@ -418,9 +430,15 @@ test("the admin cabinet is accessible and staff cabinets fit a phone", async ({ 
     for (const [email, paths] of [
       [
         E2E.analystEmail,
-        ["/analyst/tasks", "/analyst/pipeline", "/analyst/applications", "/analyst/portfolio"],
+        [
+          "/analyst/tasks",
+          "/analyst/pipeline",
+          "/analyst/applications",
+          "/analyst/calendar",
+          "/analyst/portfolio",
+        ],
       ],
-      [E2E.boardEmail, ["/board/queue", "/board/overview"]],
+      [E2E.boardEmail, ["/board/queue", "/board/calendar", "/board/overview"]],
       [E2E.adminEmail, ["/admin/users", "/admin/fund-profile", "/admin/audit"]],
     ] as const) {
       const page = await open(browser);
