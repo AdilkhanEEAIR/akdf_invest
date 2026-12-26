@@ -1,14 +1,16 @@
+from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.i18n.translator import Locale
 from app.modules.applications.models import Application, ApplicationStatus, Decision
-from app.modules.applications.service import get_accessible_application
+from app.modules.applications.service import get_accessible_application, visible_query
 from app.modules.applications.voting_service import decision_reasons
 from app.modules.organizations.public import get_organization
 from app.modules.users.public import UserRead, UserRole
@@ -120,3 +122,40 @@ def related_applications(
         same_company=[_item(session, current, other, locale) for other in earlier],
         similar=[_item(session, current, other, locale) for other in _similar(session, current)],
     )
+
+
+class ApplicationRef(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    number: str | None
+    title: str | None
+    status: ApplicationStatus
+
+
+@dataclass(frozen=True)
+class SubmittedCompany:
+    organization_id: UUID
+    snapshot: dict[str, Any]
+
+
+def submitted_company(session: Session, application_id: UUID) -> SubmittedCompany | None:
+    application = session.get(Application, application_id)
+    if application is None or not application.company_snapshot:
+        return None
+    return SubmittedCompany(application.organization_id, application.company_snapshot)
+
+
+def latest_application(
+    session: Session, user: UserRead, organization_id: UUID
+) -> ApplicationRef | None:
+    found = session.scalars(
+        visible_query(user, None)
+        .where(
+            Application.organization_id == organization_id,
+            Application.status != ApplicationStatus.DRAFT,
+        )
+        .order_by(Application.submitted_at.desc())
+        .limit(1)
+    ).first()
+    return ApplicationRef.model_validate(found) if found else None

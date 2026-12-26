@@ -9,6 +9,7 @@ from app.modules.auth.models import RefreshToken
 from app.modules.calendar.models import CalendarSubscription
 from app.modules.contracts.models import Contract, ContractApproval
 from app.modules.correspondence.models import Letter
+from app.modules.counterparties.models import Counterparty
 from app.modules.documents.models import (
     Document,
     DocumentItem,
@@ -33,6 +34,7 @@ __all__ = [
     "CalendarSubscription",
     "Contract",
     "ContractApproval",
+    "Counterparty",
     "Document",
     "DocumentItem",
     "DocumentRequirement",

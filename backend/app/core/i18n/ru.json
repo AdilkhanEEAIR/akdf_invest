@@ -55,6 +55,7 @@
   "errors.risk.model_integrity": "Файл модели риска не прошёл проверку контрольной суммы",
   "errors.report.not_ready": "Файл ещё не готов",
   "errors.assignment.not_active": "Поручение уже закрыто или ещё не сдано",
+  "errors.company_link.exists": "Такая связь у этой компании уже есть",
   "errors.integration.disabled": "Система отключена администратором, запрос не отправлен",
   "errors.integration.unavailable": "Система не ответила. Попробуйте позже",
   "errors.integration.no_consent": "Сначала примите в документах согласие на запрос кредитной истории",

@@ -22,6 +22,7 @@ from app.modules.auth import public as auth
 from app.modules.calendar import public as calendar
 from app.modules.contracts import public as contracts
 from app.modules.correspondence import public as correspondence
+from app.modules.counterparties import public as counterparties
 from app.modules.documents import public as documents
 from app.modules.integrations import public as integrations
 from app.modules.portfolio import public as portfolio
@@ -61,6 +62,7 @@ ROUTERS = (
     calendar.router,
     assignments.router,
     correspondence.router,
+    counterparties.router,
     integrations.router,
     assistant.router,
     assistant.questions_router,

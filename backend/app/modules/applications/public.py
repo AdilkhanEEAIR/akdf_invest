@@ -38,6 +38,11 @@ from app.modules.applications.overview import Overview, check_manager, overview,
 from app.modules.applications.overview_router import router as overview_router
 from app.modules.applications.prescreening import check_deadlines, register_jobs, run_prescreening
 from app.modules.applications.prescreening_queue import DEADLINE_CHECK
+from app.modules.applications.related import (
+    ApplicationRef,
+    latest_application,
+    submitted_company,
+)
 from app.modules.applications.related_router import router as related_router
 from app.modules.applications.report_source import (
     application_record,
@@ -87,6 +92,7 @@ from app.modules.applications.walk_in import WalkInCreate, create_walk_in
 __all__ = [
     "DEADLINE_CHECK",
     "ApplicationFacts",
+    "ApplicationRef",
     "ApplicationStatus",
     "ApplicationUpdate",
     "ConclusionWrite",
@@ -140,6 +146,7 @@ __all__ = [
     "go_back",
     "history_records",
     "hold_meeting",
+    "latest_application",
     "make_decision",
     "meetings_router",
     "move_to_stage",
@@ -162,6 +169,7 @@ __all__ = [
     "spread_stages",
     "submit",
     "submit_opinion",
+    "submitted_company",
     "tasks_router",
     "update_draft",
     "visible_facts",
