@@ -1013,7 +1013,18 @@
       "obligations": "{count} милдеттенме кечиккен же бузулган",
       "released": "берилген",
       "releasedShort": "{amount} берилди",
-      "reports": "компаниянын {count} отчётунун мөөнөтү өттү"
+      "reports": "компаниянын {count} отчётунун мөөнөтү өттү",
+      "returns": {
+        "title": "Долбоорлордун кирешелүүлүгү",
+        "estimate": "баа",
+        "columns": {
+          "project": "Долбоор",
+          "invested": "Салынды",
+          "received": "Алынды",
+          "moic": "MOIC",
+          "irr": "IRR"
+        }
+      }
     },
     "portfolio-map": {
       "title": "Долбоорлордун картасы",

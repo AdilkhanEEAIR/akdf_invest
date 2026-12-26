@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, Date, DateTime, Table, false, select, update
@@ -53,3 +53,11 @@ def stamp(session: Session, table_name: str, row_id: UUID, **moments: date) -> N
     session.execute(update(table).where(table.c.id == row_id).values(moments))
     session.commit()
     session.expire_all()
+
+
+def stamp_contract(session: Session, contract_id: UUID, moment: datetime) -> None:
+    approvals = Base.metadata.tables["contract_approvals"]
+    session.execute(
+        update(approvals).where(approvals.c.contract_id == contract_id).values(decided_at=moment)
+    )
+    stamp(session, "contracts", contract_id, created_at=moment)

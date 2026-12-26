@@ -206,6 +206,11 @@ def create_visit(
     return visits.create_visit(context, project_id, data, photos)
 
 
+@router.get("/returns")
+def portfolio_returns(user: CurrentUser, session: DbSession) -> returns.PortfolioReturns:
+    return returns.portfolio_returns(session, user)
+
+
 @router.get("/projects/{project_id}/returns")
 def read_returns(project_id: UUID, user: CurrentUser, session: DbSession) -> returns.Returns:
     return returns.project_returns(session, user, project_id)

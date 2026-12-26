@@ -47,6 +47,29 @@ const garden = {
   ],
 };
 
+const returns = [
+  {
+    project_id: "p1",
+    title: "Интенсивный сад",
+    status: "active",
+    basis: "estimate",
+    invested: 300000,
+    received: 0,
+    moic: 1.5,
+    irr_percent: 9.4,
+  },
+  {
+    project_id: "p9",
+    title: "Юрточный городок",
+    status: "exited",
+    basis: "actual",
+    invested: 240000,
+    received: 351000,
+    moic: 1.46,
+    irr_percent: 13.1,
+  },
+];
+
 function urlOf(input: string | URL | Request): string {
   return input instanceof Request ? input.url : input.toString();
 }
@@ -70,6 +93,9 @@ beforeEach(() => {
           with_signals: [{ id: "p1", title: "Интенсивный сад", signals: 1 }],
         }),
       );
+    }
+    if (url.includes("/portfolio/returns")) {
+      return Promise.resolve(Response.json({ items: returns }));
     }
     if (url.includes("/portfolio/projects")) {
       return Promise.resolve(
@@ -166,5 +192,15 @@ describe("PortfolioDashboard", () => {
     expect(await screen.findByText("Все проекты идут по плану")).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Отстают от плана" })).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("marks the returns of an open project as an estimate", async () => {
+    renderDashboard();
+
+    const table = within(await screen.findByRole("table", { name: "Доходность проектов" }));
+    expect(table.getByRole("row", { name: /^Интенсивный сад/ }).textContent).toContain("оценка");
+    const exited = table.getByRole("row", { name: /^Юрточный городок/ });
+    expect(exited.textContent).not.toContain("оценка");
+    expect(exited.textContent).toContain("13,1%");
   });
 });

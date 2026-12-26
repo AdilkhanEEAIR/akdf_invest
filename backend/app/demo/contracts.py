@@ -1,3 +1,4 @@
+from datetime import timedelta
 from pathlib import Path
 from uuid import UUID
 
@@ -6,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.storage import FileStorage
 from app.demo.pdf import build_scan_pdf
+from app.demo.timeline import stamp_contract
 from app.modules.contracts import public as contracts
 from app.modules.users.public import UserRead
 
@@ -59,3 +61,17 @@ def waiting_story(
     contract_id = _create(session, analyst, project_id, storage, kind="investment")
     _send(session, analyst, contract_id, approvers)
     _answer(session, approvers[0], contract_id)
+
+
+def old_story(
+    session: Session, storage: FileStorage, project_id: UUID, people: list[UserRead], days_ago: int
+) -> None:
+    analyst, *approvers = people
+    contract_id = _create(session, analyst, project_id, storage, kind="investment")
+    _send(session, analyst, contract_id, approvers)
+    for person in approvers:
+        _answer(session, person, contract_id)
+    moment = clock.utc_now() - timedelta(days=days_ago)
+    scan = contracts.SignedScan(moment.date(), "signed.pdf", build_scan_pdf(1))
+    contracts.sign_contract(session, analyst, contract_id, storage, scan)
+    stamp_contract(session, contract_id, moment)

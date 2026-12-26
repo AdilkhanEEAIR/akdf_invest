@@ -71,4 +71,5 @@ def test_every_prepared_stub_response_answers_a_demo_request(
         "Малая ГЭС": ["30%"],
         "Развлекательный центр": [],
         "Хранилище": [],
+        "Мастерская войлока": [],
     }

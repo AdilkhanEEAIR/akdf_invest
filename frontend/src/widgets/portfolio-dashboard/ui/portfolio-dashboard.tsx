@@ -16,6 +16,7 @@ import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { Link, useRouter } from "@/shared/i18n";
 import { cn, duration, ease, numberFormat } from "@/shared/lib";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
+import { ReturnsTable } from "./returns-table";
 
 interface PortfolioDashboardProps {
   cardHref?: string;
@@ -265,6 +266,7 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
           </tbody>
         </table>
       </section>
+      <ReturnsTable cardHref={cardHref} />
       <div className="grid gap-x-8 gap-y-6 @min-[64rem]:grid-cols-2">
         <Distribution
           title={t("bySector")}

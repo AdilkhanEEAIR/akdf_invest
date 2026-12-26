@@ -37,6 +37,18 @@ export const returnsSchema = z.object({
     .nullable(),
 });
 
+export const portfolioReturnsSchema = z.object({
+  items: z.array(
+    returnsSchema
+      .pick({ basis: true, invested: true, received: true, moic: true, irr_percent: true })
+      .extend({
+        project_id: z.string(),
+        title: z.string(),
+        status: z.enum(["active", "exited"]),
+      }),
+  ),
+});
+
 export type ProjectReturns = z.infer<typeof returnsSchema>;
 export type Cashflow = ProjectReturns["cashflows"][number];
 export type CashflowKind = (typeof cashflowKinds)[number];

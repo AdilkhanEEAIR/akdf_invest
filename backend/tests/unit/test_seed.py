@@ -27,10 +27,12 @@ from app.modules.documents.models import Document, DocumentItem, DocumentRequire
 from app.modules.organizations.models import Organization
 from app.modules.portfolio.models import PortfolioProject, ProjectReport, SiteVisit, Tranche
 from app.modules.portfolio.public import portfolio_summary
+from app.modules.portfolio.returns import portfolio_returns
 from app.modules.reports.models import GeneratedReport
 from app.modules.rules.models import RuleEvaluation
 from app.modules.rules.public import active_profile
 from app.modules.users.models import Notification, User
+from app.modules.users.public import get_user
 from app.seed import seed
 
 
@@ -44,17 +46,17 @@ def test_seed_builds_the_demo_story_once(db_session: Session, settings: Settings
     first = seed(db_session, auth, "demo-password-123", FileStorage(settings.storage_dir))
     second = seed(db_session, auth, "demo-password-123", FileStorage(settings.storage_dir))
 
-    assert (first.users, first.companies, first.applications) == (17, 6, 13)
+    assert (first.users, first.companies, first.applications) == (17, 7, 15)
     assert (second.users, second.companies, second.applications) == (0, 0, 0)
     assert count(db_session, User) == 17
-    assert count(db_session, Organization) == 6
+    assert count(db_session, Organization) == 7
     statuses = Counter(db_session.scalars(select(Application.status)))
     assert statuses == {
-        "in_review": 4,
+        "in_review": 5,
         "draft": 1,
         "info_requested": 1,
         "committee": 2,
-        "approved": 3,
+        "approved": 4,
         "rejected": 1,
         "withdrawn": 1,
     }
@@ -99,11 +101,11 @@ def test_submitted_demo_applications_have_documents(
         )
     ).one()
     assert kinds == {
-        "business_plan": 12,
-        "financial_model": 13,
-        "registration_certificate": 6,
-        "charter": 6,
-        "other": 6,
+        "business_plan": 14,
+        "financial_model": 15,
+        "registration_certificate": 7,
+        "charter": 7,
+        "other": 8,
     }
     assert (
         db_session.scalars(select(Document).where(Document.application_id == draft.id)).all() == []
@@ -122,8 +124,8 @@ def test_every_demo_project_has_its_own_story(db_session: Session, settings: Set
     applications = db_session.scalars(select(Application)).all()
     descriptions = [application.description or "" for application in applications]
     goals = [application.goals or "" for application in applications]
-    assert len(set(descriptions)) == len(applications) == 13
-    assert len(set(goals)) == 13
+    assert len(set(descriptions)) == len(applications) == 15
+    assert len(set(goals)) == 15
     assert all(len(text) >= 200 for text in descriptions)
     assert all(len(text) >= 50 for text in goals)
     assert not [text for text in descriptions if "синтетический проект" in text]
@@ -152,7 +154,7 @@ def test_demo_applications_pass_the_new_rules_except_the_intended_refusal(
     assert overall.pop("Солнечная станция") == "not_eligible"
     assert overall.pop("Оптовый склад") == "eligible_with_warnings"
     assert set(overall.values()) == {"eligible"}
-    assert len(overall) == 10
+    assert len(overall) == 12
 
 
 def test_seed_spreads_applications_over_review_stages(
@@ -183,6 +185,7 @@ def test_seed_spreads_applications_over_review_stages(
         "Гостевой комплекс": "committee",
         "Развлекательный центр": "concept",
         "Хранилище": "screening",
+        "Мастерская войлока": "screening",
     }
     assert stages["Швейное производство"].paused_at is not None
     assert stages["Хранилище"].due_at < now
@@ -273,10 +276,11 @@ def test_seed_leaves_open_and_finished_votes(db_session: Session, settings: Sett
         "Интенсивный сад": ("approved", 3),
         "Цех упаковки": ("approved", 3),
         "Трикотажная линия": ("approved", 3),
+        "Юрточный городок": ("approved", 3),
         "Солнечная станция": ("rejected", 3),
     }
     assert board not in open_votes
-    assert list(protocols) == ["board_protocol"] * 4
+    assert list(protocols) == ["board_protocol"] * 5
 
 
 def test_seed_gives_finished_stages_a_believable_length(
@@ -345,6 +349,7 @@ def test_seed_shows_a_signed_and_a_waiting_contract(
         ("investment", 2, "signed"): 1,
         ("shareholders", 1, "approved"): 1,
         ("investment", 1, "on_approval"): 1,
+        ("investment", 1, "signed"): 2,
     }
 
 
@@ -370,6 +375,9 @@ def test_the_monitored_project_has_a_year_behind_it(
         select(Tranche.status).where(Tranche.project_id == project.id).order_by(Tranche.position)
     ).all()
     application = db_session.get_one(Application, project.application_id)
+    analyst_id = db_session.scalars(
+        select(User.id).where(User.email == "analyst1@example.test")
+    ).one()
     visits = db_session.scalars(
         select(func.count()).select_from(SiteVisit).where(SiteVisit.project_id == project.id)
     ).one()
@@ -383,5 +391,13 @@ def test_the_monitored_project_has_a_year_behind_it(
     assert reports[-1].status == "submitted"
     assert list(tranches) == ["paid", "paid", "requested"]
     assert visits == 2
+    analyst = get_user(db_session, analyst_id)
+    assert analyst is not None
+    returns = {
+        item.title: (item.basis, item.moic) for item in portfolio_returns(db_session, analyst).items
+    }
+    assert returns["Трикотажная линия"] == ("estimate", 1.82)
+    assert returns["Юрточный городок"] == ("actual", 1.46)
+    assert returns["Цех упаковки"] == ("none", None)
     lagging = {item.title: item.signals for item in portfolio_summary(db_session).with_signals}
     assert lagging["Трикотажная линия"] > 0

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/shared/api";
 import {
+  portfolioReturnsSchema,
   returnsSchema,
   type CashflowKind,
   type ExitPlan,
@@ -19,6 +20,13 @@ export function useProjectReturns(projectId: string) {
     queryKey: ["portfolio", "project", projectId, "returns"] as const,
     queryFn: () =>
       apiRequest(`/portfolio/projects/${projectId}/returns`, { schema: returnsSchema }),
+  });
+}
+
+export function usePortfolioReturns() {
+  return useQuery({
+    queryKey: ["portfolio", "returns"] as const,
+    queryFn: () => apiRequest("/portfolio/returns", { schema: portfolioReturnsSchema }),
   });
 }
 

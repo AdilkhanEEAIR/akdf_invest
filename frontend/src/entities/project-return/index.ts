@@ -2,6 +2,7 @@ export {
   addCashflow,
   deleteCashflow,
   saveExitPlan,
+  usePortfolioReturns,
   useProjectReturns,
   type CashflowInput,
 } from "./api/returns-api";

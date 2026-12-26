@@ -25,9 +25,15 @@ from app.modules.portfolio.obligations import (
     submit_obligation,
 )
 from app.modules.portfolio.project_router import router as project_router
+from app.modules.portfolio.returns import (
+    CashflowWrite,
+    ExitPlanWrite,
+    add_cashflow,
+    save_exit_plan,
+)
 from app.modules.portfolio.router import router
-from app.modules.portfolio.schemas import MetricsWrite, MetricWrite, PortfolioSummary
-from app.modules.portfolio.service import save_metrics
+from app.modules.portfolio.schemas import ExitWrite, MetricsWrite, MetricWrite, PortfolioSummary
+from app.modules.portfolio.service import exit_project, save_metrics
 from app.modules.portfolio.service import summary as portfolio_summary
 from app.modules.portfolio.tranche_release import (
     TrancheDecide,
@@ -42,6 +48,9 @@ from app.modules.portfolio.visits import VisitWrite, create_visit
 __all__ = [
     "MONITORING_CHECK",
     "OBLIGATION_CHECK",
+    "CashflowWrite",
+    "ExitPlanWrite",
+    "ExitWrite",
     "MetricWrite",
     "MetricsWrite",
     "ObligationReview",
@@ -57,11 +66,13 @@ __all__ = [
     "Upload",
     "VisitWrite",
     "active_project",
+    "add_cashflow",
     "create_obligation",
     "create_project",
     "create_tranche",
     "create_visit",
     "decide_tranche",
+    "exit_project",
     "fund_today",
     "list_reports",
     "list_tranches",
@@ -77,6 +88,7 @@ __all__ = [
     "review_obligation",
     "review_report",
     "router",
+    "save_exit_plan",
     "save_metrics",
     "submit_obligation",
     "submit_report",

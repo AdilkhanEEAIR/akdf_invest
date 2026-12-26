@@ -1013,7 +1013,18 @@
       "obligations": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}",
       "released": "released",
       "releasedShort": "{amount} released",
-      "reports": "{count, plural, one {# company report is overdue} other {# company reports are overdue}}"
+      "reports": "{count, plural, one {# company report is overdue} other {# company reports are overdue}}",
+      "returns": {
+        "title": "Project returns",
+        "estimate": "estimate",
+        "columns": {
+          "project": "Project",
+          "invested": "Invested",
+          "received": "Received",
+          "moic": "MOIC",
+          "irr": "IRR"
+        }
+      }
     },
     "portfolio-map": {
       "title": "Project map",

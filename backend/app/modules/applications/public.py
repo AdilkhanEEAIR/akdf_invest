@@ -81,6 +81,7 @@ from app.modules.applications.voting_service import (
     cast_vote,
     closed_round_record,
 )
+from app.modules.applications.walk_in import WalkInCreate, create_walk_in
 
 __all__ = [
     "DEADLINE_CHECK",
@@ -111,6 +112,7 @@ __all__ = [
     "VoteChoice",
     "VoteCount",
     "VoteCreate",
+    "WalkInCreate",
     "acts_for_company",
     "add_calendar_months",
     "add_contact",
@@ -126,6 +128,7 @@ __all__ = [
     "contacts_router",
     "create_draft",
     "create_info_request",
+    "create_walk_in",
     "current_stage",
     "decision_record",
     "due_events",

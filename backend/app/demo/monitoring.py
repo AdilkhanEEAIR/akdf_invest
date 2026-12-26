@@ -169,6 +169,52 @@ def answer_last_report(scene: Scene) -> None:
     _send(scene, report.id, quarter.fact, EXCUSE)
 
 
+def exit_plan_story(scene: Scene) -> None:
+    day = portfolio.fund_today(scene.session)
+    payments = [
+        {"due_on": day.replace(year=day.year + years, day=1), "amount": 150_000}
+        for years in (1, 2, 3, 4)
+    ]
+    data = portfolio.ExitPlanWrite.model_validate(
+        {
+            "way": "founders_buyback",
+            "planned_on": payments[-1]["due_on"],
+            "note": "Учредители выкупают долю фонда равными частями раз в год.",
+            "payments": payments,
+        }
+    )
+    portfolio.save_exit_plan(scene.session, scene.people.analyst, scene.project_id, data)
+
+
+CAMP_FLOWS = (
+    ("dividend", 800, 12_000, "По итогам первого сезона"),
+    ("dividend", 435, 21_000, "По итогам второго сезона"),
+    ("buyout", 65, 318_000, "Учредители выкупили долю фонда целиком"),
+)
+
+
+def finished_story(scene: Scene, application_id: UUID) -> None:
+    session, analyst = scene.session, scene.people.analyst
+    day = portfolio.fund_today(session)
+    tranches_story(scene, ((240_000, "Юрты, кухня и причал", 1190),))
+    for kind, days_ago, amount, note in CAMP_FLOWS:
+        flow = portfolio.CashflowWrite.model_validate(
+            {
+                "kind": kind,
+                "paid_on": day - timedelta(days=days_ago),
+                "amount": amount,
+                "note": note,
+            }
+        )
+        portfolio.add_cashflow(session, analyst, scene.project_id, flow)
+    exited = portfolio.ExitWrite(
+        exited_at=day - timedelta(days=65),
+        exit_note="Учредители выкупили долю раньше срока, обязательства выполнены.",
+    )
+    portfolio.exit_project(session, analyst, scene.project_id, exited)
+    read_notifications(session, application_id)
+
+
 def monitored_story(scene: Scene, application_id: UUID) -> None:
     obligations_story(scene)
     tranches_story(
@@ -180,6 +226,7 @@ def monitored_story(scene: Scene, application_id: UUID) -> None:
         ),
     )
     visits_story(scene)
+    exit_plan_story(scene)
     reports_story(scene)
     read_notifications(scene.session, application_id)
     answer_last_report(scene)

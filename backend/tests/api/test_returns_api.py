@@ -58,6 +58,9 @@ def test_an_open_project_is_estimated_and_an_exited_one_is_counted(
     assert analyst.post(f"{BASE}/projects/{old}/exit", json=body, headers=CLIENT).is_success
     actual = board.get(f"{BASE}/projects/{old}/returns").json()
     assert (actual["basis"], actual["expected"], actual["moic"]) == ("actual", 0, 0.1)
+    [listed] = board.get(f"{BASE}/returns").json()["items"]
+    assert (listed["project_id"], listed["status"], listed["moic"]) == (old, "exited", 0.1)
+    assert applicant.get(f"{BASE}/returns").status_code == 403
     assert plan(analyst, old, [(date(2029, 1, 1), 1)]).status_code == 409
     assert applicant.get(f"{BASE}/projects/{old}/returns").status_code == 403
 

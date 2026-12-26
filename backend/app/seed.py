@@ -9,11 +9,18 @@ from app.core import clock
 from app.core.security import hash_password
 from app.core.storage import FileStorage
 from app.core.workdays import add_working_days
-from app.demo.contracts import signed_story, waiting_story
+from app.demo.contracts import old_story, signed_story, waiting_story
 from app.demo.documents import DemoFile, PlanFigures, committee_files, files_for
 from app.demo.financial import ModelKind
 from app.demo.holidays import KYRGYZ_HOLIDAYS_2027
-from app.demo.monitoring import People, Scene, monitored_story, planned_story
+from app.demo.monitoring import (
+    People,
+    Scene,
+    finished_story,
+    monitored_story,
+    planned_story,
+)
+from app.demo.pdf import build_scan_pdf
 from app.demo.timeline import move_back, read_notifications
 from app.modules.applications import public as applications
 from app.modules.assistant import public as assistant
@@ -367,13 +374,42 @@ COMPANIES = (
 
 MONITORED = "Трикотажная линия"
 MONITORED_DAYS = 405
+FINISHED = "Юрточный городок"
+FINISHED_DAYS = 1200
 HISTORY: tuple[tuple[str, DemoApplication, int], ...] = (
     (
         "textile@example.test",
         DemoApplication(MONITORED, "textile", "approved", days_ago=52, votes=APPROVING),
         MONITORED_DAYS,
     ),
+    (
+        "tour@example.test",
+        DemoApplication(
+            FINISHED,
+            "tourism",
+            "approved",
+            requested=240_000,
+            own=360_000,
+            days_ago=44,
+            votes=APPROVING,
+        ),
+        FINISHED_DAYS,
+    ),
 )
+WALK_IN = DemoApplication("Мастерская войлока", "textile", "review:1", 200_000, 300_000)
+WALK_IN_COMPANY = {
+    "legal_name": "ОсОО «Нарын Войлок»",
+    "legal_form": "llc",
+    "inn": "20000000000007",
+    "registration_date": "2019-05-14",
+    "address": "Нарын, ул. Демонстрационная, 7",
+    "director_full_name": "Абдылдаева Нуриза",
+    "contact_phone": "+996700000007",
+    "contact_email": "felt@example.test",
+    "employees_count": 6,
+    "founders": [{"full_name": "Абдылдаева Нуриза", "share_percent": 100, "is_beneficiary": True}],
+    "managers": [{"full_name": "Абдылдаева Нуриза", "position": "Директор"}],
+}
 
 SUMMARY = (
     "Проект соответствует приоритетам фонда, финансовая модель реалистична, "
@@ -414,6 +450,20 @@ class SeedContext:
 
 
 STORIES: dict[str, tuple[str, str]] = {
+    "Юрточный городок": (
+        "Летний городок из двадцати юрт на южном берегу Иссык-Куля: кухня, душевые, небольшой "
+        "причал и прокат велосипедов. Гости приезжают с июня по сентябрь через туристические "
+        "агентства, с двумя из них подписаны договоры на сезон. Земля в аренде у местного "
+        "самоуправления, подъездная дорога уже есть.",
+        "Принимать 1 500 гостей за сезон и дать сезонную работу 25 жителям соседних сёл.",
+    ),
+    "Мастерская войлока": (
+        "Мастерская по выпуску войлочных ковров, тапочек и сувениров в Нарыне. Шерсть закупают у "
+        "местных хозяйств, работу ведут мастерицы, которые сейчас трудятся по домам. Проекту нужны "
+        "помещение, валяльная машина и сушильная камера, чтобы брать крупные заказы магазинов и "
+        "гостиниц круглый год.",
+        "Собрать мастериц в одном цехе, создать 25 постоянных мест и выйти на заказы гостиниц.",
+    ),
     "Трикотажная линия": (
         "Линия по выпуску школьного трикотажа в Оше: четыре вязальные машины, участок пошива и "
         "утюжки. Пряжа поставляется по годовому договору, готовые изделия покупают городские "
@@ -1035,17 +1085,39 @@ def _meetings(context: SeedContext) -> None:
     )
 
 
+def _signers(context: SeedContext) -> list[UserRead]:
+    emails = ("analyst1@example.test", EXPERTS["legal"][0], BOARD[0][0])
+    return [context.staff[email] for email in emails]
+
+
 def _contracts(context: SeedContext) -> None:
-    staff = context.staff
-    people = [
-        staff["analyst1@example.test"],
-        staff[EXPERTS["legal"][0]],
-        staff[BOARD[0][0]],
-    ]
+    people = _signers(context)
     for title, story in zip(HELD_MEETING, (signed_story, waiting_story), strict=True):
         project = portfolio.create_project(context.session, context.projects[title])
         if project is not None:
             story(context.session, context.storage, project.id, people)
+
+
+def _walk_in(context: SeedContext) -> None:
+    session, demo = context.session, WALK_IN
+    analyst = context.staff["analyst1@example.test"]
+    company = {**WALK_IN_COMPANY, "region_id": context.ids.regions["naryn"]}
+    draft = applications.create_walk_in(
+        session, analyst, applications.WalkInCreate.model_validate({"organization": company})
+    )
+    changes = {"version": draft.version, **_fields(demo, context.ids, "naryn")}
+    applications.update_draft(
+        session, analyst, draft.id, applications.ApplicationUpdate.model_validate(changes)
+    )
+    name = str(WALK_IN_COMPANY["legal_name"])
+    consent = DemoFile("paper_consent", "soglasie-skan.pdf", build_scan_pdf(1))
+    files = [*files_for(_figures(demo, name), demo.source, demo.model), consent]
+    _upload(context, analyst, draft.id, files)
+    submitted = applications.submit(session, analyst, draft.id, consent_accepted=False)
+    applications.run_prescreening(session, submitted.id)
+    applications.assign(session, analyst, draft.id)
+    context.report.companies += 1
+    context.report.applications += 1
 
 
 def _scene(context: SeedContext, title: str, email: str) -> Scene | None:
@@ -1074,7 +1146,24 @@ def _history(context: SeedContext) -> None:
 def _projects(context: SeedContext) -> None:
     monitored = _scene(context, MONITORED, "textile@example.test")
     if monitored is not None:
+        old_story(
+            context.session,
+            context.storage,
+            monitored.project_id,
+            _signers(context),
+            MONITORED_DAYS - 7,
+        )
         monitored_story(monitored, context.projects[MONITORED])
+    finished = _scene(context, FINISHED, "tour@example.test")
+    if finished is not None:
+        old_story(
+            context.session,
+            context.storage,
+            finished.project_id,
+            _signers(context),
+            FINISHED_DAYS - 7,
+        )
+        finished_story(finished, context.projects[FINISHED])
     planned = _scene(context, HELD_MEETING[0], "garden@example.test")
     if planned is not None:
         planned_story(planned)
@@ -1093,4 +1182,5 @@ def seed(session: Session, auth: AuthService, password: str, storage: FileStorag
         _contracts(context)
         _history(context)
         _projects(context)
+        _walk_in(context)
     return report

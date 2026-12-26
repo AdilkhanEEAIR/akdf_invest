@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError, ErrorDetail
 from app.core.returns import dated_rate
 from app.modules.audit.public import AuditEvent, record
-from app.modules.portfolio.access import active_project, actor, staff_project, today
+from app.modules.portfolio.access import STAFF, active_project, actor, staff_project, today
 from app.modules.portfolio.models import (
     CashflowKind,
     ExitPayment,
@@ -83,6 +83,21 @@ class Returns(BaseModel):
     has_tranches: bool
     cashflows: list[CashflowRead]
     plan: ExitPlanRead | None
+
+
+class ProjectReturns(BaseModel):
+    project_id: UUID
+    title: str
+    status: ProjectStatus
+    basis: Basis
+    invested: int
+    received: int
+    moic: float | None
+    irr_percent: float | None
+
+
+class PortfolioReturns(BaseModel):
+    items: list[ProjectReturns]
 
 
 def _invested(session: Session, project_id: UUID) -> tuple[list[CashflowRead], bool]:
@@ -173,6 +188,26 @@ def calculate(session: Session, project: PortfolioProject) -> Returns:
 
 def project_returns(session: Session, user: UserRead, project_id: UUID) -> Returns:
     return calculate(session, staff_project(session, user, project_id))
+
+
+def portfolio_returns(session: Session, user: UserRead) -> PortfolioReturns:
+    if user.role not in STAFF:
+        raise AppError("auth.forbidden", 403)
+    projects = session.scalars(select(PortfolioProject).order_by(PortfolioProject.investment_date))
+    items = []
+    for project in projects.all():
+        found = calculate(session, project)
+        items.append(
+            ProjectReturns(
+                project_id=project.id,
+                title=project.title,
+                status=ProjectStatus(project.status),
+                **found.model_dump(
+                    include={"basis", "invested", "received", "moic", "irr_percent"}
+                ),
+            )
+        )
+    return PortfolioReturns(items=items)
 
 
 def _analyst_project(session: Session, user: UserRead, project_id: UUID) -> PortfolioProject:
