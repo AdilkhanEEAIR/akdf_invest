@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
@@ -267,3 +268,54 @@ def test_the_queue_differs_between_board_members(
         vote(member, at_committee, "for")
     assert groups(members[4]) == {"waiting": [], "voted": [], "decided": [at_committee]}
     assert analyst.get("/api/v1/applications/queue").status_code == 403
+
+
+DISSENT = "Прогноз выручки завышен, прошу зафиксировать это в протоколе."
+
+
+def dissent(client: TestClient, application_id: str, text: str = DISSENT) -> Any:
+    return client.post(
+        url(application_id, "/voting/1/dissent"), json={"text": text}, headers=CLIENT
+    )
+
+
+def test_a_dissent_is_attached_once_after_the_round(
+    applicant: TestClient, analyst: TestClient, members: list[TestClient], at_committee: str
+) -> None:
+    vote(members[0], at_committee, "for")
+    early = dissent(members[0], at_committee)
+    vote(members[1], at_committee, "for")
+    vote(members[2], at_committee, "for")
+    before = members[0].get(url(at_committee, "/voting")).json()["rounds"][0]
+    short = dissent(members[0], at_committee, "Против")
+    given = dissent(members[0], at_committee)
+    again = dissent(members[0], at_committee)
+    silent = dissent(members[4], at_committee)
+    seen = analyst.get(url(at_committee, "/voting")).json()["rounds"][0]
+
+    assert early.json()["error"]["code"] == "voting.dissent_closed"
+    assert before["can_dissent"] is True
+    assert before["dissent_until"] is not None
+    assert short.status_code == 422
+    assert given.json()["rounds"][0]["can_dissent"] is False
+    assert again.json()["error"]["code"] == "voting.dissent_given"
+    assert silent.json()["error"]["code"] == "voting.not_member"
+    assert [item["dissent"] for item in seen["votes"]] == [DISSENT, None, None]
+    assert dissent(analyst, at_committee).status_code == 403
+    assert DISSENT not in applicant.get(url(at_committee, "/decision")).text
+
+
+def test_a_late_dissent_is_refused(
+    members: list[TestClient], at_committee: str, db_session: Session
+) -> None:
+    for member in members[:3]:
+        vote(member, at_committee, "for")
+    closed = db_session.scalars(select(VotingRound)).one()
+    assert closed.closed_at is not None
+    closed.closed_at -= timedelta(days=10)
+    db_session.commit()
+
+    late = dissent(members[0], at_committee)
+
+    assert late.json()["error"]["code"] == "voting.dissent_closed"
+    assert members[0].get(url(at_committee, "/voting")).json()["rounds"][0]["can_dissent"] is False

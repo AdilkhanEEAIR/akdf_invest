@@ -73,6 +73,8 @@
   "errors.voting.closed": "Voting is closed or has not started",
   "errors.voting.not_member": "You are not a member of this voting round",
   "errors.voting.already_voted": "You have already voted and cannot change your vote",
+  "errors.voting.dissent_given": "A dissenting opinion is already attached to this vote",
+  "errors.voting.dissent_closed": "A dissenting opinion is accepted for three working days after the round closes",
   "errors.contact.not_editable": "This log entry can no longer be changed",
   "errors.expert.not_open": "This request can no longer be answered or cancelled: the opinion was sent or the review is over",
   "errors.meeting.not_planned": "The meeting has already been held or cancelled",

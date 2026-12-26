@@ -331,6 +331,17 @@ def cast_vote(
     return voting_service.cast_vote(session, user, application_id, payload)
 
 
+@router.post("/{application_id}/voting/{position}/dissent")
+def add_dissent(
+    application_id: UUID,
+    position: int,
+    payload: voting_service.DissentCreate,
+    user: CurrentUser,
+    session: DbSession,
+) -> voting_service.VotingRead:
+    return voting_service.add_dissent(session, user, application_id, position, payload)
+
+
 @router.post("/{application_id}/return")
 def return_application(
     application_id: UUID,

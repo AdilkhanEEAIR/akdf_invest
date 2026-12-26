@@ -277,6 +277,8 @@ class Vote(IdMixin, CreatedMixin, Base):
     choice: Mapped[str] = mapped_column(String(10))
     reason_code: Mapped[str | None] = mapped_column(String(40))
     comment: Mapped[str | None] = mapped_column(Text)
+    dissent: Mapped[str | None] = mapped_column(Text)
+    dissent_at: Mapped[datetime | None]
 
 
 class MeetingStatus(StrEnum):

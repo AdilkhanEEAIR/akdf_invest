@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core import clock, events
 from app.core.errors import AppError
 from app.core.i18n.translator import Locale
+from app.core.workdays import add_working_days
 from app.modules.applications.models import (
     Application,
     Conclusion,
@@ -29,6 +30,7 @@ from app.modules.users.public import NotificationType, UserRead, UserRole, full_
 
 STAFF = frozenset({UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN})
 OTHER_REASON = "other"
+DISSENT_DAYS = 3
 NO_QUORUM_NOTE = "Кворум недостижим: слишком много самоотводов."
 
 
@@ -69,6 +71,12 @@ class ReturnCreate(BaseModel):
     reason: str = Field(max_length=2000)
 
 
+class DissentCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    text: str = Field(min_length=20, max_length=2000)
+
+
 class VoteRead(BaseModel):
     voter_id: UUID
     full_name: str
@@ -76,6 +84,8 @@ class VoteRead(BaseModel):
     reason_code: str | None
     comment: str | None
     created_at: datetime
+    dissent: str | None
+    dissent_at: datetime | None
 
 
 class RoundRead(BaseModel):
@@ -89,6 +99,8 @@ class RoundRead(BaseModel):
     voted: int
     can_vote: bool
     my_vote: VoteChoice | None
+    can_dissent: bool
+    dissent_until: datetime | None
     votes: list[VoteRead] | None
 
 
@@ -181,11 +193,21 @@ def _members(current: VotingRound) -> list[Member]:
     return [Member.model_validate(member) for member in current.members]
 
 
+def _dissent_until(session: Session, current: VotingRound) -> datetime | None:
+    if current.closed_at is None:
+        return None
+    config = active_profile(session).config
+    return add_working_days(
+        current.closed_at, DISSENT_DAYS, config.holidays, config.utc_offset_hours
+    )
+
+
 def _round_read(session: Session, current: VotingRound, user: UserRead) -> RoundRead:
     votes = _votes(session, current.id)
     members = _members(current)
     names = {member.user_id: member.full_name for member in members}
     mine = next((vote for vote in votes if vote.voter_id == user.id), None)
+    until = _dissent_until(session, current)
     visible = current.closed_at is not None or mine is not None
     return RoundRead(
         position=current.position,
@@ -198,6 +220,11 @@ def _round_read(session: Session, current: VotingRound, user: UserRead) -> Round
         voted=len(votes),
         can_vote=current.closed_at is None and user.id in names and mine is None,
         my_vote=VoteChoice(mine.choice) if mine else None,
+        can_dissent=mine is not None
+        and mine.dissent is None
+        and until is not None
+        and clock.utc_now() <= until,
+        dissent_until=until,
         votes=[
             VoteRead(
                 voter_id=vote.voter_id,
@@ -206,6 +233,8 @@ def _round_read(session: Session, current: VotingRound, user: UserRead) -> Round
                 reason_code=vote.reason_code,
                 comment=vote.comment,
                 created_at=vote.created_at,
+                dissent=vote.dissent,
+                dissent_at=vote.dissent_at,
             )
             for vote in votes
         ]
@@ -301,6 +330,36 @@ def cast_vote(
     result = tally(members, votes | {user.id: data.choice}, current.quorum)
     if result is not None:
         _finish(session, application, current, result, user)
+    session.commit()
+    return _view(session, user, application)
+
+
+def add_dissent(
+    session: Session, user: UserRead, application_id: UUID, position: int, data: DissentCreate
+) -> VotingRead:
+    if user.role != UserRole.BOARD:
+        raise AppError("auth.forbidden", 403)
+    application = get_accessible_application(session, user, application_id)
+    current = next(
+        (item for item in _rounds(session, application.id) if item.position == position), None
+    )
+    if current is None:
+        raise AppError("resource.not_found", 404)
+    mine = next((vote for vote in _votes(session, current.id) if vote.voter_id == user.id), None)
+    if mine is None:
+        raise AppError("voting.not_member", 403)
+    if mine.dissent is not None:
+        raise AppError("voting.dissent_given", 409)
+    until = _dissent_until(session, current)
+    if until is None or clock.utc_now() > until:
+        raise AppError("voting.dissent_closed", 409)
+    mine.dissent = data.text
+    mine.dissent_at = clock.utc_now()
+    record(
+        session,
+        audit_actor(user),
+        AuditEvent("vote.dissented", "application", application.id, {"round": current.position}),
+    )
     session.commit()
     return _view(session, user, application)
 
@@ -404,6 +463,7 @@ class ProtocolVote(BaseModel):
     choice: VoteChoice | None
     reason: str | None
     comment: str | None
+    dissent: str | None
 
 
 class RoundRecord(BaseModel):
@@ -417,9 +477,16 @@ class RoundRecord(BaseModel):
 
 
 def closed_round_record(
-    session: Session, application_id: UUID, locale: Locale
+    session: Session, application_id: UUID, locale: Locale, position: int | None = None
 ) -> RoundRecord | None:
-    closed = next((item for item in _rounds(session, application_id) if item.closed_at), None)
+    closed = next(
+        (
+            item
+            for item in _rounds(session, application_id)
+            if item.closed_at and position in (None, item.position)
+        ),
+        None,
+    )
     if closed is None or closed.closed_at is None or closed.result is None:
         return None
     votes = {vote.voter_id: vote for vote in _votes(session, closed.id)}
@@ -433,6 +500,7 @@ def closed_round_record(
                 choice=VoteChoice(vote.choice) if vote else None,
                 reason=reasons.get(vote.reason_code or "") if vote else None,
                 comment=vote.comment if vote else None,
+                dissent=vote.dissent if vote else None,
             )
         )
     return RoundRecord(

@@ -59,8 +59,10 @@ from app.modules.applications.stages import current_stage
 from app.modules.applications.tasks_router import router as tasks_router
 from app.modules.applications.voting import VoteChoice
 from app.modules.applications.voting_service import (
+    DissentCreate,
     RoundRecord,
     VoteCreate,
+    add_dissent,
     cast_vote,
     closed_round_record,
 )
@@ -73,6 +75,7 @@ __all__ = [
     "ConclusionWrite",
     "ContactFields",
     "DecisionCreate",
+    "DissentCreate",
     "DocumentCodesProvider",
     "InfoRequestCreate",
     "InfoRequestRespond",
@@ -87,6 +90,7 @@ __all__ = [
     "VoteCreate",
     "add_calendar_months",
     "add_contact",
+    "add_dissent",
     "application_facts",
     "application_record",
     "assign",
