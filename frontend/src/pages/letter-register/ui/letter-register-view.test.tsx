@@ -1,0 +1,97 @@
+import messages from "@messages/ru.json";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ToastProvider } from "@/shared/ui";
+import { LetterRegisterView } from "./letter-register-view";
+
+const letter = {
+  id: "l1",
+  direction: "incoming",
+  number: "IN-2026-0001",
+  registered_on: "2026-12-20",
+  counterparty: "Министерство экономики",
+  subject: "О поддержке предприятий",
+  status: "in_work",
+  due_on: "2026-12-24",
+  is_overdue: true,
+  created_at: "2026-12-20T04:00:00Z",
+};
+const fetchMock = vi.fn<typeof fetch>();
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", fetchMock);
+  fetchMock.mockImplementation((input) => {
+    const url = new URL(input instanceof Request ? input.url : input.toString(), "http://x");
+    const empty = url.searchParams.get("direction") === "outgoing" || url.searchParams.has("q");
+    return Promise.resolve(
+      Response.json({
+        items: empty ? [] : [letter],
+        page: 1,
+        page_size: 20,
+        total: empty ? 0 : 1,
+        waiting: 2,
+      }),
+    );
+  });
+});
+
+afterEach(() => {
+  fetchMock.mockReset();
+  vi.unstubAllGlobals();
+});
+
+function show() {
+  render(
+    <NextIntlClientProvider locale="ru" messages={messages} timeZone="UTC">
+      <QueryClientProvider client={new QueryClient()}>
+        <ToastProvider>
+          <LetterRegisterView area="board" />
+        </ToastProvider>
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
+
+const asked = () =>
+  fetchMock.mock.calls.map(([input]) => (input instanceof Request ? input.url : input.toString()));
+
+describe("LetterRegisterView", () => {
+  it("shows the number, the late date in words and the legal boundary", async () => {
+    show();
+
+    const link = await screen.findByRole("link", { name: "О поддержке предприятий" });
+    expect(link.getAttribute("href")).toBe("/ru/board/letters/l1");
+    expect(screen.getByText("IN-2026-0001")).toBeTruthy();
+    expect(screen.getByText(/просрочено/)).toBeTruthy();
+    expect(await screen.findByText("Вас ждут 2 письма")).toBeTruthy();
+    expect(screen.getByText(/юридической силы у документов нет/)).toBeTruthy();
+  });
+
+  it("asks the server for the chosen filters", async () => {
+    show();
+    await screen.findByText("IN-2026-0001");
+
+    fireEvent.click(screen.getByRole("button", { name: "Просроченные" }));
+    fireEvent.change(screen.getByLabelText("Состояние"), { target: { value: "in_work" } });
+
+    await waitFor(() => {
+      expect(asked()).toContain(
+        "/api/v1/letters?direction=incoming&status=in_work&overdue=true&page=1",
+      );
+    });
+  });
+
+  it("tells an empty search from an empty register", async () => {
+    show();
+    fireEvent.change(await screen.findByLabelText("Номер, адресат или тема"), {
+      target: { value: "0077" },
+    });
+    expect(await screen.findByText("Таких писем нет")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Исходящие" }));
+    expect(await screen.findByText("Исходящих писем пока нет")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Просроченные" })).toBeNull();
+  });
+});

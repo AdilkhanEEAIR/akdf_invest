@@ -20,11 +20,13 @@ export function notificationHref(
   type?: NotificationType,
   params: Record<string, unknown> = {},
 ): string | null {
-  const { project_id: projectId, assignment_id: assignmentId } = params;
+  const { project_id: projectId, assignment_id: assignmentId, letter_id: letterId } = params;
+  const staff = role === "analyst" || role === "board" || role === "admin";
   if (typeof assignmentId === "string") {
-    return role === "analyst" || role === "board" || role === "admin"
-      ? `/${role}/assignments?open=${assignmentId}`
-      : null;
+    return staff ? `/${role}/assignments?open=${assignmentId}` : null;
+  }
+  if (typeof letterId === "string") {
+    return staff ? `/${role}/letters/${letterId}` : null;
   }
   if (type === "substitution.set") {
     return "/profile";

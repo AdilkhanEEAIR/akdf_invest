@@ -63,6 +63,10 @@ const typeKeys = {
   "assignment.cancelled": "assignment_cancelled",
   "assignment.overdue": "assignment_overdue",
   "substitution.set": "substitution_set",
+  "letter.registered": "letter_registered",
+  "letter.approval_requested": "letter_requested",
+  "letter.returned": "letter_returned",
+  "letter.approved": "letter_approved",
 } as const satisfies Record<NotificationType, string>;
 
 export function NotificationsBell() {

@@ -42,6 +42,10 @@ export const notificationTypes = [
   "assignment.cancelled",
   "assignment.overdue",
   "substitution.set",
+  "letter.registered",
+  "letter.approval_requested",
+  "letter.returned",
+  "letter.approved",
 ] as const;
 
 export const notificationSchema = z.object({

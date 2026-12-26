@@ -17,6 +17,7 @@ import {
   List,
   Mail,
   ListTodo,
+  Mails,
   MessagesSquare,
   Scale,
   SlidersHorizontal,
@@ -29,6 +30,7 @@ import { useAssignments } from "@/entities/assignment";
 import { useContractsToApprove } from "@/entities/contract";
 import { useOwnOpinions } from "@/entities/expert-opinion";
 import { useOwnProjects } from "@/entities/portfolio-project";
+import { useLetters } from "@/entities/letter";
 import type { UserRole } from "@/entities/session";
 import { useStaffQuestions } from "@/entities/support-question";
 import { Link, usePathname } from "@/shared/i18n";
@@ -45,6 +47,7 @@ type ItemLabel =
   | "analystApplications"
   | "analystQuestions"
   | "assignments"
+  | "letters"
   | "calendar"
   | "meetings"
   | "portfolio"
@@ -87,6 +90,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     },
     { href: "/analyst/applications", label: "analystApplications", icon: List },
     { href: "/analyst/assignments", label: "assignments", icon: ClipboardCheck },
+    { href: "/analyst/letters", label: "letters", icon: Mails },
     { href: "/analyst/calendar", label: "calendar", icon: CalendarDays },
     { href: "/analyst/meetings", label: "meetings", icon: Gavel },
     { href: "/analyst/questions", label: "analystQuestions", icon: MessagesSquare },
@@ -95,6 +99,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
   board: [
     { href: "/board/queue", label: "boardQueue", icon: Scale, cards: "/board/applications/" },
     { href: "/board/assignments", label: "assignments", icon: ClipboardCheck },
+    { href: "/board/letters", label: "letters", icon: Mails },
     { href: "/board/calendar", label: "calendar", icon: CalendarDays },
     { href: "/board/meetings", label: "meetings", icon: Gavel },
     { href: "/board/contracts", label: "contracts", icon: FileSignature },
@@ -113,6 +118,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
   admin: [
     { href: "/admin/overview", label: "overview", icon: ChartColumn },
     { href: "/admin/assignments", label: "assignments", icon: ClipboardCheck },
+    { href: "/admin/letters", label: "letters", icon: Mails },
     { href: "/admin/users", label: "adminUsers", icon: Users },
     { href: "/admin/references", label: "adminReferences", icon: BookOpen },
     { href: "/admin/fund-profile", label: "adminFundProfile", icon: SlidersHorizontal },
@@ -167,6 +173,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
   const contracts = useContractsToApprove(role === "board" || role === "expert");
   const staff = role === "analyst" || role === "board" || role === "admin";
   const work = useAssignments("mine", "active", 1, staff).data?.waiting ?? 0;
+  const mail = useLetters({ waiting: true }, staff).data?.waiting ?? 0;
   const toApprove = contracts.data?.items.length ?? 0;
   const waiting = opinions.data?.items.filter((item) => item.can_submit).length ?? 0;
   const badges: Partial<Record<ItemLabel, { count: number; label: string }>> = {
@@ -185,6 +192,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
       label: t("newQuestions", { count: questions.data?.new_total ?? 0 }),
     },
     assignments: { count: work, label: t("waitingAssignments", { count: work }) },
+    letters: { count: mail, label: t("waitingLetters", { count: mail }) },
     expertQueue: { count: waiting, label: t("waitingOpinions", { count: waiting }) },
   };
 
