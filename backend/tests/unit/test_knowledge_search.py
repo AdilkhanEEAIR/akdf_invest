@@ -1,7 +1,8 @@
 import pytest
 
+from app.core.words import stems
 from app.demo.articles import COST, DOCUMENTS, NOTARY
-from app.modules.assistant.search import find, stems
+from app.modules.assistant.search import find
 
 ARTICLES = {
     "notary": (NOTARY.ru.question, NOTARY.ru.answer),

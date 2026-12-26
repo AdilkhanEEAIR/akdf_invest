@@ -27,10 +27,14 @@ from app.modules.documents.review import (
 from app.modules.documents.router import router
 from app.modules.documents.service import NewUpload, upload_document
 from app.modules.documents.texts import (
+    DocumentPage,
     ModelFile,
     PlanText,
+    ReadableDocuments,
     business_plan_text,
+    current_document_ids,
     financial_model_file,
+    readable_pages,
 )
 from app.modules.documents.validation import (
     MAX_UPLOAD_BYTES,
@@ -57,11 +61,13 @@ __all__ = [
     "CellLine",
     "CellView",
     "DocumentKind",
+    "DocumentPage",
     "ItemList",
     "ModelFile",
     "NewUpload",
     "PlanText",
     "RangeError",
+    "ReadableDocuments",
     "RequirementCreate",
     "RequirementList",
     "RequirementRead",
@@ -78,6 +84,7 @@ __all__ = [
     "clean_filename",
     "create_items",
     "create_requirement",
+    "current_document_ids",
     "financial_model_file",
     "find_line",
     "list_items",
@@ -86,6 +93,7 @@ __all__ = [
     "pending_codes",
     "read_limited",
     "read_sheets",
+    "readable_pages",
     "register_jobs",
     "return_items",
     "review_states",
