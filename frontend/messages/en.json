@@ -970,7 +970,7 @@
       "lagging": "Behind plan",
       "onPlan": "All projects are on plan",
       "figures": "Portfolio in figures",
-      "invested": "invested",
+      "invested": "approved",
       "active": "active projects",
       "activeValue": "{active} of {total}",
       "jobs": "jobs, actual and planned",
@@ -982,14 +982,16 @@
       "columns": {
         "project": "Project",
         "sector": "Sector",
-        "invested": "Invested and share",
+        "invested": "Approved and share",
         "status": "Status",
         "plan": "Against plan"
       },
       "bySector": "By sector",
       "byRegion": "By region",
       "projectsShort": "{count, plural, one {# project} other {# projects}}",
-      "obligations": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}"
+      "obligations": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}",
+      "released": "released",
+      "releasedShort": "{amount} released"
     },
     "portfolio-map": {
       "title": "Project map",
@@ -3322,7 +3324,7 @@
       "application": "Application {number}",
       "applicationUnnumbered": "Source application",
       "figures": "Key project figures",
-      "invested": "invested",
+      "invested": "approved",
       "share": "fund share",
       "jobs": "planned jobs",
       "investedAt": "investment date",
@@ -3337,7 +3339,8 @@
         "contracts": "Contracts",
         "tranches": "Tranches"
       },
-      "troubles": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}"
+      "troubles": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}",
+      "released": "released"
     },
     "public-results": {
       "title": "Fund portfolio results",

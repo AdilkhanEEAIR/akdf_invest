@@ -25,6 +25,7 @@ const garden = {
   exit_note: null,
   overdue_obligations: 0,
   breached_obligations: 0,
+  released_amount: 150000,
   signals: [
     {
       metric: "revenue",

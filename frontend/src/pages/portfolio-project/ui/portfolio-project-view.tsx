@@ -78,6 +78,7 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
   ].filter((item) => item !== null);
   const figures = [
     ["invested", money.format(data.invested_amount)],
+    ["released", money.format(data.released_amount)],
     ["share", `${numbers.format(data.fund_share_percent)}%`],
     ["jobs", numbers.format(data.planned_jobs)],
     ["investedAt", day(data.investment_date)],

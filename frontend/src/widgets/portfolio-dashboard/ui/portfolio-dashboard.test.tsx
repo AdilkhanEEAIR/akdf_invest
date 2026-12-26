@@ -34,6 +34,7 @@ const garden = {
   exit_note: null,
   overdue_obligations: 0,
   breached_obligations: 0,
+  released_amount: 150000,
   signals: [
     {
       metric: "revenue",
@@ -60,6 +61,7 @@ beforeEach(() => {
           active: 2,
           exited: 0,
           invested_amount: 800000,
+          released_amount: 300000,
           planned_jobs: 50,
           fact_jobs: 44,
           by_sector: [{ id: "s1", projects: 2, invested_amount: 800000 }],
@@ -143,7 +145,7 @@ describe("PortfolioDashboard", () => {
     renderDashboard("/analyst/portfolio");
 
     const table = within(await screen.findByRole("table", { name: "Все проекты" }));
-    expect(plain(screen.getByText("вложено").parentElement)).toContain("800 000 $");
+    expect(plain(screen.getByText("одобрено").parentElement)).toContain("800 000 $");
     expect(screen.getByText("2 из 2")).toBeTruthy();
     expect(screen.getByText("44 из 50")).toBeTruthy();
     const row = table.getByRole("link", { name: "Интенсивный сад" }).closest("tr");

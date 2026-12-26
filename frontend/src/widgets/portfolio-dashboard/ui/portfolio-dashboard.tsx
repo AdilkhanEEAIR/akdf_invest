@@ -121,6 +121,7 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
   );
   const figures = [
     ["invested", money(data.invested_amount)],
+    ["released", money(data.released_amount)],
     ["active", t("activeValue", { active: data.active, total: data.projects_total })],
     ["jobs", t("jobsValue", { planned: data.planned_jobs, fact: data.fact_jobs })],
   ] as const;
@@ -237,6 +238,9 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
                   <span className="font-semibold text-fg">{money(project.invested_amount)}</span>
                   <span className="block text-xs text-fg-muted">
                     {t("share", { value: numbers.format(project.fund_share_percent) })}
+                  </span>
+                  <span className="block text-xs text-fg-muted">
+                    {t("releasedShort", { amount: money(project.released_amount) })}
                   </span>
                 </td>
                 <td className={cn(cell, "order-4 text-right @min-[64rem]:text-left")}>

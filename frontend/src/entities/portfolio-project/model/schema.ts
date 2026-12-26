@@ -29,6 +29,7 @@ export const projectSchema = z.object({
   signals: z.array(signalSchema),
   overdue_obligations: z.number(),
   breached_obligations: z.number(),
+  released_amount: z.number(),
 });
 
 export const metricSchema = z.object({
@@ -62,6 +63,7 @@ export const summarySchema = z.object({
   active: z.number(),
   exited: z.number(),
   invested_amount: z.number(),
+  released_amount: z.number(),
   planned_jobs: z.number(),
   fact_jobs: z.number(),
   by_sector: z.array(breakdownSchema),
