@@ -120,6 +120,9 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
 
     await press(page, page.getByRole("button", { name: "Новая заявка" }).first(), "Новая заявка");
     await expect(page).toHaveURL(/\/applicant\/applications\/[\w-]+\/edit/);
+    await press(page, page.getByRole("button", { name: "Добавить учредителя" }), "add founder");
+    await page.getByLabel("ФИО или название, учредитель 1").fill("Заявитель Доступности");
+    await page.getByLabel("Доля 1, %").fill("100");
     await expectAccessible(page, "wizard company step");
     await press(page, page.getByRole("button", { name: "Сохранить и продолжить" }), "next");
 

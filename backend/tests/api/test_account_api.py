@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from tests.api.auth_helpers import CLIENT, PASSWORD, register
+from tests.api.auth_helpers import CLIENT, FOUNDERS, PASSWORD, register
 
 NEW_PASSWORD = "new-correct-horse-battery"
 
@@ -129,7 +129,8 @@ def test_owners_and_managers_are_replaced_as_whole_lists(client: TestClient) -> 
     fewer = client.patch(COMPANY, json={"founders": founders[:1]}, headers=CLIENT).json()
 
     assert [person["full_name"] for person in start["managers"]] == [start["director_full_name"]]
-    assert start["founders"] == start["accounts"] == []
+    assert start["founders"] == FOUNDERS
+    assert start["accounts"] == []
     assert saved.status_code == 200
     assert saved.json()["founders"] == founders
     assert saved.json()["accounts"][0]["last_digits"] == "0421"
@@ -151,4 +152,4 @@ def test_shares_above_one_hundred_and_full_account_numbers_are_refused(client: T
     assert shares.status_code == 422
     assert shares.json()["error"]["details"][0]["field"] == "founders"
     assert number.status_code == 422
-    assert client.get(COMPANY).json()["founders"] == []
+    assert client.get(COMPANY).json()["founders"] == FOUNDERS

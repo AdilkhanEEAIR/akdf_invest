@@ -100,6 +100,9 @@ const responses: Record<string, unknown> = {
     contact_email: "office@example.test",
     employees_count: 12,
     website: null,
+    founders: [{ full_name: "Тестов Директор", share_percent: 100, is_beneficiary: true }],
+    managers: [{ full_name: "Тестов Директор", position: null }],
+    accounts: [],
   },
   "/references/sectors": {
     items: [{ id: "s-energy", code: "energy", is_priority: true, ...names("Энергетика") }],

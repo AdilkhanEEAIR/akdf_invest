@@ -29,7 +29,7 @@ from app.modules.applications.state_machine import (
 from app.modules.applications.voting import RoundResult
 from app.modules.applications.voting_rounds import close_open_round
 from app.modules.audit.public import AuditActor, AuditEvent, record
-from app.modules.organizations.public import get_organization
+from app.modules.organizations.public import get_organization, ownership_problems
 from app.modules.rules.public import (
     EvaluationResult,
     RuleInput,
@@ -309,9 +309,13 @@ def submit(
     application = _own_draft(session, user, application_id)
     profile = active_profile(session)
     facts = submission_problems(application)
+    organization = get_organization(session, application.organization_id)
     context = TransitionContext(
         missing_fields=facts.missing_fields,
-        invalid_fields=facts.invalid_fields,
+        invalid_fields=(
+            *facts.invalid_fields,
+            *(ownership_problems(organization) if organization else []),
+        ),
         missing_documents=tuple(missing_documents(session, application.id)),
         consent_accepted=consent_accepted,
     )
@@ -324,7 +328,6 @@ def submit(
     application.consent_accepted_at = now
     application.submitted_at = now
     application.decision_due_at = add_calendar_months(now, profile.config.decision_deadline_months)
-    organization = get_organization(session, application.organization_id)
     application.company_snapshot = organization.model_dump(mode="json") if organization else None
     application.version += 1
 

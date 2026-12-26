@@ -7,6 +7,7 @@ from tests.factories import BISHKEK_REGION_ID
 
 CLIENT = {"X-Requested-With": "akdf-web"}
 PASSWORD = "correct-horse-battery"
+FOUNDERS = [{"full_name": "Токтогулова Асель", "share_percent": 100, "is_beneficiary": True}]
 
 
 def registration(email: str = "owner@example.test", inn: str = "01234567890123") -> dict[str, Any]:
@@ -30,3 +31,5 @@ def registration(email: str = "owner@example.test", inn: str = "01234567890123")
 def register(client: TestClient, **overrides: str) -> None:
     response = client.post("/api/v1/auth/register", json=registration(**overrides), headers=CLIENT)
     assert response.status_code == 201
+    owners = client.patch("/api/v1/organizations/me", json={"founders": FOUNDERS}, headers=CLIENT)
+    assert owners.status_code == 200

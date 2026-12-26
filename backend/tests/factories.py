@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from sqlalchemy.orm import Session
@@ -8,7 +9,12 @@ from app.modules.applications.models import Application
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.documents.models import Document
 from app.modules.documents.validation import XLSX
-from app.modules.organizations.models import LegalForm, Organization
+from app.modules.organizations.models import (
+    LegalForm,
+    Organization,
+    OrganizationPerson,
+    PersonKind,
+)
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.users.models import User, UserRole
 
@@ -37,6 +43,25 @@ def make_organization(session: Session, inn: str = "01234567890123") -> Organiza
         employees_count=25,
     )
     session.add(organization)
+    session.flush()
+    session.add_all(
+        [
+            OrganizationPerson(
+                organization_id=organization.id,
+                kind=PersonKind.FOUNDER,
+                position_no=1,
+                full_name="Токтогулова Асель",
+                share_percent=Decimal(100),
+                is_beneficiary=True,
+            ),
+            OrganizationPerson(
+                organization_id=organization.id,
+                kind=PersonKind.MANAGER,
+                position_no=1,
+                full_name="Токтогулова Асель",
+            ),
+        ]
+    )
     session.flush()
     return organization
 

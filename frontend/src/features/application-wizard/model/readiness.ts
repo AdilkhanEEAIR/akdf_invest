@@ -1,5 +1,6 @@
 import type { Application } from "@/entities/application";
 import type { DocumentItem } from "@/entities/document";
+import type { Ownership } from "@/entities/organization";
 import { createFinanceSchema, toFinanceDefaults } from "./finance-schema";
 import { createProjectSchema, toProjectDefaults } from "./project-schema";
 
@@ -11,6 +12,11 @@ export interface RequiredDocuments {
 export function requiredDocuments(items: readonly DocumentItem[]): RequiredDocuments {
   const required = items.filter((item) => item.requirement.required_for === "submission");
   return { required, missing: required.filter((item) => item.versions.length === 0) };
+}
+
+export function ownershipReady({ founders, managers }: Ownership): boolean {
+  const total = founders.reduce((sum, item) => sum + Math.round(item.share_percent * 100), 0);
+  return total === 10_000 && managers.length > 0;
 }
 
 export function unfinishedSteps(

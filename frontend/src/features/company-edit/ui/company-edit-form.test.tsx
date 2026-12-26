@@ -21,6 +21,9 @@ const organization = {
   contact_email: "office@example.test",
   employees_count: 25,
   website: "https://example.test",
+  founders: [{ full_name: "Токтогулова Асель", share_percent: 100, is_beneficiary: true }],
+  managers: [{ full_name: "Токтогулова Асель", position: "Директор" }],
+  accounts: [],
 };
 
 const regions = {
@@ -163,5 +166,44 @@ describe("CompanyEditForm", () => {
 
     expect(await screen.findByText("Телефон в формате +996XXXXXXXXX")).toBeTruthy();
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PATCH")).toBe(false);
+  });
+});
+
+describe("company owners", () => {
+  it("shows how much of the shares is missing and refuses more than 100%", async () => {
+    respondWith(() => Response.json(organization));
+    renderForm();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Добавить учредителя" }));
+    fireEvent.change(screen.getByLabelText("Доля 1, %"), { target: { value: "60" } });
+    expect(screen.getByText("Не хватает 40%")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Доля 2, %"), { target: { value: "50" } });
+    expect(screen.getByText("Больше 100% на 10%")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
+
+    expect(await screen.findByText("Проверьте учредителей, руководителей и счета")).toBeTruthy();
+    expect(screen.getByText("Не короче 2 символов")).toBeTruthy();
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PATCH")).toBe(false);
+  });
+
+  it("sends the lists with the profile", async () => {
+    respondWith(() => Response.json(organization));
+    const onSaved = renderForm();
+
+    fireEvent.change(await screen.findByLabelText("Доля 1, %"), { target: { value: "49,5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Добавить счёт" }));
+    fireEvent.change(screen.getByLabelText("Банк 1"), { target: { value: "Демо Банк" } });
+    fireEvent.change(screen.getByLabelText("Последние 4 цифры, счёт 1"), {
+      target: { value: "04 21" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
+
+    await vi.waitFor(() => {
+      expect(onSaved).toHaveBeenCalled();
+    });
+    expect(patchBody()).toMatchObject({
+      founders: [{ full_name: "Токтогулова Асель", share_percent: 49.5, is_beneficiary: true }],
+      accounts: [{ bank: "Демо Банк", currency: "KGS", last_digits: "0421" }],
+    });
   });
 });

@@ -55,11 +55,17 @@ export function stepsWithProblems(fields: readonly string[]): ActiveStep[] {
     if (field === "consent_accepted") {
       continue;
     }
+    if (field === "founders" || field === "managers") {
+      steps.add("company");
+      continue;
+    }
     if (field.startsWith("documents.")) {
       steps.add("documents");
       continue;
     }
     steps.add(PROJECT_FIELDS.has(field) ? "project" : "finance");
   }
-  return (["project", "finance", "documents"] as const).filter((step) => steps.has(step));
+  return (["company", "project", "finance", "documents"] as const).filter((step) =>
+    steps.has(step),
+  );
 }

@@ -16,7 +16,12 @@ from app.modules.applications import public as applications
 from app.modules.assistant import public as assistant
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.documents import public as documents
-from app.modules.organizations.public import OrganizationCreate, create_organization
+from app.modules.organizations.public import (
+    OrganizationCreate,
+    OrganizationUpdate,
+    create_organization,
+    update_organization,
+)
 from app.modules.portfolio import public as portfolio
 from app.modules.reports.public import ReportKind, request_report
 from app.modules.rules.public import (
@@ -180,6 +185,28 @@ STAFF = (
     ("analyst2@example.test", "Нургуль Аналитикова", "analyst"),
     *BOARD,
 )
+
+DemoOwner = tuple[str, float, bool]
+OWNERS: dict[str, tuple[DemoOwner, ...]] = {
+    "agro@example.test": (
+        ("Токтогулова Асель", 60, True),
+        ("Осмонов Нурбек", 40, True),
+    ),
+    "energy@example.test": (
+        ("Абдыкадыров Марат", 51, True),
+        ("ОсОО «Вымышленная Энергия»", 49, False),
+    ),
+    "textile@example.test": (("Жээнбекова Айпери", 100, True),),
+    "tour@example.test": (
+        ("Исаков Бакыт", 70, True),
+        ("Исакова Жылдыз", 30, True),
+    ),
+    "garden@example.test": (
+        ("Мамытова Гульмира", 55.5, True),
+        ("Мамытов Эрлан", 44.5, True),
+    ),
+    "pack@example.test": (("Сатыбалдиев Улан", 100, True),),
+}
 
 COMPANIES = (
     DemoCompany(
@@ -893,6 +920,22 @@ def _company(context: SeedContext, company: DemoCompany) -> None:
                 "contact_phone": "+996700000000",
                 "contact_email": company.email,
                 "employees_count": 20,
+            }
+        ),
+    )
+    update_organization(
+        session,
+        organization.id,
+        OrganizationUpdate.model_validate(
+            {
+                "founders": [
+                    {"full_name": name, "share_percent": share, "is_beneficiary": final}
+                    for name, share, final in OWNERS[company.email]
+                ],
+                "managers": [{"full_name": company.director, "position": "Директор"}],
+                "accounts": [
+                    {"bank": "Демо Банк", "currency": "KGS", "last_digits": company.inn[-4:]}
+                ],
             }
         ),
     )

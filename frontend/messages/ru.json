@@ -520,6 +520,13 @@
         "withAmount": "{base}, {percent, plural, =0 {сумма почти такая же} other {сумма отличается на #%}}",
         "submitted": "подана {date}",
         "untitled": "Без названия"
+      },
+      "people": {
+        "founders": "Кто владеет",
+        "beneficiary": "конечный владелец",
+        "managers": "Кто управляет",
+        "noPosition": "руководитель",
+        "accounts": "Счета"
       }
     },
     "notifications-bell": {
@@ -1214,6 +1221,37 @@
         "registration": "Регистрация",
         "contacts": "Контакты",
         "about": "О компании"
+      },
+      "ownership": {
+        "reminder": "Это прототип: вносите только вымышленных людей. Паспорта, ИНН людей и полные номера счетов не нужны.",
+        "founders": "Учредители",
+        "addFounder": "Добавить учредителя",
+        "removeFounder": "Удалить учредителя {number}",
+        "founderName": "ФИО или название, учредитель {number}",
+        "share": "Доля {number}, %",
+        "beneficiary": "Конечный владелец",
+        "whole": "Всего 100%",
+        "less": "Не хватает {value}%",
+        "more": "Больше 100% на {value}%",
+        "managers": "Руководители",
+        "addManager": "Добавить руководителя",
+        "removeManager": "Удалить руководителя {number}",
+        "managerName": "ФИО, руководитель {number}",
+        "position": "Должность {number}",
+        "managerMissing": "Для подачи нужен хотя бы один",
+        "accounts": "Банковские счета",
+        "addAccount": "Добавить счёт",
+        "removeAccount": "Удалить счёт {number}",
+        "bank": "Банк {number}",
+        "currency": "Валюта {number}",
+        "digits": "Последние 4 цифры, счёт {number}",
+        "blocked": "Проверьте учредителей, руководителей и счета",
+        "problems": {
+          "name": "Не короче 2 символов",
+          "share": "Число больше 0 и не больше 100",
+          "bank": "Укажите банк",
+          "digits": "Нужны 4 цифры"
+        }
       }
     },
     "application-wizard": {
@@ -1355,7 +1393,8 @@
         "missingTitle": "Перед отправкой осталось",
         "missingFields": "{step}: заполнены не все поля",
         "missingFiles": "Документы: нет файлов {names}",
-        "missingDocuments": "Документы: нет обязательных файлов"
+        "missingDocuments": "Документы: нет обязательных файлов",
+        "missingOwners": "«Компания»: доли учредителей должны составлять 100%, нужен хотя бы один руководитель"
       },
       "submitted": {
         "title": "Заявка {number} подана",

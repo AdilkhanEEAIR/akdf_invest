@@ -13,6 +13,7 @@ from app.modules.applications.models import ApplicationStatus, WizardStep
 from app.modules.applications.prescreening import run_prescreening
 from app.modules.applications.repository import ApplicationRepository
 from app.modules.applications.schemas import ApplicationUpdate
+from app.modules.organizations.public import OrganizationUpdate, update_organization
 from app.modules.rules.repository import ReferenceRepository
 from app.modules.users.models import UserRole
 from app.modules.users.public import UserRead, get_user
@@ -426,3 +427,19 @@ def test_short_text_blocks_the_submission(
     assert ("goals", "too_short") in {
         (detail.field, detail.code) for detail in error.value.details or []
     }
+
+
+def test_a_company_without_whole_shares_cannot_submit(db_session: Session) -> None:
+    draft = make_draft(db_session)
+    owner = UserRead.model_validate(draft.owner)
+    changed = OrganizationUpdate.model_validate(
+        {"founders": [{"full_name": "Асанов Эмиль", "share_percent": 75}], "managers": []}
+    )
+    update_organization(db_session, draft.organization.id, changed)
+
+    with pytest.raises(AppError) as refused:
+        service.submit(db_session, owner, draft.application.id, consent_accepted=True)
+
+    codes = {detail.field: detail.code for detail in refused.value.details or []}
+    assert codes["founders"] == "shares_not_whole"
+    assert codes["managers"] == "required"

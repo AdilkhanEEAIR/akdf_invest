@@ -520,6 +520,13 @@
         "withAmount": "{base}, {percent, plural, =0 {almost the same amount} other {amount differs by #%}}",
         "submitted": "submitted {date}",
         "untitled": "Untitled"
+      },
+      "people": {
+        "founders": "Who owns it",
+        "beneficiary": "ultimate owner",
+        "managers": "Who runs it",
+        "noPosition": "manager",
+        "accounts": "Accounts"
       }
     },
     "notifications-bell": {
@@ -1214,6 +1221,37 @@
         "registration": "Registration",
         "contacts": "Contacts",
         "about": "About the company"
+      },
+      "ownership": {
+        "reminder": "This is a prototype: enter only made-up people. Passports, personal tax numbers and full account numbers are not needed.",
+        "founders": "Founders",
+        "addFounder": "Add a founder",
+        "removeFounder": "Remove founder {number}",
+        "founderName": "Full name or company, founder {number}",
+        "share": "Share {number}, %",
+        "beneficiary": "Ultimate owner",
+        "whole": "100% in total",
+        "less": "{value}% is missing",
+        "more": "{value}% over 100%",
+        "managers": "Managers",
+        "addManager": "Add a manager",
+        "removeManager": "Remove manager {number}",
+        "managerName": "Full name, manager {number}",
+        "position": "Position {number}",
+        "managerMissing": "At least one is needed to submit",
+        "accounts": "Bank accounts",
+        "addAccount": "Add an account",
+        "removeAccount": "Remove account {number}",
+        "bank": "Bank {number}",
+        "currency": "Currency {number}",
+        "digits": "Last 4 digits, account {number}",
+        "blocked": "Check the founders, managers and accounts",
+        "problems": {
+          "name": "At least 2 characters",
+          "share": "A number above 0 and up to 100",
+          "bank": "Enter the bank",
+          "digits": "4 digits are needed"
+        }
       }
     },
     "application-wizard": {
@@ -1355,7 +1393,8 @@
         "missingTitle": "Left to do before submitting",
         "missingFields": "{step}: some fields are not filled in",
         "missingFiles": "Documents: no files for {names}",
-        "missingDocuments": "Documents: required files are missing"
+        "missingDocuments": "Documents: required files are missing",
+        "missingOwners": "«Company»: founders' shares must add up to 100% and at least one manager is needed"
       },
       "submitted": {
         "title": "Application {number} has been submitted",

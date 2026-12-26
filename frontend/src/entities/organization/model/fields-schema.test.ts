@@ -20,6 +20,9 @@ const organization: Organization = {
   contact_email: "office@example.test",
   employees_count: 25,
   website: null,
+  founders: [{ full_name: "Токтогулова Асель", share_percent: 100, is_beneficiary: true }],
+  managers: [{ full_name: "Токтогулова Асель", position: "Директор" }],
+  accounts: [],
 };
 
 describe("organization fields", () => {

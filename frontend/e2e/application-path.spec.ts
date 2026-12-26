@@ -72,6 +72,10 @@ test("an application goes from registration to the board decision", async ({ bro
   await test.step("the applicant fills the wizard and submits", async () => {
     await company.getByRole("button", { name: "Новая заявка" }).first().click();
     await expect(company).toHaveURL(/\/applicant\/applications\/[\w-]+\/edit/);
+    await company.getByRole("button", { name: "Добавить учредителя" }).click();
+    await company.getByLabel("ФИО или название, учредитель 1").fill("Тестовый Заявитель");
+    await company.getByLabel("Доля 1, %").fill("100");
+    await expect(company.getByText("Всего 100%")).toBeVisible();
     await next(company);
 
     await company.getByLabel("Название проекта").fill(projectTitle);

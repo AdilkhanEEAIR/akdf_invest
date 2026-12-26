@@ -520,6 +520,13 @@
         "withAmount": "{base}, {percent, plural, =0 {суммасы дээрлик бирдей} other {суммасы #% айырмаланат}}",
         "submitted": "берилген күнү: {date}",
         "untitled": "Аталышы жок"
+      },
+      "people": {
+        "founders": "Ким ээлик кылат",
+        "beneficiary": "акыркы ээси",
+        "managers": "Ким башкарат",
+        "noPosition": "жетекчи",
+        "accounts": "Эсептер"
       }
     },
     "notifications-bell": {
@@ -1214,6 +1221,37 @@
         "registration": "Каттоо",
         "contacts": "Байланыш",
         "about": "Компания жөнүндө"
+      },
+      "ownership": {
+        "reminder": "Бул прототип: ойдон чыгарылган адамдарды гана жазыңыз. Паспорттор, адамдардын ИСНи жана эсептердин толук номерлери керек эмес.",
+        "founders": "Уюштуруучулар",
+        "addFounder": "Уюштуруучу кошуу",
+        "removeFounder": "{number}-уюштуруучуну өчүрүү",
+        "founderName": "Аты-жөнү же аталышы, {number}-уюштуруучу",
+        "share": "{number}-үлүш, %",
+        "beneficiary": "Акыркы ээси",
+        "whole": "Баары 100%",
+        "less": "{value}% жетишпейт",
+        "more": "100% дан {value}% ашык",
+        "managers": "Жетекчилер",
+        "addManager": "Жетекчи кошуу",
+        "removeManager": "{number}-жетекчини өчүрүү",
+        "managerName": "Аты-жөнү, {number}-жетекчи",
+        "position": "{number}-кызматы",
+        "managerMissing": "Берүү үчүн кеминде бири керек",
+        "accounts": "Банк эсептери",
+        "addAccount": "Эсеп кошуу",
+        "removeAccount": "{number}-эсепти өчүрүү",
+        "bank": "{number}-банк",
+        "currency": "{number}-валюта",
+        "digits": "Акыркы 4 сан, {number}-эсеп",
+        "blocked": "Уюштуруучуларды, жетекчилерди жана эсептерди текшериңиз",
+        "problems": {
+          "name": "Кеминде 2 белги",
+          "share": "0дон чоң, 100дөн ашпаган сан",
+          "bank": "Банкты көрсөтүңүз",
+          "digits": "4 сан керек"
+        }
       }
     },
     "application-wizard": {
@@ -1355,7 +1393,8 @@
         "missingTitle": "Жөнөтүүдөн мурун калганы",
         "missingFields": "{step}: бардык талаалар толтурулган эмес",
         "missingFiles": "Документтер: {names} файлдары жок",
-        "missingDocuments": "Документтер: милдеттүү файлдар жок"
+        "missingDocuments": "Документтер: милдеттүү файлдар жок",
+        "missingOwners": "«Компания»: уюштуруучулардын үлүшү 100% болушу керек, кеминде бир жетекчи керек"
       },
       "submitted": {
         "title": "{number} арызы берилди",

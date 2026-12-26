@@ -32,6 +32,15 @@ import {
   useToast,
 } from "@/shared/ui";
 
+import {
+  ownershipProblems,
+  sameOwnership,
+  shareDifference,
+  toOwnership,
+  toOwnershipRows,
+} from "../model/ownership";
+import { OwnershipFields } from "./ownership-fields";
+
 type FieldName = FieldPath<OrganizationFieldsValues>;
 
 const inputs = {
@@ -114,6 +123,16 @@ function CompanyFields({
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [saved, setSaved] = useState(false);
+  const [initialRows, setInitialRows] = useState(() => toOwnershipRows(organization));
+  const [rows, setRows] = useState(initialRows);
+  const [checked, setChecked] = useState(false);
+  const problems = ownershipProblems(rows);
+  const difference = shareDifference(rows.founders);
+  const managerMissing = rows.managers.length === 0;
+  const ownershipBlocked =
+    Object.keys(problems).length > 0 ||
+    difference > 0 ||
+    (mode === "wizard" && (difference !== 0 || managerMissing));
 
   const schema = useMemo(
     () => createOrganizationFieldsSchema((key) => t(`validation.${key}`)),
@@ -126,7 +145,7 @@ function CompanyFields({
 
   const save = useMutation({
     mutationFn: (values: OrganizationFieldsValues) =>
-      updateMyOrganization(toOrganizationUpdate(values)),
+      updateMyOrganization({ ...toOrganizationUpdate(values), ...toOwnership(rows) }),
     onMutate: () => {
       setSaved(false);
     },
@@ -134,6 +153,9 @@ function CompanyFields({
       toast.show({ title: tToast("saved"), tone: "success" });
       queryClient.setQueryData(organizationKeys.mine(), updated);
       form.reset(toOrganizationFields(updated));
+      setInitialRows(toOwnershipRows(updated));
+      setRows(toOwnershipRows(updated));
+      setChecked(false);
       setSaved(true);
       onSaved?.(updated);
     },
@@ -197,7 +219,10 @@ function CompanyFields({
     <Button
       type="submit"
       className="w-full @min-[40rem]:w-auto"
-      disabled={save.isPending || (mode === "profile" && !form.formState.isDirty)}
+      disabled={
+        save.isPending ||
+        (mode === "profile" && !form.formState.isDirty && sameOwnership(rows, initialRows))
+      }
     >
       {save.isPending ? t("saving") : t(mode === "wizard" ? "saveAndContinue" : "save")}
     </Button>
@@ -208,8 +233,11 @@ function CompanyFields({
       noValidate
       className="flex flex-col gap-8"
       onSubmit={(event) => {
+        setChecked(true);
         void form.handleSubmit((values) => {
-          save.mutate(values);
+          if (!ownershipBlocked) {
+            save.mutate(values);
+          }
         })(event);
       }}
     >
@@ -227,6 +255,13 @@ function CompanyFields({
           </div>
         </fieldset>
       ))}
+      <OwnershipFields
+        rows={rows}
+        problems={checked ? problems : {}}
+        managerMissing={managerMissing}
+        onChange={setRows}
+      />
+      {checked && ownershipBlocked ? <FormError message={t("ownership.blocked")} /> : null}
       {renderActions ? (
         renderActions(submit)
       ) : (

@@ -16,7 +16,7 @@ import { precheckRequest, type EvaluationResult } from "@/entities/rule-evaluati
 import { isApiError } from "@/shared/api";
 import { Button, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
 import { sharePercent } from "../model/finance-schema";
-import { requiredDocuments, unfinishedSteps } from "../model/readiness";
+import { ownershipReady, requiredDocuments, unfinishedSteps } from "../model/readiness";
 import { precheckPayload, stepsWithProblems } from "../model/review";
 import type { ActiveStep } from "../model/steps";
 import { dateTimeFormat, numberFormat } from "@/shared/lib";
@@ -205,10 +205,14 @@ export function ReviewStep({ application, onEdit, onBack, renderRuleResults }: R
     : [];
   const unfinished = unfinishedSteps(application, today);
   const missingFiles = files?.missing ?? [];
-  const blocked = unfinished.length > 0 || missingFiles.length > 0;
+  const companyReady = organization.data ? ownershipReady(organization.data) : true;
+  const blocked = unfinished.length > 0 || missingFiles.length > 0 || !companyReady;
   const problems: { step: ActiveStep; text: string }[] = (["project", "finance"] as const)
     .filter((step) => unfinished.includes(step) || refused.includes(step))
     .map((step) => ({ step, text: t("review.missingFields", { step: t(`steps.${step}`) }) }));
+  if (!companyReady || refused.includes("company")) {
+    problems.unshift({ step: "company", text: t("review.missingOwners") });
+  }
   if (missingFiles.length > 0) {
     problems.push({
       step: "documents",
