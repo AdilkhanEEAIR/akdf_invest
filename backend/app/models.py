@@ -18,6 +18,7 @@ from app.modules.documents.models import (
 )
 from app.modules.integrations.models import IntegrationExchange
 from app.modules.organizations.models import Organization
+from app.modules.partners.models import Partner
 from app.modules.portfolio.models import PortfolioMetric, PortfolioProject
 from app.modules.reports.models import GeneratedReport
 from app.modules.rules.models import FundProfile, Region, RuleEvaluation, Sector
@@ -46,6 +47,7 @@ __all__ = [
     "LLMCall",
     "Letter",
     "Organization",
+    "Partner",
     "PortfolioMetric",
     "PortfolioProject",
     "RefreshToken",

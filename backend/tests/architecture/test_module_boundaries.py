@@ -39,6 +39,7 @@ CALLS: dict[str, set[str]] = {
     "documents": {"applications", "audit", "users"},
     "integrations": {"applications", "audit", "documents", "users"},
     "organizations": {"audit", "rules"},
+    "partners": {"audit", "rules", "users"},
     "portfolio": {"applications", "audit", "documents", "rules", "users"},
     "reports": {
         "ai",

@@ -25,6 +25,7 @@ from app.modules.correspondence import public as correspondence
 from app.modules.counterparties import public as counterparties
 from app.modules.documents import public as documents
 from app.modules.integrations import public as integrations
+from app.modules.partners import public as partners
 from app.modules.portfolio import public as portfolio
 from app.modules.reports import public as reports
 from app.modules.rules import public as rules
@@ -67,6 +68,7 @@ ROUTERS = (
     assistant.router,
     assistant.questions_router,
     assistant.knowledge_router,
+    partners.router,
 )
 
 
@@ -81,6 +83,7 @@ def build_registry(settings: Settings, database: Database) -> JobRegistry:
     scoring.register_jobs(registry, settings.models_dir)
     assistant.register_jobs(registry)
     assistant.register_dialog_jobs(registry)
+    partners.register_jobs(registry)
     portfolio.register_jobs(registry)
     assignments.register_jobs(registry)
     reports.register_jobs(registry, reports.ReportFiles(storage, settings.templates_dir))
@@ -98,6 +101,7 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
             assignments.ASSIGNMENT_CHECK,
             assistant.CLEANUP,
             assistant.DIALOG_CLEANUP,
+            partners.CLEANUP,
             portfolio.MONITORING_CHECK,
             portfolio.OBLIGATION_CHECK,
             reports.CLEANUP,

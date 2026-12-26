@@ -630,7 +630,7 @@ export default AnalystPipelinePage;
 | `correspondence` (с E20-C2 плана 08) | `applications` (видна ли заявка, её этап), `assignments` (поручения по резолюции), `documents` (проверка файла), `reports` (Word), `rules` (часы фонда), `users`, `audit` |
 | `integrations` (с E27-C2 плана 08) | `applications` (видна ли заявка, ИНН компании), `documents` (принято ли согласие), `users`, `audit` |
 | `counterparties` (с E21-C2 плана 08) | `applications` (видна ли заявка, анкета компании, заявки других компаний), `users` (имена членов правления), `audit` |
-| `partners` (с E28-C2 плана 08) | `rules` (действующие регионы), `audit` |
+| `partners` (с E28-C2 плана 08) | `rules` (действующие регионы), `users` (кто принял решение), `audit` |
 | `audit` | никого |
 | `admin` | `users`, `rules`, `documents` (справочник требований), `ai`, `audit`, `auth` (создание сотрудника и отзыв сессий при блокировке) |
 
