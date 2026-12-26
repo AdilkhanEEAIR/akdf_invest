@@ -2,6 +2,7 @@ from pathlib import Path
 
 from docx import Document
 from docx.document import Document as DocxDocument
+from docx.enum.section import WD_ORIENT
 from docx.shared import Pt
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -16,6 +17,7 @@ MONEY = "#,##0"
 DECIMAL = "#,##0.0"
 HEADER_FILL = PatternFill("solid", fgColor="DDE6F0")
 BOLD = Font(bold=True)
+INVENTORY_WIDTHS = (0.4, 2.2, 1.9, 1.7, 0.7, 0.9, 1.7)
 
 APPLICATION_ROWS = (
     ("fields.number", "application.number", None),
@@ -359,6 +361,87 @@ def build_protocol_template(path: Path) -> None:
         + _marker("meta.generated_by")
     )
     document.sections[0].footer.paragraphs[0].text = _marker("meta.disclaimer")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    document.save(str(path))
+
+
+def _dossier_part(title: str) -> DocxDocument:
+    document = Document()
+    document.styles["Normal"].font.size = Pt(10)
+    document.add_heading(_label(title), level=0)
+    document.add_paragraph(_marker("application.number") + " · " + _marker("project.title"))
+    document.add_paragraph(_marker("meta.disclaimer")).runs[0].italic = True
+    document.sections[0].footer.paragraphs[0].text = _marker("meta.disclaimer")
+    return document
+
+
+def build_inventory_template(path: Path) -> None:
+    document = _dossier_part("dossier.inventory")
+    section = document.sections[0]
+    section.orientation = WD_ORIENT.LANDSCAPE
+    section.page_width, section.page_height = section.page_height, section.page_width
+    _pairs(
+        document,
+        (
+            ("fields.legal_name", "company.legal_name"),
+            ("fields.status", "application.status"),
+            ("fields.generated_at", "meta.generated_at"),
+            ("fields.generated_by", "meta.generated_by"),
+        ),
+    )
+    document.add_heading(_label("dossier.files"), level=1)
+    _grid(
+        document,
+        [
+            "dossier.position",
+            "dossier.name",
+            "dossier.path",
+            "dossier.original",
+            "dossier.version",
+            "dossier.date",
+            "dossier.sha256",
+        ],
+        [
+            "{{#files}}{{position}}",
+            "{{name}}",
+            "{{path}}",
+            "{{original}}",
+            "{{version}}",
+            "{{date}}",
+            "{{sha256}}",
+        ],
+    )
+    table = document.tables[-1]
+    table.autofit = False
+    for index, width in enumerate(INVENTORY_WIDTHS):
+        for row in table.rows:
+            row.cells[index].width = Inches(width)
+    table.rows[1].cells[-1].paragraphs[0].runs[0].font.size = Pt(7)
+    document.add_heading(_label("dossier.left_out"), level=1)
+    document.add_paragraph(_marker("left_out"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    document.save(str(path))
+
+
+def build_history_template(path: Path) -> None:
+    document = _dossier_part("dossier.history")
+    document.add_heading(_label("dossier.decision"), level=1)
+    _pairs(
+        document,
+        (
+            ("protocol.result", "decision.outcome"),
+            ("protocol.amount", "decision.amount"),
+            ("protocol.share", "decision.share_percent"),
+            ("columns.conclusion_conditions", "decision.conditions"),
+            ("protocol.rationale", "decision.rationale"),
+        ),
+    )
+    document.add_heading(_label("dossier.statuses"), level=1)
+    _grid(
+        document,
+        ["dossier.date", "columns.status", "dossier.actor", "dossier.comment"],
+        ["{{#history}}{{at}}", "{{status}}", "{{actor}}", "{{comment}}"],
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     document.save(str(path))
 

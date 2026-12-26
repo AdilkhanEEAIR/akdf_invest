@@ -33,7 +33,7 @@ class ReportRequest:
     generated_by: str
 
 
-def _locale(value: str) -> Locale:
+def report_locale(value: str) -> Locale:
     if value == "ky":
         return "ky"
     if value == "en":
@@ -65,7 +65,7 @@ def _share(requested: int | None, total: int | None) -> float | None:
 
 
 def _rules(session: Session, request: ReportRequest, labels: LabelSet) -> Context:
-    evaluation = latest_evaluation(session, request.application_id, _locale(request.locale))
+    evaluation = latest_evaluation(session, request.application_id, report_locale(request.locale))
     if evaluation is None:
         return {"overall": None, "rows": []}
     rows: list[object] = [
@@ -142,7 +142,7 @@ def _risk(session: Session, application_id: UUID, labels: LabelSet) -> Context:
 def _voting(
     session: Session, request: ReportRequest, labels: LabelSet, offset: int
 ) -> Context | None:
-    locale = _locale(request.locale)
+    locale = report_locale(request.locale)
     record = closed_round_record(session, request.application_id, locale)
     if record is None:
         return None
@@ -184,7 +184,7 @@ def build_context(session: Session, request: ReportRequest, labels: LabelSet) ->
     if application is None:
         message = f"application {request.application_id} not found"
         raise LookupError(message)
-    locale = _locale(request.locale)
+    locale = report_locale(request.locale)
     offset = active_profile(session).config.utc_offset_hours
     snapshot = application.company_snapshot
     company_region = _snapshot(snapshot, "region_id")

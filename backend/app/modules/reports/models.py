@@ -13,6 +13,7 @@ class ReportKind(StrEnum):
     MEMORANDUM = "memorandum"
     PRESENTATION = "presentation"
     BOARD_PROTOCOL = "board_protocol"
+    DOSSIER = "dossier"
 
 
 class ReportStatus(StrEnum):

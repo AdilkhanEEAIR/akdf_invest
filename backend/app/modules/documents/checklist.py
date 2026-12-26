@@ -145,7 +145,7 @@ def create_items(session: Session, event: events.ApplicationCreated) -> None:
     session.flush()
 
 
-def _items(
+def items_with_requirements(
     session: Session, application_id: UUID
 ) -> list[tuple[DocumentItem, DocumentRequirement]]:
     rows = session.execute(
@@ -157,7 +157,7 @@ def _items(
     return [(item, requirement) for item, requirement in rows.all()]
 
 
-def _versions(session: Session, item_id: UUID) -> list[Document]:
+def item_versions(session: Session, item_id: UUID) -> list[Document]:
     return list(
         session.scalars(
             select(Document)
@@ -182,7 +182,7 @@ def _view(requirement: DocumentRequirement, locale: Locale) -> RequirementView:
 
 
 def _version_reads(session: Session, item_id: UUID, *, with_checks: bool) -> list[VersionRead]:
-    versions = _versions(session, item_id)
+    versions = item_versions(session, item_id)
     checks = checks_for(session, [document.id for document in versions]) if with_checks else {}
     return [
         VersionRead.model_validate(document).model_copy(update={"check": checks.get(document.id)})
@@ -201,7 +201,7 @@ def list_items(session: Session, user: UserRead, application_id: UUID, locale: L
             reviewed_at=item.reviewed_at,
             versions=_version_reads(session, item.id, with_checks=user.role != UserRole.APPLICANT),
         )
-        for item, requirement in _items(session, application.id)
+        for item, requirement in items_with_requirements(session, application.id)
     ]
     required = [item for item in items if item.requirement.required_for in REQUIRED]
     return ItemList(
@@ -216,7 +216,7 @@ def list_items(session: Session, user: UserRead, application_id: UUID, locale: L
 def item_for_upload(
     session: Session, application_id: UUID, item_id: UUID
 ) -> tuple[DocumentItem, DocumentRequirement]:
-    for item, requirement in _items(session, application_id):
+    for item, requirement in items_with_requirements(session, application_id):
         if item.id == item_id:
             return item, requirement
     raise AppError("resource.not_found", 404)
@@ -225,7 +225,7 @@ def item_for_upload(
 def missing_codes(session: Session, application_id: UUID) -> list[str]:
     return [
         requirement.code
-        for item, requirement in _items(session, application_id)
+        for item, requirement in items_with_requirements(session, application_id)
         if requirement.required_for == RequiredFor.SUBMISSION
         and item.status == ItemStatus.REQUESTED
     ]
@@ -234,7 +234,7 @@ def missing_codes(session: Session, application_id: UUID) -> list[str]:
 def pending_codes(session: Session, application_id: UUID) -> list[str]:
     return [
         requirement.code
-        for item, requirement in _items(session, application_id)
+        for item, requirement in items_with_requirements(session, application_id)
         if requirement.required_for in REQUIRED and item.status != ItemStatus.ACCEPTED
     ]
 
@@ -271,7 +271,7 @@ def after_delete(session: Session, document: Document) -> None:
     item = session.get(DocumentItem, document.item_id) if document.item_id else None
     if item is None:
         return
-    left = _versions(session, item.id)
+    left = item_versions(session, item.id)
     if not left:
         item.status = ItemStatus.REQUESTED
     elif item.status == ItemStatus.ACCEPTED and left[0].version_no < document.version_no:

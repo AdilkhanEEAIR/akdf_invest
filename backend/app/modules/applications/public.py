@@ -19,6 +19,7 @@ from app.modules.applications.report_source import (
     application_record,
     conclusion_record,
     decision_record,
+    history_records,
 )
 from app.modules.applications.review_service import (
     assign,
@@ -88,6 +89,7 @@ __all__ = [
     "finish_step",
     "get_accessible_application",
     "go_back",
+    "history_records",
     "make_decision",
     "move_to_stage",
     "overview",

@@ -17,6 +17,8 @@ from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.auth.schemas import StaffRole
 from app.modules.reports.public import (
     build_excel_template,
+    build_history_template,
+    build_inventory_template,
     build_memorandum_template,
     build_presentation_template,
     build_protocol_template,
@@ -153,6 +155,8 @@ def _build_report_templates(args: argparse.Namespace, stdout: TextIO) -> int:
     build_memorandum_template(output / "memorandum.docx")
     build_presentation_template(output / "presentation.pptx")
     build_protocol_template(output / "board_protocol.docx")
+    build_inventory_template(output / "inventory.docx")
+    build_history_template(output / "history.docx")
     stdout.write(f"Report templates written to {output}\n")
     return 0
 

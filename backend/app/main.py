@@ -47,7 +47,7 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
         registry,
         poll_interval=settings.job_poll_interval_seconds,
         lock_timeout=timedelta(seconds=settings.job_lock_timeout_seconds),
-        daily_kinds=(applications.DEADLINE_CHECK, assistant.CLEANUP),
+        daily_kinds=(applications.DEADLINE_CHECK, assistant.CLEANUP, reports.CLEANUP),
     )
 
 

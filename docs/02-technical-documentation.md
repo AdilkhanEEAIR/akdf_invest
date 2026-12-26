@@ -1687,7 +1687,7 @@ stateDiagram-v2
 | `ai.check_plan` | `ai` | Функция AI-6 (с P5-C3) | 5 | `ai.completeness:{application_id}:{input_hash}` |
 | `ai.draft_conclusion` | `ai` | Функция AI-8 (с E3-C2 плана 08), `priority = 50`: аналитик ждёт ответа | 5 | `ai.conclusion_draft:{application_id}:{input_hash}:run<N>` |
 | `scoring.score_application` | `scoring` | Считает оценку риска | 3 | `score:{application_id}:{features_hash}:{model_version}`, ручной пересчёт добавляет `:run<N>` |
-| `report.cleanup` | `reports` | Удаляет досье старше 7 дней (с E12-C2 плана 08) | 1 | `report.cleanup:{дата}` |
+| `report.cleanup` | `reports` | Удаляет досье старше 7 дней (с E12-C2 плана 08) | 1 | `report:{дата}` |
 | `report.generate` | `reports` | Формирует файл отчёта | 3 | `report:{report_id}` |
 | `deadline.check` | `applications` | Создаёт уведомления о близком сроке | 1 | `deadline:{дата}` |
 | `support.cleanup` | `assistant` | Удаляет вопросы сотруднику старше 90 дней (с E4-C2 плана 08) | 1 | `support:{дата}` |

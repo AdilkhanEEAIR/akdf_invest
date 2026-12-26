@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -6,6 +7,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.core.errors import AppError
 from app.core.jobs.public import Job, JobRegistry, NewJob, PermanentJobError, enqueue
 from app.core.storage import FileStorage
@@ -17,13 +19,16 @@ from app.modules.applications.public import (
 )
 from app.modules.audit.public import AuditActor, AuditEvent, record
 from app.modules.reports.context import ReportRequest, build_context
-from app.modules.reports.generators import GENERATORS
+from app.modules.reports.dossier import DossierSource, build_dossier
+from app.modules.reports.generators import GENERATORS, MIME_TYPES
 from app.modules.reports.labels import load_labels
 from app.modules.reports.models import GeneratedReport, ReportKind, ReportStatus
 from app.modules.rules.public import profile_info
 from app.modules.users.public import UserRead, UserRole, get_user
 
 REPORT_GENERATE = "report.generate"
+CLEANUP = "report.cleanup"
+DOSSIER_KEPT_FOR = timedelta(days=7)
 REPORT_ATTEMPTS = 3
 PROTOCOL_AUTHORS = frozenset({UserRole.ANALYST, UserRole.BOARD})
 VIEWERS = frozenset({UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN})
@@ -102,36 +107,40 @@ def _template_dir(session: Session, files: ReportFiles, application_id: UUID) ->
     return folder if folder.exists() else files.templates_dir / "default"
 
 
+def _render(
+    session: Session, files: ReportFiles, report: GeneratedReport, generated_by: str
+) -> tuple[bytes, str]:
+    templates = _template_dir(session, files, report.application_id)
+    labels = load_labels(templates, report.locale)
+    request = ReportRequest(
+        application_id=report.application_id, locale=report.locale, generated_by=generated_by
+    )
+    kind = ReportKind(report.kind)
+    if kind == ReportKind.DOSSIER:
+        source = DossierSource(session, files.storage, templates, labels, request)
+        return build_dossier(source), ".zip"
+    generator = GENERATORS[kind]
+    context = build_context(session, request, labels)
+    content = generator.render(
+        templates / generator.template, context, report.locale, labels.missing
+    )
+    voting = context["voting"]
+    suffix = ""
+    if kind == ReportKind.BOARD_PROTOCOL and isinstance(voting, dict):
+        suffix = f"-{voting['position']}"
+    return content, f"{suffix}.{generator.extension}"
+
+
 def generate_report(session: Session, files: ReportFiles, report_id: UUID) -> dict[str, Any]:
     report = session.get(GeneratedReport, report_id)
     if report is None:
         raise PermanentJobError("resource.not_found")
-    generator = GENERATORS[ReportKind(report.kind)]
-    templates = _template_dir(session, files, report.application_id)
-    labels = load_labels(templates, report.locale)
     requester = get_user(session, report.requested_by_id)
-    context = build_context(
-        session,
-        ReportRequest(
-            application_id=report.application_id,
-            locale=report.locale,
-            generated_by=requester.full_name if requester else "",
-        ),
-        labels,
-    )
-    content = generator.render(
-        templates / generator.template, context, report.locale, labels.missing
-    )
+    content, ending = _render(session, files, report, requester.full_name if requester else "")
     application = application_record(session, report.application_id)
     number = application.number if application and application.number else "application"
     report.storage_key = files.storage.save(content)
-    voting = context["voting"]
-    suffix = (
-        f"-{voting['position']}"
-        if report.kind == ReportKind.BOARD_PROTOCOL and isinstance(voting, dict)
-        else ""
-    )
-    report.filename = f"{number}-{report.kind}{suffix}.{generator.extension}"
+    report.filename = f"{number}-{report.kind}{ending}"
     report.size_bytes = len(content)
     report.status = ReportStatus.READY
     record(
@@ -159,8 +168,35 @@ def download_report(
     return DownloadFile(
         path=storage.path_for(report.storage_key),
         filename=report.filename,
-        mime_type=GENERATORS[ReportKind(report.kind)].mime_type,
+        mime_type=MIME_TYPES[ReportKind(report.kind)],
     )
+
+
+def delete_old_dossiers(session: Session, storage: FileStorage, now: datetime) -> dict[str, Any]:
+    old = list(
+        session.scalars(
+            select(GeneratedReport).where(
+                GeneratedReport.kind == ReportKind.DOSSIER,
+                GeneratedReport.status != ReportStatus.PENDING,
+                GeneratedReport.updated_at < now - DOSSIER_KEPT_FOR,
+            )
+        )
+    )
+    keys = [report.storage_key for report in old if report.storage_key]
+    for report in old:
+        session.delete(report)
+    session.commit()
+    for key in keys:
+        storage.delete(key)
+    return {"deleted": len(old)}
+
+
+def _mark_failed(session: Session, report_id: UUID) -> None:
+    session.rollback()
+    report = session.get(GeneratedReport, report_id)
+    if report is not None:
+        report.status = ReportStatus.FAILED
+        session.commit()
 
 
 def register_jobs(registry: JobRegistry, files: ReportFiles) -> None:
@@ -169,14 +205,16 @@ def register_jobs(registry: JobRegistry, files: ReportFiles) -> None:
         try:
             return generate_report(session, files, report_id)
         except PermanentJobError:
+            _mark_failed(session, report_id)
             raise
         except Exception:
             session.rollback()
             if job.attempts >= job.max_attempts:
-                report = session.get(GeneratedReport, report_id)
-                if report is not None:
-                    report.status = ReportStatus.FAILED
-                    session.commit()
+                _mark_failed(session, report_id)
             raise
 
+    def cleanup(session: Session, _job: Job) -> dict[str, Any]:
+        return delete_old_dossiers(session, files.storage, clock.utc_now())
+
     registry.register(REPORT_GENERATE, handle)
+    registry.register(CLEANUP, cleanup)

@@ -1,3 +1,4 @@
+from app.modules.documents.accepted import AcceptedFile, AcceptedFiles, accepted_files
 from app.modules.documents.checklist import (
     ItemList,
     RequirementCreate,
@@ -44,6 +45,8 @@ from app.modules.documents.workbook import (
 
 __all__ = [
     "AcceptRequest",
+    "AcceptedFile",
+    "AcceptedFiles",
     "CellLine",
     "CellView",
     "DocumentKind",
@@ -62,6 +65,7 @@ __all__ = [
     "UnreadableWorkbookError",
     "WorkbookTooLargeError",
     "accept_item",
+    "accepted_files",
     "business_plan_text",
     "create_items",
     "create_requirement",

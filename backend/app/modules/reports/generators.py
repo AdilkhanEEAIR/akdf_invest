@@ -2,6 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.modules.reports.dossier import MIME_TYPE as ZIP_MIME_TYPE
 from app.modules.reports.excel import render_excel
 from app.modules.reports.models import ReportKind
 from app.modules.reports.render import Context
@@ -42,4 +43,8 @@ GENERATORS: dict[ReportKind, Generator] = {
         "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         render_slides,
     ),
+}
+
+MIME_TYPES = {kind: generator.mime_type for kind, generator in GENERATORS.items()} | {
+    ReportKind.DOSSIER: ZIP_MIME_TYPE
 }
