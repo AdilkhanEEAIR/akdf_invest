@@ -11,9 +11,9 @@ from app.core.workdays import fund_zone
 from tests.api.auth_helpers import CLIENT
 from tests.api.test_review_api import url
 from tests.api.test_text_extraction import run_jobs
-from tests.api.test_voting_api import RATIONALE, at_committee, members, vote, voting
+from tests.api.test_voting_api import RATIONALE, at_committee, vote
 
-__all__ = ["at_committee", "members", "voting"]
+__all__ = ["at_committee"]
 
 
 def request(client: TestClient, application_id: str, locale: str = "ru") -> Any:

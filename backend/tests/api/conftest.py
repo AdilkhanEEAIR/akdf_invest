@@ -5,10 +5,12 @@ from typing import Literal
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.modules.auth.public import AuthService, StaffUserCreate
+from app.modules.rules.models import FundProfile
 from tests.api.auth_helpers import CLIENT, PASSWORD, register
 
 StaffRole = Literal["analyst", "board", "admin"]
@@ -51,3 +53,15 @@ def analyst(staff_login: StaffLogin) -> TestClient:
 @pytest.fixture
 def board(staff_login: StaffLogin) -> TestClient:
     return staff_login("board", "board@example.test")
+
+
+@pytest.fixture
+def members(staff_login: StaffLogin) -> list[TestClient]:
+    return [staff_login("board", f"board{number}@example.test") for number in range(1, 6)]
+
+
+@pytest.fixture
+def voting(db_session: Session) -> None:
+    profile = db_session.scalars(select(FundProfile).where(FundProfile.is_active)).one()
+    profile.config = profile.config | {"voting": {"quorum": 3}}
+    db_session.commit()

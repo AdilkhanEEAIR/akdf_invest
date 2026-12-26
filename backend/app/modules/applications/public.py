@@ -14,6 +14,7 @@ from app.modules.applications.overview import Overview, overview
 from app.modules.applications.overview_router import router as overview_router
 from app.modules.applications.prescreening import check_deadlines, register_jobs, run_prescreening
 from app.modules.applications.prescreening_queue import DEADLINE_CHECK
+from app.modules.applications.related_router import router as related_router
 from app.modules.applications.report_source import (
     application_record,
     conclusion_record,
@@ -92,6 +93,7 @@ __all__ = [
     "overview",
     "overview_router",
     "register_jobs",
+    "related_router",
     "respond_to_info_request",
     "router",
     "run_prescreening",

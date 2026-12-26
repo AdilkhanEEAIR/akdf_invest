@@ -273,7 +273,7 @@ COMPANIES = (
                 metrics=STEADY_METRICS,
                 votes=APPROVING,
             ),
-            DemoApplication("Линия розлива", "manufacturing", "withdrawn", days_ago=12),
+            DemoApplication("Линия розлива", "agro_industry", "withdrawn", days_ago=12),
         ),
     ),
 )

@@ -8,7 +8,6 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modules.applications.models import Decision, Vote, VotingRound
-from app.modules.rules.models import FundProfile
 from tests.api.application_helpers import submitted
 from tests.api.auth_helpers import CLIENT
 from tests.api.conftest import StaffLogin
@@ -21,18 +20,6 @@ PROPOSAL = {
     "proposed_share_percent": 40.0,
     "proposed_rationale": RATIONALE,
 }
-
-
-@pytest.fixture
-def members(staff_login: StaffLogin) -> list[TestClient]:
-    return [staff_login("board", f"board{number}@example.test") for number in range(1, 6)]
-
-
-@pytest.fixture
-def voting(db_session: Session) -> None:
-    profile = db_session.scalars(select(FundProfile).where(FundProfile.is_active)).one()
-    profile.config = profile.config | {"voting": {"quorum": 3}}
-    db_session.commit()
 
 
 def vote(
