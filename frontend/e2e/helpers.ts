@@ -70,6 +70,7 @@ async function isFocused(target: Locator): Promise<boolean> {
 async function showsFocus(target: Locator): Promise<boolean> {
   return target.evaluate((element) => {
     const candidates: Element[] = [element];
+    const needsOutline = element.matches("button, a");
     const box = element.getBoundingClientRect();
     if (box.width <= 1 || box.height <= 1) {
       if (element.parentElement) {
@@ -85,7 +86,7 @@ async function showsFocus(target: Locator): Promise<boolean> {
     return candidates.some((candidate) => {
       const style = getComputedStyle(candidate);
       const outline = style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0;
-      return outline || style.boxShadow !== "none";
+      return outline || (!needsOutline && style.boxShadow !== "none");
     });
   });
 }

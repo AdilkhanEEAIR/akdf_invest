@@ -85,7 +85,7 @@ export function Tabs<T extends string>({ label, tabs, value, onChange }: TabsPro
           aria-selected={tab.id === value}
           aria-controls={`panel-${tab.id}`}
           className={cn(
-            "-mb-px shrink-0 rounded-t-md px-1 py-3 text-sm whitespace-nowrap transition-colors duration-(--duration-fast) ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
+            "-mb-px shrink-0 rounded-t-md px-1 py-3 text-sm whitespace-nowrap transition-colors duration-(--duration-fast) ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
             tab.id === value ? "font-medium text-fg-brand" : "text-fg-muted hover:text-fg",
           )}
           onClick={(event) => {
