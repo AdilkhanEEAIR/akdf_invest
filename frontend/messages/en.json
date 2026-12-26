@@ -326,7 +326,8 @@
         "analystQuestions": "Questions",
         "calendar": "Calendar",
         "expertQueue": "Requests",
-        "meetings": "Meetings"
+        "meetings": "Meetings",
+        "adminMail": "Emails"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -880,7 +881,12 @@
       "failedAt": "Could not be generated {date}",
       "never": "Not generated yet",
       "older": "Earlier versions: {count}",
-      "keptUntil": "kept until {date}"
+      "keptUntil": "kept until {date}",
+      "letter": {
+        "name": "Decision letter to the company",
+        "inside": "The outcome, terms or reasons for refusal. It does not say who voted how",
+        "download": "Download the letter"
+      }
     },
     "portfolio-dashboard": {
       "empty": "No approved projects yet",
@@ -2116,7 +2122,22 @@
       "tooShort": "The password must be at least 10 characters",
       "mismatch": "The passwords do not match",
       "changePassword": "Change password",
-      "passwordChanged": "Password changed, other sessions are closed"
+      "passwordChanged": "Password changed, other sessions are closed",
+      "emails": {
+        "info_request": {
+          "name": "Request for details",
+          "hint": "The fund asks to complete the application"
+        },
+        "decision": {
+          "name": "Decision on the application",
+          "hint": "The board has made a decision"
+        },
+        "deadline_reminder": {
+          "name": "Deadline reminder",
+          "hint": "Three days before your reply is due"
+        },
+        "reset": "The password reset link is always sent."
+      }
     },
     "stage-advance": {
       "advance": "Move forward",
@@ -2810,7 +2831,8 @@
           "created": "application draft created",
           "status_changed": "application status changed",
           "submitted": "application submitted",
-          "withdrawn": "application withdrawn"
+          "withdrawn": "application withdrawn",
+          "letter_downloaded": "downloaded the decision letter"
         },
         "auth": {
           "login": "signed in",
@@ -2847,7 +2869,10 @@
           "created": "clarification requested"
         },
         "organization": {
-          "updated": "company profile changed"
+          "updated": "company profile changed",
+          "connected": "company connected by link",
+          "entered": "company entered by staff",
+          "invited": "link to connect the company"
         },
         "overview": {
           "exported": "overview exported to Excel"
@@ -2963,7 +2988,9 @@
         "board": "Board member",
         "admin": "Administrator",
         "expert": "Expert"
-      }
+      },
+      "emails": "Emails",
+      "emailsHint": "Emails repeat the notifications in your account. They contain no amounts or reasons."
     },
     "management-overview": {
       "title": "Review overview",
@@ -3163,6 +3190,37 @@
       "eyebrow": "Connect your company",
       "title": "Company account",
       "description": "The fund has already entered your application. Create a sign-in to follow it and answer questions."
+    },
+    "admin-mail": {
+      "title": "Emails",
+      "modes": {
+        "off": "Sending is off, emails are only recorded.",
+        "file": "Emails are saved as files on the server and go nowhere.",
+        "smtp": "Emails are sent through the mail server."
+      },
+      "templates": {
+        "info_request": "Request for details",
+        "decision": "Decision on the application",
+        "deadline_reminder": "Deadline reminder",
+        "password_reset": "Password reset"
+      },
+      "statuses": {
+        "queued": "Queued",
+        "sent": "Sent",
+        "failed": "Not delivered",
+        "off": "Not sent"
+      },
+      "filters": {
+        "status": "Status",
+        "anyStatus": "Any status",
+        "template": "Email",
+        "anyTemplate": "Any email"
+      },
+      "error": "Attempts: {attempts}. Error: {error}",
+      "empty": "No emails",
+      "previous": "Back",
+      "next": "Next",
+      "page": "{page} of {pages}"
     }
   }
 }

@@ -1,9 +1,10 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EmailChoice } from "./email-choice";
 import { PasswordChangeForm } from "./password-change-form";
 import { ProfileForm } from "./profile-form";
 
@@ -62,6 +63,21 @@ function renderWith(children: ReactNode) {
 }
 
 describe("ProfileForm", () => {
+  it("turns one letter off and leaves the others", async () => {
+    renderWith(<EmailChoice user={{ ...user, muted_emails: ["decision"] }} />);
+
+    const reminder = screen.getByRole("switch", { name: "Напоминание о сроке" });
+    expect(reminder.getAttribute("aria-checked")).toBe("true");
+    expect(
+      screen.getByRole("switch", { name: "Решение по заявке" }).getAttribute("aria-checked"),
+    ).toBe("false");
+    fireEvent.click(reminder);
+
+    await waitFor(() => {
+      expect(calls.at(-1)?.body).toEqual({ muted_emails: ["decision", "deadline_reminder"] });
+    });
+  });
+
   it("saves the name and switches the interface to the new language", async () => {
     renderWith(<ProfileForm user={user} />);
 

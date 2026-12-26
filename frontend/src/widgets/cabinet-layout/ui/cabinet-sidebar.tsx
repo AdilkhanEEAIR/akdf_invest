@@ -13,6 +13,7 @@ import {
   Kanban,
   LayoutDashboard,
   List,
+  Mail,
   ListTodo,
   MessagesSquare,
   Scale,
@@ -47,7 +48,8 @@ type ItemLabel =
   | "adminReferences"
   | "adminFundProfile"
   | "adminAi"
-  | "adminAudit";
+  | "adminAudit"
+  | "adminMail";
 
 interface NavItem {
   href: string;
@@ -102,6 +104,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/admin/fund-profile", label: "adminFundProfile", icon: SlidersHorizontal },
     { href: "/admin/ai", label: "adminAi", icon: Cpu },
     { href: "/admin/audit", label: "adminAudit", icon: History },
+    { href: "/admin/mail", label: "adminMail", icon: Mail },
   ],
 };
 

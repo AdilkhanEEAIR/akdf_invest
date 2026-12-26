@@ -5,11 +5,13 @@ import {
   Download,
   FileSpreadsheet,
   FileText,
+  Mail,
   Presentation,
   ScrollText,
   type LucideIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useApplication } from "@/entities/application";
 import { formatSize } from "@/entities/document";
 import {
   analystReportKinds,
@@ -21,6 +23,7 @@ import {
 } from "@/entities/report";
 import { useVoting } from "@/entities/voting";
 import { GenerateReportButton } from "@/features/report-generate";
+import { API_PREFIX } from "@/shared/api";
 import { dateTimeFormat } from "@/shared/lib";
 import { buttonVariants, ErrorState, LoadingState, Spinner } from "@/shared/ui";
 
@@ -42,6 +45,8 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
   const locale = useLocale();
   const reports = useReports(applicationId);
   const voting = useVoting(applicationId);
+  const application = useApplication(applicationId);
+  const status = application.data?.status;
   const dates = dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   const days = dateTimeFormat(locale, { day: "numeric", month: "short" });
   const finished = voting.data?.rounds.some((round) => round.closed_at !== null) ?? false;
@@ -170,6 +175,32 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
           );
         })}
       </ul>
+      {status === "approved" || status === "rejected" ? (
+        <div className="flex flex-col gap-3 border-b border-line pb-4 @min-[48rem]:flex-row @min-[48rem]:items-center @min-[48rem]:justify-between">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-fg-brand">
+              <Mail aria-hidden="true" className="size-5" />
+            </span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="font-semibold text-fg">{t("letter.name")}</span>
+              <span className="text-sm text-fg-muted">{t("letter.inside")}</span>
+            </div>
+          </div>
+          <a
+            href={`${API_PREFIX}/applications/${applicationId}/decision-letter?locale=${locale}`}
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+              className: "ml-13 w-fit @min-[48rem]:ml-0",
+            })}
+            download
+            aria-label={t("letter.download")}
+          >
+            <Download aria-hidden="true" />
+            {t("downloadShort")}
+          </a>
+        </div>
+      ) : null}
       {older.length > 0 ? (
         <details className="group/older">
           <summary className="cursor-pointer list-none rounded py-1 text-sm font-medium text-fg-brand underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand [&::-webkit-details-marker]:hidden">

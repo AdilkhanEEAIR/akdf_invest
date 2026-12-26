@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useCurrentSession } from "@/entities/session";
-import { PasswordChangeForm, ProfileForm } from "@/features/profile-edit";
+import { EmailChoice, PasswordChangeForm, ProfileForm } from "@/features/profile-edit";
 import {
   Card,
   CardContent,
@@ -34,6 +34,17 @@ export function ProfilePage() {
           <ProfileForm user={user} />
         </CardContent>
       </Card>
+      {user.role === "applicant" ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("emails")}</CardTitle>
+            <CardDescription>{t("emailsHint")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <EmailChoice user={user} />
+          </CardContent>
+        </Card>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle>{t("password")}</CardTitle>

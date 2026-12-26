@@ -1,6 +1,7 @@
 export const auditActions = [
   "application.assigned",
   "application.created",
+  "application.letter_downloaded",
   "application.status_changed",
   "application.submitted",
   "application.withdrawn",
@@ -27,6 +28,9 @@ export const auditActions = [
   "info_request.answered",
   "info_request.cancelled",
   "info_request.created",
+  "organization.connected",
+  "organization.entered",
+  "organization.invited",
   "organization.updated",
   "meeting.cancelled",
   "meeting.changed",

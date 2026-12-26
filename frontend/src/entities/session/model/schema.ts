@@ -11,6 +11,7 @@ export const sessionUserSchema = z.object({
   organization_id: z.string().nullable(),
   locale: z.enum(["ru", "ky", "en"]),
   is_active: z.boolean(),
+  muted_emails: z.array(z.string()).optional(),
 });
 
 export const sessionOrganizationSchema = z.object({

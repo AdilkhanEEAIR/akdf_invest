@@ -84,6 +84,7 @@ export function acceptInviteRequest(payload: InvitePayload): Promise<AuthUserRes
 export interface ProfileChanges {
   full_name?: string;
   locale?: SessionUser["locale"];
+  muted_emails?: string[];
 }
 
 export function updateProfileRequest(changes: ProfileChanges): Promise<SessionUser> {
