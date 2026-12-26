@@ -2295,7 +2295,7 @@
       "placeholder": "For example: what is the maximum investment term?",
       "send": "Send",
       "retry": "Retry",
-      "privacy": "The history is kept only in this tab.",
+      "privacy": "The chat is visible only in this tab. Your question, without phone numbers and emails, is kept for 30 days to improve the answers.",
       "hint": "Enter to send, Shift+Enter for a new line",
       "suggestions": {
         "share": "What share of a project can the fund take?",

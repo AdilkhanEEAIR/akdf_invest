@@ -1,5 +1,6 @@
 import re
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
@@ -9,7 +10,9 @@ from app.core.i18n.translator import Locale
 from app.modules.ai.public import AllProvidersFailedError, LLMGateway, LLMRequest, LLMTask
 from app.modules.assistant import prompt
 from app.modules.assistant.attachment import MAX_TEXT_CHARS, clean_name, clean_text, clip
+from app.modules.assistant.dialogs import log_dialog
 from app.modules.assistant.knowledge import ArticleSource, find_articles
+from app.modules.assistant.models import Outcome
 from app.modules.rules.public import active_profile_texts
 
 KYRGYZ_LETTERS = re.compile("[ңөүҢӨҮ]")
@@ -52,10 +55,12 @@ class ChatAnswer(BaseModel):
     in_scope: bool
     needs_person: bool = False
     sources: list[ArticleSource] = Field(default_factory=list)
+    dialog_id: UUID | None = None
 
 
 class AssistantAnswer(BaseModel):
     in_scope: bool
+    small_talk: bool = False
     answer: str = Field(default="", max_length=1500)
     citations: list[str] = Field(default_factory=list, max_length=9)
     needs_person: bool = False
@@ -101,22 +106,30 @@ def chat(session: Session, gateway: LLMGateway, data: ChatRequest, interface: Lo
     try:
         result = gateway.complete(request, AssistantAnswer)
     except AllProvidersFailedError as error:
+        log_dialog(session, data.message, language, Outcome.UNAVAILABLE)
         raise AppError("ai.unavailable", 503) from error
     known = {item.id for item in conditions}
     named = list(dict.fromkeys(result.data.citations))
     citations = [key for key in named if key in known]
-    sources = [articles[key].source for key in named if key in articles and key not in known]
+    used = [articles[key] for key in named if key in articles and key not in known]
     answer = result.data.answer.strip()
     if not result.data.in_scope:
+        log_dialog(session, data.message, language, Outcome.OFF_TOPIC)
         fits = 0 < len(answer) <= REFUSAL_LIMIT and (language == "en" or CYRILLIC.search(answer))
         refusal = answer if fits else REFUSALS[language]
         return ChatAnswer(answer=refusal, citations=[], in_scope=False)
     if not answer:
         return ChatAnswer(answer=REFUSALS[language], citations=[], in_scope=False)
+    dialog_id = None
+    if not result.data.small_talk:
+        outcome = Outcome.NO_ANSWER if result.data.needs_person else Outcome.ANSWERED
+        article_ids = [article.id for article in used]
+        dialog_id = log_dialog(session, data.message, language, outcome, article_ids)
     return ChatAnswer(
         answer=answer,
         citations=citations,
         in_scope=True,
         needs_person=result.data.needs_person,
-        sources=sources,
+        sources=[article.source for article in used],
+        dialog_id=dialog_id,
     )

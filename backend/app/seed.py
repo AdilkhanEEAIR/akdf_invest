@@ -1029,6 +1029,10 @@ def _company(context: SeedContext, company: DemoCompany) -> None:
         report.applications += 1
 
 
+UNANSWERED_QUESTIONS = (
+    "Можно ли участвовать двум компаниям в одном проекте?",
+    "Принимает ли фонд оборудование в залог?",
+)
 GUEST_QUESTION = "Может ли компания из Казахстана участвовать в проекте как партнёр?"
 OPEN_QUESTION = "Можно ли заменить поставщика оборудования после подачи заявки?"
 ANSWERED_QUESTION = "Нужно ли заверять бизнес-план у нотариуса?"
@@ -1051,6 +1055,8 @@ def _questions(session: Session, analyst: UserRead) -> None:
 def _knowledge(session: Session, admin: UserRead) -> None:
     for article in demo_articles(clock.utc_now().date()):
         assistant.create_article(session, admin, article)
+    for question in UNANSWERED_QUESTIONS:
+        assistant.log_dialog(session, question, "ru", assistant.Outcome.NO_ANSWER)
 
 
 MEETING_PLACE = "Малый зал, второй этаж"

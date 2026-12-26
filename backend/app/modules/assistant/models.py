@@ -20,6 +20,18 @@ class ArticleStatus(StrEnum):
     PUBLISHED = "published"
 
 
+class Outcome(StrEnum):
+    ANSWERED = "answered"
+    NO_ANSWER = "no_answer"
+    OFF_TOPIC = "off_topic"
+    UNAVAILABLE = "unavailable"
+
+
+class Rating(StrEnum):
+    UP = "up"
+    DOWN = "down"
+
+
 class SupportQuestion(IdMixin, CreatedMixin, Base):
     __tablename__ = "support_questions"
     __table_args__ = (
@@ -51,3 +63,20 @@ class KnowledgeArticle(IdMixin, TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(10), index=True)
     version: Mapped[int]
     updated_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+
+
+class AssistantDialog(IdMixin, CreatedMixin, Base):
+    __tablename__ = "assistant_dialogs"
+    __table_args__ = (
+        CheckConstraint(enum_check("outcome", Outcome), name="outcome"),
+        CheckConstraint(enum_check("rating", Rating), name="rating"),
+        CheckConstraint("locale IN ('ru', 'ky', 'en')", name="locale"),
+        Index("ix_assistant_dialogs_created_at", "created_at"),
+    )
+
+    question: Mapped[str] = mapped_column(Text)
+    locale: Mapped[str] = mapped_column(String(2))
+    article_ids: Mapped[list[str]] = mapped_column(JSON)
+    outcome: Mapped[str] = mapped_column(String(12))
+    rating: Mapped[str | None] = mapped_column(String(4))
+    handled_at: Mapped[datetime | None]
