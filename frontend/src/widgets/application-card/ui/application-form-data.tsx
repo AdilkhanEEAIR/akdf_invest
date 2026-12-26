@@ -10,6 +10,7 @@ export function ApplicationFormData({ application }: { application: Application 
   const locale = useLocale();
   const format = formatters(locale);
   const company = application.company_snapshot;
+  const registered = company?.registration_date;
   const flags = application.prohibited_flags ?? {};
   const sections = [
     {
@@ -17,7 +18,10 @@ export function ApplicationFormData({ application }: { application: Application 
       rows: [
         [t("fields.legal_name"), snapshotText(company, "legal_name")],
         [t("fields.inn"), snapshotText(company, "inn")],
-        [t("fields.registration_date"), snapshotText(company, "registration_date")],
+        [
+          t("fields.registration_date"),
+          typeof registered === "string" ? format.day(registered) : "—",
+        ],
         [t("fields.address"), snapshotText(company, "address")],
         [t("fields.director_full_name"), snapshotText(company, "director_full_name")],
         [t("fields.contact_phone"), snapshotText(company, "contact_phone")],
@@ -39,7 +43,10 @@ export function ApplicationFormData({ application }: { application: Application 
     {
       title: t("finance"),
       rows: [
-        [t("fields.financing_type"), application.financing_type ?? "—"],
+        [
+          t("fields.financing_type"),
+          application.financing_type ? t(`financingTypes.${application.financing_type}`) : "—",
+        ],
         [t("fields.own_contribution"), format.money(application.own_contribution)],
         [t("fields.other_financing"), format.money(application.other_financing)],
         [t("fields.current_annual_revenue"), format.money(application.current_annual_revenue)],
@@ -49,7 +56,10 @@ export function ApplicationFormData({ application }: { application: Application 
           format.money(application.projected_annual_net_profit),
         ],
         [t("fields.payback_months"), format.number(application.payback_months)],
-        [t("fields.exit_strategy"), application.exit_strategy ?? "—"],
+        [
+          t("fields.exit_strategy"),
+          application.exit_strategy ? t(`exitStrategies.${application.exit_strategy}`) : "—",
+        ],
       ],
     },
   ];

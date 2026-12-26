@@ -44,7 +44,9 @@ export function OwnReports({ projectId, active }: { projectId: string; active: b
                         type="button"
                         size="sm"
                         variant={item === waiting[0] ? "default" : "outline"}
-                        aria-label={t("fillNamed", { period: quarter(item.period) })}
+                        aria-label={t(item.status === "returned" ? "fixNamed" : "fillNamed", {
+                          period: quarter(item.period),
+                        })}
                         onClick={() => {
                           setOpened(item);
                         }}

@@ -579,6 +579,17 @@
           "projected_annual_net_profit": "Projected net profit",
           "payback_months": "Payback period, months",
           "exit_strategy": "Exit strategy"
+        },
+        "financingTypes": {
+          "equity": "Equity participation",
+          "loan": "Loan",
+          "grant": "Grant"
+        },
+        "exitStrategies": {
+          "founders_buyback": "Buyback by the founders",
+          "strategic_sale": "Sale to a strategic investor",
+          "third_party_sale": "Sale to third parties",
+          "other": "Other"
         }
       },
       "passport": {
@@ -2247,7 +2258,8 @@
         "year": "First year",
         "count": "Payments",
         "calculate": "Calculate the schedule"
-      }
+      },
+      "dateHint": "Not before the fund entry, {date}. A comment is required."
     },
     "assistant-chat": {
       "intro": "Hello! I answer questions about the fund's conditions: share, terms, sectors, documents.",
@@ -2707,7 +2719,7 @@
       },
       "build": {
         "missing": "The contract was not built. Missing data:",
-        "missingHint": "The company fills it in its own account, section “Company”.",
+        "missingHint": "The company fills it in its own account, section “Company profile”.",
         "source": "The amount, share and conditions come from the board decision, the details from the company profile. An earlier version, if any, moves to history.",
         "signatory": "Who signs for the fund",
         "signatoryRequired": "Enter the full name",
@@ -2870,7 +2882,8 @@
       "file": "File, optional",
       "fileHint": "PDF, JPEG or PNG up to 20 MB.",
       "choose": "Choose a file",
-      "send": "Send to the fund"
+      "send": "Send to the fund",
+      "fixNamed": "Correct the report: {period}"
     },
     "report-review": {
       "heading": "Company reports",

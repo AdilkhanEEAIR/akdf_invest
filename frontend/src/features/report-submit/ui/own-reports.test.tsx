@@ -56,7 +56,7 @@ describe("OwnReports", () => {
 
     const rows = await screen.findAllByRole("heading", { level: 3 });
     expect(rows.map((row) => row.textContent)).toEqual(["III кв. 2026", "II кв. 2026"]);
-    fireEvent.click(screen.getByRole("button", { name: /^Заполнить отчёт: III/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Исправить отчёт: III/ }));
     const form = within(await screen.findByRole("dialog"));
     expect(form.getByText(/Выручка указана с НДС/)).toBeTruthy();
     const jobs = form.getByLabelText("Рабочие места");

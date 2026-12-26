@@ -1,9 +1,10 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { exitProject, portfolioKeys, type ProjectDetail } from "@/entities/portfolio-project";
+import { dayFormat } from "@/shared/lib";
 import {
   ConfirmDialog,
   FormError,
@@ -24,6 +25,7 @@ interface ExitDialogProps {
 
 export function ExitDialog({ project, open, onOpenChange }: ExitDialogProps) {
   const t = useTranslations("features.portfolio-exit");
+  const day = dayFormat(useLocale());
   const toast = useToast();
   const tToast = useTranslations("shared.toast");
   const errorMessage = useErrorMessage();
@@ -56,11 +58,16 @@ export function ExitDialog({ project, open, onOpenChange }: ExitDialogProps) {
         exit.mutate();
       }}
     >
-      <FormField id="exit-date" label={t("date")}>
+      <FormField
+        id="exit-date"
+        label={t("date")}
+        hint={t("dateHint", { date: day(project.investment_date) })}
+      >
         <Input
           id="exit-date"
           type="date"
           min={project.investment_date}
+          aria-describedby="exit-date-hint"
           value={date}
           onChange={(event) => {
             setDate(event.target.value);
