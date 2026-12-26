@@ -61,6 +61,20 @@ class ReportStatus(StrEnum):
     RETURNED = "returned"
 
 
+class CashflowKind(StrEnum):
+    INVESTMENT = "investment"
+    DIVIDEND = "dividend"
+    BUYOUT = "buyout"
+    OTHER = "other"
+
+
+class ExitWay(StrEnum):
+    FOUNDERS_BUYBACK = "founders_buyback"
+    STRATEGIC_SALE = "strategic_sale"
+    THIRD_PARTY_SALE = "third_party_sale"
+    OTHER = "other"
+
+
 class PortfolioProject(IdMixin, CreatedMixin, Base):
     __tablename__ = "portfolio_projects"
     __table_args__ = (CheckConstraint(enum_check("status", ProjectStatus), name="status"),)
@@ -207,3 +221,41 @@ class VisitPhoto(IdMixin, Base):
     visit_id: Mapped[UUID] = mapped_column(ForeignKey("site_visits.id"))
     file_id: Mapped[UUID] = mapped_column(ForeignKey("project_files.id"), unique=True)
     position: Mapped[int]
+
+
+class ProjectCashflow(IdMixin, CreatedMixin, Base):
+    __tablename__ = "project_cashflows"
+    __table_args__ = (
+        CheckConstraint(enum_check("kind", CashflowKind), name="kind"),
+        CheckConstraint("amount > 0", name="amount_positive"),
+    )
+
+    project_id: Mapped[UUID] = mapped_column(ForeignKey("portfolio_projects.id"), index=True)
+    paid_on: Mapped[date]
+    amount: Mapped[int] = mapped_column(BigInteger)
+    kind: Mapped[str] = mapped_column(String(10))
+    note: Mapped[str | None] = mapped_column(Text)
+    created_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+
+
+class ExitPlan(IdMixin, CreatedMixin, Base):
+    __tablename__ = "exit_plans"
+    __table_args__ = (CheckConstraint(enum_check("way", ExitWay), name="way"),)
+
+    project_id: Mapped[UUID] = mapped_column(ForeignKey("portfolio_projects.id"), unique=True)
+    way: Mapped[str] = mapped_column(String(20))
+    planned_on: Mapped[date]
+    note: Mapped[str | None] = mapped_column(Text)
+
+
+class ExitPayment(IdMixin, Base):
+    __tablename__ = "exit_payments"
+    __table_args__ = (
+        CheckConstraint("amount > 0", name="amount_positive"),
+        UniqueConstraint("plan_id", "position"),
+    )
+
+    plan_id: Mapped[UUID] = mapped_column(ForeignKey("exit_plans.id"))
+    position: Mapped[int]
+    due_on: Mapped[date]
+    amount: Mapped[int] = mapped_column(BigInteger)

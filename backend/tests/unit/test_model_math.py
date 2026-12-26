@@ -1,9 +1,8 @@
 import pytest
 
+from app.core.returns import IrrReason, Rate
 from app.modules.ai.model_math import (
-    IrrReason,
     PeriodStep,
-    Rate,
     delayed_launch,
     first_full_year,
     internal_rate,

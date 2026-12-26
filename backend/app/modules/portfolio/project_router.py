@@ -12,7 +12,14 @@ from app.core.db import get_session
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.documents.public import read_limited
-from app.modules.portfolio import company_reports, obligations, tranche_release, tranches, visits
+from app.modules.portfolio import (
+    company_reports,
+    obligations,
+    returns,
+    tranche_release,
+    tranches,
+    visits,
+)
 from app.modules.portfolio.files import ProjectContext, Upload, stored_file
 from app.modules.portfolio.own import OwnProjectList, own_projects
 
@@ -197,6 +204,30 @@ def create_visit(
     context: Context,
 ) -> visits.VisitRead:
     return visits.create_visit(context, project_id, data, photos)
+
+
+@router.get("/projects/{project_id}/returns")
+def read_returns(project_id: UUID, user: CurrentUser, session: DbSession) -> returns.Returns:
+    return returns.project_returns(session, user, project_id)
+
+
+@router.post("/projects/{project_id}/cashflows", status_code=status.HTTP_201_CREATED)
+def add_cashflow(
+    project_id: UUID, body: returns.CashflowWrite, user: CurrentUser, session: DbSession
+) -> returns.Returns:
+    return returns.add_cashflow(session, user, project_id, body)
+
+
+@router.delete("/cashflows/{cashflow_id}")
+def delete_cashflow(cashflow_id: UUID, user: CurrentUser, session: DbSession) -> returns.Returns:
+    return returns.delete_cashflow(session, user, cashflow_id)
+
+
+@router.put("/projects/{project_id}/exit-plan")
+def save_exit_plan(
+    project_id: UUID, body: returns.ExitPlanWrite, user: CurrentUser, session: DbSession
+) -> returns.Returns:
+    return returns.save_exit_plan(session, user, project_id, body)
 
 
 @router.get("/files/{file_id}")

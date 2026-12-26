@@ -4,7 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.modules.ai.model_math import IrrReason, PeriodStep
+from app.core.returns import IrrReason
+from app.modules.ai.model_math import PeriodStep
 from app.modules.ai.model_reading import PeriodCheck, RowProblem
 
 INDICATOR_NAMES = (
