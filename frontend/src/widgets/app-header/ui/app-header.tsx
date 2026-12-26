@@ -29,7 +29,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
         >
           <Logo className="h-10 @min-[40rem]:h-11" />
         </Link>
-        <nav aria-label={t("nav.label")} className="hidden flex-1 justify-center @min-[64rem]:flex">
+        <nav aria-label={t("nav.label")} className="hidden flex-1 justify-center @min-[76rem]:flex">
           <ul className="flex items-center gap-1 group-has-data-cabinet/app:hidden">
             {navLinks.map((link) => (
               <li key={link.key}>
@@ -43,7 +43,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 @min-[64rem]:ml-0">
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 @min-[76rem]:ml-0">
           {notifications}
           <A11yMenu />
           <div className="hidden items-center gap-2 @min-[40rem]:flex">

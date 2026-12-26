@@ -34,7 +34,7 @@ export function MobileNav() {
         <Button
           variant="ghost"
           size="icon"
-          className="group-has-data-cabinet/app:@min-[40rem]:hidden @min-[64rem]:hidden"
+          className="group-has-data-cabinet/app:@min-[40rem]:hidden @min-[76rem]:hidden"
           aria-label={t("openMenu")}
         >
           <MenuIcon aria-hidden="true" className="size-5" />

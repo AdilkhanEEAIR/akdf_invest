@@ -420,6 +420,20 @@
         "possibleCompany": "Possibly the same company",
         "rejected": "Someone else"
       }
+    },
+    "partner": {
+      "kinds": {
+        "consultant": "Consultant",
+        "appraiser": "Appraiser",
+        "auditor": "Auditor",
+        "lawyer": "Lawyer",
+        "engineer": "Engineer"
+      },
+      "languages": {
+        "ru": "Russian",
+        "ky": "Kyrgyz",
+        "en": "English"
+      }
     }
   },
   "widgets": {
@@ -432,7 +446,8 @@
       "conditions": "Fund conditions",
       "signIn": "Sign in",
       "register": "Register",
-      "logo": "Azerbaijan-Kyrgyz Development Fund"
+      "logo": "Azerbaijan-Kyrgyz Development Fund",
+      "partners": "Partners"
     },
     "app-header": {
       "signIn": "Sign in",
@@ -443,7 +458,8 @@
         "label": "Main navigation",
         "how": "How it works",
         "conditions": "Fund conditions",
-        "results": "Results"
+        "results": "Results",
+        "partners": "Partners"
       },
       "skip": "Skip to content",
       "home": "Azerbaijan-Kyrgyz Development Fund, home",
@@ -3549,6 +3565,29 @@
           "detail": "Explain how this is known."
         }
       }
+    },
+    "partner-apply": {
+      "name": "Organisation name",
+      "kind": "What you do",
+      "region": "Region",
+      "choose": "Choose",
+      "languages": "Languages you work in",
+      "about": "How you help companies",
+      "contact": "Work phone or email",
+      "contactHint": "Every visitor of the site will see this contact.",
+      "submit": "Send request",
+      "sent": {
+        "title": "Request sent",
+        "text": "The administrator will review it and reply using your contact. After the decision the organisation appears in the list."
+      },
+      "errors": {
+        "name": "Enter the name",
+        "kind": "Choose what you do",
+        "region": "Choose a region",
+        "languages": "Choose at least one language",
+        "about": "Tell a little more, at least {count} characters",
+        "contact": "Enter a phone or an email"
+      }
     }
   },
   "pages": {
@@ -4758,6 +4797,28 @@
         "next": "Next",
         "current": "Page {page} of {pages}"
       }
+    },
+    "partner-list": {
+      "title": "Partners",
+      "lead": "Who can help prepare a business plan, a valuation, accounts and contracts for an application.",
+      "list": "List of partners",
+      "disclaimer": "The fund is not responsible for the work of partners and takes no payment from them. You do not have to use a partner, and it does not affect the decision on an application.",
+      "kind": "What the partner helps with",
+      "region": "Region",
+      "allRegions": "All regions",
+      "found": "{count, plural, one {# partner found} other {# partners found}}",
+      "contact": "Contact",
+      "languages": "Languages",
+      "until": "Accredited until",
+      "empty": "No partners yet",
+      "emptyHint": "The list will appear once the fund accepts the first requests.",
+      "nothingFound": "Nobody matches these filters",
+      "nothingFoundHint": "Remove the kind of help or choose another region.",
+      "previous": "Back",
+      "next": "Next",
+      "current": "Page {page} of {pages}",
+      "applyTitle": "Become a partner",
+      "applyLead": "The administrator reviews each request and either accepts the partner for up to three years or explains the refusal."
     }
   }
 }

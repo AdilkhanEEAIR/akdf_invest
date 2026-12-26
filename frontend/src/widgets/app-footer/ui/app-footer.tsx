@@ -25,6 +25,9 @@ export function AppFooter() {
           <Link href="/results" className={linkClass}>
             {t("results")}
           </Link>
+          <Link href="/partners" className={linkClass}>
+            {t("partners")}
+          </Link>
           <Link href={{ pathname: "/", hash: "fund-conditions" }} className={linkClass}>
             {t("conditions")}
           </Link>
