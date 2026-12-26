@@ -308,7 +308,8 @@
         "portfolio": "Portfolio",
         "overview": "Overview",
         "analystTasks": "My tasks",
-        "analystQuestions": "Questions"
+        "analystQuestions": "Questions",
+        "calendar": "Calendar"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -2155,6 +2156,26 @@
         "action": "Close question"
       },
       "taken": "A colleague has already handled this question"
+    },
+    "calendar-subscribe": {
+      "open": "Subscribe",
+      "title": "Calendar subscription",
+      "description": "Events will appear in the calendar on your phone or computer and update on their own.",
+      "close": "Close",
+      "insideAnalyst": "The calendar gets the dates of your applications and planned exits.",
+      "insideBoard": "The calendar gets the dates of applications at the committee and planned exits.",
+      "noNames": "Only the kind of event and the application number are shown, without titles, companies or amounts.",
+      "secret": "The link is personal: anyone you give it to will see the events.",
+      "create": "Create a link",
+      "replace": "Create a new one",
+      "replaceHint": "The previous link cannot be shown again. A new one will switch it off.",
+      "remove": "Switch off",
+      "activeSince": "The subscription has worked since {date}",
+      "once": "The link is shown once",
+      "link": "Calendar link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "howTo": "In your calendar choose “Add by URL” and paste the link."
     }
   },
   "pages": {
@@ -2666,6 +2687,10 @@
         "question": {
           "answered": "answered a chat question",
           "closed": "closed a chat question without an answer"
+        },
+        "calendar": {
+          "subscribed": "calendar subscription",
+          "unsubscribed": "calendar subscription switched off"
         }
       }
     },
@@ -2837,6 +2862,45 @@
       "previous": "Previous",
       "next": "Next",
       "current": "Page {page} of {pages}"
+    },
+    "event-calendar": {
+      "title": "Calendar",
+      "loading": "Loading events",
+      "untitled": "Untitled",
+      "empty": "No events this month",
+      "lead": "{count, plural, one {# event} other {# events}} this month",
+      "leadOverdue": "{count} overdue",
+      "overdue": "overdue",
+      "today": "today",
+      "toToday": "Go to today",
+      "previous": "Previous month",
+      "next": "Next month",
+      "mine": "Only mine",
+      "list": "As a list",
+      "more": "{count} more",
+      "weekdays": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "kinds": {
+        "stage": "Stage due",
+        "decision": "Decision due",
+        "answer": "Applicant response due",
+        "contact": "Next step",
+        "exit": "Planned exit"
+      },
+      "short": {
+        "stage": "Stage",
+        "decision": "Decision",
+        "answer": "Response",
+        "contact": "Step",
+        "exit": "Exit"
+      }
     }
   }
 }

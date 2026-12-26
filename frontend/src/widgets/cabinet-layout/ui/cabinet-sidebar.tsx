@@ -4,6 +4,7 @@ import {
   BookOpen,
   Briefcase,
   Building2,
+  CalendarDays,
   ChartColumn,
   Cpu,
   History,
@@ -52,11 +53,13 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
       cards: "/analyst/applications/",
     },
     { href: "/analyst/applications", label: "analystApplications", icon: List },
+    { href: "/analyst/calendar", label: "calendar", icon: CalendarDays },
     { href: "/analyst/questions", label: "analystQuestions", icon: MessagesSquare },
     { href: "/analyst/portfolio", label: "portfolio", icon: Briefcase },
   ],
   board: [
     { href: "/board/queue", label: "boardQueue", icon: Scale, cards: "/board/applications/" },
+    { href: "/board/calendar", label: "calendar", icon: CalendarDays },
     { href: "/board/overview", label: "overview", icon: ChartColumn },
     { href: "/board/portfolio", label: "portfolio", icon: Briefcase },
   ],
@@ -77,6 +80,7 @@ type ItemLabel =
   | "analystPipeline"
   | "analystApplications"
   | "analystQuestions"
+  | "calendar"
   | "portfolio"
   | "boardQueue"
   | "overview"
@@ -94,6 +98,7 @@ function isItemLabel(value: string): value is ItemLabel {
     "analystPipeline",
     "analystApplications",
     "analystQuestions",
+    "calendar",
     "portfolio",
     "boardQueue",
     "overview",

@@ -8,6 +8,8 @@ export const auditActions = [
   "auth.login_failed",
   "auth.logout",
   "auth.password_reset",
+  "calendar.subscribed",
+  "calendar.unsubscribed",
   "conclusion.saved",
   "contact.created",
   "contact.step_done",
