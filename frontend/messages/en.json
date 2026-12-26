@@ -471,7 +471,7 @@
         "applicantProjects": "Projects",
         "contracts": "Contracts",
         "assignments": "Assignments",
-        "letters": "Correspondence",
+        "letters": "Letters",
         "adminIntegrations": "External systems"
       },
       "close": "Close menu",
@@ -4480,7 +4480,7 @@
       "current": "Page {page} of {pages}"
     },
     "letter-register": {
-      "title": "Correspondence",
+      "title": "Letters",
       "lead": "{count, plural, =0 {No letters are waiting for you} one {# letter is waiting for you} other {# letters are waiting for you}}",
       "tabs": {
         "label": "Section",
@@ -4540,7 +4540,7 @@
       }
     },
     "letter-card": {
-      "register": "Correspondence",
+      "register": "Letters",
       "noNumber": "no number",
       "facts": {
         "from": "From",

@@ -471,7 +471,7 @@
         "applicantProjects": "Проекты",
         "contracts": "Договоры",
         "assignments": "Поручения",
-        "letters": "Корреспонденция",
+        "letters": "Переписка",
         "adminIntegrations": "Внешние системы"
       },
       "close": "Закрыть меню",
@@ -4480,7 +4480,7 @@
       "current": "Страница {page} из {pages}"
     },
     "letter-register": {
-      "title": "Корреспонденция",
+      "title": "Переписка",
       "lead": "{count, plural, =0 {Сейчас ни одно письмо вас не ждёт} one {Вас ждёт # письмо} few {Вас ждут # письма} many {Вас ждут # писем} other {Вас ждут # письма}}",
       "tabs": {
         "label": "Раздел",
@@ -4540,7 +4540,7 @@
       }
     },
     "letter-card": {
-      "register": "Корреспонденция",
+      "register": "Переписка",
       "noNumber": "без номера",
       "facts": {
         "from": "От кого",

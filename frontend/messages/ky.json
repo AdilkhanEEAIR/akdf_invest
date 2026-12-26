@@ -471,7 +471,7 @@
         "applicantProjects": "Долбоорлор",
         "contracts": "Келишимдер",
         "assignments": "Тапшырмалар",
-        "letters": "Корреспонденция",
+        "letters": "Кат алышуу",
         "adminIntegrations": "Тышкы системалар"
       },
       "close": "Менюну жабуу",
@@ -4480,7 +4480,7 @@
       "current": "{pages} ичинен {page}-барак"
     },
     "letter-register": {
-      "title": "Корреспонденция",
+      "title": "Кат алышуу",
       "lead": "{count, plural, =0 {Азыр сизди бир да кат күтпөйт} other {Сизди # кат күтөт}}",
       "tabs": {
         "label": "Бөлүм",
@@ -4540,7 +4540,7 @@
       }
     },
     "letter-card": {
-      "register": "Корреспонденция",
+      "register": "Кат алышуу",
       "noNumber": "номерсиз",
       "facts": {
         "from": "Кимден",
