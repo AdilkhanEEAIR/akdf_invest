@@ -187,5 +187,7 @@
   "errors.contract.already_signed": "Бул түрдөгү келишимге кол коюлган",
   "errors.contract.needs_new_version": "Келишим эскертүү менен кайтарылган. Жаңы версиясын түзүңүз",
   "errors.contract.not_your_turn": "Азыр башка макулдашуучу жооп берет",
-  "errors.tranche.over_approved": "Транштар чогуу жактырылган суммадан ашат. Бөлүштүрүүгө {left} USD калды"
+  "errors.tranche.over_approved": "Транштар чогуу жактырылган суммадан ашат. Бөлүштүрүүгө {left} USD калды",
+  "errors.tranche.previous_not_paid": "Адегенде мурунку траншты төлөө же четке кагуу керек",
+  "errors.tranche.conditions_open": "Траншты жактырууга болбойт: шарттардын баары аткарылган эмес"
 }

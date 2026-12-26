@@ -11,7 +11,7 @@ from app.core.db import get_session
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.documents.public import read_limited
-from app.modules.portfolio import obligations, tranches
+from app.modules.portfolio import obligations, tranche_release, tranches
 from app.modules.portfolio.files import ProjectContext, Upload, stored_file
 from app.modules.portfolio.own import OwnProjectList, own_projects
 
@@ -101,6 +101,27 @@ def update_tranche(
 @router.delete("/tranches/{tranche_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_tranche(tranche_id: UUID, user: CurrentUser, session: DbSession) -> None:
     tranches.delete_tranche(session, user, tranche_id)
+
+
+@router.post("/tranches/{tranche_id}/request")
+def request_tranche(
+    tranche_id: UUID, user: CurrentUser, session: DbSession
+) -> tranches.TrancheRead:
+    return tranche_release.request_tranche(session, user, tranche_id)
+
+
+@router.post("/tranches/{tranche_id}/decide")
+def decide_tranche(
+    tranche_id: UUID, body: tranche_release.TrancheDecide, user: CurrentUser, session: DbSession
+) -> tranches.TrancheRead:
+    return tranche_release.decide_tranche(session, user, tranche_id, body)
+
+
+@router.post("/tranches/{tranche_id}/pay")
+def pay_tranche(
+    tranche_id: UUID, body: tranche_release.TranchePay, user: CurrentUser, session: DbSession
+) -> tranches.TrancheRead:
+    return tranche_release.pay_tranche(session, user, tranche_id, body)
 
 
 @router.get("/files/{file_id}")

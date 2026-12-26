@@ -114,6 +114,11 @@ def _reads(session: Session, user: UserRead, tranches: list[Tranche]) -> list[Tr
     return found
 
 
+def blockers_of(session: Session, tranche: Tranche) -> list[str]:
+    linked = _linked(session, tranche.id)
+    return open_conditions(tranche, linked, project_obligations(session, tranche.project_id))
+
+
 def list_tranches(session: Session, user: UserRead, project_id: UUID) -> TrancheList:
     project = visible_project(session, user, project_id)
     tranches = project_tranches(session, project.id)

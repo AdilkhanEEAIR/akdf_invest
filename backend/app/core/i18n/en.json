@@ -187,5 +187,7 @@
   "errors.contract.already_signed": "A contract of this kind is already signed",
   "errors.contract.needs_new_version": "The contract was returned with a remark. Build a new version",
   "errors.contract.not_your_turn": "Another approver has to answer first",
-  "errors.tranche.over_approved": "The tranches exceed the approved amount. {left} USD is left to plan"
+  "errors.tranche.over_approved": "The tranches exceed the approved amount. {left} USD is left to plan",
+  "errors.tranche.previous_not_paid": "Pay or reject the previous tranche first",
+  "errors.tranche.conditions_open": "The tranche cannot be approved: some conditions are still open"
 }

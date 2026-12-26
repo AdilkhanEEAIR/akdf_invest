@@ -45,6 +45,7 @@ class ProjectRead(BaseModel):
     signals: list[Signal]
     overdue_obligations: int
     breached_obligations: int
+    released_amount: int
 
 
 class ProjectDetail(ProjectRead):
@@ -98,6 +99,7 @@ class PortfolioSummary(BaseModel):
     active: int
     exited: int
     invested_amount: int
+    released_amount: int
     planned_jobs: int
     fact_jobs: int
     by_sector: list[Breakdown]

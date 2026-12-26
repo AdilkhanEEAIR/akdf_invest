@@ -83,6 +83,10 @@ class NotificationType(StrEnum):
     CONTRACT_REQUESTED = "contract.approval_requested"
     CONTRACT_RETURNED = "contract.returned"
     CONTRACT_APPROVED = "contract.approved"
+    TRANCHE_REQUESTED = "tranche.requested"
+    TRANCHE_APPROVED = "tranche.approved"
+    TRANCHE_REJECTED = "tranche.rejected"
+    TRANCHE_PAID = "tranche.paid"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

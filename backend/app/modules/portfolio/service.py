@@ -1,4 +1,5 @@
 from collections import defaultdict
+from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -29,6 +30,7 @@ from app.modules.portfolio.schemas import (
     Signal,
     SignalledProject,
 )
+from app.modules.portfolio.tranche_release import released_amounts
 from app.modules.rules.public import active_profile
 from app.modules.users.public import UserRead
 
@@ -70,9 +72,28 @@ def signals_of(metrics: list[PortfolioMetric], limit: float) -> list[Signal]:
     return found
 
 
-def _read(
-    session: Session, project: PortfolioProject, signals: list[Signal], troubles: Troubles
-) -> ProjectRead:
+@dataclass(frozen=True)
+class ProjectState:
+    signals: list[Signal]
+    troubles: Troubles
+    released: int
+
+
+def _states(
+    session: Session, project_ids: list[UUID]
+) -> tuple[dict[UUID, ProjectState], dict[UUID, list[PortfolioMetric]]]:
+    limit = threshold(session)
+    metrics = _metrics(session, project_ids)
+    troubles = obligation_troubles(session, project_ids)
+    released = released_amounts(session, project_ids)
+    states = {
+        key: ProjectState(signals_of(metrics[key], limit), troubles[key], released[key])
+        for key in project_ids
+    }
+    return states, metrics
+
+
+def _read(session: Session, project: PortfolioProject, state: ProjectState) -> ProjectRead:
     application = application_record(session, project.application_id)
     snapshot = application.company_snapshot if application else None
     name = (snapshot or {}).get("legal_name")
@@ -92,9 +113,10 @@ def _read(
         planned_exit_date=project.planned_exit_date,
         exited_at=project.exited_at,
         exit_note=project.exit_note,
-        signals=signals,
-        overdue_obligations=troubles.overdue,
-        breached_obligations=troubles.breached,
+        signals=state.signals,
+        overdue_obligations=state.troubles.overdue,
+        breached_obligations=state.troubles.breached,
+        released_amount=state.released,
     )
 
 
@@ -116,13 +138,8 @@ def list_projects(
             .limit(pagination.page_size)
         )
     )
-    limit = threshold(session)
-    metrics = _metrics(session, [project.id for project in projects])
-    troubles = obligation_troubles(session, [project.id for project in projects])
-    return [
-        _read(session, project, signals_of(metrics[project.id], limit), troubles[project.id])
-        for project in projects
-    ], total
+    states, _ = _states(session, [project.id for project in projects])
+    return [_read(session, project, states[project.id]) for project in projects], total
 
 
 def _project(session: Session, project_id: UUID) -> PortfolioProject:
@@ -134,14 +151,12 @@ def _project(session: Session, project_id: UUID) -> PortfolioProject:
 
 def project_detail(session: Session, project_id: UUID) -> ProjectDetail:
     project = _project(session, project_id)
-    metrics = _metrics(session, [project.id])[project.id]
-    limit = threshold(session)
-    troubles = obligation_troubles(session, [project.id])[project.id]
-    base = _read(session, project, signals_of(metrics, limit), troubles)
+    states, metrics = _states(session, [project.id])
+    base = _read(session, project, states[project.id])
     return ProjectDetail(
         **base.model_dump(),
-        metrics=[MetricRead.model_validate(row) for row in metrics],
-        signal_threshold_percent=limit,
+        metrics=[MetricRead.model_validate(row) for row in metrics[project.id]],
+        signal_threshold_percent=threshold(session),
     )
 
 
@@ -224,13 +239,11 @@ def _breakdown(projects: list[PortfolioProject], key: str) -> list[Breakdown]:
 
 def summary(session: Session) -> PortfolioSummary:
     projects = list(session.scalars(select(PortfolioProject)))
-    metrics = _metrics(session, [project.id for project in projects])
-    limit = threshold(session)
-    troubles = obligation_troubles(session, [project.id for project in projects])
+    states, metrics = _states(session, [project.id for project in projects])
     signalled = []
     for project in projects:
-        found = signals_of(metrics[project.id], limit)
-        late = troubles[project.id]
+        found = states[project.id].signals
+        late = states[project.id].troubles
         if (found or late.total) and project.status == ProjectStatus.ACTIVE:
             signalled.append(
                 SignalledProject(
@@ -245,6 +258,7 @@ def summary(session: Session) -> PortfolioSummary:
         active=sum(project.status == ProjectStatus.ACTIVE for project in projects),
         exited=sum(project.status == ProjectStatus.EXITED for project in projects),
         invested_amount=sum(project.invested_amount for project in projects),
+        released_amount=sum(state.released for state in states.values()),
         planned_jobs=sum(project.planned_jobs for project in projects),
         fact_jobs=sum(_latest_fact_jobs(metrics[project.id]) for project in projects),
         by_sector=_breakdown(projects, "sector_id"),
