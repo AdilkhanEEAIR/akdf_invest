@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { StageDue, type Application } from "@/entities/application";
 import { useConclusion } from "@/entities/conclusion";
 import { useDocumentItems } from "@/entities/document";
+import { useApplicationOpinions } from "@/entities/expert-opinion";
 import { useInfoRequests } from "@/entities/info-request";
 import { useVoting } from "@/entities/voting";
 import { AssignButton } from "@/features/application-assign";
@@ -49,6 +50,7 @@ export function CommitteePanel({
   const conclusion = useConclusion(application.id);
   const requests = useInfoRequests(application.id);
   const voting = useVoting(application.id);
+  const opinions = useApplicationOpinions(application.id);
   const position = useStagePosition(application);
   const card = `/analyst/applications/${application.id}`;
   const { status } = application;
@@ -62,6 +64,7 @@ export function CommitteePanel({
     (documents.isPending ||
       conclusion.isPending ||
       requests.isPending ||
+      opinions.isPending ||
       !position.loaded ||
       evaluated === null);
   const mine = application.assigned_analyst_id === userId;
@@ -97,6 +100,14 @@ export function CommitteePanel({
         href: `${card}#${CONCLUSION_ID}`,
       },
     );
+    if (opinions.data && (opinions.data.items.length > 0 || opinions.data.required.length > 0)) {
+      conditions.push({
+        key: "opinions",
+        met: opinions.data.ready,
+        text: t(opinions.data.ready ? "opinions.met" : "opinions.unmet"),
+        href: `${card}#expert-opinions`,
+      });
+    }
     if (!application.assigned_analyst_id) {
       main = <AssignButton application={application} currentUserId={userId} />;
     } else if (evaluated === false) {
@@ -115,6 +126,12 @@ export function CommitteePanel({
       main = (
         <Link href={`${card}#${CONCLUSION_ID}`} className={buttonVariants({ className: wide })}>
           {t("writeConclusion")}
+        </Link>
+      );
+    } else if (position.last && opinions.data?.ready === false) {
+      main = (
+        <Link href={`${card}#expert-opinions`} className={buttonVariants({ className: wide })}>
+          {t("openOpinions")}
         </Link>
       );
     } else if (position.last) {

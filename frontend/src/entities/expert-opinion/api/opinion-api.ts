@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
 import { apiRequest } from "@/shared/api";
 import {
   applicationOpinionsSchema,
@@ -63,4 +64,8 @@ export function submitOpinion(
     body,
     schema: opinionSchema,
   });
+}
+
+export function cancelOpinion(id: string): Promise<undefined> {
+  return apiRequest(`/expert-opinions/${id}`, { method: "DELETE", schema: z.undefined() });
 }

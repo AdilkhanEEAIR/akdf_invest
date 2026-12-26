@@ -1,4 +1,5 @@
 export {
+  cancelOpinion,
   opinionKeys,
   requestOpinion,
   submitOpinion,

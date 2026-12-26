@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useApplication, type Application } from "@/entities/application";
 import { useConclusion, type Conclusion } from "@/entities/conclusion";
 import { DecisionView, useDecision } from "@/entities/decision";
+import { useApplicationOpinions, type OpinionVerdict } from "@/entities/expert-opinion";
 import { useRiskScore } from "@/entities/risk-score";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { useVoting } from "@/entities/voting";
@@ -14,6 +15,7 @@ import { DecisionForm } from "@/features/decision-make";
 import { cn, numberFormat } from "@/shared/lib";
 import { Button, ErrorState, Skeleton } from "@/shared/ui";
 import { ApplicationPassport, ApplicationSummary } from "@/widgets/application-card";
+import { OpinionList } from "@/widgets/expert-opinions";
 import { ReportsPanel } from "@/widgets/reports-panel";
 import { ReviewPath } from "@/widgets/review-path";
 import { RiskScorePanel } from "@/widgets/risk-score-panel";
@@ -170,6 +172,7 @@ function DecisionMemo({ application: data }: { application: Application }) {
   const conclusion = useConclusion(data.id);
   const voting = useVoting(data.id);
   const risk = useRiskScore(data.id);
+  const opinions = useApplicationOpinions(data.id);
   const decided = data.status === "approved" || data.status === "rejected";
   const decision = useDecision(data.id, decided);
   const [now] = useState(() => new Date());
@@ -208,6 +211,11 @@ function DecisionMemo({ application: data }: { application: Application }) {
       : rules.overall === "not_eligible"
         ? "bad"
         : "warning";
+  const received = opinions.data?.items.filter((item) => item.verdict !== null) ?? [];
+  const count = (verdict: OpinionVerdict) =>
+    received.filter((item) => item.verdict === verdict).length;
+  const negative = count("negative");
+  const remarks = count("with_remarks");
   const riskTones = { low: "good", medium: "warning", high: "bad" } as const;
 
   return (
@@ -264,6 +272,20 @@ function DecisionMemo({ application: data }: { application: Application }) {
         <h2 id="grounds-title" className="pb-3 text-lg font-semibold text-fg">
           {t("grounds.title")}
         </h2>
+        {received.length > 0 ? (
+          <Ground
+            title={t("grounds.experts")}
+            tone={negative > 0 ? "bad" : remarks > 0 ? "warning" : "good"}
+            open={negative > 0}
+            state={t("grounds.expertsState", {
+              positive: count("positive"),
+              remarks,
+              negative,
+            })}
+          >
+            <OpinionList opinions={received} />
+          </Ground>
+        ) : null}
         <Ground
           title={t("grounds.rules")}
           tone={rulesTone}

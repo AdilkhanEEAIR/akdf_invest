@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
+import { expertises, isExpertise } from "@/entities/expert-opinion";
 import {
   adminProfileKey,
   fundProfileKeys,
@@ -24,6 +25,7 @@ import {
   NativeSelect,
   Switch,
   Textarea,
+  ToggleChip,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
@@ -88,6 +90,8 @@ function sectionOfChange(change: ProfileChange): ProfileSection {
       return parameterFields.some((field) => field === change.field) ? "rules" : "conditions";
     case "rule":
       return "rules";
+    case "expertise":
+      return "route";
     default:
       return change.kind;
   }
@@ -181,6 +185,8 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
   const [texts, setTexts] = useState<RulesText>(profile.rules_text);
   const [route, setRoute] = useState<ReviewStage[]>(profile.config.review_route ?? []);
   const [holidays, setHolidays] = useState<string[]>(profile.config.holidays ?? []);
+  const [required, setRequired] = useState(profile.config.required_expertise ?? []);
+  const tExpertise = useTranslations("entities.expert-opinion.expertises");
   const [votingOn, setVotingOn] = useState(Boolean(profile.config.voting));
   const [quorum, setQuorum] = useState(String(profile.config.voting?.quorum ?? DEFAULT_QUORUM));
 
@@ -207,6 +213,7 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
       })),
       review_route: route,
       holidays,
+      required_expertise: required,
       voting: votingOn ? { quorum: numberOf(quorum) } : null,
     },
     rules_text: texts,
@@ -264,6 +271,15 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
         return t("confirm.texts", { count: change.count });
       case "route":
         return t("confirm.route", { count: change.stages });
+      case "expertise":
+        return change.now.length === 0
+          ? t("confirm.expertiseNone")
+          : t("confirm.expertise", {
+              names: change.now
+                .filter(isExpertise)
+                .map((kind) => tExpertise(kind))
+                .join(", "),
+            });
       case "holidays":
         return t("confirm.holidays", {
           added: change.added.length,
@@ -298,6 +314,7 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
     setTexts(profile.rules_text);
     setRoute(profile.config.review_route ?? []);
     setHolidays(profile.config.holidays ?? []);
+    setRequired(profile.config.required_expertise ?? []);
     setVotingOn(Boolean(profile.config.voting));
     setQuorum(String(profile.config.voting?.quorum ?? DEFAULT_QUORUM));
     save.reset();
@@ -538,6 +555,31 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
               </p>
             ) : null}
             <RouteEditor route={route} onChange={setRoute} errorOf={errorOf} />
+            <div
+              role="group"
+              aria-labelledby="required-expertise"
+              className="flex flex-col gap-2 border-t border-line pt-5"
+            >
+              <p id="required-expertise" className="font-semibold text-fg">
+                {t("expertise.title")}
+              </p>
+              <p className="text-sm text-fg-muted">{t("expertise.note")}</p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {expertises.map((kind) => (
+                  <ToggleChip
+                    key={kind}
+                    pressed={required.includes(kind)}
+                    onPressedChange={(on) => {
+                      setRequired(
+                        on ? [...required, kind] : required.filter((item) => item !== kind),
+                      );
+                    }}
+                  >
+                    {tExpertise(kind)}
+                  </ToggleChip>
+                ))}
+              </div>
+            </div>
           </fieldset>
         ) : null}
         {section === "holidays" ? (

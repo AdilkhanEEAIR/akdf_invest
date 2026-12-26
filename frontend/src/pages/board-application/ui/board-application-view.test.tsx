@@ -71,6 +71,8 @@ function urlOf(input: string | URL | Request): string {
   return input instanceof Request ? input.url : input.toString();
 }
 
+let opinions: object[] = [];
+
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((input, init) => {
@@ -80,6 +82,9 @@ beforeEach(() => {
       return Promise.resolve(
         Response.json(url.endsWith("/return") ? { id: "a1", status: "in_review" } : voted()),
       );
+    }
+    if (url.endsWith("/expert-opinions")) {
+      return Promise.resolve(Response.json({ items: opinions, required: [], ready: true }));
     }
     if (url.endsWith("/voting")) {
       return Promise.resolve(Response.json(voting));
@@ -140,6 +145,7 @@ afterEach(() => {
   fetchMock.mockReset();
   status = "committee";
   voting = { enabled: false, rounds: [] };
+  opinions = [];
   posted.length = 0;
   push.mockReset();
   vi.unstubAllGlobals();
@@ -259,6 +265,35 @@ describe("BoardApplicationView", () => {
     await waitFor(() => {
       expect(screen.queryByText(/Осталось/)).toBeNull();
     });
+  });
+
+  it("opens a negative expert opinion before the other grounds", async () => {
+    const answered = {
+      application_id: "a1",
+      application_number: "APP-000001",
+      application_title: "Переработка",
+      assigned_to_id: "e1",
+      assigned_to_name: "Тимур Рисков",
+      requested_by_name: "Айбек",
+      question: null,
+      due_on: "2026-12-10",
+      is_overdue: false,
+      status: "submitted",
+      created_at: "2026-12-02T09:00:00Z",
+      submitted_at: "2026-12-05T09:00:00Z",
+      can_submit: false,
+    };
+    opinions = [
+      { ...answered, id: "o1", expertise: "risk", verdict: "negative", body: "Не окупается." },
+      { ...answered, id: "o2", expertise: "legal", verdict: "positive", body: "Препятствий нет." },
+    ];
+    renderView();
+
+    const list = await screen.findByRole("list", { name: "Заключения экспертов" });
+    const ground = list.closest("details");
+    expect(ground?.open).toBe(true);
+    expect(screen.getByText("положительных 1, с замечаниями 0, отрицательных 1")).toBeTruthy();
+    expect(within(list).getAllByRole("listitem")[0]?.textContent).toContain("Не окупается.");
   });
 
   it("hides other votes until mine and then shows who voted how", async () => {

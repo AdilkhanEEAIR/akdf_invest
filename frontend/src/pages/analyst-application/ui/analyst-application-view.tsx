@@ -38,6 +38,7 @@ import {
   ApplicationSummary,
   RelatedApplications,
 } from "@/widgets/application-card";
+import { ExpertOpinions } from "@/widgets/expert-opinions";
 import { ReviewPath } from "@/widgets/review-path";
 import { RiskScorePanel } from "@/widgets/risk-score-panel";
 import { RuleResults } from "@/widgets/rule-results";
@@ -140,6 +141,7 @@ function AnalystCard({
         <SummaryLines applicationId={data.id} evaluation={evaluation.data ?? undefined} />
         <ApplicationSummary application={data} />
         <RelatedApplications applicationId={data.id} />
+        <ExpertOpinions application={data} />
         <div id={CONCLUSION_ID} className="scroll-mt-24">
           <ConclusionEditor application={data} />
         </div>

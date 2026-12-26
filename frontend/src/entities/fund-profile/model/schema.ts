@@ -56,6 +56,7 @@ export const profileConfigSchema = z.object({
   review_route: z.array(reviewStageSchema).optional(),
   holidays: z.array(z.string()).optional(),
   utc_offset_hours: z.number().optional(),
+  required_expertise: z.array(z.string()).optional(),
   voting: z.object({ quorum: z.number() }).nullable().optional(),
 });
 

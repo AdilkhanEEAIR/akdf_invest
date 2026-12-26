@@ -1036,6 +1036,14 @@
         "unassigned": "Unassigned"
       },
       "showYear": "Show the year"
+    },
+    "expert-opinions": {
+      "title": "Expert opinions",
+      "empty": "No opinions have been requested yet.",
+      "due": "answer by {date}",
+      "overdue": "was due {date}",
+      "question": "Question: {text}",
+      "text": "Opinion text"
     }
   },
   "features": {
@@ -1821,7 +1829,9 @@
         "holidays": "Non-working days: {added} added, {removed} removed.",
         "votingOn": "Voting is on, quorum {quorum}",
         "votingOff": "Voting is off",
-        "votingQuorum": "Quorum: {from} → {to}"
+        "votingQuorum": "Quorum: {from} → {to}",
+        "expertise": "Required opinions: {names}.",
+        "expertiseNone": "No required opinions."
       },
       "fieldErrors": {
         "string_too_short": "Fill in this field.",
@@ -1888,6 +1898,10 @@
         "min_investment_amount": "Investment amount, lower limit",
         "max_investment_amount": "Investment amount, upper limit",
         "min_own_contribution_percent": "Own contribution"
+      },
+      "expertise": {
+        "title": "Required opinions",
+        "note": "An application cannot go to the committee without the marked opinions."
       }
     },
     "portfolio-metrics-edit": {
@@ -2210,6 +2224,25 @@
         "title": "Send the opinion?",
         "description": "You cannot change the verdict or the text after sending."
       }
+    },
+    "opinion-request": {
+      "open": "Request an opinion",
+      "close": "Close panel",
+      "expertise": "Kind of expertise",
+      "expert": "Expert",
+      "noExperts": "There are no experts of this kind yet. An administrator adds them.",
+      "due": "Answer by",
+      "question": "What to look at",
+      "questionHint": "Optional. The expert sees this text above the application.",
+      "send": "Send request",
+      "sent": "Request sent to the expert",
+      "cancel": {
+        "open": "Cancel",
+        "title": "Cancel the request?",
+        "description": "{name} will no longer see this application.",
+        "confirm": "Cancel request",
+        "done": "Request cancelled"
+      }
     }
   },
   "pages": {
@@ -2470,7 +2503,12 @@
         "openFiles": "Application documents",
         "withdrawn": "The applicant withdrew the application",
         "checking": "The automatic check is running",
-        "ask": "Request clarification"
+        "ask": "Request clarification",
+        "opinions": {
+          "met": "Expert opinions received",
+          "unmet": "Expert opinions are not ready"
+        },
+        "openOpinions": "Go to expert opinions"
       },
       "lines": {
         "label": "Check results",
@@ -2515,7 +2553,9 @@
         "riskState": "{band}, probability of a problem outcome {percent}%",
         "noRisk": "not scored",
         "about": "About the project",
-        "documents": "Documents and protocols"
+        "documents": "Documents and protocols",
+        "experts": "Expert opinions",
+        "expertsState": "positive {positive}, with remarks {remarks}, negative {negative}"
       },
       "notGiven": "Not given by the analyst"
     },
@@ -2726,6 +2766,11 @@
         "calendar": {
           "subscribed": "calendar subscription",
           "unsubscribed": "calendar subscription switched off"
+        },
+        "expert_opinion": {
+          "requested": "Expert opinion requested",
+          "submitted": "Expert gave an opinion",
+          "cancelled": "Expert request cancelled"
         }
       }
     },

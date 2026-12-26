@@ -39,9 +39,9 @@ def test_seed_builds_the_demo_story_once(db_session: Session, settings: Settings
     first = seed(db_session, auth, "demo-password-123", FileStorage(settings.storage_dir))
     second = seed(db_session, auth, "demo-password-123", FileStorage(settings.storage_dir))
 
-    assert (first.users, first.companies, first.applications) == (14, 6, 12)
+    assert (first.users, first.companies, first.applications) == (17, 6, 12)
     assert (second.users, second.companies, second.applications) == (0, 0, 0)
-    assert count(db_session, User) == 14
+    assert count(db_session, User) == 17
     assert count(db_session, Organization) == 6
     statuses = Counter(db_session.scalars(select(Application.status)))
     assert statuses == {
@@ -54,7 +54,7 @@ def test_seed_builds_the_demo_story_once(db_session: Session, settings: Settings
         "withdrawn": 1,
     }
     roles = Counter(db_session.scalars(select(User.role)))
-    assert roles == {"applicant": 6, "analyst": 2, "board": 5, "admin": 1}
+    assert roles == {"applicant": 6, "analyst": 2, "board": 5, "expert": 3, "admin": 1}
     questions = Counter(db_session.scalars(select(SupportQuestion.status)))
     assert questions == {"new": 2, "answered": 1}
 

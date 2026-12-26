@@ -97,6 +97,7 @@ pnpm start
 | `analyst1@example.test` | аналитик | Доска заявок, этапы, документы, ИИ-анализ, проверка модели, риск |
 | `analyst2@example.test` | аналитик | Фильтр «Только мои» на доске |
 | `board@example.test`, `board2@example.test` – `board5@example.test` | члены правления | Очередь решений, голосование по заявке на комитете |
+| `expert.legal@example.test`, `expert.risk@example.test`, `expert.valuation@example.test` | эксперты | Запросы аналитика и форма заключения |
 | `admin@example.test` | администратор | Сводка, профиль фонда, справочники, пользователи, ИИ-провайдеры, журнал |
 | `agro@example.test` | заявитель, ОсОО «Ала-Тоо Агро» | Заявка на рассмотрении и черновик |
 | `textile@example.test` | заявитель, ОсОО «Ош Текстиль Групп» | Открытый запрос уточнений |

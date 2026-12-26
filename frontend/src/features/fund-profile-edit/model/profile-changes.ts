@@ -30,6 +30,7 @@ export type ProfileChange =
   | { kind: "rule"; code: string; enabled: boolean }
   | { kind: "texts"; count: number }
   | { kind: "route"; stages: number }
+  | { kind: "expertise"; now: string[] }
   | { kind: "holidays"; added: string[]; removed: string[] }
   | { kind: "voting"; from: number | null; to: number | null };
 
@@ -88,6 +89,10 @@ export function profileChanges(before: ProfileState, after: ProfileState): Profi
   const route = after.config.review_route ?? [];
   if (JSON.stringify(before.config.review_route ?? []) !== JSON.stringify(route)) {
     changes.push({ kind: "route", stages: route.length });
+  }
+  const required = after.config.required_expertise ?? [];
+  if ([...(before.config.required_expertise ?? [])].sort().join() !== [...required].sort().join()) {
+    changes.push({ kind: "expertise", now: required });
   }
   const daysBefore = new Set(before.config.holidays ?? []);
   const daysAfter = new Set(after.config.holidays ?? []);

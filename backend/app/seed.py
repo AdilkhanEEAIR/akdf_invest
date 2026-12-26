@@ -75,6 +75,15 @@ class DemoContact:
 
 
 @dataclass(frozen=True)
+class DemoOpinion:
+    expertise: str
+    question: str
+    verdict: str | None = None
+    body: str | None = None
+    due_in_days: int = 5
+
+
+@dataclass(frozen=True)
 class DemoApplication:
     title: str
     sector: str
@@ -91,6 +100,7 @@ class DemoApplication:
     extra: dict[str, Any] = field(default_factory=dict)
     metrics: tuple[DemoMetric, ...] = ()
     contacts: tuple[DemoContact, ...] = ()
+    opinions: tuple[DemoOpinion, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -120,6 +130,49 @@ REJECTING: tuple[DemoVote | None, ...] = (
     ("abstain", None, None),
 )
 
+EXPERTS = {
+    "legal": ("expert.legal@example.test", "Жаныл Юристова"),
+    "risk": ("expert.risk@example.test", "Тимур Рисков"),
+    "valuation": ("expert.valuation@example.test", "Салтанат Оценщикова"),
+}
+FRUIT_OPINIONS = (
+    DemoOpinion(
+        "legal",
+        "Проверьте право на землю под цехом и согласие собственников на долю фонда.",
+        "positive",
+        "Участок принадлежит компании, обременений в представленных документах нет. "
+        "Решение участников о входе фонда принято единогласно. Препятствий не вижу.",
+    ),
+)
+HYDRO_OPINIONS = (
+    DemoOpinion(
+        "legal",
+        "Хватает ли разрешений на воду и подключение к сети?",
+        "with_remarks",
+        "Разрешение на водопользование действует до конца 2028 года, срок проекта дольше. "
+        "До сделки нужно письмо о продлении. Договор на подключение к сети представлен.",
+    ),
+    DemoOpinion(
+        "valuation", "Проверьте стоимость оборудования: в плане она выше рынка.", due_in_days=3
+    ),
+)
+RESORT_OPINIONS = (
+    DemoOpinion(
+        "risk",
+        "Оцените сезонность и загрузку вне лета.",
+        "negative",
+        "План держится на загрузке 70% круглый год. Вне сезона на побережье заполнена "
+        "примерно четверть мест, при такой загрузке проект не окупается за срок инвестиции.",
+    ),
+    DemoOpinion(
+        "legal",
+        "Проверьте участок в прибрежной зоне.",
+        "with_remarks",
+        "Участок в аренде до 2045 года. Нужно подтверждение, что застройка не попадает "
+        "в водоохранную полосу озера.",
+    ),
+)
+
 STAFF = (
     ("admin@example.test", "Администратор Демо", "admin"),
     ("analyst1@example.test", "Айбек Аналитиков", "analyst"),
@@ -143,6 +196,7 @@ COMPANIES = (
                 days_ago=30,
                 source="fruit-processing",
                 stage="appraisal",
+                opinions=FRUIT_OPINIONS,
                 contacts=(
                     DemoContact(
                         "visit",
@@ -182,6 +236,7 @@ COMPANIES = (
                 own=550_000,
                 days_ago=25,
                 source="small-hydro",
+                opinions=HYDRO_OPINIONS,
                 model="weak",
                 stage="concept",
                 returned_from="appraisal",
@@ -226,6 +281,7 @@ COMPANIES = (
                 own=550_000,
                 days_ago=40,
                 votes=(None, IN_FAVOUR, IN_FAVOUR),
+                opinions=RESORT_OPINIONS,
             ),
             DemoApplication(
                 "Развлекательный центр",
@@ -481,6 +537,21 @@ def _staff(
             )
             report.users += 1
         users[email] = _existing_user(session, email)
+    for kind, (email, name) in EXPERTS.items():
+        if not email_taken(session, email):
+            auth.create_staff_user(
+                StaffUserCreate.model_validate(
+                    {
+                        "email": email,
+                        "password": password,
+                        "full_name": name,
+                        "role": "expert",
+                        "expertise": kind,
+                    }
+                )
+            )
+            report.users += 1
+        users[email] = _existing_user(session, email)
     session.commit()
     return users
 
@@ -585,6 +656,7 @@ def _move(
                     }
                 ),
             )
+            _opinions(context, analyst, draft.id, demo)
             applications.move_to_stage(session, analyst, draft.id, "appraisal")
             _review_documents(context, demo, (analyst, applicant), draft.id, company.legal_name)
             applications.send_to_committee(session, analyst, draft.id)
@@ -593,8 +665,40 @@ def _move(
                 request_report(session, analyst, draft.id, ReportKind.BOARD_PROTOCOL, "ru")
             if demo.outcome == "approved":
                 _portfolio_metrics(session, analyst, draft.id, demo.metrics)
+    if demo.outcome.startswith("review"):
+        _opinions(context, analyst, draft.id, demo)
     applications.spread_stages(session, draft.id)
     _contacts(session, analyst, draft.id, demo)
+
+
+def _opinions(
+    context: SeedContext, analyst: UserRead, application_id: UUID, demo: DemoApplication
+) -> None:
+    session = context.session
+    for item in demo.opinions:
+        expert = context.staff[EXPERTS[item.expertise][0]]
+        request = applications.request_opinion(
+            session,
+            analyst,
+            application_id,
+            applications.OpinionRequest.model_validate(
+                {
+                    "expertise": item.expertise,
+                    "assigned_to_id": expert.id,
+                    "due_on": clock.utc_now().date() + timedelta(days=item.due_in_days),
+                    "question": item.question,
+                }
+            ),
+        )
+        if item.verdict:
+            applications.submit_opinion(
+                session,
+                expert,
+                request.id,
+                applications.OpinionSubmit.model_validate(
+                    {"verdict": item.verdict, "body": item.body}
+                ),
+            )
 
 
 def _contacts(

@@ -109,7 +109,29 @@ const conclusion = {
   updated_at: "2026-12-02T09:00:00Z",
 };
 
+const opinion = {
+  id: "o1",
+  application_id: "a1",
+  application_number: "APP-000001",
+  application_title: "Переработка плодов",
+  expertise: "legal",
+  assigned_to_id: "e1",
+  assigned_to_name: "Жаныл Юристова",
+  requested_by_name: "Айбек Аналитиков",
+  question: null,
+  due_on: "2099-01-13",
+  is_overdue: false,
+  status: "requested",
+  verdict: null,
+  body: null,
+  created_at: "2026-12-02T09:00:00Z",
+  submitted_at: null,
+  can_submit: true,
+};
+
 const noRelated = { same_company: [] as object[], similar: [] as object[] };
+
+const noOpinions = { items: [] as object[], required: [] as string[], ready: true };
 
 const card: {
   analyst: string | null;
@@ -117,12 +139,14 @@ const card: {
   accepted: number;
   conclusion: boolean;
   related: typeof noRelated;
+  opinions: object;
 } = {
   analyst: null,
   stage: "screening",
   accepted: 2,
   conclusion: false,
   related: noRelated,
+  opinions: noOpinions,
 };
 
 function urlOf(input: string | URL | Request): string {
@@ -194,6 +218,9 @@ beforeEach(() => {
     ) {
       return Promise.resolve(Response.json({ items: [] }));
     }
+    if (url.endsWith("/expert-opinions")) {
+      return Promise.resolve(Response.json(card.opinions));
+    }
     if (url.endsWith("/document-items")) {
       return Promise.resolve(
         Response.json({ items: [], ready: { accepted: card.accepted, required: 5 } }),
@@ -236,6 +263,7 @@ afterEach(() => {
     accepted: 2,
     conclusion: false,
     related: noRelated,
+    opinions: noOpinions,
   });
   vi.unstubAllGlobals();
 });
@@ -404,6 +432,40 @@ describe("AnalystApplicationView", () => {
     ).toBeTruthy();
     expect((await panel()).getByText("Заключение готово")).toBeTruthy();
     expect((await panel()).getByText("Документы приняты: 5")).toBeTruthy();
+  });
+
+  it("waits for the expert opinions before the committee", async () => {
+    card.analyst = "u-me";
+    card.stage = "concept";
+    card.accepted = 5;
+    card.conclusion = true;
+    card.opinions = { items: [opinion], required: ["legal"], ready: false };
+    renderView();
+
+    const committee = await panel();
+    expect(
+      (await committee.findByRole("link", { name: "К заключениям экспертов" })).getAttribute(
+        "href",
+      ),
+    ).toBe("/ru/analyst/applications/a1#expert-opinions");
+    expect(committee.queryByRole("button", { name: "Передать на комитет" })).toBeNull();
+    const list = within(await screen.findByRole("list", { name: "Заключения экспертов" }));
+    expect(list.getByText("ответ до 13 янв. 2099 г.")).toBeTruthy();
+
+    fireEvent.click(list.getByRole("button", { name: "Отменить" }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Отменить запрос",
+      }),
+    );
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(
+          ([input, init]) =>
+            urlOf(input).endsWith("/expert-opinions/o1") && init?.method === "DELETE",
+        ),
+      ).toBe(true);
+    });
   });
 
   it("shows internal comments and adds a new one", async () => {
