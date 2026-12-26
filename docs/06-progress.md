@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 126 | 87 | 39 |
+| [План расширения](08-extension-plan.md) | 126 | 109 | 17 |
 
 ## 1. Основной план
 
@@ -332,11 +332,28 @@
 | E18-C2 | `feat(portfolio): calculate actual returns` | `e53f6a4` | 2026-12-26 | готово |
 | E18-C3 | `feat(portfolio-exit): plan share buyout` | `b821b77` | 2026-12-26 | готово |
 | E18-C4 | `feat(portfolio-dashboard): show returns by project` | `0ad91ec` | 2026-12-26 | готово |
+| E19-C1 | `docs: describe assignments and substitution` | `161817b` | 2026-12-27 | готово |
+| E19-C2 | `feat(assignments): add staff assignments` | `956fe64` | 2026-12-27 | готово |
+| E19-C3 | `feat(users): add substitution periods` | `8e13b42` | 2026-12-27 | готово |
+| E19-C4 | `feat(assignment-manage): give and accept work` | `0a3c262` | 2026-12-27 | готово |
+| E19-C5 | `feat(profile-edit): set a substitute` | `2a784a9` | 2026-12-27 | готово |
+| E20-C1 | `docs: describe correspondence` | `816600c` | 2026-12-27 | готово |
+| E20-C2 | `feat(correspondence): register letters` | `b33be2c` | 2026-12-27 | готово |
+| E20-C3 | `feat(correspondence): turn resolutions into work` | `5648b9b` | 2026-12-27 | готово |
+| E20-C4 | `feat(correspondence): approve outgoing letters` | `3ef81d7` | 2026-12-27 | готово |
+| E20-C5 | `feat(letter-register): add letter register` | `130d8b4` | 2026-12-27 | готово |
+| E20-C6 | `feat(letter-process): register and resolve letters` | `9a666a1` | 2026-12-27 | готово |
+| E20-C7 | `feat(correspondence): draft replies from templates` | `145e7dc` | 2026-12-27 | готово |
+| E20-C8 | `feat(correspondence): report on execution` | `44821f1` | 2026-12-27 | готово |
 | E22-C1 | `docs: describe account and data protection` | `f4d3a2c` | 2026-12-27 | готово |
 | E22-C2 | `feat(auth): add one time codes` | `1214f4b` | 2026-12-27 | готово |
 | E22-C3 | `feat(auth): require a second step by role` | `42c80c0` | 2026-12-27 | готово |
 | E22-C4 | `feat(auth): ask for a one time code` | `ae907e4` | 2026-12-27 | готово |
 | E22-C7 | `feat(core): add backup and restore commands` | `a758647` | 2026-12-27 | готово |
+| E23-C1 | `docs: describe questions about a project` | `1f1d045` | 2026-12-27 | готово |
+| E23-C2 | `feat(ai): select relevant document pages` | `0ccd235` | 2026-12-27 | готово |
+| E23-C3 | `feat(ai): answer questions about a project` | `728ba90` | 2026-12-27 | готово |
+| E23-C4 | `feat(project-question): ask about the documents` | `3f35a0f` | 2026-12-27 | готово |
 | E24-C1 | `docs: describe the assistant knowledge base` | `718e644` | 2026-12-27 | готово |
 | E24-C2 | `feat(assistant): answer from knowledge articles` | `a8ecf8f` | 2026-12-27 | готово |
 | E24-C3 | `feat(assistant): log questions without answers` | `44214a3` | 2026-12-27 | готово |
@@ -345,6 +362,11 @@
 | E25-C1 | `docs: describe meeting notes` | `5f0cc19` | 2026-12-27 | готово |
 | E25-C2 | `feat(ai): extract decisions from meeting notes` | `f09b973` | 2026-12-27 | готово |
 | E25-C3 | `feat(contact-log): fill the log from notes` | `990b8d5` | 2026-12-27 | готово |
+| E27-C1 | `docs: describe external system ports` | `7748ee5` | 2026-12-27 | готово |
+| E27-C2 | `feat(integrations): add external system ports` | `d65bbcf` | 2026-12-27 | готово |
+| E27-C3 | `feat(integrations): add simulated responses` | `f1f9c50` | 2026-12-27 | готово |
+| E27-C4 | `feat(application-card): show registry check` | `9528f6e` | 2026-12-27 | готово |
+| E27-C5 | `feat(admin-integrations): show system status` | `e8f6c40` | 2026-12-27 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -352,6 +374,9 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `bb6a1c2` | 2026-12-27 | `docs: add internal work to the demo scenario` |
+| `56b590e` | 2026-12-27 | `fix(letter-register): shorten the menu name` |
+| `08ae260` | 2026-12-27 | `fix(board-application): keep grounds within phone width` |
 | `dadaec8` | 2026-12-27 | `fix(forms): clear fixed errors and keep focus between steps` |
 | `3fcc74f` | 2026-12-27 | `fix(ai): answer from articles without a provider` |
 | `8db87c8` | 2026-12-27 | `docs: describe sign in codes, backups and new ai tools` |
