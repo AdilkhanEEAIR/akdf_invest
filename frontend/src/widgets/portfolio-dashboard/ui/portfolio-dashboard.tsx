@@ -117,7 +117,8 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
     project.overdue_obligations + project.breached_obligations;
   const lagging = projects.data.items.filter(
     (project) =>
-      project.signals.length > 0 || (project.status === "active" && troubles(project) > 0),
+      project.signals.length > 0 ||
+      (project.status === "active" && troubles(project) + project.overdue_reports > 0),
   );
   const figures = [
     ["invested", money(data.invested_amount)],
@@ -162,6 +163,9 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
                         <LagText signal={signal} />
                       </li>
                     ))}
+                    {project.overdue_reports > 0 ? (
+                      <li>{t("reports", { count: project.overdue_reports })}</li>
+                    ) : null}
                     {troubles(project) > 0 ? (
                       <li>{t("obligations", { count: troubles(project) })}</li>
                     ) : null}

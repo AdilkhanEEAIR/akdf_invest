@@ -1012,7 +1012,8 @@
       "projectsShort": "{count, plural, one {# project} other {# projects}}",
       "obligations": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}",
       "released": "released",
-      "releasedShort": "{amount} released"
+      "releasedShort": "{amount} released",
+      "reports": "{count, plural, one {# company report is overdue} other {# company reports are overdue}}"
     },
     "portfolio-map": {
       "title": "Project map",
@@ -2777,6 +2778,50 @@
       "fileHint": "PDF, JPEG or PNG up to 20 MB.",
       "choose": "Choose a file",
       "send": "Send to the fund"
+    },
+    "report-review": {
+      "heading": "Company reports",
+      "empty": "No reports yet. The first one appears when the quarter ends",
+      "compare": "The report next to the plan: {period}",
+      "columns": {
+        "metric": "Metric",
+        "reported": "Reported",
+        "plan": "Plan",
+        "previous": "Previous quarter"
+      },
+      "accept": "Accept",
+      "return": "Return",
+      "accepted": "Report accepted",
+      "returned": "Report returned",
+      "acceptTitle": "Accept the report for {period}?",
+      "acceptText": "The figures will be saved as actuals of the project. An accepted report cannot be changed.",
+      "returnTitle": "Return the report for {period}?",
+      "returnText": "The company will see the remark and send the report again.",
+      "note": "What to correct",
+      "back": "Back"
+    },
+    "visit-record": {
+      "heading": "Site visits",
+      "add": "Record a visit",
+      "empty": "No visits yet",
+      "close": "Close",
+      "saved": "Visit recorded",
+      "photo": "Photo {number}, visit on {date}",
+      "form": {
+        "date": "Visit date",
+        "dateRequired": "Enter a date no later than today",
+        "participants": "Who took part",
+        "participantsHint": "Separated by commas. Do not enter real names: the platform works with fictional data.",
+        "participantsRequired": "Enter the participants",
+        "findings": "What you saw",
+        "findingsRequired": "Describe the findings, at least three letters",
+        "photos": "Photos, optional",
+        "photosHint": "Up to 10 JPEG or PNG photos, 5 MB each. The place, the date taken and the phone model will be removed.",
+        "choose": "Choose photos",
+        "tooMany": "You can attach up to 10 photos",
+        "tooHeavy": "The file {name} is larger than 5 MB",
+        "save": "Save"
+      }
     }
   },
   "pages": {
@@ -3397,10 +3442,12 @@
         "overview": "Overview",
         "obligations": "Obligations",
         "contracts": "Contracts",
-        "tranches": "Tranches"
+        "tranches": "Tranches",
+        "monitoring": "Monitoring"
       },
       "troubles": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}",
-      "released": "released"
+      "released": "released",
+      "lateReports": "{count, plural, one {# company report is overdue} other {# company reports are overdue}}"
     },
     "public-results": {
       "title": "Fund portfolio results",

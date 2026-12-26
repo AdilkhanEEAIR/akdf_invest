@@ -9,7 +9,9 @@ import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { ContractsPanel } from "@/features/contract-manage";
 import { ObligationsPanel } from "@/features/obligation-manage";
 import { ExitDialog } from "@/features/portfolio-exit";
+import { ReportsPanel } from "@/features/report-review";
 import { TranchesPanel } from "@/features/tranche-manage";
+import { VisitsPanel } from "@/features/visit-record";
 import { MetricsEditor } from "@/features/portfolio-metrics-edit";
 import { Link, usePathname, useRouter } from "@/shared/i18n";
 import { dateTimeFormat, numberFormat } from "@/shared/lib";
@@ -24,7 +26,7 @@ import {
   Tabs,
 } from "@/shared/ui";
 
-const tabs = ["overview", "obligations", "contracts", "tranches"] as const;
+const tabs = ["overview", "obligations", "contracts", "tranches", "monitoring"] as const;
 type ProjectTab = (typeof tabs)[number];
 
 interface PortfolioProjectViewProps {
@@ -174,6 +176,12 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
         {tab === "tranches" ? (
           <TranchesPanel projectId={projectId} area={area} active={data.status === "active"} />
         ) : null}
+        {tab === "monitoring" ? (
+          <div className="flex flex-col gap-10">
+            <ReportsPanel project={data} canManage={canManage} />
+            <VisitsPanel projectId={projectId} canManage={canManage} />
+          </div>
+        ) : null}
         {tab === "overview" ? (
           <div className="flex flex-col gap-8">
             {troubles > 0 ? (
@@ -184,6 +192,17 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
                   className="font-semibold text-fg-brand underline-offset-4 hover:underline"
                 >
                   {t("troubles", { count: troubles })}
+                </Link>
+              </p>
+            ) : null}
+            {data.overdue_reports > 0 ? (
+              <p className="flex items-center gap-2 text-fg">
+                <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-fg-warning" />
+                <Link
+                  href={`${pathname}?tab=monitoring`}
+                  className="font-semibold text-fg-brand underline-offset-4 hover:underline"
+                >
+                  {t("lateReports", { count: data.overdue_reports })}
                 </Link>
               </p>
             ) : null}
