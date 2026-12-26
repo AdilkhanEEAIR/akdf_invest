@@ -460,7 +460,9 @@
       "decisionBy": "Decision by",
       "stageDue": "{name}, due {date}",
       "stageOverdue": "{name}, was due {date}",
-      "stagePaused": "{name}, paused"
+      "stagePaused": "{name}, paused",
+      "walkIn": "Entered by staff",
+      "untitled": "Untitled"
     },
     "application-card": {
       "summary": {
@@ -1137,6 +1139,17 @@
         "invalidTitle": "This link does not work",
         "invalidText": "The link is wrong, already used or older than 30 minutes. Request a new one.",
         "requestNew": "Request a new link"
+      },
+      "invite": {
+        "company": "Company",
+        "full_name": "Your name",
+        "email": "Sign-in email",
+        "password": "Password",
+        "hint": "At least 10 characters",
+        "submit": "Open the account",
+        "invalidTitle": "This link does not work",
+        "invalidText": "The link is wrong, already used or older than 7 days. Ask the fund for a new one.",
+        "home": "To the home page"
       }
     },
     "logout": {
@@ -1394,7 +1407,9 @@
         "missingFields": "{step}: some fields are not filled in",
         "missingFiles": "Documents: no files for {names}",
         "missingDocuments": "Documents: required files are missing",
-        "missingOwners": "«Company»: founders' shares must add up to 100% and at least one manager is needed"
+        "missingOwners": "«Company»: founders' shares must add up to 100% and at least one manager is needed",
+        "paperConsent": "The consent is signed on paper, the scan is attached.",
+        "paperConsentMissing": "The consent is signed on paper: attach the scan in documents."
       },
       "submitted": {
         "title": "Application {number} has been submitted",
@@ -1409,7 +1424,8 @@
         "back": "My applications",
         "draft": "Draft",
         "untitled": "New application",
-        "loading": "Financing application"
+        "loading": "Financing application",
+        "backStaff": "Applications"
       },
       "fit": {
         "title": "Does the project fit",
@@ -2518,7 +2534,14 @@
       "reset": "Reset filters",
       "emptyTitle": "No applications found",
       "emptyFiltered": "Nothing matches these conditions",
-      "emptyDescription": "Submitted applications appear here."
+      "emptyDescription": "Submitted applications appear here.",
+      "walkIn": {
+        "open": "Enter an application",
+        "title": "Application brought in person",
+        "description": "Enter the company details from the paper form. The usual application form opens next.",
+        "known": "If the company was entered before without an account, its saved details are used. Check them in the first step.",
+        "close": "Close"
+      }
     },
     "analyst-application": {
       "tabsLabel": "Card sections",
@@ -2552,7 +2575,8 @@
       "more": {
         "open": "More",
         "rerun": "Rerun the check",
-        "return": "Return to the previous stage"
+        "return": "Return to the previous stage",
+        "invite": "Link for the company"
       },
       "panel": {
         "title": {
@@ -2619,6 +2643,15 @@
         "firstTime": "First application from this company",
         "earlier": "Earlier applications: {count}",
         "earlierRefused": "Earlier applications: {count}, rejected: {refused}"
+      },
+      "invite": {
+        "title": "Link for the company",
+        "description": "With this link the company creates a sign-in and sees this application. It works once, for 7 days. The previous link stops working.",
+        "create": "Create a link",
+        "expires": "Works once, until {date}. Pass it to the company yourself: the system does not email it.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "close": "Close"
       }
     },
     "board-application": {
@@ -3125,6 +3158,11 @@
       "agendaFile": "Download agenda",
       "protocolFile": "Download minutes",
       "extract": "Extract for {number}"
+    },
+    "invite": {
+      "eyebrow": "Connect your company",
+      "title": "Company account",
+      "description": "The fund has already entered your application. Create a sign-in to follow it and answer questions."
     }
   }
 }

@@ -150,13 +150,14 @@ function serve(submit: Response) {
   });
 }
 
-function renderStep(onEdit = vi.fn(), shown: Application = application) {
+function renderStep(onEdit = vi.fn(), shown: Application = application, area?: "analyst") {
   const queryClient = new QueryClient();
   render(
     <NextIntlClientProvider locale="ru" messages={messages}>
       <QueryClientProvider client={queryClient}>
         <ReviewStep
           application={shown}
+          {...(area ? { area } : {})}
           onEdit={onEdit}
           renderRuleResults={(evaluation) => <p>Итог: {evaluation.overall}</p>}
         />
@@ -193,6 +194,20 @@ describe("ReviewStep", () => {
     expect(screen.getByText(/Есть невыполненные правила/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Изменить: Финансы" }));
     expect(onEdit).toHaveBeenCalledWith("finance");
+  });
+
+  it("asks for the paper consent when the fund enters the application", async () => {
+    const consent = file("paper_consent", "Скан согласия", null);
+    responses["/applications/a1/company"] = responses["/organizations/me"];
+    responses["/document-items"] = { items: [consent], ready: { accepted: 0, required: 1 } };
+    serve(Response.json(application));
+    renderStep(vi.fn(), { ...application, source: "walk_in" }, "analyst");
+
+    expect(await screen.findByText(/приложите скан в документах/)).toBeTruthy();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(
+      fetchMock.mock.calls.some(([input]) => urlOf(input).endsWith("/applications/a1/company")),
+    ).toBe(true);
   });
 
   it("lists what is left and holds the submission until it is done", async () => {

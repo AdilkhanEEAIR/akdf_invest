@@ -73,6 +73,7 @@ export const applicationSchema = z.object({
   id: z.string(),
   number: z.string().nullable(),
   status: applicationStatusSchema,
+  source: z.enum(["online", "walk_in"]).optional(),
   current_step: wizardStepSchema,
   version: z.number(),
   organization_id: z.string(),
@@ -112,6 +113,7 @@ export const applicationListItemSchema = z.object({
   number: z.string().nullable(),
   title: z.string().nullable(),
   status: applicationStatusSchema,
+  source: z.enum(["online", "walk_in"]).optional(),
   organization_name: z.string().nullable(),
   sector_id: z.string().nullable(),
   requested_amount: z.number().nullable(),
@@ -272,3 +274,6 @@ export type EditableField =
 export type ApplicationUpdatePayload = { version: number; current_step?: WizardStep } & Partial<
   Pick<Application, EditableField>
 > & { prohibited_flags?: Record<ProhibitedFlagName, boolean> };
+
+export const inviteLinkSchema = z.object({ invite_url: z.string(), expires_at: z.string() });
+export type InviteLink = z.infer<typeof inviteLinkSchema>;

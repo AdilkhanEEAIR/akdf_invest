@@ -15,6 +15,8 @@ export {
   advanceStage,
   assignApplication,
   createApplication,
+  createWalkIn,
+  inviteCompany,
   APPLICANT_PAGE_SIZE,
   fetchApplication,
   fetchApplicationHistory,

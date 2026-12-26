@@ -45,6 +45,7 @@ import { RuleResults } from "@/widgets/rule-results";
 import { StatusTimeline } from "@/widgets/status-timeline";
 import { ClosedRounds } from "@/widgets/voting-panel";
 import { CommitteePanel, CONCLUSION_ID } from "./committee-panel";
+import { InviteDialog } from "./invite-dialog";
 import { SummaryLines } from "./summary-lines";
 
 const analystTabs = [
@@ -120,7 +121,7 @@ function AnalystCard({
   const voting = useVoting(data.id);
   const position = useStagePosition(data);
   const [now] = useState(() => new Date());
-  const [dialog, setDialog] = useState<"ask" | "rerun" | "return" | null>(null);
+  const [dialog, setDialog] = useState<"ask" | "rerun" | "return" | "invite" | null>(null);
   const requested = searchParams?.get("tab");
   const tab: AnalystTab = isAnalystTab(requested) ? requested : "summary";
   const userId = session.data?.user.id ?? null;
@@ -235,6 +236,17 @@ function AnalystCard({
           },
         ]
       : []),
+    ...(data.source === "walk_in"
+      ? [
+          {
+            id: "invite",
+            label: t("more.invite"),
+            onSelect: () => {
+              setDialog("invite");
+            },
+          },
+        ]
+      : []),
     ...(position.canReturn
       ? [
           {
@@ -311,6 +323,7 @@ function AnalystCard({
       </div>
       <InfoRequestSheet application={data} open={dialog === "ask"} onOpenChange={close} />
       <RerunRulesDialog applicationId={data.id} open={dialog === "rerun"} onOpenChange={close} />
+      <InviteDialog applicationId={data.id} open={dialog === "invite"} onOpenChange={close} />
       <ReturnStageDialog application={data} open={dialog === "return"} onOpenChange={close} />
     </div>
   );

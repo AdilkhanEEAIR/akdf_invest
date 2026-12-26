@@ -24,6 +24,12 @@ export const authUserResponseSchema = z.object({
   organization: sessionOrganizationSchema.nullable().optional(),
 });
 
+export const inviteInfoSchema = z.object({
+  organization_name: z.string(),
+  expires_at: z.string(),
+});
+
+export type InviteInfo = z.infer<typeof inviteInfoSchema>;
 export type UserRole = z.infer<typeof userRoleSchema>;
 export type SessionUser = z.infer<typeof sessionUserSchema>;
 export type AuthUserResponse = z.infer<typeof authUserResponseSchema>;
@@ -31,6 +37,14 @@ export type AuthUserResponse = z.infer<typeof authUserResponseSchema>;
 export interface LoginPayload {
   email: string;
   password: string;
+}
+
+export interface InvitePayload {
+  token: string;
+  email: string;
+  password: string;
+  full_name: string;
+  locale: string;
 }
 
 export interface RegistrationPayload {

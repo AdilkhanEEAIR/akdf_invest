@@ -1,8 +1,11 @@
 export { organizationKeys } from "./api/keys";
 export {
   fetchMyOrganization,
+  updateCompany,
   updateMyOrganization,
+  useCompany,
   useMyOrganization,
+  type CompanyPayload,
 } from "./api/organization-api";
 export {
   EMAIL_PATTERN,

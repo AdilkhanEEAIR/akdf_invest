@@ -3,6 +3,7 @@ import { apiRequest } from "@/shared/api";
 import {
   applicationPageSchema,
   applicationSchema,
+  inviteLinkSchema,
   boardQueueSchema,
   pipelineSchema,
   relatedSchema,
@@ -10,6 +11,7 @@ import {
   statusHistorySchema,
   taskListSchema,
   type Application,
+  type InviteLink,
   type StatusHistoryEntry,
   type ApplicationPage,
   type BoardQueue,
@@ -201,4 +203,16 @@ export function fetchTasks(): Promise<TaskList> {
 
 export function useTasks(enabled = true) {
   return useQuery({ queryKey: applicationKeys.tasks(), queryFn: fetchTasks, enabled });
+}
+
+export function createWalkIn(organization: object): Promise<Application> {
+  return apiRequest("/applications/walk-in", {
+    method: "POST",
+    body: { organization },
+    schema: applicationSchema,
+  });
+}
+
+export function inviteCompany(id: string): Promise<InviteLink> {
+  return apiRequest(`/applications/${id}/invite`, { method: "POST", schema: inviteLinkSchema });
 }

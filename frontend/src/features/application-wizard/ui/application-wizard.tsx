@@ -33,26 +33,35 @@ export interface CompanyStepContext {
   renderActions: (submit: ReactNode) => ReactNode;
 }
 
+export type WizardArea = "applicant" | "analyst";
+
 interface ApplicationWizardProps {
+  area?: WizardArea;
   applicationId: string;
   companyStep: (context: CompanyStepContext) => ReactNode;
   documentsStep: ReactNode;
   renderRuleResults: (evaluation: EvaluationResult) => ReactNode;
 }
 
+const listPaths = { applicant: "/applicant", analyst: "/analyst/applications" } as const;
+
 interface WizardHeaderProps {
+  area: WizardArea;
   title: string;
   crumb: string;
   status?: ReactNode;
 }
 
-function WizardHeader({ title, crumb, status }: WizardHeaderProps) {
+function WizardHeader({ area, title, crumb, status }: WizardHeaderProps) {
   const t = useTranslations("features.application-wizard.header");
 
   return (
     <PageHeader
       breadcrumbs={
-        <Breadcrumbs items={[{ label: t("back"), href: "/applicant" }]} current={crumb} />
+        <Breadcrumbs
+          items={[{ label: t(area === "analyst" ? "backStaff" : "back"), href: listPaths[area] }]}
+          current={crumb}
+        />
       }
       title={title}
       actions={status}
@@ -61,6 +70,7 @@ function WizardHeader({ title, crumb, status }: WizardHeaderProps) {
 }
 
 export function ApplicationWizard({
+  area = "applicant",
   applicationId,
   companyStep,
   documentsStep,
@@ -72,7 +82,7 @@ export function ApplicationWizard({
   if (application.isPending) {
     return (
       <>
-        <WizardHeader title={t("loading")} crumb={t("draft")} />
+        <WizardHeader area={area} title={t("loading")} crumb={t("draft")} />
         <LoadingState rows={6} />
       </>
     );
@@ -80,7 +90,7 @@ export function ApplicationWizard({
   if (application.isError) {
     return (
       <>
-        <WizardHeader title={t("loading")} crumb={t("draft")} />
+        <WizardHeader area={area} title={t("loading")} crumb={t("draft")} />
         <ErrorState
           error={application.error}
           onRetry={() => {
@@ -95,13 +105,14 @@ export function ApplicationWizard({
   if (application.data.status !== "draft") {
     return (
       <>
-        <WizardHeader title={title} crumb={application.data.number ?? t("draft")} />
-        <SubmittedNotice application={application.data} />
+        <WizardHeader area={area} title={title} crumb={application.data.number ?? t("draft")} />
+        <SubmittedNotice application={application.data} area={area} />
       </>
     );
   }
   return (
     <WizardBody
+      area={area}
       application={application.data}
       title={title}
       companyStep={companyStep}
@@ -111,12 +122,14 @@ export function ApplicationWizard({
   );
 }
 
-interface WizardBodyProps extends Omit<ApplicationWizardProps, "applicationId"> {
+interface WizardBodyProps extends Omit<ApplicationWizardProps, "applicationId" | "area"> {
+  area: WizardArea;
   application: Application;
   title: string;
 }
 
 function WizardBody({
+  area,
   application,
   title,
   companyStep,
@@ -145,6 +158,7 @@ function WizardBody({
   return (
     <>
       <WizardHeader
+        area={area}
         title={title}
         crumb={t("header.draft")}
         status={<SaveStatusIndicator status={status} />}
@@ -227,6 +241,7 @@ function WizardBody({
           {step === "review" ? (
             <StepShell key="review" step="review">
               <ReviewStep
+                area={area}
                 application={application}
                 onEdit={goTo}
                 onBack={back}

@@ -4,7 +4,10 @@ import { apiRequest, isApiError } from "@/shared/api";
 import {
   sessionUserSchema,
   authUserResponseSchema,
+  inviteInfoSchema,
   type AuthUserResponse,
+  type InviteInfo,
+  type InvitePayload,
   type LoginPayload,
   type RegistrationPayload,
   type SessionUser,
@@ -59,6 +62,22 @@ export function resetPasswordRequest(token: string, newPassword: string): Promis
     method: "POST",
     body: { token, new_password: newPassword },
     schema: z.undefined(),
+  });
+}
+
+export function checkInviteRequest(token: string): Promise<InviteInfo> {
+  return apiRequest("/auth/invites/check", {
+    method: "POST",
+    body: { token },
+    schema: inviteInfoSchema,
+  });
+}
+
+export function acceptInviteRequest(payload: InvitePayload): Promise<AuthUserResponse> {
+  return apiRequest("/auth/invites/accept", {
+    method: "POST",
+    body: payload,
+    schema: authUserResponseSchema,
   });
 }
 

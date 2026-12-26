@@ -94,11 +94,13 @@ export function ApplicationTable({
         </thead>
         <tbody className="block border-b border-line @min-[64rem]:table-row-group">
           {items.map((item) => {
-            const href = cardHref === null ? null : `${cardHref}/${item.id}`;
+            const draft = item.status === "draft" ? "/edit" : "";
+            const href = cardHref === null ? null : `${cardHref}/${item.id}${draft}`;
             const open = openStatuses.includes(item.status);
             const dueAt = open ? item.decision_due_at : null;
             const overdue = dueAt !== null && deadlineOf(dueAt, now).state === "overdue";
-            const title = item.title ?? item.number ?? "—";
+            const title =
+              item.title ?? item.number ?? (item.status === "draft" ? t("untitled") : "—");
             return (
               <tr
                 key={item.id}
@@ -135,6 +137,9 @@ export function ApplicationTable({
                 <td className={cn(cell, "col-span-2 row-start-2")}>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 @min-[64rem]:flex-col @min-[64rem]:items-start">
                     <StatusBadge status={item.status} />
+                    {item.source === "walk_in" ? (
+                      <span className="text-xs text-fg-muted">{t("walkIn")}</span>
+                    ) : null}
                     {stageNote(item)}
                   </div>
                 </td>

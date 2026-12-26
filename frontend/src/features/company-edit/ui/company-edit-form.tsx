@@ -11,8 +11,9 @@ import {
   organizationKeys,
   toOrganizationFields,
   toOrganizationUpdate,
-  updateMyOrganization,
-  useMyOrganization,
+  updateCompany,
+  useCompany,
+  type CompanyPayload,
   type Organization,
   type OrganizationFieldsValues,
 } from "@/entities/organization";
@@ -71,12 +72,20 @@ function isFieldName(name: string): name is FieldName {
 
 interface CompanyEditFormProps {
   mode: "profile" | "wizard";
+  applicationId?: string | undefined;
   onSaved?: ((organization: Organization) => void) | undefined;
   renderActions?: ((submit: ReactNode) => ReactNode) | undefined;
 }
 
-export function CompanyEditForm({ mode, onSaved, renderActions }: CompanyEditFormProps) {
-  const organization = useMyOrganization();
+export function CompanyEditForm({
+  mode,
+  applicationId,
+  onSaved,
+  renderActions,
+}: CompanyEditFormProps) {
+  const queryClient = useQueryClient();
+  const source = applicationId ?? null;
+  const organization = useCompany(source);
   const regions = useRegions();
 
   if (organization.isPending || regions.isPending) {
@@ -98,21 +107,92 @@ export function CompanyEditForm({ mode, onSaved, renderActions }: CompanyEditFor
       organization={organization.data}
       regions={regions.data}
       mode={mode}
-      onSaved={onSaved}
+      save={(payload) => updateCompany(source, payload)}
+      onSaved={(updated) => {
+        queryClient.setQueryData(
+          source ? organizationKeys.ofApplication(source) : organizationKeys.mine(),
+          updated,
+        );
+        onSaved?.(updated);
+      }}
       renderActions={renderActions}
     />
   );
 }
 
-interface CompanyFieldsProps extends CompanyEditFormProps {
+const newCompany: Organization = {
+  id: "",
+  legal_name: "",
+  legal_form: "llc",
+  inn: "",
+  registration_date: "",
+  region_id: "",
+  country_code: "KG",
+  address: "",
+  director_full_name: "",
+  contact_phone: "+996",
+  contact_email: "",
+  employees_count: 0,
+  website: null,
+  founders: [],
+  managers: [],
+  accounts: [],
+};
+
+interface CompanyCreateFormProps {
+  create: (payload: CompanyPayload) => Promise<unknown>;
+  note?: ReactNode;
+}
+
+export function CompanyCreateForm({ create, note }: CompanyCreateFormProps) {
+  const regions = useRegions();
+
+  if (regions.isPending) {
+    return <LoadingState rows={6} />;
+  }
+  if (regions.isError) {
+    return (
+      <ErrorState
+        error={regions.error}
+        onRetry={() => {
+          void regions.refetch();
+        }}
+      />
+    );
+  }
+  return (
+    <CompanyFields
+      organization={newCompany}
+      regions={regions.data}
+      mode="wizard"
+      save={async (payload) => {
+        await create(payload);
+        return null;
+      }}
+      renderActions={(submit) => (
+        <div className="flex flex-col gap-3">
+          {note}
+          {submit}
+        </div>
+      )}
+    />
+  );
+}
+
+interface CompanyFieldsProps {
   organization: Organization;
   regions: Region[];
+  mode: "profile" | "wizard";
+  save: (payload: CompanyPayload) => Promise<Organization | null>;
+  onSaved?: (organization: Organization) => void;
+  renderActions?: ((submit: ReactNode) => ReactNode) | undefined;
 }
 
 function CompanyFields({
   organization,
   regions,
   mode,
+  save: send,
   onSaved,
   renderActions,
 }: CompanyFieldsProps) {
@@ -121,7 +201,6 @@ function CompanyFields({
   const tToast = useTranslations("shared.toast");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
-  const queryClient = useQueryClient();
   const [saved, setSaved] = useState(false);
   const [initialRows, setInitialRows] = useState(() => toOwnershipRows(organization));
   const [rows, setRows] = useState(initialRows);
@@ -145,13 +224,15 @@ function CompanyFields({
 
   const save = useMutation({
     mutationFn: (values: OrganizationFieldsValues) =>
-      updateMyOrganization({ ...toOrganizationUpdate(values), ...toOwnership(rows) }),
+      send({ ...toOrganizationUpdate(values), ...toOwnership(rows) }),
     onMutate: () => {
       setSaved(false);
     },
     onSuccess: (updated) => {
+      if (!updated) {
+        return;
+      }
       toast.show({ title: tToast("saved"), tone: "success" });
-      queryClient.setQueryData(organizationKeys.mine(), updated);
       form.reset(toOrganizationFields(updated));
       setInitialRows(toOwnershipRows(updated));
       setRows(toOwnershipRows(updated));
@@ -161,8 +242,9 @@ function CompanyFields({
     },
     onError: (error) => {
       for (const detail of isApiError(error) ? error.details : []) {
-        if (isFieldName(detail.field)) {
-          form.setError(detail.field, {
+        const name = detail.field.replace("organization.", "");
+        if (isFieldName(name)) {
+          form.setError(name, {
             message:
               detail.code === "already_exists"
                 ? t("validation.alreadyExists")
@@ -175,7 +257,8 @@ function CompanyFields({
 
   const errorOf = (name: FieldName) => form.getFieldState(name, form.formState).error?.message;
   const fieldErrors =
-    isApiError(save.error) && save.error.details.some((d) => isFieldName(d.field));
+    isApiError(save.error) &&
+    save.error.details.some((d) => isFieldName(d.field.replace("organization.", "")));
 
   const renderField = (name: (typeof groups)[number]["fields"][number]) => {
     const a11y = fieldA11yProps(name, errorOf(name));

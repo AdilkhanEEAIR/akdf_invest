@@ -2,6 +2,8 @@ export {
   changePasswordRequest,
   fetchCurrentSession,
   forgotPasswordRequest,
+  acceptInviteRequest,
+  checkInviteRequest,
   loginRequest,
   logoutRequest,
   registerRequest,

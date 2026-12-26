@@ -95,7 +95,7 @@ describe("ApplicationEditView", () => {
     render(
       <NextIntlClientProvider locale="ru" messages={messages}>
         <QueryClientProvider client={new QueryClient()}>
-          <ApplicationEditView applicationId="a1" />
+          <ApplicationEditView applicationId="a1" area="applicant" />
         </QueryClientProvider>
       </NextIntlClientProvider>,
     );

@@ -7,7 +7,12 @@ import { Link } from "@/shared/i18n";
 import { Button } from "@/shared/ui";
 import { dateTimeFormat } from "@/shared/lib";
 
-export function SubmittedNotice({ application }: { application: Application }) {
+interface SubmittedNoticeProps {
+  application: Application;
+  area: "applicant" | "analyst";
+}
+
+export function SubmittedNotice({ application, area }: SubmittedNoticeProps) {
   const t = useTranslations("features.application-wizard.submitted");
   const locale = useLocale();
   const date = dateTimeFormat(locale, { dateStyle: "long" });
@@ -26,10 +31,12 @@ export function SubmittedNotice({ application }: { application: Application }) {
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button asChild>
-          <Link href={`/applicant/applications/${application.id}`}>{t("toCard")}</Link>
+          <Link href={`/${area}/applications/${application.id}`}>{t("toCard")}</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link href="/applicant">{t("toList")}</Link>
+          <Link href={area === "analyst" ? "/analyst/applications" : "/applicant"}>
+            {t("toList")}
+          </Link>
         </Button>
       </div>
     </section>

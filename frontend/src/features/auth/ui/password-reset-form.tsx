@@ -5,49 +5,21 @@ import { useMutation } from "@tanstack/react-query";
 import { CircleCheck, Link2Off } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { resetPasswordRequest } from "@/entities/session";
 import { isApiError } from "@/shared/api";
-import { Link } from "@/shared/i18n";
 import {
   Button,
   FormError,
   FormField,
   PasswordInput,
-  buttonVariants,
   fieldA11yProps,
   useErrorMessage,
 } from "@/shared/ui";
 import { PASSWORD_MIN_LENGTH } from "../model/validation";
-
-function Outcome({
-  icon,
-  title,
-  text,
-  href,
-  action,
-}: {
-  icon: ReactNode;
-  title: string;
-  text: string;
-  href: string;
-  action: string;
-}) {
-  return (
-    <div role="status" className="flex flex-col items-start gap-3 rounded-2xl bg-sunken p-5">
-      <span className="grid size-11 place-items-center rounded-full bg-brand-subtle text-fg-brand">
-        {icon}
-      </span>
-      <p className="font-semibold text-fg">{title}</p>
-      <p className="text-sm text-fg-muted">{text}</p>
-      <Link href={href} className={buttonVariants({ size: "lg", className: "w-full rounded-xl" })}>
-        {action}
-      </Link>
-    </div>
-  );
-}
+import { Outcome } from "./outcome";
 
 export function PasswordResetForm() {
   const t = useTranslations("features.auth.reset");

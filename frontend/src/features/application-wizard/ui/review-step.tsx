@@ -10,7 +10,7 @@ import {
   type Application,
 } from "@/entities/application";
 import { useDocumentItems } from "@/entities/document";
-import { useMyOrganization } from "@/entities/organization";
+import { useCompany } from "@/entities/organization";
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { precheckRequest, type EvaluationResult } from "@/entities/rule-evaluation";
 import { isApiError } from "@/shared/api";
@@ -23,6 +23,7 @@ import { dateTimeFormat, numberFormat } from "@/shared/lib";
 import { StepActions, primaryActionClass } from "./step-actions";
 
 interface ReviewStepProps {
+  area?: "applicant" | "analyst";
   application: Application;
   onEdit: (step: ActiveStep) => void;
   onBack?: (() => void) | undefined;
@@ -34,16 +35,23 @@ interface Row {
   value: string;
 }
 
-export function ReviewStep({ application, onEdit, onBack, renderRuleResults }: ReviewStepProps) {
+export function ReviewStep({
+  area = "applicant",
+  application,
+  onEdit,
+  onBack,
+  renderRuleResults,
+}: ReviewStepProps) {
   const t = useTranslations("features.application-wizard");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
-  const organization = useMyOrganization();
+  const organization = useCompany(area === "analyst" ? application.id : null);
   const sectors = useSectors();
   const regions = useRegions();
   const documents = useDocumentItems(application.id);
   const [consent, setConsent] = useState(false);
+  const onPaper = application.source === "walk_in";
   const [today] = useState(() => new Date().toISOString().slice(0, 10));
 
   const payload = organization.data
@@ -55,7 +63,7 @@ export function ReviewStep({ application, onEdit, onBack, renderRuleResults }: R
     enabled: payload !== null,
   });
   const submission = useMutation({
-    mutationFn: () => submitApplication(application.id, consent),
+    mutationFn: () => submitApplication(application.id, consent || onPaper),
     onSuccess: (updated) => {
       queryClient.setQueryData(applicationKeys.detail(updated.id), updated);
     },
@@ -205,6 +213,7 @@ export function ReviewStep({ application, onEdit, onBack, renderRuleResults }: R
     : [];
   const unfinished = unfinishedSteps(application, today);
   const missingFiles = files?.missing ?? [];
+  const paperReady = !missingFiles.some((item) => item.requirement.code === "paper_consent");
   const companyReady = organization.data ? ownershipReady(organization.data) : true;
   const blocked = unfinished.length > 0 || missingFiles.length > 0 || !companyReady;
   const problems: { step: ActiveStep; text: string }[] = (["project", "finance"] as const)
@@ -309,18 +318,24 @@ export function ReviewStep({ application, onEdit, onBack, renderRuleResults }: R
           </ul>
         </div>
       ) : null}
-      <label className="flex items-start gap-3 text-sm text-fg">
-        <input
-          type="checkbox"
-          className="mt-0.5 size-4 shrink-0 accent-(--bg-accent)"
-          checked={consent}
-          aria-invalid={consentMissing}
-          onChange={(event) => {
-            setConsent(event.target.checked);
-          }}
-        />
-        {t("review.consent")}
-      </label>
+      {onPaper ? (
+        <p className="text-sm text-fg">
+          {t(paperReady ? "review.paperConsent" : "review.paperConsentMissing")}
+        </p>
+      ) : (
+        <label className="flex items-start gap-3 text-sm text-fg">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-(--bg-accent)"
+            checked={consent}
+            aria-invalid={consentMissing}
+            onChange={(event) => {
+              setConsent(event.target.checked);
+            }}
+          />
+          {t("review.consent")}
+        </label>
+      )}
       <StepActions onBack={onBack} disabled={submission.isPending}>
         <Button
           type="button"

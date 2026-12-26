@@ -1,1 +1,1 @@
-export { CompanyEditForm } from "./ui/company-edit-form";
+export { CompanyCreateForm, CompanyEditForm } from "./ui/company-edit-form";
