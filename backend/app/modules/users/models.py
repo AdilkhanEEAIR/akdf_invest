@@ -76,6 +76,10 @@ class NotificationType(StrEnum):
     EXPERT_SUBMITTED = "expert.submitted"
     MEETING_PLANNED = "meeting.planned"
     MEETING_CANCELLED = "meeting.cancelled"
+    OBLIGATION_DUE_SOON = "obligation.due_soon"
+    OBLIGATION_OVERDUE = "obligation.overdue"
+    OBLIGATION_SUBMITTED = "obligation.submitted"
+    OBLIGATION_RETURNED = "obligation.returned"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

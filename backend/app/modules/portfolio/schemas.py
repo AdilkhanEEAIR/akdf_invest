@@ -43,6 +43,8 @@ class ProjectRead(BaseModel):
     exited_at: date | None
     exit_note: str | None
     signals: list[Signal]
+    overdue_obligations: int
+    breached_obligations: int
 
 
 class ProjectDetail(ProjectRead):
@@ -88,6 +90,7 @@ class SignalledProject(BaseModel):
     id: UUID
     title: str
     signals: int
+    obligations: int
 
 
 class PortfolioSummary(BaseModel):

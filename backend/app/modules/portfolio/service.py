@@ -14,6 +14,7 @@ from app.modules.portfolio.models import (
     PortfolioProject,
     ProjectStatus,
 )
+from app.modules.portfolio.obligation_check import Troubles, obligation_troubles
 from app.modules.portfolio.schemas import (
     Breakdown,
     ExitWrite,
@@ -69,7 +70,9 @@ def signals_of(metrics: list[PortfolioMetric], limit: float) -> list[Signal]:
     return found
 
 
-def _read(session: Session, project: PortfolioProject, signals: list[Signal]) -> ProjectRead:
+def _read(
+    session: Session, project: PortfolioProject, signals: list[Signal], troubles: Troubles
+) -> ProjectRead:
     application = application_record(session, project.application_id)
     snapshot = application.company_snapshot if application else None
     name = (snapshot or {}).get("legal_name")
@@ -90,6 +93,8 @@ def _read(session: Session, project: PortfolioProject, signals: list[Signal]) ->
         exited_at=project.exited_at,
         exit_note=project.exit_note,
         signals=signals,
+        overdue_obligations=troubles.overdue,
+        breached_obligations=troubles.breached,
     )
 
 
@@ -113,8 +118,10 @@ def list_projects(
     )
     limit = threshold(session)
     metrics = _metrics(session, [project.id for project in projects])
+    troubles = obligation_troubles(session, [project.id for project in projects])
     return [
-        _read(session, project, signals_of(metrics[project.id], limit)) for project in projects
+        _read(session, project, signals_of(metrics[project.id], limit), troubles[project.id])
+        for project in projects
     ], total
 
 
@@ -129,7 +136,8 @@ def project_detail(session: Session, project_id: UUID) -> ProjectDetail:
     project = _project(session, project_id)
     metrics = _metrics(session, [project.id])[project.id]
     limit = threshold(session)
-    base = _read(session, project, signals_of(metrics, limit))
+    troubles = obligation_troubles(session, [project.id])[project.id]
+    base = _read(session, project, signals_of(metrics, limit), troubles)
     return ProjectDetail(
         **base.model_dump(),
         metrics=[MetricRead.model_validate(row) for row in metrics],
@@ -218,12 +226,19 @@ def summary(session: Session) -> PortfolioSummary:
     projects = list(session.scalars(select(PortfolioProject)))
     metrics = _metrics(session, [project.id for project in projects])
     limit = threshold(session)
+    troubles = obligation_troubles(session, [project.id for project in projects])
     signalled = []
     for project in projects:
         found = signals_of(metrics[project.id], limit)
-        if found and project.status == ProjectStatus.ACTIVE:
+        late = troubles[project.id]
+        if (found or late.total) and project.status == ProjectStatus.ACTIVE:
             signalled.append(
-                SignalledProject(id=project.id, title=project.title, signals=len(found))
+                SignalledProject(
+                    id=project.id,
+                    title=project.title,
+                    signals=len(found),
+                    obligations=late.total,
+                )
             )
     return PortfolioSummary(
         projects_total=len(projects),

@@ -41,6 +41,7 @@ def build_registry(settings: Settings, database: Database) -> JobRegistry:
     ai.register_jobs(registry, ai.build_gateway(settings, database.session_factory), storage)
     scoring.register_jobs(registry, settings.models_dir)
     assistant.register_jobs(registry)
+    portfolio.register_jobs(registry)
     reports.register_jobs(registry, reports.ReportFiles(storage, settings.templates_dir))
     return registry
 
@@ -54,6 +55,7 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
         daily_kinds=(
             applications.DEADLINE_CHECK,
             assistant.CLEANUP,
+            portfolio.OBLIGATION_CHECK,
             reports.CLEANUP,
             reports.MONTHLY_PACK,
         ),

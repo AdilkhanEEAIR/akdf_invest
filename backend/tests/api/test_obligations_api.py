@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.modules.portfolio.models import Obligation, PortfolioProject
+from app.modules.portfolio.obligation_check import check_obligations
 from tests.api.application_helpers import submitted
 from tests.api.auth_helpers import CLIENT
 from tests.api.conftest import StaffLogin
@@ -175,3 +176,43 @@ def test_wrong_shapes_and_strangers_are_refused(
     db_session.commit()
     assert add(analyst, project).status_code == 409
     assert prove(applicant, obligation).status_code == 409
+
+
+def kinds(client: TestClient) -> list[str]:
+    return [item["type"] for item in client.get("/api/v1/notifications").json()["items"]]
+
+
+def test_the_daily_check_warns_once_and_raises_a_signal(
+    applicant: TestClient, analyst: TestClient, project: str, db_session: Session
+) -> None:
+    today = clock.utc_now().date()
+    add(analyst, project, title="Сдать баланс", due_on=(today + timedelta(days=5)).isoformat())
+    add(analyst, project, title="Застраховать", due_on=(today - timedelta(days=2)).isoformat())
+    add(analyst, project, title="Аудит", due_on=(today + timedelta(days=90)).isoformat())
+
+    assert check_obligations(db_session) == {"warned": 1, "overdue": 1}
+    assert check_obligations(db_session) == {"warned": 0, "overdue": 0}
+
+    assert kinds(applicant)[:2].count("obligation.overdue") == 1
+    assert "obligation.due_soon" in kinds(applicant)
+    [seen] = analyst.get(f"{BASE}/projects").json()["items"]
+    assert (seen["overdue_obligations"], seen["breached_obligations"]) == (1, 0)
+    assert analyst.get(f"{BASE}/summary").json()["with_signals"] == [
+        {"id": project, "title": seen["title"], "signals": 0, "obligations": 1}
+    ]
+
+
+def test_the_company_learns_about_a_returned_proof(
+    applicant: TestClient, analyst: TestClient, project: str
+) -> None:
+    obligation = listed(analyst, project)[0]["id"]
+    prove(applicant, obligation)
+    review(analyst, obligation, "return", "Нужна печать")
+
+    assert kinds(applicant)[0] == "obligation.returned"
+    [note] = [
+        item
+        for item in applicant.get("/api/v1/notifications").json()["items"]
+        if item["type"] == "obligation.returned"
+    ]
+    assert note["params"]["project_id"] == project

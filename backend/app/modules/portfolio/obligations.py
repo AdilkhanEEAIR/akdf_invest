@@ -21,7 +21,8 @@ from app.modules.portfolio.models import (
     PortfolioProject,
     ProjectStatus,
 )
-from app.modules.users.public import UserRead, UserRole, full_names
+from app.modules.portfolio.notices import notify_company, notify_staff
+from app.modules.users.public import NotificationType, UserRead, UserRole, full_names
 
 MONTHS = {ObligationPeriod.QUARTER: 3, ObligationPeriod.YEAR: 12}
 CLOSED = (ObligationStatus.FULFILLED, ObligationStatus.WAIVED)
@@ -215,6 +216,7 @@ def submit_obligation(
     item.note = None
     item.status = ObligationStatus.SUBMITTED
     item.submitted_at = clock.utc_now()
+    notify_staff(session, project, NotificationType.OBLIGATION_SUBMITTED, item.title)
     return _finish(session, user, item, "submitted")
 
 
@@ -270,4 +272,6 @@ def review_obligation(
     if item.status in CLOSED:
         item.closed_at = clock.utc_now()
         _repeat(session, item, project)
+    if data.action == ReviewAction.RETURN:
+        notify_company(session, project, NotificationType.OBLIGATION_RETURNED, item.title)
     return _finish(session, user, item, EVENTS[data.action])
