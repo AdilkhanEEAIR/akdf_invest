@@ -275,7 +275,7 @@
 | E5-C2 | `feat(applications): find related applications` | | | не начато |
 | E5-C3 | `feat(application-card): show company history` | | | не начато |
 | E6-C1 | `docs: describe the event calendar` | | | не начато |
-| E6-C2 | `feat(applications): add event calendar feed` | | | не начато |
+| E6-C2 | `feat(calendar): add event feed and subscription` | | | не начато |
 | E6-C3 | `feat(event-calendar): add month and list views` | | | не начато |
 | E12-C1 | `docs: describe the project dossier` | | | не начато |
 | E12-C2 | `feat(reports): build the project dossier` | | | не начато |
