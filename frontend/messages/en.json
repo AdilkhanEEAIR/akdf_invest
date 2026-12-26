@@ -71,7 +71,9 @@
         "accept": "Work accepted",
         "return": "Assignment sent back",
         "cancel": "Assignment cancelled"
-      }
+      },
+      "substitutionSet": "Substitute set",
+      "substitutionEnded": "Substitution ended"
     },
     "password-input": {
       "show": "Show password",
@@ -315,7 +317,8 @@
         "unknown": "Employee",
         "pending": "waiting for an answer",
         "approved": "approved",
-        "returned": "returned"
+        "returned": "returned",
+        "decidedBy": "{decision}, answered by the substitute {name}"
       },
       "terms": {
         "amount": "Amount",
@@ -689,8 +692,10 @@
         "assignment_accepted": "Work accepted: {title}",
         "assignment_returned": "Assignment sent back with a remark: {title}",
         "assignment_cancelled": "Assignment cancelled: {title}",
-        "assignment_overdue": "Assignment overdue: {title}"
-      }
+        "assignment_overdue": "Assignment overdue: {title}",
+        "substitution_set": "You were set as a substitute for {title}"
+      },
+      "instead": "{text} (for {name})"
     },
     "decision-queue": {
       "amount": "Amount",
@@ -1994,7 +1999,8 @@
         "title": "Reset the second sign-in step for {name}?",
         "description": "All sessions will close and the password alone will be enough. Do this only if the person has lost both the phone and the backup codes.",
         "action": "Reset"
-      }
+      },
+      "substitution": "Substitution"
     },
     "reference-manage": {
       "save": "Save",
@@ -3188,6 +3194,51 @@
           "field": "Reason, optional"
         }
       }
+    },
+    "substitution-edit": {
+      "loading": "Loading substitutions",
+      "replacing": "You are standing in for {name} until {date}",
+      "replacingOther": "Standing in for {name} until {date}",
+      "period": "{start} to {end}",
+      "states": {
+        "active": "Active",
+        "planned": "Planned"
+      },
+      "finish": {
+        "title": "End the substitution? {name} will no longer see the work",
+        "description": "The substitute immediately loses access to this person's tasks and assignments. Work already done is kept.",
+        "end": "End",
+        "cancel": "Cancel"
+      },
+      "nobody": "There is nobody to stand in: no other colleague has the same role.",
+      "add": "Set a substitute",
+      "person": "Who will stand in",
+      "choose": "Choose a colleague",
+      "start": "First day",
+      "end": "Last day",
+      "save": "Set",
+      "passes": "The substitute will see notifications, tasks and assignments and can approve contracts. They act under their own name.",
+      "stays": "Board votes and accepting work on your assignments are not passed on.",
+      "errors": {
+        "choose": "Choose a colleague",
+        "end": "Pick the last day",
+        "person": {
+          "invalid": "This colleague does not fit: the same role is required",
+          "in_past": "Check the dates",
+          "before_start": "Check the dates",
+          "too_long": "Check the dates",
+          "overlap": "There is already a substitution on these days",
+          "busy": "This person is being replaced on these days"
+        },
+        "dates": {
+          "invalid": "Check the date",
+          "in_past": "The first day cannot be in the past",
+          "before_start": "The last day is before the first",
+          "too_long": "No longer than 90 days",
+          "overlap": "A substitute is already set for these days",
+          "busy": "On these days this person stands in for a colleague"
+        }
+      }
     }
   },
   "pages": {
@@ -3327,7 +3378,8 @@
       "close": "Close panel",
       "loading": "Loading users",
       "reset": "Clear filters",
-      "secondStep": "second step"
+      "secondStep": "second step",
+      "substitution": "While away: {name}"
     },
     "precheck": {
       "title": "Preliminary check",
@@ -3887,7 +3939,9 @@
       "emails": "Emails",
       "emailsHint": "Emails repeat the notifications in your account. They contain no amounts or reasons.",
       "secondStep": "Second sign-in step",
-      "secondStepHint": "Besides the password you need a code from an app on your phone. A stranger will not get in even with your password."
+      "secondStepHint": "Besides the password you need a code from an app on your phone. A stranger will not get in even with your password.",
+      "substitution": "While you are away",
+      "substitutionHint": "Set a colleague so that work does not stop while you are away."
     },
     "management-overview": {
       "title": "Review overview",
@@ -3955,7 +4009,9 @@
         "stage": "The stage ends soon",
         "stageOverdue": "The stage is overdue",
         "contact": "{others, plural, =0 {{step}} one {{step} and # more step} other {{step} and # more steps}}"
-      }
+      },
+      "instead": "for {name}",
+      "replacing": "You are standing in for {names}. Their tasks are marked."
     },
     "question-answer": {
       "title": "Your question",

@@ -151,6 +151,7 @@ export const taskSchema = z.object({
   stage_name: z.string(),
   due_at: z.string(),
   group: z.enum(["overdue", "today", "week", "later"]),
+  instead_of: z.string().nullable().default(null),
   reasons: z.array(
     z.object({
       kind: z.enum(["rework", "answer", "documents", "stage", "contact", "unassigned"]),

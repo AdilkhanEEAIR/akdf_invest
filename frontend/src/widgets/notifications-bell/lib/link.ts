@@ -26,6 +26,9 @@ export function notificationHref(
       ? `/${role}/assignments?open=${assignmentId}`
       : null;
   }
+  if (type === "substitution.set") {
+    return "/profile";
+  }
   if (type === "question.answered") {
     return role === "applicant" ? "/applicant/questions" : null;
   }

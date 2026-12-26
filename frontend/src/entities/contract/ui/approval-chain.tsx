@@ -8,6 +8,10 @@ export function ApprovalChain({ approvals }: { approvals: readonly ContractAppro
   const t = useTranslations("entities.contract.approvals");
   const locale = useLocale();
   const moment = dateTimeFormat(locale, { dateStyle: "medium" });
+  const words = (row: ContractApproval) =>
+    row.decided_by_name && row.decided_by_name !== row.approver_name
+      ? t("decidedBy", { decision: t(row.decision), name: row.decided_by_name })
+      : t(row.decision);
   return (
     <ol aria-label={t("label")} className="flex flex-col gap-1.5 text-sm">
       {approvals.map((row) => (
@@ -24,7 +28,7 @@ export function ApprovalChain({ approvals }: { approvals: readonly ContractAppro
               )}
             >
               {row.decided_at
-                ? `${t(row.decision)}, ${moment.format(new Date(row.decided_at))}`
+                ? `${words(row)}, ${moment.format(new Date(row.decided_at))}`
                 : t(row.decision)}
             </span>
           </span>

@@ -1,7 +1,15 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Ban, KeyRound, MoreHorizontal, ShieldCheck, ShieldOff, UserCog } from "lucide-react";
+import {
+  Ban,
+  KeyRound,
+  MoreHorizontal,
+  ShieldCheck,
+  ShieldOff,
+  UserCog,
+  UserRoundCheck,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { expertises, isExpertise, type Expertise } from "@/entities/expert-opinion";
@@ -31,11 +39,12 @@ import { ResetLinkDialog } from "./reset-link";
 interface UserActionsProps {
   user: ManagedUser;
   isSelf: boolean;
+  onSubstitute?: () => void;
 }
 
 type Open = "role" | "state" | "reset" | "second-step" | null;
 
-export function UserActions({ user, isSelf }: UserActionsProps) {
+export function UserActions({ user, isSelf, onSubstitute }: UserActionsProps) {
   const t = useTranslations("features.user-manage");
   const tConfirm = useTranslations("shared.confirm");
   const [open, setOpen] = useState<Open>(null);
@@ -80,6 +89,16 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
   const items: MenuItem[] = [
     ...(current
       ? [{ id: "role", label: t("changeRole"), icon: <UserCog />, onSelect: show("role") }]
+      : []),
+    ...(onSubstitute && current && current !== "expert" && user.is_active
+      ? [
+          {
+            id: "substitution",
+            label: t("substitution"),
+            icon: <UserRoundCheck />,
+            onSelect: onSubstitute,
+          },
+        ]
       : []),
     ...(user.is_active
       ? [{ id: "reset", label: t("resetLink"), icon: <KeyRound />, onSelect: show("reset") }]

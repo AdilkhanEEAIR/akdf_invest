@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useCurrentSession } from "@/entities/session";
 import { staffRoles, useUsers, type UserFilters } from "@/entities/user";
+import { SubstitutionSettings } from "@/features/substitution-edit";
 import { CreateUserForm, UserActions } from "@/features/user-manage";
 import { cn } from "@/shared/lib";
 import {
@@ -30,6 +31,7 @@ export function AdminUsersView() {
   const session = useCurrentSession();
   const [filters, setFilters] = useState(START);
   const [creating, setCreating] = useState(false);
+  const [away, setAway] = useState<{ id: string; name: string } | null>(null);
   const users = useUsers(filters);
   const selfId = session.data?.user.id;
   const filtered = filters.q !== "" || filters.role !== "" || filters.is_active !== "";
@@ -45,6 +47,18 @@ export function AdminUsersView() {
         closeLabel={t("close")}
       >
         <CreateUserForm />
+      </Sheet>
+      <Sheet
+        open={away !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setAway(null);
+          }
+        }}
+        title={t("substitution", { name: away?.name ?? "" })}
+        closeLabel={t("close")}
+      >
+        {away ? <SubstitutionSettings userId={away.id} /> : null}
       </Sheet>
       <div className="flex flex-wrap items-center gap-3">
         <div role="search" className="flex min-w-0 flex-1 flex-wrap gap-3">
@@ -199,7 +213,13 @@ export function AdminUsersView() {
                   ) : null}
                 </td>
                 <td className="order-2 text-right @min-[48rem]:pl-3">
-                  <UserActions user={user} isSelf={user.id === selfId} />
+                  <UserActions
+                    user={user}
+                    isSelf={user.id === selfId}
+                    onSubstitute={() => {
+                      setAway({ id: user.id, name: user.full_name });
+                    }}
+                  />
                 </td>
               </tr>
             ))}

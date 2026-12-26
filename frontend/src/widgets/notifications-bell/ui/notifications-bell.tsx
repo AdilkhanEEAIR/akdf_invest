@@ -62,6 +62,7 @@ const typeKeys = {
   "assignment.returned": "assignment_returned",
   "assignment.cancelled": "assignment_cancelled",
   "assignment.overdue": "assignment_overdue",
+  "substitution.set": "substitution_set",
 } as const satisfies Record<NotificationType, string>;
 
 export function NotificationsBell() {
@@ -92,10 +93,12 @@ export function NotificationsBell() {
       return typeof value === "string" ? value : "";
     };
     const title = param("title");
-    return t(`types.${typeKeys[item.type]}`, {
+    const words = t(`types.${typeKeys[item.type]}`, {
       number: param("number"),
       title: item.type.startsWith("project_report.") ? quarter(title) : title,
     });
+    const absent = param("instead_of");
+    return absent ? t("instead", { text: words, name: absent }) : words;
   };
   const openItem = (item: Notification) => {
     if (!item.is_read) {

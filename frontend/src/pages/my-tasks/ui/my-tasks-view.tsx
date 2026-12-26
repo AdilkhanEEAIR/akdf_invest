@@ -4,6 +4,7 @@ import { Clock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { deadlineOf, useTasks, type Task, type TaskList } from "@/entities/application";
+import { useSubstitutions } from "@/entities/substitution";
 import { Link } from "@/shared/i18n";
 import { cn, dateTimeFormat } from "@/shared/lib";
 import { buttonVariants, EmptyState, ErrorState, PageHeader, Skeleton } from "@/shared/ui";
@@ -79,7 +80,13 @@ function TaskRow({ task, now, primary }: { task: Task; now: Date; primary: boole
           {title}
         </Link>
         <p className="text-sm text-fg-muted">
-          {[task.organization_name, task.stage_name].filter(Boolean).join(" · ")}
+          {[
+            task.organization_name,
+            task.stage_name,
+            task.instead_of ? t("instead", { name: task.instead_of }) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
         {reasons.length > 0 ? <p className="text-sm text-fg">{reasons.join(" · ")}</p> : null}
       </div>
@@ -158,10 +165,16 @@ export function MyTasksView() {
   const t = useTranslations("pages.my-tasks");
   const tasks = useTasks();
   const lead = useLead(tasks.data);
+  const replaced = useSubstitutions(null).data?.replacing ?? [];
 
   return (
     <>
       <PageHeader title={t("title")} description={lead} />
+      {replaced.length > 0 ? (
+        <p className="rounded-lg bg-info-soft px-4 py-3 text-sm text-fg-info">
+          {t("replacing", { names: replaced.map((person) => person.full_name).join(", ") })}
+        </p>
+      ) : null}
       {tasks.isPending ? (
         <div role="status" aria-busy="true" className="flex flex-col gap-4">
           <span className="sr-only">{t("loading")}</span>

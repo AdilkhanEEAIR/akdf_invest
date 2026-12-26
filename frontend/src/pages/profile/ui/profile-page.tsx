@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useCurrentSession } from "@/entities/session";
 import { EmailChoice, PasswordChangeForm, ProfileForm } from "@/features/profile-edit";
 import { SecondStepSettings } from "@/features/second-step";
+import { SubstitutionSettings } from "@/features/substitution-edit";
 import {
   Card,
   CardContent,
@@ -13,6 +14,8 @@ import {
   LoadingState,
   PageHeader,
 } from "@/shared/ui";
+
+const withSubstitute = new Set(["analyst", "board", "admin"]);
 
 export function ProfilePage() {
   const t = useTranslations("pages.profile");
@@ -44,6 +47,17 @@ export function ProfilePage() {
           <SecondStepSettings />
         </CardContent>
       </Card>
+      {withSubstitute.has(user.role) ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("substitution")}</CardTitle>
+            <CardDescription>{t("substitutionHint")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SubstitutionSettings />
+          </CardContent>
+        </Card>
+      ) : null}
       {user.role === "applicant" ? (
         <Card>
           <CardHeader>

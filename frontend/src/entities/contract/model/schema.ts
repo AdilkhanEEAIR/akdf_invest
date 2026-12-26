@@ -29,6 +29,7 @@ const approvalSchema = z.object({
   position: z.number(),
   approver_id: z.string(),
   approver_name: z.string().nullable(),
+  decided_by_name: z.string().nullable().default(null),
   decision: z.enum(["pending", "approved", "returned"]),
   note: z.string().nullable(),
   decided_at: z.string().nullable(),
