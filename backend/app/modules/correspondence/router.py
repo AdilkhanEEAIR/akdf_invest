@@ -1,0 +1,99 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, File, Query, UploadFile, status
+from fastapi.responses import FileResponse
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings, get_app_settings
+from app.core.db import get_session
+from app.core.pagination import Pagination
+from app.core.storage import FileStorage
+from app.modules.auth.public import CurrentUser
+from app.modules.correspondence import reading, register
+from app.modules.correspondence.models import LetterDirection, LetterStatus
+from app.modules.correspondence.reading import LetterPage, LetterRead
+from app.modules.documents.public import read_limited
+
+router = APIRouter(prefix="/letters", tags=["correspondence"])
+
+DbSession = Annotated[Session, Depends(get_session)]
+
+
+def _storage(settings: Annotated[Settings, Depends(get_app_settings)]) -> FileStorage:
+    return FileStorage(settings.storage_dir)
+
+
+async def _upload(file: Annotated[UploadFile, File()]) -> register.UploadedFile:
+    return register.UploadedFile(file.filename, await read_limited(file))
+
+
+def _filters(
+    *,
+    direction: LetterDirection | None = None,
+    letter_status: Annotated[LetterStatus | None, Query(alias="status")] = None,
+    q: Annotated[str, Query(max_length=100)] = "",
+    waiting: bool = False,
+) -> reading.LetterFilters:
+    return reading.LetterFilters(direction=direction, status=letter_status, q=q, waiting=waiting)
+
+
+Storage = Annotated[FileStorage, Depends(_storage)]
+
+
+@router.get("")
+def list_letters(
+    user: CurrentUser,
+    session: DbSession,
+    pagination: Pagination,
+    filters: Annotated[reading.LetterFilters, Depends(_filters)],
+) -> LetterPage:
+    return reading.list_letters(session, user, filters, pagination)
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_letter(data: register.LetterCreate, user: CurrentUser, session: DbSession) -> LetterRead:
+    return register.create_letter(session, user, data)
+
+
+@router.get("/{letter_id}")
+def read_letter(letter_id: UUID, user: CurrentUser, session: DbSession) -> LetterRead:
+    return reading.read_letter(session, user, reading.visible_letter(session, user, letter_id))
+
+
+@router.patch("/{letter_id}")
+def update_letter(
+    letter_id: UUID, data: register.LetterUpdate, user: CurrentUser, session: DbSession
+) -> LetterRead:
+    return register.update_letter(session, user, letter_id, data)
+
+
+@router.post("/{letter_id}/file")
+def attach_file(
+    letter_id: UUID,
+    upload: Annotated[register.UploadedFile, Depends(_upload)],
+    user: CurrentUser,
+    session: DbSession,
+    storage: Storage,
+) -> LetterRead:
+    return register.attach_file(session, user, letter_id, storage, upload)
+
+
+@router.get("/{letter_id}/file")
+def download_file(
+    letter_id: UUID, user: CurrentUser, session: DbSession, storage: Storage
+) -> FileResponse:
+    found = register.letter_file(session, user, letter_id, storage)
+    return FileResponse(
+        found.path,
+        media_type=found.mime,
+        filename=found.name,
+        headers={"X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.post("/{letter_id}/file-away")
+def file_away(
+    letter_id: UUID, data: register.LetterFileAway, user: CurrentUser, session: DbSession
+) -> LetterRead:
+    return register.file_away(session, user, letter_id, data)

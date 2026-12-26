@@ -21,6 +21,7 @@ from app.modules.assistant import public as assistant
 from app.modules.auth import public as auth
 from app.modules.calendar import public as calendar
 from app.modules.contracts import public as contracts
+from app.modules.correspondence import public as correspondence
 from app.modules.documents import public as documents
 from app.modules.portfolio import public as portfolio
 from app.modules.reports import public as reports
@@ -58,6 +59,7 @@ ROUTERS = (
     contracts.router,
     calendar.router,
     assignments.router,
+    correspondence.router,
     assistant.router,
     assistant.questions_router,
     assistant.knowledge_router,

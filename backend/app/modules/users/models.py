@@ -99,6 +99,7 @@ class NotificationType(StrEnum):
     ASSIGNMENT_CANCELLED = "assignment.cancelled"
     ASSIGNMENT_OVERDUE = "assignment.overdue"
     SUBSTITUTION_SET = "substitution.set"
+    LETTER_REGISTERED = "letter.registered"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

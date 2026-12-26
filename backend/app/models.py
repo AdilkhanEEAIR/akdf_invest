@@ -8,6 +8,7 @@ from app.modules.audit.models import AuditLog
 from app.modules.auth.models import RefreshToken
 from app.modules.calendar.models import CalendarSubscription
 from app.modules.contracts.models import Contract, ContractApproval
+from app.modules.correspondence.models import Letter
 from app.modules.documents.models import (
     Document,
     DocumentItem,
@@ -39,6 +40,7 @@ __all__ = [
     "GeneratedReport",
     "Job",
     "LLMCall",
+    "Letter",
     "Organization",
     "PortfolioMetric",
     "PortfolioProject",
