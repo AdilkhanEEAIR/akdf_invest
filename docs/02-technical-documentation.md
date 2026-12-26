@@ -1366,6 +1366,11 @@ erDiagram
 **`tranches`** (с E16-C2 плана 08, модуль `portfolio`): `project_id` FK, `position`, `amount` BigInteger, `purpose` String(500), `planned_on` Date, `status` (`planned`, `requested`, `approved`, `paid`, `rejected`), `requested_at`, `decided_at`, `decided_by_id`, `note` Text NULL, `paid_on` Date NULL. UNIQUE(`project_id`, `position`).
 
 **`tranche_conditions`** (с E16-C2): `tranche_id` FK, `obligation_id` FK, UNIQUE вместе.
+**`project_reports`** (с E17-C2 плана 08, модуль `portfolio`): `project_id` FK, `period` String(7) `YYYY-Qn`, `due_on` Date, `status` (`due`, `submitted`, `accepted`, `returned`), `revenue`, `net_profit`, `jobs` BigInteger NULL, `comment`, `note` Text NULL, `file_id` FK NULL, `submitted_at`, `checked_at`, `checked_by_id`, `overdue_at` NULL. UNIQUE(`project_id`, `period`).
+
+**`site_visits`** (с E17-C3): `project_id` FK, `visited_on` Date, `participants` String(500), `findings` Text, `created_by_id`. **`visit_photos`**: `visit_id` FK, `file_id` FK на `project_files`.
+
+Данные камеры удаляет `portfolio/photos.py` без перекодирования: из JPEG убираются служебные сегменты и всё после конца снимка, из PNG текстовые блоки. Поворот сохраняется, иначе снимки с телефона легли бы на бок.
 
 Списки меняются целиком: `PATCH /organizations/me` принимает `founders`, `managers`, `accounts`, старые строки удаляются. Те же три списка есть в `Organization` и поэтому попадают в `company_snapshot`. Миграция добавляет каждой компании руководителя из `director_full_name`.
 
@@ -1512,6 +1517,11 @@ erDiagram
 | POST | `/portfolio/tranches/{id}/request` | applicant (свой), analyst | | `Tranche` (с E16-C3) | `tranche.previous_not_paid`, `resource.conflict` |
 | POST | `/portfolio/tranches/{id}/decide` | board | `{approve, note?}` | `Tranche` (с E16-C3) | `tranche.conditions_open` с названиями в `details`, `validation.failed` |
 | POST | `/portfolio/tranches/{id}/pay` | analyst | `{paid_on}` | `Tranche` (с E16-C3) | `resource.conflict`, `validation.failed` |
+| GET | `/portfolio/projects/{id}/reports` | applicant (свой), analyst, board, admin | | `{items: [ProjectReport]}` (с E17-C2 плана 08) | `resource.not_found` |
+| POST | `/portfolio/reports/{id}/submit` | applicant | `multipart`: `revenue`, `net_profit`, `jobs`, `comment?`, `file?` | `ProjectReport` | `resource.conflict`, `validation.failed` |
+| POST | `/portfolio/reports/{id}/review` | analyst | `{accept, note?}`, возврат только с `note` | `ProjectReport` | `resource.conflict`, `validation.failed` |
+| GET | `/portfolio/projects/{id}/visits` | analyst, board, admin | | `{items: [SiteVisit]}` (с E17-C3) | `resource.not_found` |
+| POST | `/portfolio/projects/{id}/visits` | analyst | `multipart`: `visited_on`, `participants`, `findings`, `photos` до 10 | 201 `SiteVisit` | `document.type_not_allowed`, `document.too_large` |
 | GET | `/meetings` | analyst, board, admin | | `{items: [Meeting]}`: запланированные по времени, затем прошедшие от новых к старым (с E8-C2 плана 08) | `auth.forbidden` |
 | GET | `/meetings/candidates` | analyst | `meeting_id?` | `{applications: [{id, number, title, organization_name, requested_amount, analyst_id}], speakers: [{id, full_name}]}`: заявки на комитете, которых нет в другом запланированном заседании | `auth.forbidden` |
 | GET | `/meetings/{id}` | analyst, board, admin | | `Meeting` | `resource.not_found` |
@@ -1849,6 +1859,7 @@ stateDiagram-v2
 | `ai.draft_conclusion` | `ai` | Функция AI-8 (с E3-C2 плана 08), `priority = 50`: аналитик ждёт ответа | 5 | `ai.conclusion_draft:{application_id}:{input_hash}:run<N>` |
 | `scoring.score_application` | `scoring` | Считает оценку риска | 3 | `score:{application_id}:{features_hash}:{model_version}`, ручной пересчёт добавляет `:run<N>` |
 | `obligation.check` | `portfolio` | Предупреждает о сроках обязательств раз в день (с E14-C3 плана 08) | 1 | `obligation:{дата}` |
+| `monitoring.check` | `portfolio` | Создаёт квартальные отчёты и отмечает просроченные раз в день (с E17-C2 плана 08) | 1 | `monitoring:{дата}` |
 | `report.cleanup` | `reports` | Удаляет досье старше 7 дней (с E12-C2 плана 08) | 1 | `report:{дата}` |
 | `report.generate` | `reports` | Формирует файл отчёта | 3 | `report:{report_id}` |
 | `deadline.check` | `applications` | Создаёт уведомления о близком сроке | 1 | `deadline:{дата}` |
