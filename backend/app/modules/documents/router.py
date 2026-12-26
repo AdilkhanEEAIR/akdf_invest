@@ -14,7 +14,7 @@ from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.documents import checklist, review, service
 from app.modules.documents.schemas import DocumentRead
-from app.modules.documents.validation import read_limited
+from app.modules.documents.validation import PDF, read_limited
 from app.modules.users.public import UserRead
 
 router = APIRouter(tags=["documents"])
@@ -103,13 +103,20 @@ async def upload_document(
 
 @router.get("/documents/{document_id}/download")
 def download_document(
-    document_id: UUID, user: CurrentUser, session: DbSession, storage: Storage
+    document_id: UUID,
+    user: CurrentUser,
+    session: DbSession,
+    storage: Storage,
+    *,
+    inline: bool = False,
 ) -> FileResponse:
     found = service.download_document(session, storage, user, document_id)
+    shown = inline and found.mime_type == PDF
     return FileResponse(
         found.path,
         media_type=found.mime_type,
         filename=found.filename,
+        content_disposition_type="inline" if shown else "attachment",
         headers={"X-Content-Type-Options": "nosniff"},
     )
 

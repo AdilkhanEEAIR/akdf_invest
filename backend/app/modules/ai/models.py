@@ -124,3 +124,18 @@ class AIAnalysis(IdMixin, CreatedMixin, Base):
     error_code: Mapped[str | None] = mapped_column(String(50))
     is_current: Mapped[bool] = mapped_column(default=True)
     updated_at: Mapped[datetime] = mapped_column(default=current_time, onupdate=current_time)
+
+
+class ProjectQuestion(IdMixin, CreatedMixin, Base):
+    __tablename__ = "project_questions"
+    __table_args__ = (Index("ix_project_questions_application", "application_id", "created_at"),)
+
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"))
+    author_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    question: Mapped[str] = mapped_column(String(300))
+    statements: Mapped[list[dict[str, object]]] = mapped_column(JSON)
+    viewed: Mapped[list[dict[str, object]]] = mapped_column(JSON)
+    unread: Mapped[list[str]] = mapped_column(JSON)
+    hidden: Mapped[int]
+    provider: Mapped[str] = mapped_column(String(30))
+    model: Mapped[str] = mapped_column(String(100))

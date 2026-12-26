@@ -7,13 +7,22 @@ from app.core.config import Settings
 from app.core.storage import FileStorage
 from app.modules.ai.adapters.stub import STUB_DIR, StubAdapter, input_hash
 from app.modules.ai.draft_service import conclusion_draft, request_draft
+from app.modules.ai.project_questions import QuestionInput, ask_question
 from app.modules.ai.types import LLMRequest, ModelConfig, ProviderResponse
 from app.modules.applications.models import Application
 from app.modules.auth.public import AuthService
 from app.modules.scoring.public import train_and_register
 from app.modules.users.models import User
+from app.modules.users.public import get_user
 from app.seed import seed
 from tests.api.test_text_extraction import run_jobs
+
+QUESTIONS = (
+    "Кому будут продавать продукцию?",
+    "Сколько постоянных рабочих мест появится?",
+    "Какие риски названы в плане?",
+)
+WITH_PLAN = ("Переработка плодов и ягод", "Малая ГЭС", "Развлекательный центр")
 
 
 @pytest.mark.usefixtures("client")
@@ -52,13 +61,21 @@ def test_every_prepared_stub_response_answers_a_demo_request(
         drafts[application.title] = application.id
     run_jobs(app)
     db_session.expire_all()
+    asker = get_user(db_session, analyst)
+    assert asker is not None
+    for name in WITH_PLAN:
+        for text in QUESTIONS:
+            data = QuestionInput(question=text)
+            answer = ask_question(db_session, app.state.gateway, asker, drafts[name], data)
+            assert answer.statements, (name, text)
+            assert all(item.text for item in answer.statements), (name, text)
 
     prepared = {
         path.relative_to(STUB_DIR).as_posix()
         for path in STUB_DIR.glob("*/*.json")
         if path.name != "default.json" and path.parent.name not in {"assistant", "meeting_notes"}
     }
-    assert len(prepared) == 19
+    assert len(prepared) == 28
     assert prepared - asked == set()
     unverified = {}
     for title, application_id in drafts.items():

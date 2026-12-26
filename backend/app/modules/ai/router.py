@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_session
 from app.core.errors import AppError
-from app.core.rate_limit import MEETING_NOTES_RULE, rate_limited
+from app.core.rate_limit import MEETING_NOTES_RULE, PROJECT_QUESTION_RULE, rate_limited
 from app.modules.ai.analysis_service import (
     ALL_KINDS,
     AnalysisRead,
@@ -18,6 +18,13 @@ from app.modules.ai.analysis_service import (
 from app.modules.ai.draft_service import ConclusionDraftView, conclusion_draft, request_draft
 from app.modules.ai.meeting_notes import MeetingNotes, NotesInput, read_notes
 from app.modules.ai.models import AnalysisKind
+from app.modules.ai.project_questions import (
+    ProjectQuestionList,
+    ProjectQuestionRead,
+    QuestionInput,
+    ask_question,
+    list_questions,
+)
 from app.modules.ai.schemas import ComparisonResult, ComparisonRow
 from app.modules.ai.types import LLMGateway
 from app.modules.applications.public import application_facts
@@ -31,6 +38,7 @@ Reviewer = Annotated[
     UserRead, Depends(require_roles(UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN))
 ]
 Analyst = Annotated[UserRead, Depends(require_roles(UserRole.ANALYST))]
+Asker = Annotated[UserRead, Depends(require_roles(UserRole.ANALYST, UserRole.BOARD))]
 
 
 def get_gateway(request: Request) -> LLMGateway:
@@ -99,6 +107,22 @@ def meeting_notes(
     if application_facts(session, application_id) is None:
         raise AppError("resource.not_found", 404)
     return read_notes(gateway, application_id, data)
+
+
+@router.get("/project-questions")
+def project_questions(application_id: UUID, user: Asker, session: DbSession) -> ProjectQuestionList:
+    return list_questions(session, user, application_id)
+
+
+@router.post(
+    "/project-questions",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limited(PROJECT_QUESTION_RULE))],
+)
+def ask_about_project(
+    application_id: UUID, data: QuestionInput, user: Asker, session: DbSession, gateway: Gateway
+) -> ProjectQuestionRead:
+    return ask_question(session, gateway, user, application_id, data)
 
 
 ComparisonState = Literal["not_started", "pending", "running", "succeeded", "failed"]

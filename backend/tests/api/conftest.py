@@ -61,6 +61,16 @@ def board(staff_login: StaffLogin) -> TestClient:
 
 
 @pytest.fixture
+def admin(staff_login: StaffLogin) -> TestClient:
+    return staff_login("admin", "admin@example.test")
+
+
+@pytest.fixture
+def expert(staff_login: StaffLogin) -> TestClient:
+    return staff_login("expert", "expert@example.test")
+
+
+@pytest.fixture
 def members(staff_login: StaffLogin) -> list[TestClient]:
     return [staff_login("board", f"board{number}@example.test") for number in range(1, 6)]
 
