@@ -24,6 +24,12 @@ from app.modules.documents.checks import start_check
 from app.modules.documents.extraction import enqueue_extraction
 from app.modules.documents.models import Document, DocumentKind, TextStatus
 from app.modules.documents.repository import DocumentRepository
+from app.modules.documents.scanning import (
+    enqueue_scan,
+    first_status,
+    is_enabled,
+    require_scanned,
+)
 from app.modules.documents.texts import BANK_STATEMENTS
 from app.modules.documents.validation import (
     PDF,
@@ -92,9 +98,12 @@ def upload_document(
             text_status=TextStatus.PENDING if mime_type == PDF else TextStatus.NOT_APPLICABLE,
             item_id=item.id,
             version_no=version,
+            scan_status=first_status(),
         )
     )
     mark_received(item)
+    if is_enabled():
+        enqueue_scan(session, document)
     if mime_type == PDF:
         enqueue_extraction(session, document)
     if kind == DocumentKind.FINANCIAL_MODEL:
@@ -131,6 +140,7 @@ def download_document(
     session: Session, storage: FileStorage, user: UserRead, document_id: UUID
 ) -> DownloadFile:
     document = _accessible_document(session, user, document_id)
+    require_scanned(document)
     record(session, _actor(user), AuditEvent("document.downloaded", "document", document.id))
     session.commit()
     return DownloadFile(

@@ -459,7 +459,7 @@
 | E22-C2 | Одноразовые коды | `BE` `auth` | `feat(auth): add one time codes` | Код нельзя использовать дважды |
 | E22-C3 | Подключение и резервные коды | `BE` `auth`, `admin` | `feat(auth): require a second step by role` | Администратор сбрасывает второй шаг, это видно в журнале |
 | E22-C4 | Экраны второго шага | `FE` `auth`, `profile-edit` | `feat(auth): ask for a one time code` | Подключить и войти |
-| E22-C5 | Проверка файлов. Отложено: нужна отдельная служба | `BE` `documents` | `feat(documents): scan uploaded files` | Тестовый файл EICAR заблокирован |
+| E22-C5 | Проверка файлов отдельной службой, по умолчанию выключена | `BE` `documents` | `feat(documents): scan uploaded files` | Файл с вирусом закрыт. В тестах вместо антивируса учебная служба |
 | E22-C6 | Состояние проверки у файла | `FE` `document-review`, `document-upload` | `feat(document-review): show file scan status` | Видно «не проверен» |
 | E22-C7 | Копирование и восстановление | `BE` `core` | `feat(core): add backup and restore commands` | Восстановить в пустой каталог и войти |
 | E22-C8 | Ключи доступа | `BE` `admin` | `feat(admin): issue read only api keys` | Отозванный ключ отвечает 401 |

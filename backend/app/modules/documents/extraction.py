@@ -13,6 +13,7 @@ from app.core.storage import FileStorage
 from app.modules.documents.checks import register_checks
 from app.modules.documents.models import Document, DocumentText, TextStatus
 from app.modules.documents.repository import DocumentRepository
+from app.modules.documents.scanning import register_scans
 
 EXTRACT_TEXT = "document.extract_text"
 MAX_PAGES = 300
@@ -84,3 +85,4 @@ def register_jobs(registry: JobRegistry, storage: FileStorage) -> None:
 
     registry.register(EXTRACT_TEXT, handle)
     register_checks(registry, storage)
+    register_scans(registry, storage)

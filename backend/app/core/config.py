@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     demo_user_password: SecretStr | None = None
     storage_dir: Path = Path("./var/storage")
+    clamav_host: str = ""
+    clamav_port: int = 3310
     models_dir: Path = Path("./var/models")
     templates_dir: Path = Path("./templates")
     worker_mode: Literal["embedded", "external", "off"] = "embedded"

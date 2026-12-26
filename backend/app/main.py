@@ -76,6 +76,7 @@ ROUTERS = (
 def build_registry(settings: Settings, database: Database) -> JobRegistry:
     registry = JobRegistry()
     storage = FileStorage(settings.storage_dir)
+    documents.configure_scanning(settings.clamav_host, settings.clamav_port)
     documents.register_jobs(registry, storage)
     users.configure_mail(settings.mail_mode)
     users.register_jobs(registry, settings)
@@ -102,6 +103,7 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
             assignments.ASSIGNMENT_CHECK,
             assistant.CLEANUP,
             assistant.DIALOG_CLEANUP,
+            documents.RESCAN,
             partners.CLEANUP,
             portfolio.MONITORING_CHECK,
             portfolio.OBLIGATION_CHECK,

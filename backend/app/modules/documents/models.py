@@ -61,6 +61,14 @@ class CheckStatus(StrEnum):
     FAILED = "failed"
 
 
+class ScanStatus(StrEnum):
+    OFF = "off"
+    PENDING = "pending"
+    CLEAN = "clean"
+    INFECTED = "infected"
+    FAILED = "failed"
+
+
 class DocumentRequirement(IdMixin, TimestampMixin, Base):
     __tablename__ = "document_requirements"
     __table_args__ = (
@@ -106,6 +114,7 @@ class Document(IdMixin, CreatedMixin, Base):
     __table_args__ = (
         CheckConstraint(enum_check("kind", DocumentKind), name="kind"),
         CheckConstraint(enum_check("text_status", TextStatus), name="text_status"),
+        CheckConstraint(enum_check("scan_status", ScanStatus), name="scan_status"),
         Index("ix_documents_application_kind", "application_id", "kind"),
     )
 
@@ -123,6 +132,9 @@ class Document(IdMixin, CreatedMixin, Base):
     deleted_at: Mapped[datetime | None]
     item_id: Mapped[UUID | None] = mapped_column(ForeignKey("document_items.id"), index=True)
     version_no: Mapped[int] = mapped_column(default=1, server_default="1")
+    scan_status: Mapped[str] = mapped_column(
+        String(10), default=ScanStatus.OFF, server_default=ScanStatus.OFF
+    )
 
 
 class DocumentCheck(IdMixin, Base):

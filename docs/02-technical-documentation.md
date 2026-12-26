@@ -715,6 +715,8 @@ export default AnalystPipelinePage;
 | `application.incomplete` | 422 | Подача без обязательных полей или документов |
 | `application.stage_invalid` | 409 | Этап нельзя перевести или вернуть: заявка не на рассмотрении, это последний этап рассмотрения или первый этап, причина возврата короче 10 символов. В `params.reason` код причины |
 | `document.type_not_allowed` | 415 | Тип файла не разрешён |
+| `document.not_scanned` | 409 | Файл ещё не проверен на вирусы (с E22-C5 плана 08) |
+| `document.infected` | 409 | В файле найден вирус, он закрыт (с E22-C5 плана 08) |
 | `document.too_large` | 413 | Файл больше предела |
 | `document.limit_reached` | 409 | В пункте чек-листа уже 5 версий |
 | `document.version_outdated` | 409 | Аналитик принимает версию, а заявитель уже загрузил более новую (с P3-C1 плана 07) |
@@ -1160,6 +1162,7 @@ erDiagram
 | `deleted_at` | UtcDateTime | NULL |
 | `item_id` | Uuid | FK `document_items.id`, NULL у файлов до P2-C8 без пункта (с P2-C8 плана 07) |
 | `version_no` | Integer | NOT NULL, по умолчанию 1, номер версии внутри пункта (с P2-C8) |
+| `scan_status` | String(10) | NOT NULL, по умолчанию `off`, CHECK: `off`, `pending`, `clean`, `infected`, `failed` (с E22-C5 плана 08) |
 
 Индексы: по (`application_id`, `kind`), по `item_id`.
 
@@ -1697,9 +1700,9 @@ erDiagram
 | GET | `/applications/{id}/documents` | по матрице прав | | `{items: [Document]}` | |
 | POST | `/applications/{id}/documents` | applicant свои, в `draft` и `info_requested` | multipart: `item_id` и `file` | 201 `Document` | `document.type_not_allowed`, `document.too_large`, `document.limit_reached`, `application.not_editable` |
 | GET | `/applications/{id}/document-items` | по матрице прав | | `{items: [{id, requirement: {code, group_code, name, hint, required_for, extensions, kind}, status, note, versions: [Document]}], ready: {accepted, required}}` (с P2-C8 плана 07). Заявитель не видит `reviewed_by_id`. С P5-C1 у версии есть `check: {status, findings, checked_at}` или `null`, заявителю всегда `null` | `resource.not_found` |
-| POST | `/document-items/{id}/accept` | analyst, заявка в `in_review` | `{document_id}` — последняя версия пункта | `{id, status, info_request_id}` (с P3-C1) | `document.version_outdated`, `application.not_editable`, `auth.forbidden` |
+| POST | `/document-items/{id}/accept` | analyst, заявка в `in_review` | `{document_id}` — последняя версия пункта | `{id, status, info_request_id}` (с P3-C1) | `document.version_outdated`, `document.not_scanned`, `document.infected`, `application.not_editable`, `auth.forbidden` |
 | POST | `/applications/{id}/document-items/return` | analyst, заявка в `in_review` | `{items: [{id, note}], message?, due_at?}`, замечание от 5 символов | `{items: [{id, status, info_request_id}]}`: все пункты связаны с одним новым запросом уточнений, текст запроса собран из названий пунктов и замечаний (с P3-C1) | `application.invalid_transition`, если запрос уже открыт; `validation.failed` |
-| GET | `/documents/{id}/download` | по матрице прав | `inline=true` открывает PDF в браузере вместо скачивания (с E23-C4 плана 08) | файл | `resource.not_found` |
+| GET | `/documents/{id}/download` | по матрице прав | `inline=true` открывает PDF в браузере вместо скачивания (с E23-C4 плана 08) | файл | `resource.not_found`, `document.not_scanned`, `document.infected` (с E22-C5) |
 | DELETE | `/documents/{id}` | applicant свои, в `draft` и `info_requested` | | 204 | `application.not_editable` |
 | GET | `/jobs/{id}` | создатель задачи, analyst, admin | | `{id, kind, status, attempts, error_code?, finished_at?}` | `resource.not_found` |
 
@@ -2062,6 +2065,8 @@ stateDiagram-v2
 |---|---|---|---|---|
 | `prescreening.run` | `applications` | Переходы T02 и T03, проверка по правилам | 3 | `prescreening:{application_id}` |
 | `document.extract_text` | `documents` | Извлекает текст PDF по страницам | 3 | `extract_text:{document_id}` |
+| `document.scan` | `documents` | Проверка файла в ClamAV (с E22-C5 плана 08) | 3 | `document.scan:{document_id}` |
+| `document.rescan` | `documents` | Ставит на проверку непроверенные файлы, до 200 за раз (с E22-C5 плана 08) | 1 | `document:{дата}` |
 | `ai.extract_indicators` | `ai` | Функция AI-1 | 5 | `ai.extraction:{application_id}:{input_hash}` |
 | `ai.classify` | `ai` | Функция AI-4 | 5 | `ai.classification:{application_id}:{input_hash}` |
 | `ai.compare` | `ai` | Функция AI-2 | 5 | `ai.comparison:{application_id}:{input_hash}` |
@@ -2685,6 +2690,14 @@ sequenceDiagram
 - Каталог хранения лежит вне раздаваемых каталогов. Файл отдаётся только маршрутом скачивания после проверки прав, с заголовками `Content-Disposition: attachment` и `X-Content-Type-Options: nosniff`. С E23-C4 плана 08 файл PDF по параметру `inline=true` отдаётся для просмотра: браузер показывает его своим изолированным просмотрщиком, другие форматы так не открываются.
 - Содержимое файлов не исполняется и не отображается в странице.
 
+**Антивирус** (с E22-C5 плана 08). Код в `documents/scanning.py`, правила в разделе 9.34 документа 01. Включается переменной `CLAMAV_HOST`, порт `CLAMAV_PORT`. Новых пакетов нет: протокол ClamAV простой, файл уходит в службу командой `INSTREAM` частями с длиной перед каждой. Ответ `OK` — чисто, `… FOUND` — вирус, всё остальное и обрыв связи — «не проверен» и повтор. Предел размера в ClamAV (`StreamMaxLength`) должен быть не меньше самого большого разрешённого файла. Служба запускается отдельным контейнером, первые минуты она загружает базу вирусов:
+
+```bash
+docker run -d --name akdf-clamav -p 127.0.0.1:3310:3310 clamav/clamav:stable
+```
+
+Извлечение текста и расчёты проверки не ждут: они читают файл как данные и ничего из него не запускают.
+
 ### 15.2. Защита от типовых атак
 
 | Угроза | Мера |
@@ -2735,6 +2748,7 @@ sequenceDiagram
 | `api_key.issued`, `api_key.revoked` | Ключ доступа: название и срок, без самого ключа (с E22-C8 плана 08) |
 | `company_link.added`, `company_link.removed`, `company_link.match_decided` | Связи между компаниями: какая заявка и вид связи, без имён (с E21-C2 плана 08) |
 | `document.uploaded`, `document.deleted`, `document.downloaded` | Документы |
+| `document.infected` | В файле найден вирус: название вируса из ответа службы (с E22-C5 плана 08) |
 | `rules.reevaluated` | Перезапуск проверки |
 | `report.generated`, `report.downloaded` | Отчёты |
 | `fund_profile.updated`, `reference.created`, `reference.updated` | Настройки фонда |
@@ -2759,7 +2773,7 @@ sequenceDiagram
 | Украдена база | Пароли Argon2id, токены и резервные коды хэшами, ключа приложения в базе нет | Данные заявок лежат открыто: диск сервера должен быть зашифрован |
 | Украдена резервная копия | То же, что для базы. Ключей и паролей настроек в копии нет | Данные заявок и файлы лежат открыто |
 | Сломался диск, удалили файлы | Команды `backup` и `restore`, 14 копий, контрольные суммы | Копия на том же диске не помогает: её нужно уносить на другую машину |
-| Вредоносный файл от заявителя | Проверка вида, подписи и макросов, файл не исполняется | Проверка на вирусы: часть E22-C5 плана 08, не сделана |
+| Вредоносный файл от заявителя | Проверка вида, подписи и макросов, файл не исполняется. Антивирус ClamAV, если подключён (с E22-C5 плана 08) | Без ClamAV вирусы не ищутся. Файлы обязательств, договоров, выездов и писем не проверяются |
 | Внешняя программа читает сводку | Отдельный ключ только для чтения, хэш в базе, срок до года, отзыв (с E22-C8 плана 08) | Владелец ключа может передать его другому. Видно только время последнего запроса |
 
 ## 16. Наблюдаемость
@@ -2792,6 +2806,8 @@ sequenceDiagram
 | `ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:8000` | Разрешённые значения `Origin` через запятую. Второй адрес нужен для запросов из `/docs` бэкенда при разработке |
 | `FRONTEND_URL` | `http://localhost:3000` | Основа ссылки восстановления доступа |
 | `STORAGE_DIR` | `./var/storage` | Каталог файлов |
+| `CLAMAV_HOST` | пусто | Адрес антивируса ClamAV. Пусто: файлы не проверяются (с E22-C5 плана 08) |
+| `CLAMAV_PORT` | `3310` | Порт ClamAV (с E22-C5) |
 | `MODELS_DIR` | `./var/models` | Файлы и карточки моделей риска |
 | `TEMPLATES_DIR` | `./templates` | Каталог шаблонов отчётов |
 | `RISK_MODEL_DIR` | `./var/models` | Каталог файлов модели |

@@ -46,6 +46,8 @@
   "errors.application.incomplete": "The application is not ready for this action: fill in the missing data",
   "errors.application.not_editable": "The application can only be changed as a draft",
   "errors.application.version_conflict": "The application was changed in another window: reload the page to see the latest data",
+  "errors.document.not_scanned": "The file has not been scanned for viruses yet. Try again later",
+  "errors.document.infected": "A virus was found in this file, it cannot be opened",
   "errors.document.type_not_allowed": "This file type is not accepted: check the document kind and format",
   "errors.document.too_large": "The file is larger than allowed",
   "errors.document.limit_reached": "This item already has 5 versions: delete one to upload a new file",

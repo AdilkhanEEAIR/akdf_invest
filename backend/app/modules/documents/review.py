@@ -15,6 +15,7 @@ from app.modules.applications.public import (
 )
 from app.modules.audit.public import AuditActor, AuditEvent, record
 from app.modules.documents.models import Document, DocumentItem, DocumentRequirement, ItemStatus
+from app.modules.documents.scanning import require_scanned
 from app.modules.users.public import UserRead, UserRole
 
 MIN_NOTE_LENGTH = 5
@@ -79,6 +80,7 @@ def accept_item(
         raise AppError("resource.not_found", 404)
     if latest.id != data.document_id:
         raise AppError("document.version_outdated", 409)
+    require_scanned(latest)
     item.status = ItemStatus.ACCEPTED
     item.note = None
     item.reviewed_by_id = user.id

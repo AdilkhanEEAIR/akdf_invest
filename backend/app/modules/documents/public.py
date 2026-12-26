@@ -27,6 +27,7 @@ from app.modules.documents.review import (
     return_items,
 )
 from app.modules.documents.router import router
+from app.modules.documents.scanning import RESCAN, configure_scanning
 from app.modules.documents.service import NewUpload, upload_document
 from app.modules.documents.tables import (
     OperationTable,
@@ -66,6 +67,7 @@ from app.modules.documents.workbook import (
 
 __all__ = [
     "MAX_UPLOAD_BYTES",
+    "RESCAN",
     "AcceptRequest",
     "AcceptedFile",
     "AcceptedFiles",
@@ -98,6 +100,7 @@ __all__ = [
     "business_plan_text",
     "check_proof",
     "clean_filename",
+    "configure_scanning",
     "create_items",
     "create_requirement",
     "current_document_ids",
