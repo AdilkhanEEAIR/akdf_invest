@@ -46,6 +46,14 @@ class ObligationStatus(StrEnum):
     WAIVED = "waived"
 
 
+class TrancheStatus(StrEnum):
+    PLANNED = "planned"
+    REQUESTED = "requested"
+    APPROVED = "approved"
+    PAID = "paid"
+    REJECTED = "rejected"
+
+
 class PortfolioProject(IdMixin, CreatedMixin, Base):
     __tablename__ = "portfolio_projects"
     __table_args__ = (CheckConstraint(enum_check("status", ProjectStatus), name="status"),)
@@ -120,3 +128,33 @@ class Obligation(IdMixin, CreatedMixin, Base):
     checked_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     warned_at: Mapped[datetime | None]
     overdue_at: Mapped[datetime | None]
+
+
+class Tranche(IdMixin, CreatedMixin, Base):
+    __tablename__ = "tranches"
+    __table_args__ = (
+        CheckConstraint(enum_check("status", TrancheStatus), name="status"),
+        CheckConstraint("amount > 0", name="amount_positive"),
+        CheckConstraint("(status = 'paid') = (paid_on IS NOT NULL)", name="paid_on"),
+        UniqueConstraint("project_id", "position"),
+    )
+
+    project_id: Mapped[UUID] = mapped_column(ForeignKey("portfolio_projects.id"))
+    position: Mapped[int]
+    amount: Mapped[int] = mapped_column(BigInteger)
+    purpose: Mapped[str] = mapped_column(String(500))
+    planned_on: Mapped[date]
+    status: Mapped[str] = mapped_column(String(10), default=TrancheStatus.PLANNED)
+    note: Mapped[str | None] = mapped_column(Text)
+    requested_at: Mapped[datetime | None]
+    decided_at: Mapped[datetime | None]
+    decided_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    paid_on: Mapped[date | None]
+
+
+class TrancheCondition(IdMixin, Base):
+    __tablename__ = "tranche_conditions"
+    __table_args__ = (UniqueConstraint("tranche_id", "obligation_id"),)
+
+    tranche_id: Mapped[UUID] = mapped_column(ForeignKey("tranches.id"))
+    obligation_id: Mapped[UUID] = mapped_column(ForeignKey("obligations.id"))

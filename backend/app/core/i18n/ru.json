@@ -186,5 +186,6 @@
   "errors.contract.data_missing": "Договор не собран: не хватает данных",
   "errors.contract.already_signed": "Договор этого вида уже подписан",
   "errors.contract.needs_new_version": "Договор возвращали с замечанием. Соберите новую версию",
-  "errors.contract.not_your_turn": "Сейчас отвечает другой согласующий"
+  "errors.contract.not_your_turn": "Сейчас отвечает другой согласующий",
+  "errors.tranche.over_approved": "Транши вместе больше одобренной суммы. Осталось распределить {left} USD"
 }

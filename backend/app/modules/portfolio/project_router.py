@@ -11,7 +11,7 @@ from app.core.db import get_session
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.documents.public import read_limited
-from app.modules.portfolio import obligations
+from app.modules.portfolio import obligations, tranches
 from app.modules.portfolio.files import ProjectContext, Upload, stored_file
 from app.modules.portfolio.own import OwnProjectList, own_projects
 
@@ -77,6 +77,30 @@ def review_obligation(
     obligation_id: UUID, body: obligations.ObligationReview, user: CurrentUser, session: DbSession
 ) -> obligations.ObligationRead:
     return obligations.review_obligation(session, user, obligation_id, body)
+
+
+@router.get("/projects/{project_id}/tranches")
+def list_tranches(project_id: UUID, user: CurrentUser, session: DbSession) -> tranches.TrancheList:
+    return tranches.list_tranches(session, user, project_id)
+
+
+@router.post("/projects/{project_id}/tranches", status_code=status.HTTP_201_CREATED)
+def create_tranche(
+    project_id: UUID, body: tranches.TrancheWrite, user: CurrentUser, session: DbSession
+) -> tranches.TrancheRead:
+    return tranches.create_tranche(session, user, project_id, body)
+
+
+@router.patch("/tranches/{tranche_id}")
+def update_tranche(
+    tranche_id: UUID, body: tranches.TrancheWrite, user: CurrentUser, session: DbSession
+) -> tranches.TrancheRead:
+    return tranches.update_tranche(session, user, tranche_id, body)
+
+
+@router.delete("/tranches/{tranche_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_tranche(tranche_id: UUID, user: CurrentUser, session: DbSession) -> None:
+    tranches.delete_tranche(session, user, tranche_id)
 
 
 @router.get("/files/{file_id}")

@@ -186,5 +186,6 @@
   "errors.contract.data_missing": "The contract was not built: some data is missing",
   "errors.contract.already_signed": "A contract of this kind is already signed",
   "errors.contract.needs_new_version": "The contract was returned with a remark. Build a new version",
-  "errors.contract.not_your_turn": "Another approver has to answer first"
+  "errors.contract.not_your_turn": "Another approver has to answer first",
+  "errors.tranche.over_approved": "The tranches exceed the approved amount. {left} USD is left to plan"
 }
