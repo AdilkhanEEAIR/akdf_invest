@@ -150,7 +150,10 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
   const items = navigation[role].filter(
     (item) => item.label !== "applicantProjects" || own.length > 0,
   );
-  const overdue = own.reduce((sum, project) => sum + project.overdue_obligations, 0);
+  const overdue = own.reduce(
+    (sum, project) => sum + project.overdue_obligations + project.overdue_reports,
+    0,
+  );
   const queue = useBoardQueue(role === "board");
   const tasks = useTasks(role === "analyst");
   const questions = useStaffQuestions(false, 1, role === "analyst");
@@ -163,7 +166,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
       count: queue.data?.waiting.length ?? 0,
       label: t("waiting", { count: queue.data?.waiting.length ?? 0 }),
     },
-    applicantProjects: { count: overdue, label: t("overdueObligations", { count: overdue }) },
+    applicantProjects: { count: overdue, label: t("overdueItems", { count: overdue }) },
     contracts: { count: toApprove, label: t("waitingContracts", { count: toApprove }) },
     analystTasks: {
       count: tasks.data?.urgent ?? 0,

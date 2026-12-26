@@ -323,6 +323,22 @@
         "special_terms": "Өзгөчө шарттар",
         "planned_exit_on": "Пландалган чыгуу"
       }
+    },
+    "project-report": {
+      "overdue": "Мөөнөтү өттү",
+      "statuses": {
+        "due": "Отчёт күтүлүүдө",
+        "submitted": "Текшерүүдө",
+        "accepted": "Кабыл алынды",
+        "returned": "Кайтарылды"
+      },
+      "due": "мөөнөтү {date}",
+      "submitted": "{date} жөнөтүлдү",
+      "revenue": "киреше {value}",
+      "profit": "таза пайда {value}",
+      "jobs": "жумуш орундары: {value}",
+      "comment": "Компаниянын комментарийи: {text}",
+      "note": "Фонддун эскертүүсү: {text}"
     }
   },
   "widgets": {
@@ -403,8 +419,8 @@
       "urgent": "Шашылыш: {count}",
       "newQuestions": "Жаңы суроолор: {count}",
       "waitingOpinions": "Корутундуңузду күтөт: {count}",
-      "overdueObligations": "{count} кечиккен милдеттенме",
-      "waitingContracts": "{count} келишим макулдашууну күтүүдө"
+      "waitingContracts": "{count} келишим макулдашууну күтүүдө",
+      "overdueItems": "фондго {count} жооптун мөөнөтү өтүп кетти"
     },
     "fund-conditions": {
       "title": "Фонддун шарттары",
@@ -632,7 +648,12 @@
         "tranche_requested": "Транш суралды: {title}",
         "tranche_approved": "Транш жактырылды: {title}",
         "tranche_rejected": "Транш четке кагылды: {title}",
-        "tranche_paid": "Транш төлөндү: {title}"
+        "tranche_paid": "Транш төлөндү: {title}",
+        "project_report_due": "Отчёт тапшыруу убактысы келди: {title}",
+        "project_report_overdue": "Отчёттун мөөнөтү өттү: {title}",
+        "project_report_submitted": "Компания отчёт жөнөттү: {title}",
+        "project_report_accepted": "Отчёт кабыл алынды: {title}",
+        "project_report_returned": "Отчёт эскертүү менен кайтарылды: {title}"
       }
     },
     "decision-queue": {
@@ -2725,6 +2746,37 @@
         "add": "Кошуу",
         "save": "Сактоо"
       }
+    },
+    "report-submit": {
+      "heading": "Кварталдык отчёттор",
+      "empty": "Биринчи отчёт квартал бүткөндө ушул жерде пайда болот",
+      "fill": "Отчётту толтуруу",
+      "fillNamed": "Отчётту толтуруу: {period}",
+      "fix": "Отчётту оңдоо",
+      "formTitle": "Отчёт: {period}",
+      "close": "Жабуу",
+      "sent": "Отчёт жөнөтүлдү",
+      "returned": "Фонддун эскертүүсү: {note}",
+      "fields": {
+        "revenue": "Киреше, USD",
+        "net_profit": "Таза пайда, USD",
+        "jobs": "Жумуш орундары"
+      },
+      "hints": {
+        "revenue": "Бир квартал үчүн, бүтүн сан.",
+        "net_profit": "Чыгым болсо, минус коюңуз.",
+        "jobs": "Кварталдын аягында канча киши иштейт."
+      },
+      "errors": {
+        "revenue": "Нөл же андан чоң бүтүн санды көрсөтүңүз",
+        "net_profit": "Бүтүн санды көрсөтүңүз",
+        "jobs": "Нөл же андан чоң бүтүн санды көрсөтүңүз"
+      },
+      "comment": "Комментарий, милдеттүү эмес",
+      "file": "Файл, милдеттүү эмес",
+      "fileHint": "20 МБ чейин PDF, JPEG же PNG.",
+      "choose": "Файлды тандаңыз",
+      "send": "Фондго жөнөтүү"
     }
   },
   "pages": {
@@ -3311,6 +3363,14 @@
           "planned": "жаңы транш",
           "rejected": "транш четке кагылды",
           "requested": "транш суралды"
+        },
+        "project_report": {
+          "accepted": "компаниянын отчёту кабыл алынды",
+          "returned": "компаниянын отчёту кайтарылды",
+          "submitted": "компания отчёт жөнөттү"
+        },
+        "site_visit": {
+          "recorded": "чыгып көрүү жазылды"
         }
       }
     },

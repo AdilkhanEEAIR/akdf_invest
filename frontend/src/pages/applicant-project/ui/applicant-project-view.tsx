@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { OwnContracts } from "@/entities/contract";
 import { ProjectStatus, useOwnProjects } from "@/entities/portfolio-project";
 import { OwnObligations } from "@/features/obligation-submit";
+import { OwnReports } from "@/features/report-submit";
 import { TranchesPanel } from "@/features/tranche-manage";
 import { Link } from "@/shared/i18n";
 import { dateTimeFormat, numberFormat } from "@/shared/lib";
@@ -46,10 +47,10 @@ export function ApplicantProjectView({ projectId }: { projectId: string }) {
               }
               title={project.title}
               description={
-                project.open_obligations > 0
+                project.open_obligations + project.waiting_reports > 0
                   ? t("lead", {
-                      open: project.open_obligations,
-                      overdue: project.overdue_obligations,
+                      open: project.open_obligations + project.waiting_reports,
+                      overdue: project.overdue_obligations + project.overdue_reports,
                     })
                   : t("leadNone")
               }
@@ -76,6 +77,7 @@ export function ApplicantProjectView({ projectId }: { projectId: string }) {
                 </div>
               ))}
             </dl>
+            <OwnReports projectId={project.id} active={project.status === "active"} />
             <OwnObligations projectId={project.id} active={project.status === "active"} />
             <TranchesPanel
               projectId={project.id}

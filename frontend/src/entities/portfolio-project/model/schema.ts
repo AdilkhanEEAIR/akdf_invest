@@ -30,6 +30,7 @@ export const projectSchema = z.object({
   overdue_obligations: z.number(),
   breached_obligations: z.number(),
   released_amount: z.number(),
+  overdue_reports: z.number(),
 });
 
 export const metricSchema = z.object({
@@ -92,6 +93,8 @@ export const ownProjectListSchema = z.object({
       planned_exit_date: z.string(),
       open_obligations: z.number(),
       overdue_obligations: z.number(),
+      waiting_reports: z.number(),
+      overdue_reports: z.number(),
     }),
   ),
 });

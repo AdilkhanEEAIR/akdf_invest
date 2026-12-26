@@ -35,6 +35,7 @@ const garden = {
   overdue_obligations: 0,
   breached_obligations: 0,
   released_amount: 150000,
+  overdue_reports: 0,
   signals: [
     {
       metric: "revenue",

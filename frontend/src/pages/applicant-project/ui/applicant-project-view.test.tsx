@@ -51,6 +51,8 @@ beforeEach(() => {
                 planned_exit_date: "2031-10-01",
                 open_obligations: 1,
                 overdue_obligations: 1,
+                waiting_reports: 0,
+                overdue_reports: 0,
               },
             ],
       }),

@@ -14,6 +14,7 @@ import {
   type Notification,
   type NotificationType,
 } from "@/entities/notification";
+import { useQuarterName } from "@/entities/portfolio-project";
 import { useCurrentSession } from "@/entities/session";
 import { useRouter } from "@/shared/i18n";
 import { cn, duration, ease, exitDuration, dateTimeFormat } from "@/shared/lib";
@@ -46,6 +47,11 @@ const typeKeys = {
   "tranche.approved": "tranche_approved",
   "tranche.rejected": "tranche_rejected",
   "tranche.paid": "tranche_paid",
+  "project_report.due": "project_report_due",
+  "project_report.overdue": "project_report_overdue",
+  "project_report.submitted": "project_report_submitted",
+  "project_report.accepted": "project_report_accepted",
+  "project_report.returned": "project_report_returned",
   "expert.requested": "expert_requested",
   "expert.submitted": "expert_submitted",
   "meeting.planned": "meeting_planned",
@@ -66,6 +72,7 @@ export function NotificationsBell() {
   };
   const readOne = useMutation({ mutationFn: markNotificationRead, onSuccess: refresh });
   const readAll = useMutation({ mutationFn: markAllNotificationsRead, onSuccess: refresh });
+  const quarter = useQuarterName();
   const time = dateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" });
 
   if (!user) {
@@ -78,7 +85,11 @@ export function NotificationsBell() {
       const value = item.params[key];
       return typeof value === "string" ? value : "";
     };
-    return t(`types.${typeKeys[item.type]}`, { number: param("number"), title: param("title") });
+    const title = param("title");
+    return t(`types.${typeKeys[item.type]}`, {
+      number: param("number"),
+      title: item.type.startsWith("project_report.") ? quarter(title) : title,
+    });
   };
   const openItem = (item: Notification) => {
     if (!item.is_read) {

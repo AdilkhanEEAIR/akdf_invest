@@ -323,6 +323,22 @@
         "special_terms": "Special terms",
         "planned_exit_on": "Planned exit"
       }
+    },
+    "project-report": {
+      "overdue": "Overdue",
+      "statuses": {
+        "due": "Awaiting the report",
+        "submitted": "Under review",
+        "accepted": "Accepted",
+        "returned": "Returned"
+      },
+      "due": "due {date}",
+      "submitted": "sent {date}",
+      "revenue": "revenue {value}",
+      "profit": "net profit {value}",
+      "jobs": "jobs: {value}",
+      "comment": "Company comment: {text}",
+      "note": "Fund remark: {text}"
     }
   },
   "widgets": {
@@ -403,8 +419,8 @@
       "urgent": "Urgent: {count}",
       "newQuestions": "New questions: {count}",
       "waitingOpinions": "Waiting for your opinion: {count}",
-      "overdueObligations": "{count, plural, one {# overdue obligation} other {# overdue obligations}}",
-      "waitingContracts": "{count, plural, one {# contract waits for approval} other {# contracts wait for approval}}"
+      "waitingContracts": "{count, plural, one {# contract waits for approval} other {# contracts wait for approval}}",
+      "overdueItems": "{count, plural, one {# overdue answer to the fund} other {# overdue answers to the fund}}"
     },
     "fund-conditions": {
       "title": "Fund conditions",
@@ -632,7 +648,12 @@
         "tranche_requested": "Tranche requested: {title}",
         "tranche_approved": "Tranche approved: {title}",
         "tranche_rejected": "Tranche rejected: {title}",
-        "tranche_paid": "Tranche paid: {title}"
+        "tranche_paid": "Tranche paid: {title}",
+        "project_report_due": "A report is due: {title}",
+        "project_report_overdue": "A report is overdue: {title}",
+        "project_report_submitted": "The company sent a report: {title}",
+        "project_report_accepted": "Report accepted: {title}",
+        "project_report_returned": "Report returned with a remark: {title}"
       }
     },
     "decision-queue": {
@@ -2725,6 +2746,37 @@
         "add": "Add",
         "save": "Save"
       }
+    },
+    "report-submit": {
+      "heading": "Quarterly reports",
+      "empty": "The first report will appear here when the quarter ends",
+      "fill": "Fill in the report",
+      "fillNamed": "Fill in the report: {period}",
+      "fix": "Correct the report",
+      "formTitle": "Report: {period}",
+      "close": "Close",
+      "sent": "Report sent",
+      "returned": "Fund remark: {note}",
+      "fields": {
+        "revenue": "Revenue, USD",
+        "net_profit": "Net profit, USD",
+        "jobs": "Jobs"
+      },
+      "hints": {
+        "revenue": "For one quarter, a whole number.",
+        "net_profit": "Put a minus sign if there was a loss.",
+        "jobs": "How many people work at the end of the quarter."
+      },
+      "errors": {
+        "revenue": "Enter a whole number, zero or more",
+        "net_profit": "Enter a whole number",
+        "jobs": "Enter a whole number, zero or more"
+      },
+      "comment": "Comment, optional",
+      "file": "File, optional",
+      "fileHint": "PDF, JPEG or PNG up to 20 MB.",
+      "choose": "Choose a file",
+      "send": "Send to the fund"
     }
   },
   "pages": {
@@ -3311,6 +3363,14 @@
           "planned": "new tranche",
           "rejected": "tranche rejected",
           "requested": "tranche requested"
+        },
+        "project_report": {
+          "accepted": "company report accepted",
+          "returned": "company report returned",
+          "submitted": "company report sent"
+        },
+        "site_visit": {
+          "recorded": "site visit recorded"
         }
       }
     },

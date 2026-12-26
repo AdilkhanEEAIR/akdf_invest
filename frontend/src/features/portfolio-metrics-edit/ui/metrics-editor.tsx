@@ -236,7 +236,7 @@ export function MetricsEditor({ project, canEdit }: MetricsEditorProps) {
                             </span>
                             <Input
                               type="number"
-                              min={0}
+                              min={metric === "net_profit" ? undefined : 0}
                               step={1}
                               aria-label={t(`cell.${field}`, {
                                 metric: tProject(`metrics.${metric}`),

@@ -2,6 +2,9 @@ import type { NotificationType } from "@/entities/notification";
 import type { UserRole } from "@/entities/session";
 
 function tabOf(type: NotificationType | undefined): string {
+  if (type?.startsWith("project_report.")) {
+    return "?tab=monitoring";
+  }
   if (type?.startsWith("tranche.")) {
     return "?tab=tranches";
   }
