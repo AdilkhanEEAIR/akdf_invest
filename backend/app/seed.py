@@ -23,6 +23,7 @@ from app.demo.monitoring import (
 )
 from app.demo.office import Office, office_story
 from app.demo.pdf import build_scan_pdf
+from app.demo.statements import STATEMENTS
 from app.demo.timeline import move_back, read_notifications
 from app.modules.applications import public as applications
 from app.modules.assistant import public as assistant
@@ -700,6 +701,9 @@ def _attach_documents(
     files = files_for(figures, demo.source, demo.model)
     if demo.outcome in COMMITTEE_OUTCOMES:
         files += committee_files(figures)
+    if demo.title in STATEMENTS:
+        filename, build = STATEMENTS[demo.title]
+        files.append(DemoFile("bank_statements", filename, build(clock.utc_now().date())))
     _upload(context, applicant, application_id, files)
 
 

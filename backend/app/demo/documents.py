@@ -1,9 +1,12 @@
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from app.demo.financial import ModelKind, broken_model, healthy_model, weak_model
 from app.demo.pdf import build_pdf, build_scan_pdf, parse_source
+from app.demo.statements import STATEMENTS
 
+SAMPLE_DAY = date(2026, 12, 1)
 SOURCES_DIR = Path(__file__).resolve().parents[2] / "demo" / "sources"
 MODEL_SAMPLES: tuple[tuple[str, ModelKind], ...] = (
     ("financial-model.xlsx", "healthy"),
@@ -144,5 +147,9 @@ def write_samples(output: Path) -> list[Path]:
     for name, kind in MODEL_SAMPLES:
         path = output / name
         path.write_bytes(financial_model(figures, kind))
+        written.append(path)
+    for name, build in STATEMENTS.values():
+        path = output / name
+        path.write_bytes(build(SAMPLE_DAY))
         written.append(path)
     return written

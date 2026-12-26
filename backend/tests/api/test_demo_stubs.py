@@ -69,13 +69,15 @@ def test_every_prepared_stub_response_answers_a_demo_request(
             answer = ask_question(db_session, app.state.gateway, asker, drafts[name], data)
             assert answer.statements, (name, text)
             assert all(item.text for item in answer.statements), (name, text)
+            statement = any("bank-statement" in file for file in answer.unread)
+            assert statement == (name != WITH_PLAN[2])
 
     prepared = {
         path.relative_to(STUB_DIR).as_posix()
         for path in STUB_DIR.glob("*/*.json")
         if path.name != "default.json" and path.parent.name not in {"assistant", "meeting_notes"}
     }
-    assert len(prepared) == 28
+    assert len(prepared) == 31
     assert prepared - asked == set()
     unverified = {}
     for title, application_id in drafts.items():

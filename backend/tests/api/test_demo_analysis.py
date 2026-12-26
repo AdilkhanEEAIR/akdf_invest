@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.storage import FileStorage
 from app.modules.ai.models import AIAnalysis
-from app.modules.ai.schemas import FinancialModelResult
+from app.modules.ai.schemas import BankStatementResult, FinancialModelResult
 from app.modules.applications.models import Application
 from app.modules.auth.public import AuthService
 from app.seed import seed
@@ -109,3 +109,33 @@ def assert_model_and_plan_checks(session: Session) -> None:
         "Малая ГЭС": {"present": 6, "partial": 4, "missing": 2, "unverified": 0},
         "Развлекательный центр": {"present": 3, "partial": 6, "missing": 2, "unverified": 1},
     }
+
+
+@pytest.mark.usefixtures("client")
+def test_seeded_statements_are_counted_without_the_internet(
+    app: FastAPI, db_session: Session, settings: Settings
+) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+    run_jobs(app)
+
+    fruit, hydro, store = (
+        BankStatementResult.model_validate(current(db_session, title, "bank_statement"))
+        for title in ("Переработка плодов и ягод", "Малая ГЭС", "Хранилище")
+    )
+
+    assert (fruit.reconciliation, fruit.empty_months, fruit.currency) == ("match", 0, "USD")
+    assert fruit.form is not None
+    assert fruit.form.status == "match"
+    assert (hydro.reconciliation, hydro.empty_months) == ("match", 3)
+    assert hydro.top_payer is not None
+    assert hydro.top_payer.share_percent == 72.0
+    assert hydro.form is not None
+    assert hydro.form.status == "mismatch"
+    assert (store.reconciliation, store.currency) == ("mismatch", "KGS")
+    assert store.form is not None
+    assert store.form.reason == "currency"

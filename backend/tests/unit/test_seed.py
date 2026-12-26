@@ -111,7 +111,7 @@ def test_submitted_demo_applications_have_documents(
         "financial_model": 15,
         "registration_certificate": 7,
         "charter": 7,
-        "other": 8,
+        "other": 11,
     }
     assert (
         db_session.scalars(select(Document).where(Document.application_id == draft.id)).all() == []

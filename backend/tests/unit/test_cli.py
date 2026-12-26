@@ -92,6 +92,9 @@ def test_build_demo_documents_writes_the_samples(tmp_path: Path) -> None:
     names = sorted(path.name for path in output_dir.iterdir())
     assert code == 0
     assert names == [
+        "bank-statement-kgs.xlsx",
+        "bank-statement.pdf",
+        "bank-statement.xlsx",
         "entertainment-centre.pdf",
         "financial-model-weak.xlsx",
         "financial-model-with-errors.xlsx",
@@ -100,7 +103,7 @@ def test_build_demo_documents_writes_the_samples(tmp_path: Path) -> None:
         "scan-without-text.pdf",
         "small-hydro.pdf",
     ]
-    assert output.count("\n") == 7
+    assert output.count("\n") == 10
 
 
 def test_llm_check_answers_through_the_stub(monkeypatch: pytest.MonkeyPatch) -> None:
