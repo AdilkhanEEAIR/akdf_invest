@@ -34,7 +34,7 @@ export function MobileNav() {
         <Button
           variant="ghost"
           size="icon"
-          className="group-has-data-cabinet/app:@min-[40rem]:hidden @min-[76rem]:hidden"
+          className="group-has-data-cabinet/app:@min-[48rem]:hidden @min-[76rem]:hidden"
           aria-label={t("openMenu")}
         >
           <MenuIcon aria-hidden="true" className="size-5" />
@@ -71,7 +71,7 @@ export function MobileNav() {
                   </Dialog.Close>
                 </div>
                 {session ? (
-                  <div className="mb-3 flex flex-col gap-1 rounded-xl bg-sunken p-3 @min-[40rem]:hidden">
+                  <div className="mb-3 flex flex-col gap-1 rounded-xl bg-sunken p-3 @min-[48rem]:hidden">
                     <div className="flex items-center gap-3">
                       <Avatar name={session.user.full_name} />
                       <div className="flex min-w-0 flex-col leading-tight">
@@ -116,7 +116,7 @@ export function MobileNav() {
                     </Link>
                   </Button>
                 </div>
-                <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4 @min-[40rem]:hidden">
+                <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4 @min-[48rem]:hidden">
                   <div className="flex items-center justify-between gap-3 text-sm text-fg-muted">
                     {t("theme")}
                     <ThemeSwitch />

@@ -21,13 +21,13 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
       >
         {t("skip")}
       </a>
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 group-has-data-cabinet/app:max-w-none @min-[40rem]:px-6 large:h-auto large:flex-wrap large:gap-3 large:py-2">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 group-has-data-cabinet/app:max-w-none @min-[48rem]:px-6 large:h-auto large:flex-wrap large:gap-3 large:py-2">
         <Link
           href="/"
           aria-label={t("home")}
           className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-line-brand"
         >
-          <Logo className="h-10 @min-[40rem]:h-11" />
+          <Logo className="h-10 @min-[48rem]:h-11" />
         </Link>
         <nav aria-label={t("nav.label")} className="hidden flex-1 justify-center @min-[76rem]:flex">
           <ul className="flex items-center gap-1 group-has-data-cabinet/app:hidden">
@@ -46,7 +46,7 @@ export function AppHeader({ notifications }: { notifications?: ReactNode }) {
         <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 @min-[76rem]:ml-0">
           {notifications}
           <A11yMenu />
-          <div className="hidden items-center gap-2 @min-[40rem]:flex">
+          <div className="hidden items-center gap-2 @min-[48rem]:flex">
             <ThemeSwitch />
             <LocaleSwitch />
           </div>
