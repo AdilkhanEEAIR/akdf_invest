@@ -122,5 +122,9 @@
   "mail.deadline_reminder.text": "Через три дня заканчивается срок ответа на запрос фонда по заявке {number}. Ответить можно в кабинете:",
   "mail.password_reset.subject": "Восстановление пароля",
   "mail.password_reset.text": "Вы попросили сменить пароль. Ссылка работает один раз, 30 минут. Если это были не вы, ничего не делайте:",
-  "mail.footer": "AKDF Invest, прототип на вымышленных данных. Отвечать на это письмо не нужно."
+  "mail.footer": "AKDF Invest, прототип на вымышленных данных. Отвечать на это письмо не нужно.",
+  "mail.info_request.action": "Открыть запрос",
+  "mail.decision.action": "Прочитать решение",
+  "mail.deadline_reminder.action": "Ответить на запрос",
+  "mail.password_reset.action": "Сменить пароль"
 }

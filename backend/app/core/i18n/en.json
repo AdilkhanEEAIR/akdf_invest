@@ -122,5 +122,9 @@
   "mail.deadline_reminder.text": "The time to answer the fund about application {number} ends in three days. You can answer in your account:",
   "mail.password_reset.subject": "Password reset",
   "mail.password_reset.text": "You asked to change your password. The link works once, for 30 minutes. If it was not you, do nothing:",
-  "mail.footer": "AKDF Invest, a prototype with fictional data. There is no need to reply to this email."
+  "mail.footer": "AKDF Invest, a prototype with fictional data. There is no need to reply to this email.",
+  "mail.info_request.action": "Open the request",
+  "mail.decision.action": "Read the decision",
+  "mail.deadline_reminder.action": "Answer the request",
+  "mail.password_reset.action": "Change the password"
 }
