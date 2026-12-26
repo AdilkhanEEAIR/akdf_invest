@@ -3,14 +3,15 @@ from pathlib import Path
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.storage import FileStorage
 from app.modules.documents.public import check_proof, clean_filename
 from app.modules.portfolio.access import visible_project
-from app.modules.portfolio.models import PortfolioProject, ProjectFile
-from app.modules.users.public import UserRead
+from app.modules.portfolio.models import PortfolioProject, ProjectFile, VisitPhoto
+from app.modules.users.public import UserRead, UserRole
 
 
 @dataclass(frozen=True)
@@ -62,9 +63,16 @@ def read_file(session: Session, file_id: UUID | None) -> FileRead | None:
     return FileRead.model_validate(file) if file else None
 
 
+def _is_visit_photo(session: Session, file_id: UUID) -> bool:
+    query = select(VisitPhoto.id).where(VisitPhoto.file_id == file_id)
+    return session.scalar(query) is not None
+
+
 def stored_file(context: ProjectContext, file_id: UUID) -> StoredFile:
     file = context.session.get(ProjectFile, file_id)
     if file is None:
         raise AppError("resource.not_found", 404)
     visible_project(context.session, context.user, file.project_id)
+    if context.user.role == UserRole.APPLICANT and _is_visit_photo(context.session, file.id):
+        raise AppError("resource.not_found", 404)
     return StoredFile(context.storage.path_for(file.storage_key), file.filename, file.mime_type)

@@ -188,3 +188,22 @@ class ProjectReport(IdMixin, CreatedMixin, Base):
     checked_at: Mapped[datetime | None]
     checked_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     overdue_at: Mapped[datetime | None]
+
+
+class SiteVisit(IdMixin, CreatedMixin, Base):
+    __tablename__ = "site_visits"
+
+    project_id: Mapped[UUID] = mapped_column(ForeignKey("portfolio_projects.id"), index=True)
+    visited_on: Mapped[date]
+    participants: Mapped[str] = mapped_column(String(500))
+    findings: Mapped[str] = mapped_column(Text)
+    created_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+
+
+class VisitPhoto(IdMixin, Base):
+    __tablename__ = "visit_photos"
+    __table_args__ = (UniqueConstraint("visit_id", "position"),)
+
+    visit_id: Mapped[UUID] = mapped_column(ForeignKey("site_visits.id"))
+    file_id: Mapped[UUID] = mapped_column(ForeignKey("project_files.id"), unique=True)
+    position: Mapped[int]

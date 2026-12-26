@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
@@ -11,13 +12,14 @@ from app.core.db import get_session
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.documents.public import read_limited
-from app.modules.portfolio import company_reports, obligations, tranche_release, tranches
+from app.modules.portfolio import company_reports, obligations, tranche_release, tranches, visits
 from app.modules.portfolio.files import ProjectContext, Upload, stored_file
 from app.modules.portfolio.own import OwnProjectList, own_projects
 
 router = APIRouter(prefix="/portfolio", tags=["portfolio"])
 
 DbSession = Annotated[Session, Depends(get_session)]
+Text = Annotated[str, Form(), StringConstraints(strip_whitespace=True, min_length=3)]
 Comment = Annotated[str | None, Form(), StringConstraints(strip_whitespace=True, max_length=2000)]
 
 
@@ -162,6 +164,39 @@ def review_report(
     report_id: UUID, body: company_reports.ReportReview, user: CurrentUser, session: DbSession
 ) -> company_reports.ReportRead:
     return company_reports.review_report(session, user, report_id, body)
+
+
+@router.get("/projects/{project_id}/visits")
+def list_visits(project_id: UUID, user: CurrentUser, session: DbSession) -> visits.VisitList:
+    return visits.list_visits(session, user, project_id)
+
+
+def _visit(
+    visited_on: Annotated[date, Form()],
+    participants: Annotated[
+        str, Form(), StringConstraints(strip_whitespace=True, min_length=3, max_length=500)
+    ],
+    findings: Annotated[
+        str, Form(), StringConstraints(strip_whitespace=True, min_length=3, max_length=5000)
+    ],
+) -> visits.VisitWrite:
+    return visits.VisitWrite(visited_on, participants, findings)
+
+
+async def _photos(
+    photos: Annotated[list[UploadFile] | None, File(max_length=visits.MAX_PHOTOS)] = None,
+) -> list[Upload]:
+    return [Upload(photo.filename, await read_limited(photo)) for photo in photos or []]
+
+
+@router.post("/projects/{project_id}/visits", status_code=status.HTTP_201_CREATED)
+def create_visit(
+    project_id: UUID,
+    data: Annotated[visits.VisitWrite, Depends(_visit)],
+    photos: Annotated[list[Upload], Depends(_photos)],
+    context: Context,
+) -> visits.VisitRead:
+    return visits.create_visit(context, project_id, data, photos)
 
 
 @router.get("/files/{file_id}")
