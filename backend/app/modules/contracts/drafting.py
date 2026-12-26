@@ -17,11 +17,12 @@ from app.modules.contracts.models import Contract, ContractKind, ContractStatus
 from app.modules.contracts.reading import ContractRead, read_contract
 from app.modules.organizations.public import OrganizationRead, get_organization
 from app.modules.portfolio.public import active_project
-from app.modules.reports.public import contract_document, fund_info
+from app.modules.reports.public import contract_document
 from app.modules.rules.public import active_profile
 from app.modules.users.public import UserRead, UserRole
 
 DATES = ("decision_on", "planned_exit_on")
+FUND_NAME = "Азербайджано-Кыргызский фонд развития"
 ABSENT = "нет"
 CODES = {ContractKind.INVESTMENT: "И", ContractKind.SHAREHOLDERS: "У"}
 REQUIRED = {
@@ -69,7 +70,7 @@ def _terms(
     return {
         "application_number": application.number if application else None,
         "project_title": project.title,
-        "fund_name": fund_info(session).name,
+        "fund_name": FUND_NAME,
         "fund_signatory": data.fund_signatory,
         "company_name": company.legal_name if company else None,
         "company_inn": company.inn if company else None,

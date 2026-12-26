@@ -75,7 +75,7 @@ def _reasons(session: Session, application_id: UUID, request: FileRequest) -> st
 def _meta(session: Session, labels: LabelSet) -> Context:
     offset = active_profile(session).config.utc_offset_hours
     return {
-        "fund_name": fund_info(session).name,
+        "fund_name": labels.text("letter", "fund"),
         "generated_at": clock.utc_now().astimezone(fund_zone(offset)).replace(microsecond=0),
         "disclaimer": labels.text("disclaimer"),
     }

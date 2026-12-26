@@ -568,6 +568,7 @@ approved = "Правление фонда рассмотрело вашу зая
 rejected = "Правление фонда рассмотрело вашу заявку и отказало в инвестициях. Причины указаны ниже."
 next = "Подробности и дальнейшие шаги смотрите в кабинете заявителя."
 signature = "Подпись"
+fund = "Азербайджано-Кыргызский фонд развития"
 
 [labels.ru.meeting]
 agenda_title = "Повестка заседания правления"
@@ -595,6 +596,7 @@ approved = "Фонддун башкармалыгы өтүнмөңүздү ка�
 rejected = "Фонддун башкармалыгы өтүнмөңүздү карап чыгып, инвестициядан баш тартты. Себептери төмөндө көрсөтүлгөн."
 next = "Толугураак маалыматты жана кийинки кадамдарды өтүнмө ээсинин кабинетинен көрүңүз."
 signature = "Колу"
+fund = "Азербайжан-Кыргыз өнүктүрүү фонду"
 
 [labels.ky.meeting]
 agenda_title = "Башкарма жыйынынын күн тартиби"
@@ -622,6 +624,7 @@ approved = "The fund board has reviewed your application and approved the invest
 rejected = "The fund board has reviewed your application and declined the investment. The reasons are below."
 next = "See your account for details and next steps."
 signature = "Signature"
+fund = "Azerbaijan-Kyrgyz Development Fund"
 
 [labels.en.meeting]
 agenda_title = "Board meeting agenda"

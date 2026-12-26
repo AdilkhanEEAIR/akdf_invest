@@ -9,6 +9,12 @@ from tests.api.test_voting_api import RATIONALE, at_committee, vote
 
 __all__ = ["at_committee"]
 
+FUND = {
+    "ru": "Азербайджано-Кыргызский фонд развития",
+    "ky": "Азербайжан-Кыргыз өнүктүрүү фонду",
+    "en": "Azerbaijan-Kyrgyz Development Fund",
+}
+
 
 def letter(client: TestClient, application_id: str, locale: str = "ru") -> str:
     response = client.get(url(application_id, "/decision-letter"), params={"locale": locale})
@@ -31,6 +37,7 @@ def test_an_approval_letter_states_the_terms_but_not_the_votes(
 
     assert "ОсОО «Ала-Тоо Агро»" in text
     assert "APP-000001" in text
+    assert FUND[locale] in text
     assert "Сотрудник board" not in text
     assert RATIONALE not in text
 

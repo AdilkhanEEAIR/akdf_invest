@@ -172,6 +172,7 @@ def test_a_draft_takes_its_figures_from_the_decision(
     for part in ("Образец", "Асанов Марат", "оканчивается на 4821", "Отчёт каждый месяц"):
         assert part in text
     assert "Заключить договор залога" in text
+    assert "Азербайджано-Кыргызский фонд развития" in text
 
 
 def test_a_signed_contract_gets_no_new_versions(
