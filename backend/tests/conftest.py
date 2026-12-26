@@ -1,4 +1,7 @@
+import shutil
+import sqlite3
 from collections.abc import Iterator
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -53,9 +56,18 @@ def client(app: FastAPI) -> Iterator[TestClient]:
         yield test_client
 
 
+@pytest.fixture(scope="session")
+def migrated_file(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    path = tmp_path_factory.mktemp("migrated") / "template.db"
+    migrate(f"sqlite:///{path}")
+    with closing(sqlite3.connect(path)) as connection:
+        connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    return path
+
+
 @pytest.fixture
-def migrated_database(settings: Settings) -> Iterator[Database]:
-    migrate(settings.database_url)
+def migrated_database(settings: Settings, migrated_file: Path) -> Iterator[Database]:
+    shutil.copyfile(migrated_file, settings.database_url.removeprefix("sqlite:///"))
     database = Database.from_url(settings.database_url)
     yield database
     database.engine.dispose()
