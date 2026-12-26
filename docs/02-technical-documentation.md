@@ -637,6 +637,7 @@ export default AnalystPipelinePage;
 | `ApplicationCreated` | `applications` | `documents` | Создаёт пункты чек-листа по активным требованиям справочника (с P2-C8 плана 07) |
 | `ApplicationSubmitted` | `applications` | `ai` | Ставит задачи анализа, если текст бизнес-плана уже извлечён |
 | `ApplicationSubmitted` (с E21-C2 плана 08) | `applications` | `counterparties` | Запоминает людей из анкеты компании как участников |
+| `StatementUploaded` (с E26-C2 плана 08) | `documents` | `ai` | Ставит чтение выписки, если заявка уже подана |
 | `PrescreeningCompleted` | `applications` | `scoring` | Ставит задачу оценки риска |
 | `ApplicationApproved` | `applications` | `portfolio` | Создаёт проект портфеля: сумма и доля из решения, название, отрасль, регион и рабочие места из заявки, дата инвестиции равна дате решения, плановый выход через срок инвестиций. Повторное событие проект не дублирует. Миграция 0021 создаёт проекты для заявок, одобренных раньше |
 | `ApplicationWithdrawn` | `applications` | `core/jobs` | Отменяет незавершённые задачи заявки |
@@ -1234,7 +1235,7 @@ erDiagram
 | Поле | Тип | Ограничения |
 |---|---|---|
 | `application_id` | Uuid | FK `applications.id`, NOT NULL |
-| `kind` | String(20) | NOT NULL, CHECK: `extraction`, `classification`, `comparison`, `summary`. С P5-C2 ещё `financial_model`, с P5-C3 `completeness`, с E3-C2 плана 08 `conclusion_draft` |
+| `kind` | String(20) | NOT NULL, CHECK: `extraction`, `classification`, `comparison`, `summary`. С P5-C2 ещё `financial_model`, с P5-C3 `completeness`, с E3-C2 плана 08 `conclusion_draft`, с E26-C2 `bank_statement` |
 | `status` | String(20) | NOT NULL, CHECK: `pending`, `running`, `succeeded`, `failed` |
 | `input_hash` | String(64) | NOT NULL |
 | `prompt_version` | String(20) | NOT NULL |
@@ -1253,7 +1254,7 @@ erDiagram
 |---|---|---|
 | `request_id` | String(36) | NULL |
 | `application_id` | Uuid | FK `applications.id`, NULL |
-| `task` | String(20) | NOT NULL, CHECK: `extraction`, `classification`, `comparison`, `summary`, `assistant`. С P5-C2 ещё `model_rows`, с P5-C3 `plan_sections`, с E3-C2 плана 08 `conclusion_draft` |
+| `task` | String(20) | NOT NULL, CHECK: `extraction`, `classification`, `comparison`, `summary`, `assistant`. С P5-C2 ещё `model_rows`, с P5-C3 `plan_sections`, с E3-C2 плана 08 `conclusion_draft`, с E26-C2 `statement_columns` |
 | `provider` | String(30) | NOT NULL |
 | `model` | String(100) | NOT NULL |
 | `outcome` | String(20) | NOT NULL, CHECK: `success`, `cache_hit`, `rate_limited`, `timeout`, `provider_error`, `invalid_output`, `skipped_limit` |
@@ -1697,7 +1698,7 @@ erDiagram
 
 | Метод | Путь | Роль | Запрос | Ответ | Ошибки |
 |---|---|---|---|---|---|
-| GET | `/applications/{id}/ai-analysis` | analyst, board, admin | | `{items: [{kind, status, result?, provider?, model?, error_code?, updated_at}]}`, текущие строки по видам в порядке `extraction`, `classification`, `comparison`, `summary`, `financial_model` (с P5-C2), `completeness` (с P5-C3) | `resource.not_found` |
+| GET | `/applications/{id}/ai-analysis` | analyst, board, admin | | `{items: [{kind, status, result?, provider?, model?, error_code?, updated_at}]}`, текущие строки по видам в порядке `extraction`, `classification`, `comparison`, `summary`, `financial_model` (с P5-C2), `completeness` (с P5-C3), `bank_statement` (с E26-C2 плана 08) | `resource.not_found` |
 | POST | `/applications/{id}/ai-analysis/run` | analyst | `{kinds?: [...]}`, пустой список означает все виды | 202 `{job_ids}` | `application.invalid_transition` для черновика и отозванной заявки, `ai.input_missing` |
 | GET | `/applications/{id}/comparison` | analyst, board, admin | | `{status, rows: [ComparisonRow], tolerance_percent, explanations_available, error_code}`. `status`: `not_started`, если сверки ещё не было, иначе статус текущей строки анализа. Строки прежнего результата отдаются и во время перезапуска | `resource.not_found` |
 | GET | `/applications/{id}/risk-score` | analyst, board, admin | | `RiskScore`: `{id, application_id, score, band, base_value, contributions: [{feature, value, contribution}], features, model_version, created_at}` или 404 | `resource.not_found` |
@@ -2052,6 +2053,7 @@ stateDiagram-v2
 | `document.check_workbook` | `documents` | Проверка файла модели, FR-078 (с P5-C1) | 3 | `document.check_workbook:{document_id}` |
 | `ai.read_model` | `ai` | Функция AI-7 (с P5-C2) | 5 | `ai.financial_model:{application_id}:{input_hash}` |
 | `ai.check_plan` | `ai` | Функция AI-6 (с P5-C3) | 5 | `ai.completeness:{application_id}:{input_hash}` |
+| `ai.read_statement` | `ai` | Функция AI-11 (с E26-C2 плана 08), `priority = 200` | 5 | `ai.bank_statement:{application_id}:{input_hash}` |
 | `ai.draft_conclusion` | `ai` | Функция AI-8 (с E3-C2 плана 08), `priority = 50`: аналитик ждёт ответа | 5 | `ai.conclusion_draft:{application_id}:{input_hash}:run<N>` |
 | `scoring.score_application` | `scoring` | Считает оценку риска | 3 | `score:{application_id}:{features_hash}:{model_version}`, ручной пересчёт добавляет `:run<N>` |
 | `obligation.check` | `portfolio` | Предупреждает о сроках обязательств раз в день (с E14-C3 плана 08) | 1 | `obligation:{дата}` |
@@ -2215,6 +2217,7 @@ class ProviderAdapter(Protocol):
 | `conclusion_draft` (с E3-C2 плана 08) | Короткий вход, связный текст, JSON | Та же, что у `extraction` |
 | `meeting_notes` (с E25-C2 плана 08) | Длинный вход, JSON | Та же, что у `extraction` |
 | `project_question` (с E23-C3 плана 08) | До 24 000 символов, JSON | Та же, что у `extraction` |
+| `statement_columns` (с E26-C2 плана 08) | До 30 названий колонок, JSON | Та же, что у `classification` |
 | `assistant` | Короткий вход, живой разговор | `groq/openai/gpt-oss-120b`, `groq/openai/gpt-oss-20b`, `groq/qwen/qwen3.8-27b`, `gemini/gemini-3.5-flash-lite`, `openrouter/google/gemma-4-31b-it:free` |
 
 Помощник начинает с `groq/openai/gpt-oss-120b`: эта модель не занята другими задачами, её суточный лимит свободен, а разговор у неё заметно естественнее, чем у `gpt-oss-20b`, которая идёт следующей. Для `classification` вход ограничен 6 000 токенов: описание проекта из формы и начало текста бизнес-плана. Так запрос помещается в минутный лимит Groq.
@@ -2344,6 +2347,19 @@ class ProviderAdapter(Protocol):
 - **Проверка.** Цитата ищется на названной странице, затем на остальных отправленных. Модель иногда соединяет два места страницы многоточием: такая цитата верна, только если каждая часть есть на одной и той же странице. Не нашлась нигде: утверждение отбрасывается и попадает в счётчик `hidden`. Числа сверяет `draft_numbers.unsupported_numbers`, тот же код, что у черновика заключения.
 - **Открыть страницу.** `GET /documents/{id}/download?inline=true` отдаёт PDF для просмотра, номер страницы передаётся в адресе как `#page=7`. Для остальных форматов параметр не действует, файл скачивается.
 - **Заглушка.** Для трёх заявок с большим планом записаны ответы на три вопроса-примера, их проверяет тест `test_demo_stubs.py`. На любой другой вопрос заглушка отвечает предложением со страницы, где больше всего слов вопроса.
+
+### 11.5.6. Функция AI-11
+
+Требования в разделе 9.31 документа 01. Код в `documents/tables.py` (таблица из файла), `ai/bank_statement.py` (расчёт), промпт в `ai/prompts/statement_columns.py` (с E26-C2 плана 08).
+
+- **Таблица из файла.** XLSX читается тем же `read_sheets`, что финансовая модель. PDF читается pypdf в режиме `layout`, который сохраняет расстояния между словами: два пробела и больше разделяют ячейки, ячейка относится к колонке с ближайшим заголовком. Перенос длинного текста на вторую строку дату не содержит и в операцию не попадает.
+- **Заголовок** ищется не дальше трёх строк над первой операцией, в нём от трёх текстовых ячеек. Нет таблицы — `problem = no_table`, модель не вызывается.
+- **Даты:** `дд.мм.гггг`, `дд/мм/гггг`, `гггг-мм-дд` или дата Excel. **Суммы:** пробелы, запятые и точки между разрядами, минус спереди, сзади или скобки.
+- **Проверка ответа модели.** Номера в пределах таблицы и не повторяются, в колонке дат у большинства строк дата, есть поступление или сумма со знаком. Иначе `problem = columns_not_found`.
+- **Остатки** берутся из строк «Входящий остаток», «Остаток на начало», «Исходящий остаток» и их кыргызских и английских вариантов, а если строк нет, из колонки остатка. `reconciliation`: `match`, `mismatch` с разницей, `unknown`.
+- **Валюта** ищется в строках вне операций: USD, KGS, EUR, RUB и их названия. Не найдена — `null`, сравнения с формой нет.
+- **Результат:** `{document_id, problem, currency, period: {start, end}, operations, months: [{month, credit, debit}], credit, debit, opening, closing, reconciliation, difference, empty_months, top_payer: {name, amount, share_percent}, payers, other_tables, form: {form_value, statement_value, status, deviation_percent, reason}, tolerance_percent}`.
+- **Личные данные.** Имена плательщиков остаются в базе внутри результата, в модель, журнал вызовов и журнал действий не попадают.
 
 ### 11.6. Заглушка и тесты
 
