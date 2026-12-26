@@ -1338,6 +1338,22 @@ erDiagram
 **`applications`** с E10-C2 получает `source` String(10), CHECK `online`, `walk_in`, по умолчанию `online`, и `entered_by_id` FK `users` NULL.
 
 **`company_invites`** (с E10-C2, модуль `auth`): `organization_id`, `token_hash` UNIQUE, `expires_at`, `used_at` NULL, `created_by_id`. Хранится только хеш, сама ссылка показывается один раз.
+**`outbox_messages`** (с E11-C2 плана 08, модуль `users`)
+
+| Поле | Тип | Правила |
+|---|---|---|
+| `user_id` | FK `users` | NOT NULL, индекс |
+| `address` | String(254) | NOT NULL |
+| `template` | String(30) | CHECK: `info_request`, `decision`, `deadline_reminder`, `password_reset` |
+| `locale` | String(2) | Язык пользователя |
+| `data` | JSON | Номер заявки и ссылка, NULL после отправки или отказа |
+| `status` | String(10) | CHECK: `queued`, `sent`, `failed`, `off` |
+| `attempts` | Integer | С нуля |
+| `sent_at`, `error` | | NULL |
+
+`users` получает `muted_emails` JSON: список отключённых видов.
+
+Письмо ставит `users.mail.queue_mail` в той же транзакции, что и событие. Отправляет задача `mail.send` (`users/mail_jobs.py`), модуль `smtplib` из стандартной библиотеки. Паузы между попытками 1, 5, 30 и 120 минут. Настройки: `MAIL_MODE` (`off`, `file`, `smtp`), `MAIL_FROM`, `MAIL_DIR`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_TLS`. При `off` строка получает статус `off`, а `data` не сохраняется.
 
 Списки меняются целиком: `PATCH /organizations/me` принимает `founders`, `managers`, `accounts`, старые строки удаляются. Те же три списка есть в `Organization` и поэтому попадают в `company_snapshot`. Миграция добавляет каждой компании руководителя из `director_full_name`.
 
@@ -1454,6 +1470,9 @@ erDiagram
 | POST | `/applications/{id}/invite` | analyst | | 201 `{invite_url, expires_at}` (с E10-C2) | `application.company_has_account` |
 | GET | `/auth/invites/{token}` | public | | `{organization_name, expires_at}` (с E10-C2) | `auth.token_invalid` |
 | POST | `/auth/invites/{token}` | public | `{email, password, full_name, locale}` | 201 `{user, organization}`, cookie сессии (с E10-C2) | `auth.token_invalid`, `resource.conflict` |
+| GET | `/applications/{id}/decision-letter` | analyst, board, admin | `locale` | DOCX (с E11-C4 плана 08) | `report.not_ready` |
+| GET | `/admin/mail` | admin | `page`, `status`, `template` | `{items: [{id, address, template, locale, status, attempts, created_at, sent_at, error}], total}`, адрес скрыт (с E11-C2) | |
+| PATCH | `/users/me` | все | `muted_emails: [вид]` | `User` (с E11-C2) | `validation.failed` |
 | GET | `/meetings` | analyst, board, admin | | `{items: [Meeting]}`: запланированные по времени, затем прошедшие от новых к старым (с E8-C2 плана 08) | `auth.forbidden` |
 | GET | `/meetings/candidates` | analyst | `meeting_id?` | `{applications: [{id, number, title, organization_name, requested_amount, analyst_id}], speakers: [{id, full_name}]}`: заявки на комитете, которых нет в другом запланированном заседании | `auth.forbidden` |
 | GET | `/meetings/{id}` | analyst, board, admin | | `Meeting` | `resource.not_found` |
