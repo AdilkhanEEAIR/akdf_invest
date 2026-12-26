@@ -1054,7 +1054,61 @@
         "note": "Applications in review or waiting for clarification right now, regardless of the period.",
         "unassigned": "Unassigned"
       },
-      "showYear": "Show the year"
+      "showYear": "Show the year",
+      "reports": {
+        "lead": "{onTime} of {finished} stages finished on time",
+        "leadNone": "No stage was finished in this period",
+        "empty": "No data for this period",
+        "unknown": "Not specified",
+        "unassigned": "Not assigned",
+        "few": "little data",
+        "finished": "Finished stages",
+        "onTime": "On time",
+        "share": "Share on time",
+        "regions": {
+          "title": "By region",
+          "region": "Region",
+          "submitted": "Submitted",
+          "requested": "Requested, USD",
+          "approved": "Approved",
+          "approvedAmount": "Approved, USD",
+          "jobs": "Jobs"
+        },
+        "stages": {
+          "title": "Deadlines by stage",
+          "hint": "Waiting for a company reply is not a delay: the due date moves.",
+          "stage": "Stage"
+        },
+        "analysts": {
+          "title": "Deadlines by analyst",
+          "hint": "The Committee stage is not counted here: its deadline depends on the board.",
+          "analyst": "Analyst",
+          "applications": "Applications"
+        },
+        "pauses": {
+          "title": "Longest pauses",
+          "hint": "How many working days the fund waited for a company reply.",
+          "empty": "There were no pauses",
+          "days": "{count, plural, one {# working day} other {# working days}}"
+        }
+      },
+      "packs": {
+        "heading": "Monthly packs",
+        "hint": "On the first day of a month the system prepares the previous month in Russian. You can prepare another month or language here.",
+        "month": "Month",
+        "language": "Language",
+        "make": "Prepare",
+        "ready": "Already prepared",
+        "empty": "No packs yet",
+        "title": "{month}, {language}",
+        "xlsx": "Excel",
+        "pptx": "Presentation",
+        "languages": {
+          "ru": "Russian",
+          "ky": "Kyrgyz",
+          "en": "English"
+        }
+      }
     },
     "expert-opinions": {
       "title": "Expert opinions",
@@ -2875,7 +2929,9 @@
           "invited": "link to connect the company"
         },
         "overview": {
-          "exported": "overview exported to Excel"
+          "exported": "overview exported to Excel",
+          "pack_made": "monthly pack made",
+          "pack_downloaded": "monthly pack downloaded"
         },
         "portfolio": {
           "exited": "exit from the project",
@@ -2997,7 +3053,11 @@
       "description": "How applications move: what is overdue, how many days a stage takes and how reviews end.",
       "export": "Download Excel",
       "leadDecisions": "{approved} of {total} approved",
-      "leadNoDecisions": "no decisions in the period"
+      "leadNoDecisions": "no decisions in the period",
+      "tabs": {
+        "summary": "Summary",
+        "reports": "Reports"
+      }
     },
     "staff-applications": {
       "title": "Applications from the overview",

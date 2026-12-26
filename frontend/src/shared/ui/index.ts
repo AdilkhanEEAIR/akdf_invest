@@ -15,6 +15,7 @@ export { EmptyState } from "./empty-state";
 export { ErrorState } from "./error-state";
 export { ForbiddenState } from "./forbidden-state";
 export { FormError, FormField, fieldA11yProps, type FieldA11yProps } from "./form-field";
+export { FactTable, type FactColumn, type FactRow } from "./fact-table";
 export { InputField, SelectField, TextareaField } from "./fields";
 export { Input } from "./input";
 export { PasswordInput } from "./password-input";

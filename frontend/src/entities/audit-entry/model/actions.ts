@@ -38,6 +38,8 @@ export const auditActions = [
   "meeting.held",
   "meeting.planned",
   "overview.exported",
+  "overview.pack_downloaded",
+  "overview.pack_made",
   "portfolio.exited",
   "portfolio.metrics_updated",
   "question.answered",

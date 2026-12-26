@@ -6,13 +6,15 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { overviewExportUrl, useOverview } from "@/entities/overview";
 import { usePathname, useRouter } from "@/shared/i18n";
-import { buttonVariants, ErrorState, LoadingState, PageHeader } from "@/shared/ui";
+import { buttonVariants, ErrorState, LoadingState, PageHeader, TabPanel, Tabs } from "@/shared/ui";
 import {
   ManagementOverview,
+  ManagementReports,
   PeriodPicker,
   presetPeriod,
   readPeriod,
   writePeriod,
+  type PeriodChoice,
 } from "@/widgets/management-overview";
 
 export function ManagementOverviewView({ role }: { role: "board" | "admin" }) {
@@ -24,7 +26,12 @@ export function ManagementOverviewView({ role }: { role: "board" | "admin" }) {
   const pathname = usePathname();
   const [today] = useState(() => new Date());
   const choice = readPeriod(searchParams, today);
+  const tab = searchParams?.get("tab") === "reports" ? "reports" : "summary";
   const overview = useOverview(choice.period);
+  const open = (next: PeriodChoice, nextTab: typeof tab) => {
+    const suffix = nextTab === "reports" ? "&tab=reports" : "";
+    router.replace(`${pathname}?${writePeriod(next)}${suffix}`);
+  };
 
   const data = overview.data;
   let lead: string | undefined;
@@ -45,7 +52,7 @@ export function ManagementOverviewView({ role }: { role: "board" | "admin" }) {
           choice={choice}
           today={today}
           onChange={(next) => {
-            router.replace(`${pathname}?${writePeriod(next)}`);
+            open(next, tab);
           }}
         />
         <a
@@ -57,30 +64,50 @@ export function ManagementOverviewView({ role }: { role: "board" | "admin" }) {
           {t("export")}
         </a>
       </div>
-      {overview.isPending ? <LoadingState rows={8} /> : null}
-      {overview.isError ? (
-        <ErrorState
-          error={overview.error}
-          onRetry={() => {
-            void overview.refetch();
-          }}
-        />
-      ) : null}
-      {data ? (
-        <ManagementOverview
-          data={data}
-          listHref={`/${role}/applications`}
-          onShowYear={
-            choice.kind === "year"
-              ? undefined
-              : () => {
-                  router.replace(
-                    `${pathname}?${writePeriod({ kind: "year", period: presetPeriod("year", today) })}`,
-                  );
+      <Tabs
+        label={t("title")}
+        tabs={[
+          { id: "summary", label: t("tabs.summary") },
+          { id: "reports", label: t("tabs.reports") },
+        ]}
+        value={tab}
+        onChange={(next) => {
+          open(choice, next);
+        }}
+      />
+      <TabPanel id={tab}>
+        {tab === "reports" ? (
+          <ManagementReports
+            period={choice.period}
+            applicationHref={(id) => `/${role}/applications/${id}`}
+          />
+        ) : (
+          <>
+            {overview.isPending ? <LoadingState rows={8} /> : null}
+            {overview.isError ? (
+              <ErrorState
+                error={overview.error}
+                onRetry={() => {
+                  void overview.refetch();
+                }}
+              />
+            ) : null}
+            {data ? (
+              <ManagementOverview
+                data={data}
+                listHref={`/${role}/applications`}
+                onShowYear={
+                  choice.kind === "year"
+                    ? undefined
+                    : () => {
+                        open({ kind: "year", period: presetPeriod("year", today) }, tab);
+                      }
                 }
-          }
-        />
-      ) : null}
+              />
+            ) : null}
+          </>
+        )}
+      </TabPanel>
     </section>
   );
 }

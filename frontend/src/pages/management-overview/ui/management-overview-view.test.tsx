@@ -88,4 +88,55 @@ describe("ManagementOverviewView", () => {
       "/ru/board/overview?period=custom&from=2026-03-01&to=2026-03-31",
     );
   });
+
+  it("shows deadlines and makes a missing pack", async () => {
+    search = "period=custom&from=2026-01-01&to=2026-02-01&tab=reports";
+    const posted: unknown[] = [];
+    const packs: unknown[] = [];
+    const known = fetchMock.getMockImplementation();
+    fetchMock.mockImplementation((input, init) => {
+      const url = input instanceof Request ? input.url : input.toString();
+      if (url.includes("/overview/reports")) {
+        return Promise.resolve(
+          Response.json({
+            date_from: "2026-01-01",
+            date_to: "2026-02-01",
+            regions: [],
+            stages: [{ code: "screening", title: "Первичный отбор", finished: 24, on_time: 18 }],
+            analysts: [
+              { analyst_id: "a1", name: "Айбек", applications: 2, finished: 3, on_time: 3 },
+            ],
+            pauses: [{ application_id: "x1", number: "APP-000003", title: "Сад", days: 5 }],
+          }),
+        );
+      }
+      if (url.includes("/overview/packs")) {
+        if (init?.method === "POST") {
+          const body: unknown = typeof init.body === "string" ? JSON.parse(init.body) : null;
+          posted.push(body);
+          const pack = {
+            id: "p1",
+            month: "2026-01",
+            locale: "ru",
+            created_at: "2026-02-01T00:00:00+00:00",
+          };
+          packs.push(pack);
+          return Promise.resolve(Response.json(pack, { status: 201 }));
+        }
+        return Promise.resolve(Response.json({ items: [...packs], latest_month: "2026-01" }));
+      }
+      return known ? known(input, init) : Promise.reject(new Error(url));
+    });
+    renderPage();
+
+    expect(await screen.findByText("В срок завершено 18 из 24 этапов")).toBeTruthy();
+    expect(screen.getByText("мало данных")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "APP-000003 · Сад" }).getAttribute("href")).toBe(
+      "/ru/board/applications/x1",
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Собрать" }));
+    const file = await screen.findByRole("link", { name: /^Excel: январь 2026/ });
+    expect(posted).toEqual([{ month: "2026-01", locale: "ru" }]);
+    expect(file.getAttribute("href")).toBe("/api/v1/overview/packs/p1/xlsx");
+  });
 });
