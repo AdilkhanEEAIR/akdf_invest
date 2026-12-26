@@ -9,6 +9,7 @@ import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { ContractsPanel } from "@/features/contract-manage";
 import { ObligationsPanel } from "@/features/obligation-manage";
 import { ExitDialog } from "@/features/portfolio-exit";
+import { TranchesPanel } from "@/features/tranche-manage";
 import { MetricsEditor } from "@/features/portfolio-metrics-edit";
 import { Link, usePathname, useRouter } from "@/shared/i18n";
 import { dateTimeFormat, numberFormat } from "@/shared/lib";
@@ -23,7 +24,7 @@ import {
   Tabs,
 } from "@/shared/ui";
 
-const tabs = ["overview", "obligations", "contracts"] as const;
+const tabs = ["overview", "obligations", "contracts", "tranches"] as const;
 type ProjectTab = (typeof tabs)[number];
 
 interface PortfolioProjectViewProps {
@@ -168,6 +169,9 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
         ) : null}
         {tab === "contracts" ? (
           <ContractsPanel projectId={projectId} canManage={canManage} />
+        ) : null}
+        {tab === "tranches" ? (
+          <TranchesPanel projectId={projectId} area={area} active={data.status === "active"} />
         ) : null}
         {tab === "overview" ? (
           <div className="flex flex-col gap-8">

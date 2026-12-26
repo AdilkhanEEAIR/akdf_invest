@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { OwnContracts } from "@/entities/contract";
 import { ProjectStatus, useOwnProjects } from "@/entities/portfolio-project";
 import { OwnObligations } from "@/features/obligation-submit";
+import { TranchesPanel } from "@/features/tranche-manage";
 import { Link } from "@/shared/i18n";
 import { dateTimeFormat, numberFormat } from "@/shared/lib";
 import { Breadcrumbs, EmptyState, PageHeader, QueryState } from "@/shared/ui";
@@ -76,6 +77,11 @@ export function ApplicantProjectView({ projectId }: { projectId: string }) {
               ))}
             </dl>
             <OwnObligations projectId={project.id} active={project.status === "active"} />
+            <TranchesPanel
+              projectId={project.id}
+              area="applicant"
+              active={project.status === "active"}
+            />
             <OwnContracts projectId={project.id} />
           </div>
         );

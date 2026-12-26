@@ -628,7 +628,11 @@
         "obligation_returned": "Proof returned: {title}",
         "contract_requested": "A contract waits for your approval: {title}",
         "contract_returned": "The contract was returned with a remark: {title}",
-        "contract_approved": "The contract is approved: {title}"
+        "contract_approved": "The contract is approved: {title}",
+        "tranche_requested": "Tranche requested: {title}",
+        "tranche_approved": "Tranche approved: {title}",
+        "tranche_rejected": "Tranche rejected: {title}",
+        "tranche_paid": "Tranche paid: {title}"
       }
     },
     "decision-queue": {
@@ -2641,6 +2645,84 @@
           "description": "The analyst will build a new version and the approval will start again."
         }
       }
+    },
+    "tranche-manage": {
+      "heading": "Tranches",
+      "create": "Add a tranche",
+      "editTitle": "Edit the tranche",
+      "empty": "No tranches yet",
+      "released": "{paid} released of {approved}",
+      "unplanned": "Not planned yet: {left}",
+      "waitsPrevious": "Waiting: the previous tranche is not paid",
+      "waits": "Waiting: {list}",
+      "linked": "Conditions: {list}",
+      "reason": "Reason: {text}",
+      "paidOn": "paid on {date}",
+      "plannedOn": "planned: {date}",
+      "more": "Other actions, tranche {position}",
+      "close": "Close",
+      "saved": "Saved",
+      "back": "Back",
+      "note": "Reason for rejection",
+      "payDate": "Payment date",
+      "statuses": {
+        "planned": "Planned",
+        "requested": "Requested",
+        "approved": "Approved",
+        "paid": "Paid",
+        "rejected": "Rejected"
+      },
+      "actions": {
+        "request": "Request",
+        "approve": "Approve",
+        "reject": "Reject",
+        "pay": "Record the payment",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "done": {
+        "request": "Tranche requested",
+        "approve": "Tranche approved",
+        "reject": "Tranche rejected",
+        "pay": "Payment recorded",
+        "delete": "Tranche deleted"
+      },
+      "confirm": {
+        "request": {
+          "title": "Request the tranche of {amount}?",
+          "description": "The board will see the request. After that the tranche cannot be edited."
+        },
+        "approve": {
+          "title": "Approve the tranche of {amount}?",
+          "description": "The decision cannot be undone. The company and the analyst will be notified."
+        },
+        "reject": {
+          "title": "Reject the tranche of {amount}?",
+          "description": "The amount can be planned again. The company will see the reason."
+        },
+        "pay": {
+          "title": "Record the payment of {amount}?",
+          "description": "The system does not move money. Enter the date when the bank sent it."
+        },
+        "delete": {
+          "title": "Delete the tranche of {amount}?",
+          "description": "The amount becomes unplanned again."
+        }
+      },
+      "form": {
+        "amount": "Amount, USD",
+        "amountRequired": "Enter a whole amount above zero",
+        "tooMuch": "More than what is left: {left} USD",
+        "left": "You can plan: {left} USD",
+        "purpose": "What the money is for",
+        "purposeRequired": "Describe the purpose, at least three letters",
+        "planned": "Planned date",
+        "plannedRequired": "Enter the date",
+        "conditions": "Extra conditions",
+        "conditionsHint": "Obligations “before funding” are always checked, there is no need to select them.",
+        "add": "Add",
+        "save": "Save"
+      }
     }
   },
   "pages": {
@@ -3218,6 +3300,15 @@
           "returned": "contract returned with a remark",
           "sent": "contract sent for approval",
           "signed": "contract signed"
+        },
+        "tranche": {
+          "approved": "tranche approved",
+          "changed": "tranche edited",
+          "deleted": "tranche deleted",
+          "paid": "tranche paid",
+          "planned": "new tranche",
+          "rejected": "tranche rejected",
+          "requested": "tranche requested"
         }
       }
     },
@@ -3243,7 +3334,8 @@
         "label": "Project sections",
         "overview": "Overview",
         "obligations": "Obligations",
-        "contracts": "Contracts"
+        "contracts": "Contracts",
+        "tranches": "Tranches"
       },
       "troubles": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}"
     },
