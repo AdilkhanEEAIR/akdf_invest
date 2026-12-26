@@ -1774,10 +1774,10 @@ erDiagram
 | GET | `/letters/execution` | analyst, board, admin (с E20-C8) | `date_from`, `date_to` | `{date_from, date_to, received, unresolved, in_work, filed, done_on_time, done_late, overdue, sent, people: [{name, total, on_time, late, overdue}]}` | `validation.failed` |
 | GET | `/applications/{id}/company-checks` | analyst, board, если заявка им видна (с E27-C4 плана 08) | | `{items: [{system, is_enabled, simulated, can_request, needs_consent, last: {answer, created_at, requested_by} или null}]}`: реестр и кредитное бюро | `resource.not_found` |
 | POST | `/applications/{id}/company-checks` | analyst (с E27-C4) | `{system}`: `company_registry`, `credit_bureau` | тот же список | `integration.disabled`, `integration.no_consent`, `integration.unavailable` |
-| GET | `/admin/integrations` | admin (с E27-C2) | | `{items: [{system, is_enabled, simulated, last_at, last_outcome}]}` | |
-| PUT | `/admin/integrations/{system}` | admin (с E27-C2) | `{is_enabled}` | тот же список | |
-| POST | `/admin/integrations/{system}/check` | admin (с E27-C2) | | тот же список | `integration.disabled`, `integration.unavailable` |
-| GET | `/admin/integrations/exchanges` | admin (с E27-C2) | `system`, `page`, `page_size` | `{items: [{id, system, operation, outcome, simulated, requested_by, duration_ms, created_at}], page, page_size, total}` | |
+| GET | `/admin/integrations` | admin (с E27-C3) | | `{items: [{system, is_enabled, simulated, last_at, last_outcome}]}` | |
+| PUT | `/admin/integrations/{system}` | admin (с E27-C3) | `{is_enabled}` | тот же список | |
+| POST | `/admin/integrations/{system}/check` | admin (с E27-C3) | | тот же список | `integration.disabled`, `integration.unavailable` |
+| GET | `/admin/integrations/exchanges` | admin (с E27-C3) | `system`, `page`, `page_size` | `{items: [{id, system, operation, outcome, simulated, requested_by, duration_ms, created_at}], page, page_size, total}` | |
 
 Публичные `GET /references/sectors` и `GET /references/regions` принимают `include_inactive=true`: так интерфейс показывает название отключённого значения в старых заявках, а мастер по умолчанию получает только активные. Поиск `q` в списке пользователей сравнивает текст без учёта регистра в Python, потому что `lower()` в SQLite не меняет регистр кириллицы.
 

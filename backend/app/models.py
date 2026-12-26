@@ -15,6 +15,7 @@ from app.modules.documents.models import (
     DocumentRequirement,
     DocumentText,
 )
+from app.modules.integrations.models import IntegrationExchange
 from app.modules.organizations.models import Organization
 from app.modules.portfolio.models import PortfolioMetric, PortfolioProject
 from app.modules.reports.models import GeneratedReport
@@ -38,6 +39,7 @@ __all__ = [
     "DocumentText",
     "FundProfile",
     "GeneratedReport",
+    "IntegrationExchange",
     "Job",
     "LLMCall",
     "Letter",
