@@ -1335,6 +1335,9 @@ erDiagram
 | `is_beneficiary` | Boolean | Только у учредителя |
 
 **`organization_accounts`** (с E9-C2): `organization_id`, `position_no`, `bank` String(150), `currency` String(3) CHECK, `last_digits` String(4), ровно четыре цифры.
+**`applications`** с E10-C2 получает `source` String(10), CHECK `online`, `walk_in`, по умолчанию `online`, и `entered_by_id` FK `users` NULL.
+
+**`company_invites`** (с E10-C2, модуль `auth`): `organization_id`, `token_hash` UNIQUE, `expires_at`, `used_at` NULL, `created_by_id`. Хранится только хеш, сама ссылка показывается один раз.
 
 Списки меняются целиком: `PATCH /organizations/me` принимает `founders`, `managers`, `accounts`, старые строки удаляются. Те же три списка есть в `Organization` и поэтому попадают в `company_snapshot`. Миграция добавляет каждой компании руководителя из `director_full_name`.
 
@@ -1447,6 +1450,10 @@ erDiagram
 | GET | `/expert-opinions` | expert | | `{items: [ExpertOpinion]}` свои: сначала без ответа по сроку, затем отправленные | `auth.forbidden` |
 | POST | `/expert-opinions/{id}/submit` | expert, которому адресован запрос | `{verdict, body}` | `ExpertOpinion` | `expert.not_open`, `resource.not_found` |
 | GET | `/experts` | analyst | | `{items: [{id, full_name, expertise}]}` активные | `auth.forbidden` |
+| POST | `/applications/walk-in` | analyst | `{organization: {поля раздела 8.1 документа 01}}` | 201 `Application`, `source` = `walk_in` (с E10-C2 плана 08) | `application.company_has_account` |
+| POST | `/applications/{id}/invite` | analyst | | 201 `{invite_url, expires_at}` (с E10-C2) | `application.company_has_account` |
+| GET | `/auth/invites/{token}` | public | | `{organization_name, expires_at}` (с E10-C2) | `auth.token_invalid` |
+| POST | `/auth/invites/{token}` | public | `{email, password, full_name, locale}` | 201 `{user, organization}`, cookie сессии (с E10-C2) | `auth.token_invalid`, `resource.conflict` |
 | GET | `/meetings` | analyst, board, admin | | `{items: [Meeting]}`: запланированные по времени, затем прошедшие от новых к старым (с E8-C2 плана 08) | `auth.forbidden` |
 | GET | `/meetings/candidates` | analyst | `meeting_id?` | `{applications: [{id, number, title, organization_name, requested_amount, analyst_id}], speakers: [{id, full_name}]}`: заявки на комитете, которых нет в другом запланированном заседании | `auth.forbidden` |
 | GET | `/meetings/{id}` | analyst, board, admin | | `Meeting` | `resource.not_found` |
