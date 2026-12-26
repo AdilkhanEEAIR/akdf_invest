@@ -588,6 +588,7 @@ export default AnalystPipelinePage;
 | `assignments` (с E19-C2 плана 08) | Поручения сотрудников | `assignments` |
 | `correspondence` (с E20-C2 плана 08) | Входящие и исходящие письма, резолюции, согласование | `letters`, `letter_number_counters`, `resolutions`, `resolution_assignments`, `letter_approvals` |
 | `integrations` (с E27-C2 плана 08) | Протоколы внешних систем, имитации, выключатели, журнал обмена | `integration_settings`, `integration_exchanges` |
+| `counterparties` (с E21-C2 плана 08) | Участники компаний, связи, совпадения имён, конфликт интересов | `counterparties`, `counterparty_links`, `counterparty_matches` |
 | `audit` | Журнал действий | `audit_log` |
 | `admin` | Маршруты администратора поверх публичных интерфейсов других модулей | нет |
 
@@ -625,6 +626,7 @@ export default AnalystPipelinePage;
 | `assignments` (с E19-C2 плана 08) | `applications` (видна ли заявка), `rules` (часы фонда и праздники), `users`, `audit` |
 | `correspondence` (с E20-C2 плана 08) | `applications` (видна ли заявка, её этап), `assignments` (поручения по резолюции), `documents` (проверка файла), `reports` (Word), `rules` (часы фонда), `users`, `audit` |
 | `integrations` (с E27-C2 плана 08) | `applications` (видна ли заявка, ИНН компании), `documents` (принято ли согласие), `users`, `audit` |
+| `counterparties` (с E21-C2 плана 08) | `applications` (видна ли заявка, анкета компании, заявки других компаний), `users` (имена членов правления), `audit` |
 | `audit` | никого |
 | `admin` | `users`, `rules`, `documents` (справочник требований), `ai`, `audit`, `auth` (создание сотрудника и отзыв сессий при блокировке) |
 
@@ -634,6 +636,7 @@ export default AnalystPipelinePage;
 |---|---|---|---|
 | `ApplicationCreated` | `applications` | `documents` | Создаёт пункты чек-листа по активным требованиям справочника (с P2-C8 плана 07) |
 | `ApplicationSubmitted` | `applications` | `ai` | Ставит задачи анализа, если текст бизнес-плана уже извлечён |
+| `ApplicationSubmitted` (с E21-C2 плана 08) | `applications` | `counterparties` | Запоминает людей из анкеты компании как участников |
 | `PrescreeningCompleted` | `applications` | `scoring` | Ставит задачу оценки риска |
 | `ApplicationApproved` | `applications` | `portfolio` | Создаёт проект портфеля: сумма и доля из решения, название, отрасль, регион и рабочие места из заявки, дата инвестиции равна дате решения, плановый выход через срок инвестиций. Повторное событие проект не дублирует. Миграция 0021 создаёт проекты для заявок, одобренных раньше |
 | `ApplicationWithdrawn` | `applications` | `core/jobs` | Отменяет незавершённые задачи заявки |
@@ -691,6 +694,7 @@ export default AnalystPipelinePage;
 | `integration.disabled` | 409 | Система отключена администратором, запрос не отправлен (с E27-C2 плана 08) |
 | `integration.unavailable` | 502 | Система не ответила, обращение записано с итогом `failed` (с E27-C2 плана 08) |
 | `integration.no_consent` | 409 | В заявке не принято согласие на запрос кредитной истории (с E27-C4 плана 08) |
+| `company_link.exists` | 409 | Такая связь у компании уже есть (с E21-C2 плана 08) |
 | `assignment.not_active` | 409 | Поручение уже закрыто или ещё не сдано (с E19-C2 плана 08) |
 | `question.no_text` | 409 | Ни из одного документа заявки не извлечён текст, спрашивать не по чему (с E23-C3 плана 08) |
 | `auth.token_invalid` | 400 | Ссылка восстановления неверна или просрочена |
@@ -1453,6 +1457,12 @@ erDiagram
 
 **`integration_exchanges`** (с E27-C2): `system`, `operation` (`check`, `request`), `application_id` FK NULL, `requested_by_id` FK, `outcome` (`ok`, `failed`), `simulated` Boolean, `answer` JSON NULL, `duration_ms`, `created_at`. Индекс `(application_id, system, created_at)`.
 
+**`counterparties`** (с E21-C2 плана 08, модуль `counterparties`): `kind` (`person`, `company`), `name` String(200), `name_key` String(200) с индексом, `inn` String(14) NULL UNIQUE, `organization_id` FK NULL UNIQUE, `created_at`. `name_key` — слова имени в нижнем регистре по алфавиту, «ё» как «е», у компании без формы собственности и кавычек. Один человек в двух компаниях — две строки, пока это только совпадение имени.
+
+**`counterparty_links`** (с E21-C2): `counterparty_id` FK (кто), `company_id` FK на `counterparties` (в какой компании), `relation` (`founder`, `manager`, `director`, `relative`, `affiliate`), `detail` String(300) NULL, `source` (`profile`, `manual`), `created_by_id` FK NULL, `created_at`. UNIQUE `(counterparty_id, company_id, relation)`.
+
+**`counterparty_matches`** (с E21-C2): `first_id`, `second_id` FK на `counterparties`, меньший идентификатор первым, `is_same` Boolean, `decided_by_id` FK, `decided_at`. UNIQUE `(first_id, second_id)`.
+
 **`project_questions`** (с E23-C3 плана 08, модуль `ai`): `application_id` FK, индекс вместе с `created_at`, `author_id` FK, `question` String(300), `statements` JSON, `viewed` JSON, `unread` JSON, `hidden` Integer (сколько утверждений скрыто без цитаты), `provider` String(30), `model` String(100), `created_at`. Строка появляется только после ответа.
 
 **`contracts`** (с E15-C2 плана 08, модуль `contracts`): `project_id` FK, `kind` (`investment`, `shareholders`), `version_no`, `status` (`draft`, `on_approval`, `approved`, `signed`, `cancelled`), `terms` JSON (все значения, которые попали в текст), `file_key`, `signed_on` Date NULL, `scan_key`, `scan_mime` NULL, `created_by_id`. UNIQUE(`project_id`, `kind`, `version_no`). Каждая строка — одна версия.
@@ -1778,6 +1788,10 @@ erDiagram
 | PUT | `/admin/integrations/{system}` | admin (с E27-C3) | `{is_enabled}` | тот же список | |
 | POST | `/admin/integrations/{system}/check` | admin (с E27-C3) | | тот же список | `integration.disabled`, `integration.unavailable` |
 | GET | `/admin/integrations/exchanges` | admin (с E27-C3) | `system`, `page`, `page_size` | `{items: [{id, system, operation, outcome, simulated, requested_by, duration_ms, created_at}], page, page_size, total}` | |
+| GET | `/applications/{id}/company-links` | analyst, board, если заявка им видна (с E21-C2 плана 08) | | `{can_edit, items: [{participant: {id, name, kind, relations: [{relation, detail}]}, other: {id, name, relations, application: {id, number, title, status} или null}, match, decided_by}], manual: [{id, name, kind, inn, relation, detail, added_by}], members: [{participant_name, relations, member_name}]}`. `match`: `exact`, `possible`, `confirmed`, `rejected`. Член правления видит в `members` только себя | |
+| POST | `/applications/{id}/company-links` | analyst (с E21-C2) | `{kind, name, inn?, relation, detail}` | тот же ответ | `company_link.exists` |
+| DELETE | `/applications/{id}/company-links/{link_id}` | analyst (с E21-C2), только внесённую вручную | | тот же ответ | |
+| PUT | `/applications/{id}/company-links/matches` | analyst (с E21-C2) | `{participant_id, other_id, is_same}` | тот же ответ | |
 
 Публичные `GET /references/sectors` и `GET /references/regions` принимают `include_inactive=true`: так интерфейс показывает название отключённого значения в старых заявках, а мастер по умолчанию получает только активные. Поиск `q` в списке пользователей сравнивает текст без учёта регистра в Python, потому что `lower()` в SQLite не меняет регистр кириллицы.
 
@@ -2684,6 +2698,7 @@ sequenceDiagram
 | `substitution.created`, `substitution.cancelled` | Замещение: кто, кого и даты (с E19-C3 плана 08) |
 | `letter.registered`, `letter.drafted`, `letter.updated`, `letter.file_added`, `letter.filed`, `letter.resolved`, `letter.sent_for_approval`, `letter.approved`, `letter.returned`, `letter.sent`, `letter.cancelled` | Письма: номер и направление, без текста (с E20 плана 08) |
 | `integration.enabled`, `integration.disabled`, `integration.requested` | Внешние системы: какая система и заявка, без ИНН и ответа (с E27-C2 плана 08) |
+| `company_link.added`, `company_link.removed`, `company_link.match_decided` | Связи между компаниями: какая заявка и вид связи, без имён (с E21-C2 плана 08) |
 | `document.uploaded`, `document.deleted`, `document.downloaded` | Документы |
 | `rules.reevaluated` | Перезапуск проверки |
 | `report.generated`, `report.downloaded` | Отчёты |
