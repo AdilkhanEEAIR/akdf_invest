@@ -25,6 +25,7 @@ from app.modules.users.public import (
     UserRole,
     create_user,
     email_taken,
+    expertise_error,
     get_credentials,
     get_credentials_by_id,
     get_user,
@@ -76,6 +77,8 @@ class AuthService:
     def create_staff_user(self, data: StaffUserCreate) -> UserRead:
         if email_taken(self.session, data.email):
             raise conflict_error("email")
+        if error := expertise_error(UserRole(data.role), data.expertise):
+            raise error
         user = create_user(
             self.session,
             NewUser(
@@ -83,6 +86,7 @@ class AuthService:
                 password_hash=hash_password(data.password),
                 full_name=data.full_name,
                 role=UserRole(data.role),
+                expertise=data.expertise,
                 locale=data.locale,
             ),
         )

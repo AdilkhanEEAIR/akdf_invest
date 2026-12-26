@@ -24,6 +24,7 @@ from app.modules.reports.public import (
     build_protocol_template,
 )
 from app.modules.scoring.public import MIN_ROC_AUC, train_and_register
+from app.modules.users.public import Expertise
 from app.seed import seed
 from app.wiring import connect_modules
 
@@ -48,6 +49,7 @@ def _create_user(args: argparse.Namespace, stdin: TextIO, stdout: TextIO) -> int
             password=password,
             full_name=args.full_name,
             role=args.role,
+            expertise=args.expertise,
             locale=args.locale,
         )
     except ValidationError as error:
@@ -169,6 +171,7 @@ def build_parser() -> argparse.ArgumentParser:
     create_user.add_argument("--email", required=True)
     create_user.add_argument("--full-name", required=True)
     create_user.add_argument("--role", required=True, choices=get_args(StaffRole))
+    create_user.add_argument("--expertise", choices=[item.value for item in Expertise])
     create_user.add_argument("--locale", default="ru", choices=["ru", "ky", "en"])
     create_user.add_argument("--password-stdin", action="store_true")
     commands.add_parser("seed", help="fill the database with synthetic demo data")

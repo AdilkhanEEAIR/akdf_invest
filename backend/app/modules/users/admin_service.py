@@ -4,9 +4,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import AppError
+from app.core.errors import AppError, ErrorDetail
 from app.core.pagination import PageParams
-from app.modules.users.models import User, UserRole
+from app.modules.users.models import Expertise, User, UserRole
 from app.modules.users.schemas import UserRead
 
 
@@ -20,8 +20,20 @@ class UserChange(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     role: UserRole | None = None
+    expertise: Expertise | None = None
     is_active: bool | None = None
     full_name: str | None = Field(default=None, min_length=2, max_length=150)
+
+
+def expertise_error(role: UserRole, expertise: Expertise | None) -> AppError | None:
+    if (role == UserRole.EXPERT) == (expertise is not None):
+        return None
+    code = "required" if role == UserRole.EXPERT else "not_allowed"
+    return AppError(
+        "validation.failed",
+        422,
+        details=[ErrorDetail(field="expertise", code=code, message=code)],
+    )
 
 
 def list_users(
@@ -58,7 +70,12 @@ def change_user(session: Session, user_id: UUID, change: UserChange) -> tuple[Us
         before.role == UserRole.APPLICANT
     ):
         raise AppError("validation.failed", 422)
-    for name, value in change.model_dump(exclude_unset=True).items():
+    role = change.role or before.role
+    expertise = change.expertise or (before.expertise if role == UserRole.EXPERT else None)
+    if error := expertise_error(role, expertise):
+        raise error
+    user.expertise = expertise
+    for name, value in change.model_dump(exclude_unset=True, exclude={"expertise"}).items():
         if value is not None:
             setattr(user, name, value)
     session.flush()

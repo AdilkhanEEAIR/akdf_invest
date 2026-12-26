@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.modules.audit.models import AuditLog
 from app.modules.users.models import User
+from tests.api.application_helpers import submitted
 from tests.api.auth_helpers import CLIENT, PASSWORD
 from tests.api.conftest import StaffLogin
 from tests.api.test_public_rules_api import precheck
@@ -193,3 +194,49 @@ def test_the_audit_log_is_filtered(admin: TestClient, client: TestClient) -> Non
     assert failed["items"][0]["actor_role"] == "admin"
     assert failed["items"][0]["actor_name"] == "Сотрудник admin"
     assert everything["total"] >= 2
+
+
+def test_an_expert_always_has_one_kind_of_expertise(admin: TestClient) -> None:
+    person = {
+        "email": "expert@example.test",
+        "password": PASSWORD,
+        "full_name": "Эксперт Демо",
+        "role": "expert",
+    }
+
+    refused = admin.post("/api/v1/admin/users", json=person, headers=CLIENT)
+    created = admin.post(
+        "/api/v1/admin/users", json=person | {"expertise": "legal"}, headers=CLIENT
+    )
+    url = f"/api/v1/admin/users/{created.json()['id']}"
+    changed = admin.patch(url, json={"expertise": "risk"}, headers=CLIENT)
+    moved = admin.patch(url, json={"role": "analyst"}, headers=CLIENT)
+    wrong = admin.patch(url, json={"expertise": "risk"}, headers=CLIENT)
+    back = admin.patch(url, json={"role": "expert"}, headers=CLIENT)
+
+    assert refused.status_code == 422
+    assert refused.json()["error"]["details"][0] == {
+        "field": "expertise",
+        "code": "required",
+        "message": "required",
+    }
+    assert created.json()["expertise"] == "legal"
+    assert changed.json()["expertise"] == "risk"
+    assert moved.json()["role"] == "analyst"
+    assert moved.json()["expertise"] is None
+    assert wrong.status_code == 422
+    assert back.status_code == 422
+
+
+def test_an_expert_without_a_request_sees_no_applications(
+    applicant: TestClient, staff_login: StaffLogin, db_session: Session
+) -> None:
+    application_id = submitted(applicant, db_session)
+    expert = staff_login("expert", "expert@example.test")
+
+    assert expert.get(f"/api/v1/applications/{application_id}").status_code == 404
+    assert expert.get("/api/v1/applications").json()["items"] == []
+    for path in ("ai-analysis", "risk-score", "conclusion", "comments", "stages"):
+        assert expert.get(f"/api/v1/applications/{application_id}/{path}").status_code in {403, 404}
+    assert expert.get("/api/v1/admin/users").status_code == 403
+    assert expert.get("/api/v1/portfolio/projects").status_code == 403

@@ -2,7 +2,7 @@ import calendar
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, false, select
 from sqlalchemy.orm import Session
 
 from app.core import clock, events
@@ -114,7 +114,9 @@ def can_view(session: Session, user: UserRead, application: Application) -> bool
                 status == ApplicationStatus.WITHDRAWN
                 and _withdrawn_from_committee(session, application)
             )
-        case _:
+        case UserRole.EXPERT:
+            return False
+        case UserRole.ADMIN:
             return True
 
 
@@ -135,6 +137,8 @@ def visible_query(user: UserRead, status: ApplicationStatus | None) -> Select[Ap
         query = query.where(Application.status != ApplicationStatus.DRAFT)
     elif user.role == UserRole.BOARD:
         query = query.where(Application.status.in_(BOARD_STATUSES))
+    elif user.role == UserRole.EXPERT:
+        query = query.where(false())
     if status is not None:
         query = query.where(Application.status == status)
     return query

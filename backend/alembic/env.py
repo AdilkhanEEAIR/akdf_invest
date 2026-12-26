@@ -2,6 +2,7 @@ from typing import Literal
 
 from alembic import context
 from alembic.autogenerate.api import AutogenContext
+from sqlalchemy import Connection
 
 from app.core.config import get_settings
 from app.core.db import UtcDateTime, create_db_engine
@@ -31,9 +32,20 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def set_foreign_keys(connection: Connection, *, enabled: bool) -> None:
+    if connection.dialect.name != "sqlite":
+        return
+    if enabled and connection.exec_driver_sql("PRAGMA foreign_key_check").first() is not None:
+        msg = "the migration left broken references"
+        raise RuntimeError(msg)
+    connection.exec_driver_sql(f"PRAGMA foreign_keys={'ON' if enabled else 'OFF'}")
+    connection.commit()
+
+
 def run_migrations_online() -> None:
     engine = create_db_engine(database_url)
     with engine.connect() as connection:
+        set_foreign_keys(connection, enabled=False)
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
@@ -43,6 +55,7 @@ def run_migrations_online() -> None:
         )
         with context.begin_transaction():
             context.run_migrations()
+        set_foreign_keys(connection, enabled=True)
     engine.dispose()
 
 

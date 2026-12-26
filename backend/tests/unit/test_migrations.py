@@ -225,3 +225,39 @@ def test_default_route_file_matches_the_schema_default() -> None:
     assert data["review_route"] == [stage.model_dump() for stage in default_review_route()]
     assert FundProfileConfig.model_fields["utc_offset_hours"].default == data["utc_offset_hours"]
     assert data["holidays"] == []
+
+
+def test_the_expert_role_keeps_users_and_everything_that_points_to_them(tmp_path: Path) -> None:
+    database_url = f"sqlite:///{tmp_path / 'experts.db'}"
+    config = alembic_config(database_url)
+    command.upgrade(config, "0040")
+    engine = create_engine(database_url)
+    user_id = "0123456789abcdef0123456789abcdef"
+    moment = "2026-01-01 00:00:00"
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO users (id, email, password_hash, full_name, role, locale, is_active,"
+                " created_at, updated_at) VALUES (:id, 'a@example.test', 'x', 'Анна', 'analyst',"
+                " 'ru', 1, :now, :now)"
+            ),
+            {"id": user_id, "now": moment},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO notifications (id, user_id, type, params, is_read, created_at)"
+                " VALUES (:id, :id, 'application.submitted', '{}', 0, :now)"
+            ),
+            {"id": user_id, "now": moment},
+        )
+
+    command.upgrade(config, "0041")
+
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT role, expertise FROM users")).one() == (
+            "analyst",
+            None,
+        )
+        assert connection.execute(text("SELECT user_id FROM notifications")).scalar() == user_id
+        assert connection.execute(text("PRAGMA foreign_key_check")).first() is None
+    engine.dispose()

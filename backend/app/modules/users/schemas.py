@@ -2,7 +2,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.modules.users.models import UserLocale, UserRole
+from app.modules.users.models import Expertise, UserLocale, UserRole
 
 
 class UserRead(BaseModel):
@@ -12,6 +12,7 @@ class UserRead(BaseModel):
     email: str
     full_name: str
     role: UserRole
+    expertise: Expertise | None = None
     organization_id: UUID | None
     locale: UserLocale
     is_active: bool
@@ -26,6 +27,7 @@ class NewUser(BaseModel):
     password_hash: str
     full_name: str
     role: UserRole
+    expertise: Expertise | None = None
     organization_id: UUID | None = None
     locale: UserLocale = UserLocale.RU
 

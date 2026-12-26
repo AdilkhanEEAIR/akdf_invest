@@ -11,9 +11,10 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.modules.auth.public import AuthService, StaffUserCreate
 from app.modules.rules.models import FundProfile
+from app.modules.users.public import Expertise
 from tests.api.auth_helpers import CLIENT, PASSWORD, register
 
-StaffRole = Literal["analyst", "board", "admin"]
+StaffRole = Literal["analyst", "board", "expert", "admin"]
 StaffLogin = Callable[[StaffRole, str], TestClient]
 
 
@@ -30,7 +31,11 @@ def staff_login(app: FastAPI, db_session: Session, settings: Settings) -> Iterat
         def login(role: StaffRole, email: str) -> TestClient:
             AuthService(db_session, settings).create_staff_user(
                 StaffUserCreate(
-                    email=email, password=PASSWORD, full_name=f"Сотрудник {role}", role=role
+                    email=email,
+                    password=PASSWORD,
+                    full_name=f"Сотрудник {role}",
+                    role=role,
+                    expertise=Expertise.LEGAL if role == "expert" else None,
                 )
             )
             staff_client = stack.enter_context(TestClient(app))

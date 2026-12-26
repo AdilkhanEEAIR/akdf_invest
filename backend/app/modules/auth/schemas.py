@@ -4,12 +4,12 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.organizations.public import EMAIL_PATTERN, OrganizationCreate, OrganizationRead
-from app.modules.users.public import UserLocale, UserRead
+from app.modules.users.public import Expertise, UserLocale, UserRead
 
 PASSWORD_MIN_LENGTH = 10
 PASSWORD_MAX_LENGTH = 128
 
-StaffRole = Literal["analyst", "board", "admin"]
+StaffRole = Literal["analyst", "board", "expert", "admin"]
 
 
 class AccountFields(BaseModel):
@@ -30,6 +30,7 @@ class RegistrationRequest(BaseModel):
 
 class StaffUserCreate(AccountFields):
     role: StaffRole
+    expertise: Expertise | None = None
 
 
 class AuthSession(BaseModel):

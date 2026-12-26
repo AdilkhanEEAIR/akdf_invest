@@ -14,6 +14,13 @@ class UserRole(StrEnum):
     ANALYST = "analyst"
     BOARD = "board"
     ADMIN = "admin"
+    EXPERT = "expert"
+
+
+class Expertise(StrEnum):
+    LEGAL = "legal"
+    RISK = "risk"
+    VALUATION = "valuation"
 
 
 class UserLocale(StrEnum):
@@ -31,12 +38,14 @@ class User(IdMixin, TimestampMixin, Base):
     __table_args__ = (
         CheckConstraint(enum_check("role", UserRole), name="role"),
         CheckConstraint(enum_check("locale", UserLocale), name="locale"),
+        CheckConstraint(enum_check("expertise", Expertise), name="expertise"),
     )
 
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     full_name: Mapped[str] = mapped_column(String(150))
     role: Mapped[str] = mapped_column(String(20), index=True)
+    expertise: Mapped[str | None] = mapped_column(String(20))
     organization_id: Mapped[UUID | None] = mapped_column(ForeignKey("organizations.id"), index=True)
     locale: Mapped[str] = mapped_column(String(2), default=UserLocale.RU.value)
     is_active: Mapped[bool] = mapped_column(default=True)
