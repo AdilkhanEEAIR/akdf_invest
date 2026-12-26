@@ -6,6 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from app.core import clock
 from app.modules.organizations.models import LegalForm
+from app.modules.organizations.profile import (
+    WHOLE,
+    Account,
+    Founder,
+    Manager,
+    OwnershipLists,
+    share_total,
+)
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 OPTIONAL_FIELDS = frozenset({"website"})
@@ -55,6 +63,17 @@ class OrganizationUpdate(BaseModel):
     contact_email: str | None = Field(default=None, max_length=254, pattern=EMAIL_PATTERN)
     employees_count: int | None = Field(default=None, ge=0, le=100_000)
     website: str | None = Field(default=None, max_length=300, pattern=r"^https?://\S+$")
+    founders: list[Founder] | None = Field(default=None, max_length=20)
+    managers: list[Manager] | None = Field(default=None, max_length=20)
+    accounts: list[Account] | None = Field(default=None, max_length=10)
+
+    @field_validator("founders")
+    @classmethod
+    def _shares_fit(cls, value: list[Founder] | None) -> list[Founder] | None:
+        if value and share_total(value) > WHOLE:
+            msg = "shares exceed one hundred percent"
+            raise ValueError(msg)
+        return value
 
     @field_validator("registration_date")
     @classmethod
@@ -74,7 +93,7 @@ class OrganizationUpdate(BaseModel):
         return self
 
 
-class OrganizationRead(BaseModel):
+class OrganizationRead(OwnershipLists):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID

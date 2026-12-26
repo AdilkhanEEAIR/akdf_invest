@@ -57,7 +57,8 @@ def test_the_review_trail_is_recorded(
     trail = [
         action
         for action in actions(db_session)
-        if not action.startswith("auth.") and action != "document.uploaded"
+        if not action.startswith("auth.")
+        and action not in {"document.uploaded", "organization.updated"}
     ]
     assert trail == [
         "application.created",
@@ -101,8 +102,11 @@ def test_documents_and_the_company_profile_are_recorded(
     assert names.count("document.uploaded") == 5
     assert "document.downloaded" in names
     updated = db_session.scalars(
-        select(AuditLog).where(AuditLog.action == "organization.updated")
-    ).one()
+        select(AuditLog)
+        .where(AuditLog.action == "organization.updated")
+        .order_by(AuditLog.created_at.desc())
+    ).first()
+    assert updated is not None
     assert updated.details == {"fields": ["employees_count"]}
 
 

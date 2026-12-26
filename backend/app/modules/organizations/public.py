@@ -1,3 +1,4 @@
+from app.modules.organizations.profile import ownership_problems
 from app.modules.organizations.schemas import (
     EMAIL_PATTERN,
     OrganizationCreate,
@@ -21,5 +22,6 @@ __all__ = [
     "get_organization",
     "inn_taken",
     "organization_ids_matching",
+    "ownership_problems",
     "update_organization",
 ]

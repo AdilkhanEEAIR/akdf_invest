@@ -28,6 +28,7 @@ from app.modules.audit.public import AuditEvent, record
 from app.modules.rules.public import ReviewStageConfig
 from app.modules.users.public import UserRead, UserRole
 
+OWNERSHIP_FIELDS = frozenset({"founders", "managers", "accounts"})
 STAFF_ROLES = frozenset({UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN})
 
 
@@ -68,6 +69,12 @@ def application_read(
 ) -> ApplicationRead:
     read = ApplicationRead.model_validate(application)
     read.current_stage = current_view(session, application, locale, staff=is_staff(user))
+    if user.role == UserRole.EXPERT and read.company_snapshot:
+        read.company_snapshot = {
+            name: value
+            for name, value in read.company_snapshot.items()
+            if name not in OWNERSHIP_FIELDS
+        }
     return read
 
 

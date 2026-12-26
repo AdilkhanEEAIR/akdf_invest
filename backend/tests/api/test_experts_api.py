@@ -65,6 +65,10 @@ def test_an_expert_sees_only_what_they_were_asked_about(
     asked = ask(analyst, application_id, expert, question="Проверьте право на землю").json()
 
     assert expert.get(url(application_id)).status_code == 200
+    company = expert.get(url(application_id)).json()["company_snapshot"]
+    assert "legal_name" in company
+    assert {"founders", "managers", "accounts"}.isdisjoint(company)
+    assert analyst.get(url(application_id)).json()["company_snapshot"]["managers"]
     assert expert.get(url(application_id, "/document-items")).status_code == 200
     assert expert.get(url(application_id, "/rule-evaluation")).status_code == 200
     closed = (

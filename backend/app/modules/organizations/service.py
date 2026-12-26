@@ -3,7 +3,13 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, ErrorDetail, conflict_error
-from app.modules.organizations.models import Organization
+from app.modules.organizations.models import Organization, PersonKind
+from app.modules.organizations.profile import (
+    Manager,
+    read_lists,
+    replace_accounts,
+    replace_people,
+)
 from app.modules.organizations.repository import OrganizationRepository
 from app.modules.organizations.schemas import (
     OrganizationCreate,
@@ -22,6 +28,11 @@ def _ensure_region_exists(session: Session, region_id: UUID) -> None:
         )
 
 
+def _read(session: Session, organization: Organization) -> OrganizationRead:
+    lists = read_lists(session, organization.id)
+    return OrganizationRead.model_validate(organization).model_copy(update=dict(lists))
+
+
 def inn_taken(session: Session, inn: str) -> bool:
     return OrganizationRepository(session).inn_exists(inn)
 
@@ -29,12 +40,18 @@ def inn_taken(session: Session, inn: str) -> bool:
 def create_organization(session: Session, data: OrganizationCreate) -> OrganizationRead:
     _ensure_region_exists(session, data.region_id)
     organization = OrganizationRepository(session).add(Organization(**data.model_dump()))
-    return OrganizationRead.model_validate(organization)
+    replace_people(
+        session,
+        organization.id,
+        PersonKind.MANAGER,
+        [Manager(full_name=organization.director_full_name)],
+    )
+    return _read(session, organization)
 
 
 def get_organization(session: Session, organization_id: UUID) -> OrganizationRead | None:
     organization = OrganizationRepository(session).get(organization_id)
-    return OrganizationRead.model_validate(organization) if organization else None
+    return _read(session, organization) if organization else None
 
 
 def update_organization(
@@ -44,7 +61,7 @@ def update_organization(
     organization = repository.get(organization_id)
     if organization is None:
         raise AppError("resource.not_found", 404)
-    values = changes.model_dump(exclude_unset=True)
+    values = changes.model_dump(exclude_unset=True, exclude={"founders", "managers", "accounts"})
     if "region_id" in values:
         _ensure_region_exists(session, values["region_id"])
     new_inn = values.get("inn")
@@ -53,7 +70,13 @@ def update_organization(
     for field, value in values.items():
         setattr(organization, field, value)
     session.flush()
-    return OrganizationRead.model_validate(organization)
+    if changes.founders is not None:
+        replace_people(session, organization.id, PersonKind.FOUNDER, changes.founders)
+    if changes.managers is not None:
+        replace_people(session, organization.id, PersonKind.MANAGER, changes.managers)
+    if changes.accounts is not None:
+        replace_accounts(session, organization.id, changes.accounts)
+    return _read(session, organization)
 
 
 def organization_ids_matching(session: Session, text: str) -> list[UUID]:

@@ -1,8 +1,9 @@
 from datetime import date
+from decimal import Decimal
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, String
+from sqlalchemy import CheckConstraint, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, IdMixin, TimestampMixin, enum_check
@@ -35,3 +36,43 @@ class Organization(IdMixin, TimestampMixin, Base):
     contact_email: Mapped[str] = mapped_column(String(254))
     employees_count: Mapped[int]
     website: Mapped[str | None] = mapped_column(String(300))
+
+
+class PersonKind(StrEnum):
+    FOUNDER = "founder"
+    MANAGER = "manager"
+
+
+class AccountCurrency(StrEnum):
+    KGS = "KGS"
+    USD = "USD"
+    EUR = "EUR"
+    RUB = "RUB"
+    AZN = "AZN"
+
+
+class OrganizationPerson(IdMixin, Base):
+    __tablename__ = "organization_people"
+    __table_args__ = (
+        CheckConstraint(enum_check("kind", PersonKind), name="kind"),
+        CheckConstraint("share_percent > 0 AND share_percent <= 100", name="share_percent"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(ForeignKey("organizations.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))
+    position_no: Mapped[int]
+    full_name: Mapped[str] = mapped_column(String(200))
+    share_percent: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    position: Mapped[str | None] = mapped_column(String(100))
+    is_beneficiary: Mapped[bool] = mapped_column(default=False)
+
+
+class OrganizationAccount(IdMixin, Base):
+    __tablename__ = "organization_accounts"
+    __table_args__ = (CheckConstraint(enum_check("currency", AccountCurrency), name="currency"),)
+
+    organization_id: Mapped[UUID] = mapped_column(ForeignKey("organizations.id"), index=True)
+    position_no: Mapped[int]
+    bank: Mapped[str] = mapped_column(String(150))
+    currency: Mapped[str] = mapped_column(String(3))
+    last_digits: Mapped[str] = mapped_column(String(4))
