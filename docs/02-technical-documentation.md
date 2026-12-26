@@ -1224,7 +1224,7 @@ erDiagram
 | Поле | Тип | Ограничения |
 |---|---|---|
 | `application_id` | Uuid | FK `applications.id`, NOT NULL |
-| `kind` | String(20) | NOT NULL, CHECK: `excel_export`, `memorandum`, `presentation`, `board_protocol` (с P3-C8 плана 07) |
+| `kind` | String(20) | NOT NULL, CHECK: `excel_export`, `memorandum`, `presentation`, `board_protocol` (с P3-C8 плана 07), `dossier` (с E12-C2 плана 08) |
 | `status` | String(20) | NOT NULL, CHECK: `pending`, `ready`, `failed` |
 | `locale` | String(2) | NOT NULL |
 | `storage_key` | String(100) | NULL до готовности |
@@ -1687,6 +1687,7 @@ stateDiagram-v2
 | `ai.check_plan` | `ai` | Функция AI-6 (с P5-C3) | 5 | `ai.completeness:{application_id}:{input_hash}` |
 | `ai.draft_conclusion` | `ai` | Функция AI-8 (с E3-C2 плана 08), `priority = 50`: аналитик ждёт ответа | 5 | `ai.conclusion_draft:{application_id}:{input_hash}:run<N>` |
 | `scoring.score_application` | `scoring` | Считает оценку риска | 3 | `score:{application_id}:{features_hash}:{model_version}`, ручной пересчёт добавляет `:run<N>` |
+| `report.cleanup` | `reports` | Удаляет досье старше 7 дней (с E12-C2 плана 08) | 1 | `report.cleanup:{дата}` |
 | `report.generate` | `reports` | Формирует файл отчёта | 3 | `report:{report_id}` |
 | `deadline.check` | `applications` | Создаёт уведомления о близком сроке | 1 | `deadline:{дата}` |
 | `support.cleanup` | `assistant` | Удаляет вопросы сотруднику старше 90 дней (с E4-C2 плана 08) | 1 | `support:{дата}` |
@@ -2222,6 +2223,16 @@ sequenceDiagram
 | `{{meta.generated_at}}`, `{{meta.generated_by}}`, `{{meta.fund_name}}`, `{{meta.disclaimer}}` | время формирования по часам фонда (`utc_offset_hours` профиля), пользователь, профиль фонда |
 
 Модуль `reports` собирает один объект `ReportContext` из публичных интерфейсов других модулей и передаёт его всем трём генераторам. Отчёт формируется и без ИИ-анализа или оценки риска: соответствующие разделы содержат «нет данных». Даты подачи и решения тоже считаются по часам фонда. Текст в Excel записывается строкой, даже если начинается с «=»: Excel не считает его формулой.
+
+### 14.4. Досье проекта
+
+Правила описаны в разделе 9.10 документа 01. Работает с E12-C2 плана 08.
+
+- Досье — ещё один вид отчёта: `dossier` в `generated_reports`, та же задача `report.generate`, тот же адрес скачивания. Создаёт аналитик, скачивают те же роли, что и остальные отчёты.
+- Собирает `reports/dossier.py`. Excel, меморандум и протокол строятся теми же генераторами, что и отдельные файлы. Опись и история строятся по шаблонам `inventory.docx` и `history.docx`.
+- Документы заявителя модуль `documents` отдаёт через `accepted_files`: последняя версия каждого принятого пункта и названия непринятых. Имена файлов в архиве задаёт код (`documents/01-business_plan.pdf`), исходное имя видно только в описи, поэтому путь внутри архива подделать нельзя.
+- Контрольная сумма каждого документа сверяется с сохранённой при загрузке. Если она не сошлась, сборка останавливается с ошибкой `dossier.document_changed` и без повторов.
+- Задача `report.cleanup` раз в сутки удаляет досье старше 7 дней: строку и файл. Остальные отчёты не удаляются.
 
 ## 15. Безопасность
 
