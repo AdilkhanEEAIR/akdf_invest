@@ -15,6 +15,11 @@ def email_taken(session: Session, email: str) -> bool:
     return UserRepository(session).email_exists(email)
 
 
+def organization_has_users(session: Session, organization_id: UUID) -> bool:
+    query = select(User.id).where(User.organization_id == organization_id)
+    return session.scalars(query).first() is not None
+
+
 def create_user(session: Session, data: NewUser) -> UserRead:
     user = UserRepository(session).add(User(**data.model_dump()))
     return UserRead.model_validate(user)

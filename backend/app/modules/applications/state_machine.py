@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError, ErrorDetail
 from app.modules.applications.models import (
     Application,
+    ApplicationSource,
     ApplicationStatus,
     ApplicationStatusHistory,
 )
@@ -252,7 +253,17 @@ TRANSITIONS = MappingProxyType(
 )
 
 
+def _submits_for_company(transition: Transition, application: Application, actor: Actor) -> bool:
+    return (
+        transition.code == "T01"
+        and actor.role == "analyst"
+        and application.source == ApplicationSource.WALK_IN
+    )
+
+
 def _check_actor(transition: Transition, application: Application, actor: Actor) -> None:
+    if _submits_for_company(transition, application, actor):
+        return
     if actor.role not in transition.actor_roles:
         raise AppError("auth.forbidden", 403)
     if (

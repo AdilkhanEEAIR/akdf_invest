@@ -112,5 +112,6 @@
   "overview_export.rows.approved_of_submitted": "Одобрено из поданных",
   "overview_export.rows.approved": "Одобрено за период",
   "overview_export.rows.rejected": "Отклонено за период",
-  "overview_export.rows.overdue": "Просрочено этапов сейчас"
+  "overview_export.rows.overdue": "Просрочено этапов сейчас",
+  "errors.application.company_has_account": "У этой компании уже есть кабинет. Заявку подаёт сама компания"
 }

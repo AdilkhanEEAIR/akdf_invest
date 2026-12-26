@@ -53,11 +53,17 @@ class ExitStrategy(StrEnum):
     OTHER = "other"
 
 
+class ApplicationSource(StrEnum):
+    ONLINE = "online"
+    WALK_IN = "walk_in"
+
+
 class Application(IdMixin, TimestampMixin, Base):
     __tablename__ = "applications"
     __table_args__ = (
         CheckConstraint(enum_check("status", ApplicationStatus), name="status"),
         CheckConstraint(enum_check("current_step", WizardStep), name="current_step"),
+        CheckConstraint(enum_check("source", ApplicationSource), name="source"),
         CheckConstraint(enum_check("financing_type", FinancingType), name="financing_type"),
         CheckConstraint(enum_check("exit_strategy", ExitStrategy), name="exit_strategy"),
     )
@@ -70,6 +76,9 @@ class Application(IdMixin, TimestampMixin, Base):
     assigned_analyst_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"), index=True)
     status: Mapped[str] = mapped_column(String(20), index=True, default=ApplicationStatus.DRAFT)
     current_step: Mapped[str] = mapped_column(String(20), default=WizardStep.COMPANY)
+    source: Mapped[str] = mapped_column(
+        String(10), default=ApplicationSource.ONLINE, server_default=ApplicationSource.ONLINE.value
+    )
     version: Mapped[int] = mapped_column(default=1)
 
     title: Mapped[str | None] = mapped_column(String(150))

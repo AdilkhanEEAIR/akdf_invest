@@ -1335,7 +1335,7 @@ erDiagram
 | `is_beneficiary` | Boolean | Только у учредителя |
 
 **`organization_accounts`** (с E9-C2): `organization_id`, `position_no`, `bank` String(150), `currency` String(3) CHECK, `last_digits` String(4), ровно четыре цифры.
-**`applications`** с E10-C2 получает `source` String(10), CHECK `online`, `walk_in`, по умолчанию `online`, и `entered_by_id` FK `users` NULL.
+**`applications`** с E10-C2 получает `source` String(10), CHECK `online`, `walk_in`, по умолчанию `online`. Кто внёс, видно по `created_by_id`. `document_requirements` получает `walk_in_only`: такое требование появляется только у заявок `walk_in`, отключить его нельзя.
 
 **`company_invites`** (с E10-C2, модуль `auth`): `organization_id`, `token_hash` UNIQUE, `expires_at`, `used_at` NULL, `created_by_id`. Хранится только хеш, сама ссылка показывается один раз.
 **`outbox_messages`** (с E11-C2 плана 08, модуль `users`)
@@ -1469,8 +1469,9 @@ erDiagram
 | GET | `/experts` | analyst | | `{items: [{id, full_name, expertise}]}` активные | `auth.forbidden` |
 | POST | `/applications/walk-in` | analyst | `{organization: {поля раздела 8.1 документа 01}}` | 201 `Application`, `source` = `walk_in` (с E10-C2 плана 08) | `application.company_has_account` |
 | POST | `/applications/{id}/invite` | analyst | | 201 `{invite_url, expires_at}` (с E10-C2) | `application.company_has_account` |
-| GET | `/auth/invites/{token}` | public | | `{organization_name, expires_at}` (с E10-C2) | `auth.token_invalid` |
-| POST | `/auth/invites/{token}` | public | `{email, password, full_name, locale}` | 201 `{user, organization}`, cookie сессии (с E10-C2) | `auth.token_invalid`, `resource.conflict` |
+| GET, PATCH | `/applications/{id}/company` | analyst для черновика `walk_in` | поля организации | `Organization` (с E10-C2) | `application.not_editable`, `application.company_has_account` |
+| POST | `/auth/invites/check` | public | `{token}` | `{organization_name, expires_at}` (с E10-C2) | `auth.token_invalid` |
+| POST | `/auth/invites/accept` | public | `{token, email, password, full_name, locale}` | 201 `{user, organization}`, cookie сессии (с E10-C2) | `auth.token_invalid`, `resource.conflict` |
 | GET | `/applications/{id}/decision-letter` | analyst, board, admin | `locale` | DOCX (с E11-C4 плана 08) | `report.not_ready` |
 | GET | `/admin/mail` | admin | `page`, `status`, `template` | `{items: [{id, address, template, locale, status, attempts, created_at, sent_at, error}], total}`, адрес скрыт (с E11-C2) | |
 | PATCH | `/users/me` | все | `muted_emails: [вид]` | `User` (с E11-C2) | `validation.failed` |

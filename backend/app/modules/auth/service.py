@@ -15,6 +15,7 @@ from app.core.security import (
     verify_password,
 )
 from app.modules.audit.public import GUEST, AuditActor, AuditEvent, record
+from app.modules.auth.invites import InviteAccept, accept_invite
 from app.modules.auth.models import RefreshToken
 from app.modules.auth.repository import RefreshTokenRepository
 from app.modules.auth.schemas import AuthSession, RegistrationRequest, StaffUserCreate
@@ -70,6 +71,12 @@ class AuthService:
                 locale=request.user.locale,
             ),
         )
+        session = self._issue_session(user, user_agent, organization)
+        self.session.commit()
+        return session
+
+    def connect(self, request: InviteAccept, user_agent: str | None) -> AuthSession:
+        user, organization = accept_invite(self.session, request)
         session = self._issue_session(user, user_agent, organization)
         self.session.commit()
         return session

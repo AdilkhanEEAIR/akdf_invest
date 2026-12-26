@@ -2,7 +2,7 @@ import calendar
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, or_, select
 from sqlalchemy.orm import Session
 
 from app.core import clock, events
@@ -11,6 +11,7 @@ from app.core.i18n.translator import Locale
 from app.modules.applications.documents_provider import missing_documents
 from app.modules.applications.models import (
     Application,
+    ApplicationSource,
     ApplicationStatus,
     ExitStrategy,
     ExpertOpinion,
@@ -112,13 +113,17 @@ def not_for_experts(user: UserRead) -> None:
         raise AppError("auth.forbidden", 403)
 
 
+def entered_by_staff(application: Application) -> bool:
+    return application.source == ApplicationSource.WALK_IN
+
+
 def can_view(session: Session, user: UserRead, application: Application) -> bool:
     status = ApplicationStatus(application.status)
     match user.role:
         case UserRole.APPLICANT:
             return application.organization_id == user.organization_id
         case UserRole.ANALYST:
-            return status != ApplicationStatus.DRAFT
+            return status != ApplicationStatus.DRAFT or entered_by_staff(application)
         case UserRole.BOARD:
             return status in BOARD_STATUSES or (
                 status == ApplicationStatus.WITHDRAWN
@@ -145,7 +150,12 @@ def visible_query(user: UserRead, status: ApplicationStatus | None) -> Select[Ap
     if user.role == UserRole.APPLICANT:
         query = query.where(Application.organization_id == user.organization_id)
     elif user.role == UserRole.ANALYST:
-        query = query.where(Application.status != ApplicationStatus.DRAFT)
+        query = query.where(
+            or_(
+                Application.status != ApplicationStatus.DRAFT,
+                Application.source == ApplicationSource.WALK_IN,
+            )
+        )
     elif user.role == UserRole.BOARD:
         query = query.where(Application.status.in_(BOARD_STATUSES))
     elif user.role == UserRole.EXPERT:
@@ -180,9 +190,15 @@ def create_draft(session: Session, user: UserRead) -> Application:
     return application
 
 
-def _own_draft(session: Session, user: UserRead, application_id: UUID) -> Application:
+def acts_for_company(user: UserRead, application: Application) -> bool:
+    return user.role == UserRole.APPLICANT or (
+        user.role == UserRole.ANALYST and entered_by_staff(application)
+    )
+
+
+def editable_draft(session: Session, user: UserRead, application_id: UUID) -> Application:
     application = get_accessible_application(session, user, application_id)
-    if user.role != UserRole.APPLICANT:
+    if not acts_for_company(user, application):
         raise AppError("auth.forbidden", 403)
     if application.status != ApplicationStatus.DRAFT:
         raise AppError("application.not_editable", 409)
@@ -203,7 +219,7 @@ def _check_references(session: Session, values: dict[str, object]) -> None:
 def update_draft(
     session: Session, user: UserRead, application_id: UUID, changes: ApplicationUpdate
 ) -> Application:
-    application = _own_draft(session, user, application_id)
+    application = editable_draft(session, user, application_id)
     if changes.version != application.version:
         raise AppError("application.version_conflict", 409)
     values = changes.model_dump(exclude_unset=True, exclude={"version"})
@@ -306,7 +322,7 @@ def _evaluate(
 def submit(
     session: Session, user: UserRead, application_id: UUID, *, consent_accepted: bool
 ) -> Application:
-    application = _own_draft(session, user, application_id)
+    application = editable_draft(session, user, application_id)
     profile = active_profile(session)
     facts = submission_problems(application)
     organization = get_organization(session, application.organization_id)
@@ -317,7 +333,7 @@ def submit(
             *(ownership_problems(organization) if organization else []),
         ),
         missing_documents=tuple(missing_documents(session, application.id)),
-        consent_accepted=consent_accepted,
+        consent_accepted=consent_accepted or entered_by_staff(application),
     )
     apply_transition(session, application, "T01", actor_of(user), context)
 

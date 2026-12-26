@@ -37,6 +37,11 @@ def inn_taken(session: Session, inn: str) -> bool:
     return OrganizationRepository(session).inn_exists(inn)
 
 
+def organization_by_inn(session: Session, inn: str) -> OrganizationRead | None:
+    organization = OrganizationRepository(session).get_by_inn(inn)
+    return _read(session, organization) if organization else None
+
+
 def create_organization(session: Session, data: OrganizationCreate) -> OrganizationRead:
     _ensure_region_exists(session, data.region_id)
     organization = OrganizationRepository(session).add(Organization(**data.model_dump()))

@@ -55,6 +55,7 @@ from app.modules.applications.schemas import (
     StageAction,
 )
 from app.modules.applications.service import (
+    acts_for_company,
     add_calendar_months,
     create_draft,
     get_accessible_application,
@@ -101,6 +102,7 @@ __all__ = [
     "VoteChoice",
     "VoteCount",
     "VoteCreate",
+    "acts_for_company",
     "add_calendar_months",
     "add_contact",
     "add_dissent",

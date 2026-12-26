@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
 from app.core.i18n.translator import Locale, negotiate_locale
 from app.core.pagination import Page, Pagination
@@ -15,6 +16,7 @@ from app.modules.applications import (
     service,
     stage_service,
     voting_service,
+    walk_in,
 )
 from app.modules.applications.list_service import BoardQueue, ListFilters, Pipeline
 from app.modules.applications.repository import ApplicationRepository
@@ -35,7 +37,8 @@ from app.modules.applications.schemas import (
     StagesRead,
     StatusHistoryEntry,
 )
-from app.modules.auth.public import CurrentUser
+from app.modules.auth.public import CurrentUser, InviteLink, issue_invite
+from app.modules.organizations.public import OrganizationRead, OrganizationUpdate
 from app.modules.rules.public import StoredEvaluation
 
 router = APIRouter(prefix="/applications", tags=["applications"])
@@ -132,6 +135,38 @@ def create_application(
     return stage_service.application_read(
         session, service.create_draft(session, user), user, locale
     )
+
+
+@router.post("/walk-in", status_code=status.HTTP_201_CREATED)
+def enter_application(
+    payload: walk_in.WalkInCreate, user: CurrentUser, session: DbSession, locale: RequestLocale
+) -> ApplicationRead:
+    return stage_service.application_read(
+        session, walk_in.create_walk_in(session, user, payload), user, locale
+    )
+
+
+@router.get("/{application_id}/company")
+def read_company(application_id: UUID, user: CurrentUser, session: DbSession) -> OrganizationRead:
+    return walk_in.read_company(session, user, application_id)
+
+
+@router.patch("/{application_id}/company")
+def change_company(
+    application_id: UUID, payload: OrganizationUpdate, user: CurrentUser, session: DbSession
+) -> OrganizationRead:
+    return walk_in.change_company(session, user, application_id, payload)
+
+
+@router.post("/{application_id}/invite", status_code=status.HTTP_201_CREATED)
+def invite_company(
+    application_id: UUID,
+    user: CurrentUser,
+    session: DbSession,
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> InviteLink:
+    organization_id = walk_in.company_to_invite(session, user, application_id)
+    return issue_invite(session, settings, user, organization_id)
 
 
 @router.get("/{application_id}")

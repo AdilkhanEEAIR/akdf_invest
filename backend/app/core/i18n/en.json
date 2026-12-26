@@ -112,5 +112,6 @@
   "overview_export.rows.approved_of_submitted": "Approved of submitted",
   "overview_export.rows.approved": "Approved in the period",
   "overview_export.rows.rejected": "Rejected in the period",
-  "overview_export.rows.overdue": "Stages overdue now"
+  "overview_export.rows.overdue": "Stages overdue now",
+  "errors.application.company_has_account": "This company already has an account. It submits applications itself"
 }

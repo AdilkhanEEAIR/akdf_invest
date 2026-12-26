@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 @dataclass(frozen=True)
 class ApplicationCreated:
     application_id: UUID
+    walk_in: bool = False
 
 
 @dataclass(frozen=True)

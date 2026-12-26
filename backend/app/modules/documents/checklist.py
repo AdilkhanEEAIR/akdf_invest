@@ -80,6 +80,7 @@ class RequirementRead(BaseModel):
     extensions: list[Extension]
     position: int
     is_active: bool
+    walk_in_only: bool
 
 
 class RequirementList(BaseModel):
@@ -135,6 +136,8 @@ def active_requirements(session: Session) -> list[DocumentRequirement]:
 
 def create_items(session: Session, event: events.ApplicationCreated) -> None:
     for requirement in active_requirements(session):
+        if requirement.walk_in_only and not event.walk_in:
+            continue
         session.add(
             DocumentItem(
                 application_id=event.application_id,
@@ -286,7 +289,7 @@ def submission_kinds(session: Session) -> list[str]:
     kinds = [
         requirement.kind
         for requirement in active_requirements(session)
-        if requirement.required_for == RequiredFor.SUBMISSION
+        if requirement.required_for == RequiredFor.SUBMISSION and not requirement.walk_in_only
     ]
     return list(dict.fromkeys(kinds))
 
@@ -327,6 +330,14 @@ def update_requirement(
     requirement = session.get(DocumentRequirement, requirement_id)
     if requirement is None:
         raise AppError("resource.not_found", 404)
+    if requirement.walk_in_only and (
+        data.is_active is False or data.required_for not in {None, RequiredFor.SUBMISSION}
+    ):
+        raise AppError(
+            "validation.failed",
+            422,
+            details=[ErrorDetail(field="is_active", code="not_allowed", message="not_allowed")],
+        )
     for name, value in data.model_dump(exclude_unset=True).items():
         if value is not None or name.startswith("hint_"):
             setattr(requirement, name, value)

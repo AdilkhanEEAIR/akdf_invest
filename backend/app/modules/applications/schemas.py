@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.modules.applications.models import (
+    ApplicationSource,
     ApplicationStatus,
     DecisionOutcome,
     ExitStrategy,
@@ -104,6 +105,7 @@ class ApplicationRead(BaseModel):
     id: UUID
     number: str | None
     status: ApplicationStatus
+    source: ApplicationSource
     current_step: WizardStep
     version: int
     fund_profile_id: UUID
@@ -156,6 +158,7 @@ class ApplicationListItem(BaseModel):
     number: str | None
     title: str | None
     status: ApplicationStatus
+    source: ApplicationSource
     organization_id: UUID
     organization_name: str | None = None
     sector_id: UUID | None

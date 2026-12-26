@@ -8,6 +8,7 @@ from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
 from app.core.rate_limit import AUTH_RULE, rate_limited
 from app.modules.auth.deps import ACCESS_COOKIE, REFRESH_COOKIE, CurrentUser
+from app.modules.auth.invites import InviteAccept, InviteCheck, InviteRead, read_invite
 from app.modules.auth.password_reset import request_reset, reset_password
 from app.modules.auth.schemas import (
     AuthSession,
@@ -143,3 +144,25 @@ def forgot_password(payload: PasswordForgot, session: DbSession, settings: AppSe
 def reset_forgotten_password(payload: PasswordReset, session: DbSession) -> Response:
     reset_password(session, payload.token, payload.new_password)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/invites/check", dependencies=[Depends(rate_limited(AUTH_RULE))])
+def check_invite(payload: InviteCheck, session: DbSession) -> InviteRead:
+    return read_invite(session, payload.token)
+
+
+@router.post(
+    "/invites/accept",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limited(AUTH_RULE))],
+)
+def connect_company(
+    payload: InviteAccept,
+    request: Request,
+    response: Response,
+    session: DbSession,
+    settings: AppSettings,
+) -> AuthUserResponse:
+    result = AuthService(session, settings).connect(payload, request.headers.get("user-agent"))
+    set_session_cookies(response, result, settings)
+    return AuthUserResponse(user=result.user, organization=result.organization)

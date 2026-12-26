@@ -112,5 +112,6 @@
   "overview_export.rows.approved_of_submitted": "Берилгендерден жактырылган",
   "overview_export.rows.approved": "Мезгилде жактырылган",
   "overview_export.rows.rejected": "Мезгилде четке кагылган",
-  "overview_export.rows.overdue": "Азыр мөөнөтү өткөн этаптар"
+  "overview_export.rows.overdue": "Азыр мөөнөтү өткөн этаптар",
+  "errors.application.company_has_account": "Бул компаниянын кабинети бар. Өтүнмөнү компаниянын өзү берет"
 }

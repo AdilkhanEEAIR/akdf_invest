@@ -8,7 +8,11 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.errors import AppError
 from app.core.storage import FileStorage
-from app.modules.applications.public import ApplicationStatus, get_accessible_application
+from app.modules.applications.public import (
+    ApplicationStatus,
+    acts_for_company,
+    get_accessible_application,
+)
 from app.modules.audit.public import AuditActor, AuditEvent, record
 from app.modules.documents.checklist import (
     after_delete,
@@ -40,9 +44,11 @@ class DownloadFile:
 
 def _editable_application(session: Session, user: UserRead, application_id: UUID) -> UUID:
     application = get_accessible_application(session, user, application_id)
-    if user.role != UserRole.APPLICANT:
+    if not acts_for_company(user, application):
         raise AppError("auth.forbidden", 403)
-    if application.status not in EDITABLE:
+    if application.status not in EDITABLE or (
+        user.role != UserRole.APPLICANT and application.status != ApplicationStatus.DRAFT
+    ):
         raise AppError("application.not_editable", 409)
     return application.id
 

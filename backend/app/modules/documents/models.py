@@ -11,6 +11,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -81,6 +82,7 @@ class DocumentRequirement(IdMixin, TimestampMixin, Base):
     extensions: Mapped[list[str]] = mapped_column(JSON)
     position: Mapped[int]
     is_active: Mapped[bool] = mapped_column(default=True)
+    walk_in_only: Mapped[bool] = mapped_column(default=False, server_default=false())
 
 
 class DocumentItem(IdMixin, TimestampMixin, Base):
