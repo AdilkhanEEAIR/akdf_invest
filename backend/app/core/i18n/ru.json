@@ -184,5 +184,7 @@
   "management_pack.months.11": "Ноябрь",
   "management_pack.months.12": "Декабрь",
   "errors.contract.data_missing": "Договор не собран: не хватает данных",
-  "errors.contract.already_signed": "Договор этого вида уже подписан"
+  "errors.contract.already_signed": "Договор этого вида уже подписан",
+  "errors.contract.needs_new_version": "Договор возвращали с замечанием. Соберите новую версию",
+  "errors.contract.not_your_turn": "Сейчас отвечает другой согласующий"
 }

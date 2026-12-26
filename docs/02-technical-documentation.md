@@ -1515,6 +1515,7 @@ erDiagram
 | POST | `/contracts/{id}/cancel` | analyst | | `Contract` | `resource.conflict` |
 | GET | `/contracts/{id}/compare/{other_id}` | analyst, board, admin | | `{items: [{field, before, after}]}` (с E15-C6) | `resource.not_found` |
 | GET | `/contracts/{id}/file`, `/contracts/{id}/scan` | кто видит договор | | DOCX, скан | `resource.not_found` |
+| GET | `/contracts/approvers` | analyst | | `{items: [{id, full_name, role, expertise}]}`: активные эксперты и члены правления (с E15-C4) | `auth.forbidden` |
 | GET | `/contracts/to-approve` | expert, board | | `{items: [Contract]}`, где сейчас очередь пользователя (с E15-C4) | |
 | GET | `/portfolio/projects/{id}/tranches` | applicant (свой), analyst, board, admin | | `{items: [Tranche], approved_amount, planned_amount, released_amount}`, у транша `conditions` и `blockers` (с E16-C2 плана 08) | `resource.not_found` |
 | POST | `/portfolio/projects/{id}/tranches` | analyst | `{amount, purpose, planned_on, obligation_ids?}` | 201 `Tranche` | `tranche.over_approved`, `resource.conflict` |

@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 from uuid import UUID
 
@@ -71,13 +71,15 @@ def analyst_ids(session: Session) -> list[UUID]:
     return UserRepository(session).active_ids(UserRole.ANALYST)
 
 
-def experts(session: Session) -> list[UserRead]:
+def active_staff(session: Session, roles: Sequence[UserRole]) -> list[UserRead]:
     query = (
-        select(User)
-        .where(User.role == UserRole.EXPERT, User.is_active.is_(True))
-        .order_by(User.full_name)
+        select(User).where(User.role.in_(roles), User.is_active.is_(True)).order_by(User.full_name)
     )
     return [UserRead.model_validate(row) for row in session.scalars(query)]
+
+
+def experts(session: Session) -> list[UserRead]:
+    return active_staff(session, (UserRole.EXPERT,))
 
 
 def full_names(session: Session, user_ids: Iterable[UUID]) -> dict[UUID, str]:

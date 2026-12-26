@@ -184,5 +184,7 @@
   "management_pack.months.11": "Ноябрь",
   "management_pack.months.12": "Декабрь",
   "errors.contract.data_missing": "Келишим түзүлгөн жок: маалымат жетишсиз",
-  "errors.contract.already_signed": "Бул түрдөгү келишимге кол коюлган"
+  "errors.contract.already_signed": "Бул түрдөгү келишимге кол коюлган",
+  "errors.contract.needs_new_version": "Келишим эскертүү менен кайтарылган. Жаңы версиясын түзүңүз",
+  "errors.contract.not_your_turn": "Азыр башка макулдашуучу жооп берет"
 }

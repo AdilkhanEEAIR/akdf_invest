@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
 
@@ -6,12 +7,22 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.errors import AppError
 from app.core.workdays import local_date
+from app.modules.applications.public import application_record
 from app.modules.audit.public import AuditActor
 from app.modules.portfolio.models import PortfolioProject, ProjectStatus
 from app.modules.rules.public import active_profile
 from app.modules.users.public import UserRead, UserRole
 
 STAFF = (UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN)
+
+
+@dataclass(frozen=True)
+class ProjectBrief:
+    id: UUID
+    application_id: UUID
+    organization_id: UUID
+    title: str
+    analyst_id: UUID | None
 
 
 def actor(user: UserRead) -> AuditActor:
@@ -49,3 +60,15 @@ def active_project(
     if project.status != ProjectStatus.ACTIVE:
         raise AppError("resource.conflict", 409)
     return project
+
+
+def project_brief(session: Session, project_id: UUID) -> ProjectBrief:
+    project = session.get_one(PortfolioProject, project_id)
+    application = application_record(session, project.application_id)
+    return ProjectBrief(
+        id=project.id,
+        application_id=project.application_id,
+        organization_id=project.organization_id,
+        title=project.title,
+        analyst_id=application.assigned_analyst_id if application else None,
+    )

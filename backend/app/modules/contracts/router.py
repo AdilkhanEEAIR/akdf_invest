@@ -10,7 +10,7 @@ from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
-from app.modules.contracts import drafting, lifecycle, reading
+from app.modules.contracts import approvals, drafting, lifecycle, reading
 from app.modules.contracts.reading import ContractList, ContractRead
 from app.modules.documents.public import read_limited
 
@@ -59,6 +59,30 @@ def create_contract(
     files: Annotated[drafting.ContractFiles, Depends(_files)],
 ) -> ContractRead:
     return drafting.create_contract(session, user, project_id, files, body)
+
+
+@router.get("/contracts/approvers")
+def list_approvers(user: CurrentUser, session: DbSession) -> approvals.ApproverList:
+    return approvals.list_approvers(session, user)
+
+
+@router.get("/contracts/to-approve")
+def contracts_to_approve(user: CurrentUser, session: DbSession) -> approvals.ToApproveList:
+    return approvals.contracts_to_approve(session, user)
+
+
+@router.post("/contracts/{contract_id}/send")
+def send_contract(
+    contract_id: UUID, body: approvals.ContractSend, user: CurrentUser, session: DbSession
+) -> ContractRead:
+    return approvals.send_contract(session, user, contract_id, body)
+
+
+@router.post("/contracts/{contract_id}/decide")
+def decide_contract(
+    contract_id: UUID, body: approvals.ContractDecide, user: CurrentUser, session: DbSession
+) -> ContractRead:
+    return approvals.decide_contract(session, user, contract_id, body)
 
 
 @router.post("/contracts/{contract_id}/cancel")

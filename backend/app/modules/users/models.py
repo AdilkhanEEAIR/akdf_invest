@@ -80,6 +80,9 @@ class NotificationType(StrEnum):
     OBLIGATION_OVERDUE = "obligation.overdue"
     OBLIGATION_SUBMITTED = "obligation.submitted"
     OBLIGATION_RETURNED = "obligation.returned"
+    CONTRACT_REQUESTED = "contract.approval_requested"
+    CONTRACT_RETURNED = "contract.returned"
+    CONTRACT_APPROVED = "contract.approved"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

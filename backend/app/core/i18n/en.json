@@ -184,5 +184,7 @@
   "management_pack.months.11": "November",
   "management_pack.months.12": "December",
   "errors.contract.data_missing": "The contract was not built: some data is missing",
-  "errors.contract.already_signed": "A contract of this kind is already signed"
+  "errors.contract.already_signed": "A contract of this kind is already signed",
+  "errors.contract.needs_new_version": "The contract was returned with a remark. Build a new version",
+  "errors.contract.not_your_turn": "Another approver has to answer first"
 }

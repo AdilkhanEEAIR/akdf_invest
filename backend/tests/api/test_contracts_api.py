@@ -188,3 +188,98 @@ def test_a_signed_contract_gets_no_new_versions(
 
     assert refused.json()["error"]["code"] == "contract.already_signed"
     assert build(board, project).status_code == 403
+
+
+def send(analyst: TestClient, contract: str, approvers: list[UUID]) -> Any:
+    return analyst.post(
+        f"{BASE}/{contract}/send",
+        json={"approver_ids": [str(item) for item in approvers]},
+        headers=CLIENT,
+    )
+
+
+def decide(client: TestClient, contract: str, decision: str, note: str | None = None) -> Any:
+    return client.post(
+        f"{BASE}/{contract}/decide", json={"decision": decision, "note": note}, headers=CLIENT
+    )
+
+
+def waiting(client: TestClient) -> list[str]:
+    return [item["id"] for item in client.get(f"{BASE}/to-approve").json()["items"]]
+
+
+@pytest.fixture
+def expert(staff_login: StaffLogin) -> TestClient:
+    return staff_login("expert", "expert@example.test")
+
+
+@pytest.fixture
+def approvers(expert: TestClient, board: TestClient, db_session: Session) -> list[UUID]:
+    assert expert is not board
+    return [
+        user_id(db_session, "expert@example.test"),
+        user_id(db_session, "board@example.test"),
+    ]
+
+
+@pytest.fixture
+def contract(analyst: TestClient, project: str, db_session: Session) -> str:
+    add_account(db_session)
+    made_id: str = build(analyst, project).json()["id"]
+    return made_id
+
+
+def test_approvers_answer_one_after_another(
+    analyst: TestClient,
+    expert: TestClient,
+    board: TestClient,
+    approvers: list[UUID],
+    contract: str,
+) -> None:
+    listing = analyst.get(f"{BASE}/approvers").json()["items"]
+    assert {item["id"] for item in listing} == {str(item) for item in approvers}
+    assert send(analyst, contract, [UUID(contract)]).status_code == 422
+    assert send(analyst, contract, [approvers[0], approvers[0]]).status_code == 422
+    assert send(analyst, contract, approvers).json()["status"] == "on_approval"
+
+    assert (waiting(expert), waiting(board)) == ([contract], [])
+    assert decide(board, contract, "approved").json()["error"]["code"] == "contract.not_your_turn"
+    assert decide(expert, contract, "approved").json()["status"] == "on_approval"
+    assert (waiting(expert), waiting(board)) == ([], [contract])
+    done = decide(board, contract, "approved").json()
+
+    assert done["status"] == "approved"
+    assert [item["decision"] for item in done["approvals"]] == ["approved", "approved"]
+    assert expert.get(f"{BASE}/{contract}/file").status_code == 200
+    assert decide(board, contract, "approved").status_code == 409
+
+
+def test_a_new_version_starts_the_approval_again(
+    analyst: TestClient, expert: TestClient, approvers: list[UUID], project: str, contract: str
+) -> None:
+    send(analyst, contract, approvers)
+
+    assert decide(expert, contract, "returned").status_code == 422
+    returned = decide(expert, contract, "returned", "Нет срока возврата").json()
+    assert (returned["status"], returned["approvals"][0]["note"]) == ("draft", "Нет срока возврата")
+    refused = send(analyst, contract, approvers)
+    assert refused.json()["error"]["code"] == "contract.needs_new_version"
+
+    second = build(analyst, project).json()
+    assert (second["version_no"], second["approvals"]) == (2, [])
+    assert send(analyst, second["id"], approvers).json()["status"] == "on_approval"
+    assert waiting(expert) == [second["id"]]
+
+
+def test_the_company_learns_about_an_agreed_contract(
+    applicant: TestClient, analyst: TestClient, expert: TestClient, project: str, contract: str
+) -> None:
+    staff = analyst.get(f"{BASE}/approvers").json()["items"]
+    send(analyst, contract, [UUID(item["id"]) for item in staff if item["role"] == "expert"])
+    decide(expert, contract, "approved")
+
+    [own] = listed(applicant, project)
+    news = applicant.get("/api/v1/notifications").json()["items"]
+
+    assert (own["id"], own["approvals"]) == (contract, [])
+    assert "contract.approved" in {item["type"] for item in news}

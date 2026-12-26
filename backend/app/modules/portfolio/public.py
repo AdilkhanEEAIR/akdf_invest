@@ -1,4 +1,9 @@
-from app.modules.portfolio.access import active_project, visible_project
+from app.modules.portfolio.access import (
+    ProjectBrief,
+    active_project,
+    project_brief,
+    visible_project,
+)
 from app.modules.portfolio.access import today as fund_today
 from app.modules.portfolio.creation import create_project, on_application_approved
 from app.modules.portfolio.exits import planned_exits
@@ -14,12 +19,14 @@ __all__ = [
     "MetricWrite",
     "MetricsWrite",
     "PortfolioSummary",
+    "ProjectBrief",
     "active_project",
     "create_project",
     "fund_today",
     "on_application_approved",
     "planned_exits",
     "portfolio_summary",
+    "project_brief",
     "project_router",
     "register_jobs",
     "router",
