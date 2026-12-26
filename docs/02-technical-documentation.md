@@ -1322,6 +1322,21 @@ erDiagram
 | `created_by_id` | Uuid | FK `users.id` |
 
 **`meeting_items`**: `meeting_id`, `application_id` (UNIQUE вместе), `position`, `speaker_id` NULL, `round_position` NULL. Номер круга заполняется при проведении.
+**`organization_people`** (с E9-C2 плана 08)
+
+| Поле | Тип | Правила |
+|---|---|---|
+| `organization_id` | FK `organizations` | NOT NULL, индекс |
+| `kind` | String(10) | CHECK: `founder`, `manager` |
+| `position_no` | Integer | Порядок в списке |
+| `full_name` | String(200) | NOT NULL |
+| `share_percent` | Numeric(5,2) | Только у учредителя, больше 0 и не больше 100 |
+| `position` | String(100) | Только у руководителя, может быть пустым |
+| `is_beneficiary` | Boolean | Только у учредителя |
+
+**`organization_accounts`** (с E9-C2): `organization_id`, `position_no`, `bank` String(150), `currency` String(3) CHECK, `last_digits` String(4), ровно четыре цифры.
+
+Списки меняются целиком: `PATCH /organizations/me` принимает `founders`, `managers`, `accounts`, старые строки удаляются. Те же три списка есть в `Organization` и поэтому попадают в `company_snapshot`. Миграция добавляет каждой компании руководителя из `director_full_name`.
 
 **`votes`** получает поля `dissent` Text NULL и `dissent_at` DateTime NULL (с E8-C3 плана 08).
 

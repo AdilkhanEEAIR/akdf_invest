@@ -244,8 +244,8 @@
 | ID | Что делается | Области | Сообщение коммита | Как проверить |
 |---|---|---|---|---|
 | E9-C1 | Поля, что не собираем и почему | `DOCS` | `docs: describe the extended company profile` | Прочитать список несобираемого |
-| E9-C2 | Таблицы, проверки, снимок | `BE` `organizations`, `applications` | `feat(organizations): add owners and management` | Доли 60 и 50 отклоняются |
-| E9-C3 | Форма в профиле и мастере | `FE` `company-edit`, `application-wizard` | `feat(company-edit): edit owners and management` | Добавить двух учредителей |
+| E9-C2 | Таблицы, проверки сумм, снимок | `BE` `organizations`, `applications` | `feat(organizations): add owners and management` | Доли 60 и 50 отклоняются |
+| E9-C3 | Форма в профиле и мастере, требование 100% и руководителя при подаче | `FE` `company-edit`, `application-wizard` | `feat(company-edit): edit owners and management` | Добавить двух учредителей |
 | E9-C4 | Анкета у аналитика, демо-данные | `FE` `application-card` | `feat(application-card): show owners and management` | Снимок не меняется после правки профиля |
 
 ### E10. Заявка, принесённая лично
