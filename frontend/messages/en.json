@@ -433,6 +433,13 @@
         "ru": "Russian",
         "ky": "Kyrgyz",
         "en": "English"
+      },
+      "states": {
+        "applied": "New request",
+        "accredited": "Accredited",
+        "suspended": "Suspended",
+        "rejected": "Rejected",
+        "expired": "Expired"
       }
     }
   },
@@ -507,7 +514,8 @@
         "contracts": "Contracts",
         "assignments": "Assignments",
         "letters": "Letters",
-        "adminIntegrations": "External systems"
+        "adminIntegrations": "External systems",
+        "adminPartners": "Partners"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -522,7 +530,8 @@
       "waitingContracts": "{count, plural, one {# contract waits for approval} other {# contracts wait for approval}}",
       "overdueItems": "{count, plural, one {# overdue answer to the fund} other {# overdue answers to the fund}}",
       "waitingAssignments": "{count, plural, one {# assignment is waiting for you} other {# assignments are waiting for you}}",
-      "waitingLetters": "{count, plural, one {# letter is waiting for you} other {# letters are waiting for you}}"
+      "waitingLetters": "{count, plural, one {# letter is waiting for you} other {# letters are waiting for you}}",
+      "waitingPartners": "New partner requests: {count}"
     },
     "fund-conditions": {
       "title": "Fund conditions",
@@ -3588,6 +3597,52 @@
         "about": "Tell a little more, at least {count} characters",
         "contact": "Enter a phone or an email"
       }
+    },
+    "partner-manage": {
+      "close": "Close",
+      "decision": "Decision",
+      "until": "Accredited until",
+      "untilHint": "Three years at most. After this day the partner disappears from the page.",
+      "reason": "Reason",
+      "reasonHint": "Only administrators see it.",
+      "final": "A rejected request is kept for 90 days. To get on the list the partner sends a new one.",
+      "facts": {
+        "region": "Region",
+        "languages": "Languages",
+        "contact": "Contact",
+        "received": "Received",
+        "until": "Accredited until",
+        "reason": "Reason",
+        "decidedBy": "Decided by"
+      },
+      "actions": {
+        "accept": "Accredit",
+        "extend": "Extend",
+        "return": "Return to the list",
+        "reject": "Reject",
+        "suspend": "Suspend"
+      },
+      "confirm": {
+        "reject": {
+          "title": "Reject this partner request?",
+          "text": "This decision cannot be changed. The partner can send a new request. No email is sent, so please reply using the contact given."
+        },
+        "suspend": {
+          "title": "Suspend this partner?",
+          "text": "They disappear from the public page at once. You can return them at any time."
+        }
+      },
+      "done": {
+        "accept": "Partner accredited",
+        "extend": "Term changed",
+        "return": "Partner is on the list again",
+        "reject": "Request rejected",
+        "suspend": "Partner suspended"
+      },
+      "errors": {
+        "reason": "Write the reason",
+        "until": "A date from today up to three years ahead"
+      }
     }
   },
   "pages": {
@@ -4212,6 +4267,11 @@
           "published": "assistant article published",
           "unpublished": "assistant article unpublished",
           "deleted": "article draft deleted"
+        },
+        "partner": {
+          "accredited": "partner accredited or extended",
+          "rejected": "partner request rejected",
+          "suspended": "partner suspended"
         }
       }
     },
@@ -4819,6 +4879,34 @@
       "current": "Page {page} of {pages}",
       "applyTitle": "Become a partner",
       "applyLead": "The administrator reviews each request and either accepts the partner for up to three years or explains the refusal."
+    },
+    "admin-partners": {
+      "title": "Partners",
+      "lead": "{count, plural, =0 {No new requests.} one {# new request is waiting for a decision.} other {# new requests are waiting for a decision.}}",
+      "tabs": {
+        "applied": "New",
+        "active": "Active",
+        "hidden": "Not published"
+      },
+      "received": "received {date}",
+      "until": "until {date}",
+      "empty": {
+        "applied": {
+          "title": "No new requests",
+          "text": "Organisations send them at the bottom of the Partners page of the site."
+        },
+        "active": {
+          "title": "No active partners",
+          "text": "Accredit a request and the partner appears on the site."
+        },
+        "hidden": {
+          "title": "Nothing here",
+          "text": "Suspended, rejected and expired partners end up here."
+        }
+      },
+      "previous": "Back",
+      "next": "Next",
+      "current": "Page {page} of {pages}"
     }
   }
 }

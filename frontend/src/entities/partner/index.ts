@@ -17,3 +17,4 @@ export {
   type PublicPartner,
   type StaffPartner,
 } from "./model/schema";
+export { PartnerState } from "./ui/partner-state";

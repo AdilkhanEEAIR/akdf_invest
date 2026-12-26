@@ -11,6 +11,7 @@ import {
   Cpu,
   FileSignature,
   Gavel,
+  Handshake,
   History,
   Kanban,
   LayoutDashboard,
@@ -30,6 +31,7 @@ import { useBoardQueue, useTasks } from "@/entities/application";
 import { useAssignments } from "@/entities/assignment";
 import { useContractsToApprove } from "@/entities/contract";
 import { useOwnOpinions } from "@/entities/expert-opinion";
+import { useStaffPartners } from "@/entities/partner";
 import { useOwnProjects } from "@/entities/portfolio-project";
 import { useLetters } from "@/entities/letter";
 import type { UserRole } from "@/entities/session";
@@ -61,6 +63,7 @@ type ItemLabel =
   | "adminFundProfile"
   | "adminAi"
   | "adminAudit"
+  | "adminPartners"
   | "adminIntegrations"
   | "adminMail";
 
@@ -126,6 +129,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/admin/fund-profile", label: "adminFundProfile", icon: SlidersHorizontal },
     { href: "/admin/ai", label: "adminAi", icon: Cpu, cards: "/admin/knowledge" },
     { href: "/admin/audit", label: "adminAudit", icon: History },
+    { href: "/admin/partners", label: "adminPartners", icon: Handshake },
     { href: "/admin/integrations", label: "adminIntegrations", icon: Plug },
     { href: "/admin/mail", label: "adminMail", icon: Mail },
   ],
@@ -177,6 +181,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
   const staff = role === "analyst" || role === "board" || role === "admin";
   const work = useAssignments("mine", "active", 1, staff).data?.waiting ?? 0;
   const mail = useLetters({ waiting: true }, staff).data?.waiting ?? 0;
+  const partners = useStaffPartners("applied", 1, role === "admin").data?.applied_total ?? 0;
   const toApprove = contracts.data?.items.length ?? 0;
   const waiting = opinions.data?.items.filter((item) => item.can_submit).length ?? 0;
   const badges: Partial<Record<ItemLabel, { count: number; label: string }>> = {
@@ -194,6 +199,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
       count: questions.data?.new_total ?? 0,
       label: t("newQuestions", { count: questions.data?.new_total ?? 0 }),
     },
+    adminPartners: { count: partners, label: t("waitingPartners", { count: partners }) },
     assignments: { count: work, label: t("waitingAssignments", { count: work }) },
     letters: { count: mail, label: t("waitingLetters", { count: mail }) },
     expertQueue: { count: waiting, label: t("waitingOpinions", { count: waiting }) },
