@@ -68,6 +68,18 @@ def test_a_published_article_reaches_the_chat_with_its_source(
     )
 
 
+def test_without_a_provider_the_chat_answers_with_the_article_text(
+    admin: TestClient, client: TestClient
+) -> None:
+    create(admin)
+    history = [{"role": "user", "content": "Здравствуйте"}]
+
+    body = client.post(CHAT, json={"message": QUESTION, "history": history}, headers=CLIENT).json()
+
+    assert body["answer"] == "Нет, достаточно PDF."
+    assert [source["title"] for source in body["sources"]] == ["Памятка"]
+
+
 def test_a_draft_never_reaches_the_chat(
     admin: TestClient, client: TestClient, app: FastAPI
 ) -> None:

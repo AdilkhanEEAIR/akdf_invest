@@ -178,4 +178,4 @@ def test_the_bundled_stub_answers_the_assistant_task(journal: Database) -> None:
         journal.session_factory,
     )
 
-    assert gateway.complete(REQUEST, Short).data.answer.startswith("This is a stub answer")
+    assert gateway.complete(REQUEST, Short).data.answer.startswith("Это заготовленный ответ")

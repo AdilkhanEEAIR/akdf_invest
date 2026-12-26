@@ -110,7 +110,7 @@ def test_llm_check_answers_through_the_stub(monkeypatch: pytest.MonkeyPatch) -> 
     code, output = run("llm-check")
 
     assert code == 0
-    assert output.startswith("stub/stub: This is a stub answer")
+    assert output.startswith("stub/stub: Это заготовленный ответ")
 
 
 def test_llm_check_explains_a_missing_key(monkeypatch: pytest.MonkeyPatch) -> None:
