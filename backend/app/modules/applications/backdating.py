@@ -1,7 +1,7 @@
 from datetime import timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
@@ -9,6 +9,9 @@ from app.core.workdays import add_working_days
 from app.modules.applications.models import (
     Application,
     ApplicationStatusHistory,
+    Meeting,
+    MeetingItem,
+    MeetingStatus,
     ReviewStage,
     VotingRound,
 )
@@ -67,3 +70,33 @@ def _follow(session: Session, application: Application, stages: list[ReviewStage
     for item in rounds:
         if committee is not None:
             item.opened_at = committee.started_at
+
+
+def record_held_meeting(
+    session: Session, analyst_id: UUID, application_ids: list[UUID], place: str
+) -> None:
+    meeting = Meeting(
+        number=(session.scalar(select(func.max(Meeting.number))) or 0) + 1,
+        held_at=clock.utc_now().replace(minute=0, second=0, microsecond=0) - timedelta(hours=1),
+        place=place,
+        status=MeetingStatus.HELD,
+        created_by_id=analyst_id,
+    )
+    session.add(meeting)
+    session.flush()
+    for position, application_id in enumerate(application_ids, start=1):
+        application = session.get_one(Application, application_id)
+        session.add(
+            MeetingItem(
+                meeting_id=meeting.id,
+                application_id=application_id,
+                position=position,
+                speaker_id=application.assigned_analyst_id,
+                round_position=session.scalar(
+                    select(func.max(VotingRound.position)).where(
+                        VotingRound.application_id == application_id
+                    )
+                ),
+            )
+        )
+    session.commit()

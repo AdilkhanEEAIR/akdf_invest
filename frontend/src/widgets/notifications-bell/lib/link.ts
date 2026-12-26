@@ -9,6 +9,9 @@ export function notificationHref(
   if (type === "question.answered") {
     return role === "applicant" ? "/applicant/questions" : null;
   }
+  if (type === "meeting.planned" || type === "meeting.cancelled") {
+    return role === "analyst" || role === "board" ? `/${role}/meetings` : null;
+  }
   if (!applicationId) {
     return null;
   }

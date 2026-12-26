@@ -33,6 +33,14 @@ export function castVote(applicationId: string, body: VotePayload): Promise<Voti
   });
 }
 
+export function addDissent(applicationId: string, position: number, text: string): Promise<Voting> {
+  return apiRequest(`/applications/${applicationId}/voting/${String(position)}/dissent`, {
+    method: "POST",
+    body: { text },
+    schema: votingSchema,
+  });
+}
+
 export function returnToAnalyst(applicationId: string, reason: string) {
   return apiRequest(`/applications/${applicationId}/return`, {
     method: "POST",

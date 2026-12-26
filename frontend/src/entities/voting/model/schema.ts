@@ -10,6 +10,8 @@ export const voteSchema = z.object({
   reason_code: z.string().nullable(),
   comment: z.string().nullable(),
   created_at: z.string(),
+  dissent: z.string().nullish(),
+  dissent_at: z.string().nullish(),
 });
 
 export const roundSchema = z.object({
@@ -28,6 +30,8 @@ export const roundSchema = z.object({
   voted: z.number(),
   can_vote: z.boolean(),
   my_vote: z.enum(voteChoices).nullable(),
+  can_dissent: z.boolean().optional(),
+  dissent_until: z.string().nullish(),
   votes: z.array(voteSchema).nullable(),
 });
 

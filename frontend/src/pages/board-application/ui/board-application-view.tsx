@@ -329,6 +329,7 @@ function DecisionMemo({ application: data }: { application: Application }) {
             <ReportsPanel applicationId={data.id} canGenerate={false} />
             <ClosedRounds
               rounds={rounds}
+              applicationId={data.id}
               protocolHref={`/board/applications/${data.id}#reports-title`}
             />
           </div>

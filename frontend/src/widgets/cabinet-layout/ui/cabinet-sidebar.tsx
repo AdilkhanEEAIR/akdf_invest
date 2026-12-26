@@ -8,6 +8,7 @@ import {
   ChartColumn,
   ClipboardPenLine,
   Cpu,
+  Gavel,
   History,
   Kanban,
   LayoutDashboard,
@@ -37,6 +38,7 @@ type ItemLabel =
   | "analystApplications"
   | "analystQuestions"
   | "calendar"
+  | "meetings"
   | "portfolio"
   | "boardQueue"
   | "expertQueue"
@@ -74,12 +76,14 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     },
     { href: "/analyst/applications", label: "analystApplications", icon: List },
     { href: "/analyst/calendar", label: "calendar", icon: CalendarDays },
+    { href: "/analyst/meetings", label: "meetings", icon: Gavel },
     { href: "/analyst/questions", label: "analystQuestions", icon: MessagesSquare },
     { href: "/analyst/portfolio", label: "portfolio", icon: Briefcase },
   ],
   board: [
     { href: "/board/queue", label: "boardQueue", icon: Scale, cards: "/board/applications/" },
     { href: "/board/calendar", label: "calendar", icon: CalendarDays },
+    { href: "/board/meetings", label: "meetings", icon: Gavel },
     { href: "/board/overview", label: "overview", icon: ChartColumn },
     { href: "/board/portfolio", label: "portfolio", icon: Briefcase },
   ],

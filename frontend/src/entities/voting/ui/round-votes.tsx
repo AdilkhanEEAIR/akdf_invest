@@ -43,6 +43,12 @@ export function RoundVotes({ round }: { round: VotingRound }) {
             {vote?.comment ? (
               <p className="whitespace-pre-line text-fg-muted">{vote.comment}</p>
             ) : null}
+            {vote?.dissent ? (
+              <p className="rounded-lg bg-sunken p-3 break-words whitespace-pre-line text-fg">
+                <span className="block font-semibold">{t("dissent")}</span>
+                {vote.dissent}
+              </p>
+            ) : null}
           </li>
         );
       })}

@@ -1,4 +1,4 @@
-from app.modules.applications.backdating import spread_stages
+from app.modules.applications.backdating import record_held_meeting, spread_stages
 from app.modules.applications.contacts import ContactFields, add_contact, finish_step
 from app.modules.applications.contacts_router import router as contacts_router
 from app.modules.applications.documents_provider import (
@@ -130,6 +130,7 @@ __all__ = [
     "overview",
     "overview_router",
     "plan_meeting",
+    "record_held_meeting",
     "register_jobs",
     "related_router",
     "request_opinion",

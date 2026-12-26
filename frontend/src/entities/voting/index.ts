@@ -1,4 +1,5 @@
 export {
+  addDissent,
   castVote,
   returnToAnalyst,
   useRejectionReasons,

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.security import hash_password
 from app.core.storage import FileStorage
+from app.core.workdays import add_working_days
 from app.demo.documents import DemoFile, PlanFigures, committee_files, files_for
 from app.demo.financial import ModelKind
 from app.demo.holidays import KYRGYZ_HOLIDAYS_2027
@@ -369,6 +370,7 @@ class SeedContext:
     staff: dict[str, UserRead]
     ids: ReferenceIds
     report: SeedReport
+    projects: dict[str, UUID] = field(default_factory=dict)
 
 
 STORIES: dict[str, tuple[str, str]] = {
@@ -608,6 +610,7 @@ def _move(
     session, staff, ids = context.session, context.staff, context.ids
     region = company.region
     draft = applications.create_draft(session, applicant)
+    context.projects[demo.title] = draft.id
     applications.update_draft(
         session,
         applicant,
@@ -931,6 +934,44 @@ def _questions(session: Session, analyst: UserRead) -> None:
     assistant.ask_as_guest(session, question(GUEST_QUESTION))
 
 
+MEETING_PLACE = "Малый зал, второй этаж"
+HELD_MEETING = ("Интенсивный сад", "Цех упаковки")
+NEXT_MEETING = ("Гостевой комплекс", "Оптовый склад")
+DISSENT = (
+    "Голосую за проект, но прошу отметить: договор на поливную воду подписан только на один сезон."
+)
+
+
+def _meetings(context: SeedContext) -> None:
+    session = context.session
+    analyst = context.staff["analyst1@example.test"]
+    member = context.staff[BOARD[1][0]]
+    ids = context.projects
+    applications.add_dissent(
+        session,
+        member,
+        ids[HELD_MEETING[0]],
+        1,
+        applications.DissentCreate(text=DISSENT),
+    )
+    applications.record_held_meeting(
+        session, analyst.id, [ids[title] for title in HELD_MEETING], MEETING_PLACE
+    )
+    config = read_profile(session).config
+    day = add_working_days(clock.utc_now(), 5, config.holidays, config.utc_offset_hours)
+    applications.plan_meeting(
+        session,
+        analyst,
+        applications.MeetingWrite.model_validate(
+            {
+                "held_at": day.replace(hour=4, minute=0, second=0, microsecond=0),
+                "place": MEETING_PLACE,
+                "items": [{"application_id": ids[title]} for title in NEXT_MEETING],
+            }
+        ),
+    )
+
+
 def seed(session: Session, auth: AuthService, password: str, storage: FileStorage) -> SeedReport:
     report = SeedReport()
     staff = _staff(session, auth, password, report)
@@ -940,4 +981,5 @@ def seed(session: Session, auth: AuthService, password: str, storage: FileStorag
         _company(context, company)
     if report.companies:
         _questions(session, staff["analyst1@example.test"])
+        _meetings(context)
     return report

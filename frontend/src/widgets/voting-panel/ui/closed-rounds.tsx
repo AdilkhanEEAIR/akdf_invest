@@ -2,15 +2,18 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { ProposalView, RoundVotes, type VotingRound } from "@/entities/voting";
+import { DissentButton } from "@/features/vote-dissent";
 import { Link } from "@/shared/i18n";
 import { dateTimeFormat } from "@/shared/lib";
 
 export function ClosedRounds({
   rounds,
   protocolHref,
+  applicationId,
 }: {
   rounds: VotingRound[];
   protocolHref?: string;
+  applicationId?: string;
 }) {
   const t = useTranslations("widgets.voting-panel");
   const locale = useLocale();
@@ -41,6 +44,7 @@ export function ClosedRounds({
           <div className="mt-4 flex flex-col gap-4">
             <ProposalView proposal={round.proposal} />
             <RoundVotes round={round} />
+            {applicationId ? <DissentButton applicationId={applicationId} round={round} /> : null}
             {protocolHref && round === closed[0] ? (
               <Link
                 href={protocolHref}

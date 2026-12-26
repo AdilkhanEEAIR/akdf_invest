@@ -230,7 +230,8 @@
         "abstain": "Abstain",
         "recused": "Recuse myself",
         "none": "Did not vote"
-      }
+      },
+      "dissent": "Dissenting opinion"
     },
     "portfolio-project": {
       "quarter": "Q{number} {year}",
@@ -324,7 +325,8 @@
         "analystTasks": "My tasks",
         "analystQuestions": "Questions",
         "calendar": "Calendar",
-        "expertQueue": "Requests"
+        "expertQueue": "Requests",
+        "meetings": "Meetings"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -541,7 +543,9 @@
         "returned": "The board returned application {number} for rework",
         "question_answered": "Your question has been answered",
         "expert_requested": "Your opinion is needed on application {number}",
-        "expert_submitted": "An expert opinion on application {number} is ready"
+        "expert_submitted": "An expert opinion on application {number} is ready",
+        "meeting_planned": "Meeting No. {number} is planned",
+        "meeting_cancelled": "Meeting No. {number} is cancelled"
       }
     },
     "decision-queue": {
@@ -2243,6 +2247,52 @@
         "confirm": "Cancel request",
         "done": "Request cancelled"
       }
+    },
+    "vote-dissent": {
+      "open": "Attach a dissenting opinion",
+      "until": "by {date}",
+      "title": "Dissenting opinion",
+      "note": "The result of the vote does not change. You cannot edit the text after sending.",
+      "close": "Close panel",
+      "text": "Text",
+      "short": "Write at least {min} characters",
+      "send": "Attach",
+      "done": "Dissenting opinion attached"
+    },
+    "meeting-plan": {
+      "open": "Plan a meeting",
+      "edit": "Edit",
+      "close": "Close panel",
+      "day": "Date",
+      "time": "Time",
+      "place": "Place",
+      "placeHint": "A room or a video call link",
+      "agenda": "Agenda",
+      "applications": "Applications at the committee",
+      "noApplications": "There are no free applications at the committee.",
+      "speaker": "Speaker: {name}",
+      "noSpeaker": "Whoever handles the application",
+      "up": "Move up: {name}",
+      "down": "Move down: {name}",
+      "plan": "Plan the meeting",
+      "save": "Save",
+      "planned": "Meeting No. {number} is planned",
+      "changed": "Meeting No. {number} is changed",
+      "hold": {
+        "open": "Mark as held",
+        "title": "Has the meeting been held?",
+        "description": "The voting results go into the minutes. The agenda cannot be changed after that.",
+        "confirm": "Held",
+        "early": "The button opens on the day of the meeting.",
+        "done": "Meeting marked as held"
+      },
+      "cancel": {
+        "open": "Cancel the meeting",
+        "title": "Cancel the meeting?",
+        "description": "Board members will be notified. The applications can go on another agenda.",
+        "confirm": "Cancel the meeting",
+        "done": "Meeting cancelled"
+      }
     }
   },
   "pages": {
@@ -2757,7 +2807,8 @@
           "role_changed": "user role changed"
         },
         "vote": {
-          "cast": "vote cast"
+          "cast": "vote cast",
+          "dissented": "Dissenting opinion attached"
         },
         "question": {
           "answered": "answered a chat question",
@@ -2771,6 +2822,13 @@
           "requested": "Expert opinion requested",
           "submitted": "Expert gave an opinion",
           "cancelled": "Expert request cancelled"
+        },
+        "meeting": {
+          "planned": "Meeting planned",
+          "changed": "Meeting changed",
+          "held": "Meeting held",
+          "cancelled": "Meeting cancelled",
+          "file_downloaded": "Meeting document downloaded"
         }
       }
     },
@@ -3005,6 +3063,29 @@
       "asks": "{name}: {question}",
       "yourOpinion": "Your opinion",
       "closed": "The review is over, the opinion is no longer needed."
+    },
+    "board-meetings": {
+      "title": "Meetings",
+      "lead": "Several applications on one agenda. Each application is still voted on separately.",
+      "name": "Meeting No. {number}",
+      "planned": "Planned",
+      "past": "Past",
+      "count": "{count, plural, one {# application} other {# applications}}",
+      "statuses": {
+        "planned": "Planned",
+        "held": "Held",
+        "cancelled": "Cancelled"
+      },
+      "empty": "No meetings yet",
+      "emptyAnalyst": "Put together an agenda from the applications waiting for the board.",
+      "emptyBoard": "When an analyst plans a meeting, it appears here.",
+      "agenda": "Agenda",
+      "speaker": "Speaker: {name}",
+      "votes": "For {in_favour}, against {against}, abstained {abstained}, recused {recused}, did not vote {silent}",
+      "files": "Documents",
+      "agendaFile": "Download agenda",
+      "protocolFile": "Download minutes",
+      "extract": "Extract for {number}"
     }
   }
 }

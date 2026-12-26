@@ -28,6 +28,11 @@ export const auditActions = [
   "info_request.cancelled",
   "info_request.created",
   "organization.updated",
+  "meeting.cancelled",
+  "meeting.changed",
+  "meeting.file_downloaded",
+  "meeting.held",
+  "meeting.planned",
   "overview.exported",
   "portfolio.exited",
   "portfolio.metrics_updated",
@@ -46,6 +51,7 @@ export const auditActions = [
   "user.reset_link_issued",
   "user.role_changed",
   "vote.cast",
+  "vote.dissented",
 ] as const;
 
 export type AuditAction = (typeof auditActions)[number];

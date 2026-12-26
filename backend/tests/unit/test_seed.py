@@ -13,6 +13,8 @@ from app.modules.applications.models import (
     Application,
     Decision,
     InfoRequest,
+    Meeting,
+    MeetingItem,
     ReviewStage,
     Vote,
     VotingRound,
@@ -299,3 +301,23 @@ def test_seed_gives_finished_stages_a_believable_length(
         stage.finished_at is not None and (stage.finished_at - stage.started_at).days >= 3
         for stage in stages
     )
+
+
+def test_demo_meetings_cover_the_past_and_the_future(
+    db_session: Session, settings: Settings
+) -> None:
+    seed(
+        db_session,
+        AuthService(db_session, settings),
+        "demo-password-123",
+        FileStorage(settings.storage_dir),
+    )
+
+    meetings = db_session.scalars(select(Meeting).order_by(Meeting.number)).all()
+    items = db_session.scalars(select(MeetingItem)).all()
+    dissents = db_session.scalars(select(Vote.dissent).where(Vote.dissent.is_not(None))).all()
+    assert [(item.number, item.status) for item in meetings] == [(1, "held"), (2, "planned")]
+    assert meetings[1].held_at > clock.utc_now()
+    assert len(items) == 4
+    assert sorted(item.round_position or 0 for item in items) == [0, 0, 1, 1]
+    assert len(dissents) == 1
