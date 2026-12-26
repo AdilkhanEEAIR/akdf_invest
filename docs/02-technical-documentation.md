@@ -197,6 +197,13 @@ flowchart LR
 - **Альтернативы.** Пакет `pyotp`: удобнее, но это внешний код ради тридцати строк. Хранить ключ открыто: проще, но утечка базы отменяет второй шаг. Шифровать ключ: нужен пакет для шифрования, в стандартной библиотеке его нет. Ключи доступа (passkeys): надёжнее, но требуют пакета и устройства.
 - **Последствия.** При смене `SECRET_KEY` приложения всех пользователей перестают подходить. Выручают резервные коды (они хранятся обычным хэшем) и сброс. QR-кода нет, ключ переносится вручную.
 
+### ADR-021. Внешние системы через протоколы, пока только имитация
+
+- **Контекст.** Настоящая связь с реестром, бюро, 1С и удостоверяющим центром требует договоров и ключей фонда. Код, который знает о конкретной системе, пришлось бы потом переписывать.
+- **Решение.** Модуль `integrations` описывает каждую систему протоколом Python (`integrations/ports.py`). Остальной код знает только протоколы. Имитации лежат рядом (`integrations/simulated.py`) и считают ответ из SHA-256 от ИНН. Один вход `integrations/gateway.py` проверяет выключатель, вызывает систему и пишет журнал.
+- **Альтернативы.** Ждать доступов: на показе нечего смотреть. Готовые клиенты государственных систем: без ключей их не проверить, а каждый пакет это новая зависимость.
+- **Последствия.** Настоящий адаптер добавляется классом с тем же протоколом и строкой в `integrations/registry.py`. Признак `simulated` хранится у каждого обращения, поэтому старые имитации не смешаются с настоящими ответами. Сетевых вызовов в модуле нет.
+
 ## 3. Структура репозитория
 
 ```text
@@ -445,6 +452,7 @@ export default AnalystPipelinePage;
 | `/[locale]/admin/knowledge` | `admin-knowledge` | D-08 (с E24-C5 плана 08) |
 | `/[locale]/{analyst,board,admin}/assignments` | `staff-assignments` | N-11, B-07, D-09 (с E19-C4 плана 08) |
 | `/[locale]/{analyst,board,admin}/letters`, `…/letters/[id]` | `letter-register`, `letter-card` | N-12, B-08, D-10 (с E20-C5 плана 08) |
+| `/[locale]/admin/integrations` | `admin-integrations` | D-11 (с E27-C5 плана 08) |
 
 Роль члена правления называется `board`, поэтому доска заявок аналитика называется `pipeline`. Слово `board` в коде означает только роль.
 
@@ -579,6 +587,7 @@ export default AnalystPipelinePage;
 | `calendar` | Календарь событий и подписка на него (с E6-C2 плана 08) | `calendar_subscriptions` |
 | `assignments` (с E19-C2 плана 08) | Поручения сотрудников | `assignments` |
 | `correspondence` (с E20-C2 плана 08) | Входящие и исходящие письма, резолюции, согласование | `letters`, `letter_number_counters`, `resolutions`, `resolution_assignments`, `letter_approvals` |
+| `integrations` (с E27-C2 плана 08) | Протоколы внешних систем, имитации, выключатели, журнал обмена | `integration_settings`, `integration_exchanges` |
 | `audit` | Журнал действий | `audit_log` |
 | `admin` | Маршруты администратора поверх публичных интерфейсов других модулей | нет |
 
@@ -615,6 +624,7 @@ export default AnalystPipelinePage;
 | `calendar` | `applications` (сроки заявок), `portfolio` (плановые выходы), `rules` (часы фонда), `users`, `audit` (с E6-C2 плана 08) |
 | `assignments` (с E19-C2 плана 08) | `applications` (видна ли заявка), `rules` (часы фонда и праздники), `users`, `audit` |
 | `correspondence` (с E20-C2 плана 08) | `applications` (видна ли заявка, её этап), `assignments` (поручения по резолюции), `documents` (проверка файла), `reports` (Word), `rules` (часы фонда), `users`, `audit` |
+| `integrations` (с E27-C2 плана 08) | `applications` (видна ли заявка, ИНН компании), `documents` (принято ли согласие), `users`, `audit` |
 | `audit` | никого |
 | `admin` | `users`, `rules`, `documents` (справочник требований), `ai`, `audit`, `auth` (создание сотрудника и отзыв сессий при блокировке) |
 
@@ -678,6 +688,9 @@ export default AnalystPipelinePage;
 | `auth.second_step_enabled` | 409 | Второй шаг уже подключён (с E22-C3 плана 08) |
 | `letter.closed` | 409 | В этом состоянии с письмом нельзя сделать запрошенное (с E20-C2 плана 08) |
 | `letter.not_your_turn` | 409 | Письмо ждёт ответа другого согласующего (с E20-C4 плана 08) |
+| `integration.disabled` | 409 | Система отключена администратором, запрос не отправлен (с E27-C2 плана 08) |
+| `integration.unavailable` | 502 | Система не ответила, обращение записано с итогом `failed` (с E27-C2 плана 08) |
+| `integration.no_consent` | 409 | В заявке не принято согласие на запрос кредитной истории (с E27-C4 плана 08) |
 | `assignment.not_active` | 409 | Поручение уже закрыто или ещё не сдано (с E19-C2 плана 08) |
 | `question.no_text` | 409 | Ни из одного документа заявки не извлечён текст, спрашивать не по чему (с E23-C3 плана 08) |
 | `auth.token_invalid` | 400 | Ссылка восстановления неверна или просрочена |
@@ -1436,6 +1449,10 @@ erDiagram
 
 **`letter_approvals`** (с E20-C4): `letter_id` FK, `revision`, `position`, `approver_id` FK, `decided_by_id` FK NULL, `decision` (`pending`, `approved`, `returned`), `note` Text NULL, `decided_at` NULL. UNIQUE(`letter_id`, `revision`, `position`). Текущими считаются строки с редакцией письма, остальные показываются как прежние.
 
+**`integration_settings`** (с E27-C2 плана 08, модуль `integrations`): `system` String(20) первичный ключ (`company_registry`, `credit_bureau`, `accounting`, `e_signature`), `is_enabled`, `updated_by_id` FK, `updated_at`. Строки нет, значит система включена.
+
+**`integration_exchanges`** (с E27-C2): `system`, `operation` (`check`, `request`), `application_id` FK NULL, `requested_by_id` FK, `outcome` (`ok`, `failed`), `simulated` Boolean, `answer` JSON NULL, `duration_ms`, `created_at`. Индекс `(application_id, system, created_at)`.
+
 **`project_questions`** (с E23-C3 плана 08, модуль `ai`): `application_id` FK, индекс вместе с `created_at`, `author_id` FK, `question` String(300), `statements` JSON, `viewed` JSON, `unread` JSON, `hidden` Integer (сколько утверждений скрыто без цитаты), `provider` String(30), `model` String(100), `created_at`. Строка появляется только после ответа.
 
 **`contracts`** (с E15-C2 плана 08, модуль `contracts`): `project_id` FK, `kind` (`investment`, `shareholders`), `version_no`, `status` (`draft`, `on_approval`, `approved`, `signed`, `cancelled`), `terms` JSON (все значения, которые попали в текст), `file_key`, `signed_on` Date NULL, `scan_key`, `scan_mime` NULL, `created_by_id`. UNIQUE(`project_id`, `kind`, `version_no`). Каждая строка — одна версия.
@@ -1755,6 +1772,12 @@ erDiagram
 | POST | `/letters/{id}/reply` | analyst, admin (с E20-C7) | `{template}`: `received`, `documents`, `status`, `blank` | 201 `Letter`, черновик ответа | `validation.failed`: `no_application`, если к письму не привязана заявка, `nothing_missing`, если ждать нечего |
 | GET | `/letters/{id}/word` | analyst, board, admin (с E20-C7) | | Word, только исходящее | `resource.not_found` |
 | GET | `/letters/execution` | analyst, board, admin (с E20-C8) | `date_from`, `date_to` | `{date_from, date_to, received, unresolved, in_work, filed, done_on_time, done_late, overdue, sent, people: [{name, total, on_time, late, overdue}]}` | `validation.failed` |
+| GET | `/applications/{id}/company-checks` | analyst, board, если заявка им видна (с E27-C4 плана 08) | | `{items: [{system, is_enabled, simulated, can_request, needs_consent, last: {answer, created_at, requested_by} или null}]}`: реестр и кредитное бюро | `resource.not_found` |
+| POST | `/applications/{id}/company-checks` | analyst (с E27-C4) | `{system}`: `company_registry`, `credit_bureau` | тот же список | `integration.disabled`, `integration.no_consent`, `integration.unavailable` |
+| GET | `/admin/integrations` | admin (с E27-C2) | | `{items: [{system, is_enabled, simulated, last_at, last_outcome}]}` | |
+| PUT | `/admin/integrations/{system}` | admin (с E27-C2) | `{is_enabled}` | тот же список | |
+| POST | `/admin/integrations/{system}/check` | admin (с E27-C2) | | тот же список | `integration.disabled`, `integration.unavailable` |
+| GET | `/admin/integrations/exchanges` | admin (с E27-C2) | `system`, `page`, `page_size` | `{items: [{id, system, operation, outcome, simulated, requested_by, duration_ms, created_at}], page, page_size, total}` | |
 
 Публичные `GET /references/sectors` и `GET /references/regions` принимают `include_inactive=true`: так интерфейс показывает название отключённого значения в старых заявках, а мастер по умолчанию получает только активные. Поиск `q` в списке пользователей сравнивает текст без учёта регистра в Python, потому что `lower()` в SQLite не меняет регистр кириллицы.
 
@@ -2660,6 +2683,7 @@ sequenceDiagram
 | `assignment.given`, `assignment.done`, `assignment.accepted`, `assignment.returned`, `assignment.cancelled` | Поручения, без текста (с E19-C2 плана 08) |
 | `substitution.created`, `substitution.cancelled` | Замещение: кто, кого и даты (с E19-C3 плана 08) |
 | `letter.registered`, `letter.drafted`, `letter.updated`, `letter.file_added`, `letter.filed`, `letter.resolved`, `letter.sent_for_approval`, `letter.approved`, `letter.returned`, `letter.sent`, `letter.cancelled` | Письма: номер и направление, без текста (с E20 плана 08) |
+| `integration.enabled`, `integration.disabled`, `integration.requested` | Внешние системы: какая система и заявка, без ИНН и ответа (с E27-C2 плана 08) |
 | `document.uploaded`, `document.deleted`, `document.downloaded` | Документы |
 | `rules.reevaluated` | Перезапуск проверки |
 | `report.generated`, `report.downloaded` | Отчёты |
