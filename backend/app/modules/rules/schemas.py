@@ -90,6 +90,7 @@ def check_review_route(route: list[ReviewStageConfig]) -> None:
 
 
 ExpertiseKind = Literal["legal", "risk", "valuation"]
+SecondStepRole = Literal["analyst", "board", "expert", "admin"]
 
 
 class VotingConfig(BaseModel):
@@ -114,12 +115,16 @@ class FundProfileConfig(BaseModel):
     holidays: list[date] = Field(default_factory=list)
     voting: VotingConfig | None = None
     utc_offset_hours: int = Field(default=6, ge=-12, le=14)
+    second_step_roles: list[SecondStepRole] = Field(default_factory=list, max_length=4)
 
     @model_validator(mode="after")
     def _route_and_calendar_are_consistent(self) -> Self:
         check_review_route(self.review_route)
         if len(self.required_expertise) != len(set(self.required_expertise)):
             msg = "required expertise must not repeat"
+            raise ValueError(msg)
+        if len(self.second_step_roles) != len(set(self.second_step_roles)):
+            msg = "second step roles must not repeat"
             raise ValueError(msg)
         if len(self.holidays) != len(set(self.holidays)):
             msg = "holidays must not repeat"

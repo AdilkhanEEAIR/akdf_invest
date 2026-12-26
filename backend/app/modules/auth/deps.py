@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
 from app.core.errors import AppError
-from app.core.security import decode_access_token
+from app.core.security import AccessTokenClaims, decode_access_token
+from app.modules.auth.second_step import must_connect
 from app.modules.users.public import UserRead, UserRole, get_user
 
 ACCESS_COOKIE = "akdf_access"
@@ -30,16 +31,36 @@ def verify_csrf(
         raise AppError("auth.csrf_failed", 403)
 
 
-def get_current_user(
-    request: Request,
-    session: Annotated[Session, Depends(get_session)],
-    settings: Annotated[Settings, Depends(get_app_settings)],
-) -> UserRead:
+def get_claims(
+    request: Request, settings: Annotated[Settings, Depends(get_app_settings)]
+) -> AccessTokenClaims:
     token = request.cookies.get(ACCESS_COOKIE)
     claims = decode_access_token(token, settings) if token else None
-    user = get_user(session, claims.sub) if claims else None
+    if claims is None:
+        raise AppError("auth.unauthenticated", 401)
+    return claims
+
+
+Claims = Annotated[AccessTokenClaims, Depends(get_claims)]
+
+
+def get_enrolling_user(
+    claims: Claims, session: Annotated[Session, Depends(get_session)]
+) -> UserRead:
+    user = get_user(session, claims.sub)
     if user is None or not user.is_active:
         raise AppError("auth.unauthenticated", 401)
+    return user
+
+
+EnrollingUser = Annotated[UserRead, Depends(get_enrolling_user)]
+
+
+def get_current_user(
+    claims: Claims, user: EnrollingUser, session: Annotated[Session, Depends(get_session)]
+) -> UserRead:
+    if claims.enrol and must_connect(session, user):
+        raise AppError("auth.second_step_required", 403)
     return user
 
 

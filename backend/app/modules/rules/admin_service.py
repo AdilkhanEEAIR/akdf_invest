@@ -77,6 +77,11 @@ def read_profile(session: Session) -> FundProfileRead:
     return FundProfileRead.model_validate(_active(session))
 
 
+def second_step_roles(session: Session) -> frozenset[str]:
+    profile = ReferenceRepository(session).active_profile()
+    return frozenset(profile.config.get("second_step_roles", [])) if profile else frozenset()
+
+
 def _unknown_sectors(session: Session, config: FundProfileConfig) -> list[ErrorDetail]:
     known = {sector.code for sector in ReferenceRepository(session).sectors(include_inactive=True)}
     problems = []

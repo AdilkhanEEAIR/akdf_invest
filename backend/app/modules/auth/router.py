@@ -7,15 +7,22 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
 from app.core.rate_limit import AUTH_RULE, rate_limited
-from app.modules.auth.deps import ACCESS_COOKIE, REFRESH_COOKIE, CurrentUser
+from app.modules.auth.deps import (
+    ACCESS_COOKIE,
+    REFRESH_COOKIE,
+    Claims,
+    EnrollingUser,
+)
 from app.modules.auth.invites import InviteAccept, InviteCheck, InviteRead, read_invite
 from app.modules.auth.password_reset import request_reset, reset_password
 from app.modules.auth.schemas import (
     AuthSession,
+    LoginCode,
     PasswordForgot,
     PasswordReset,
     RegistrationRequest,
 )
+from app.modules.auth.second_step import ChallengeRead, must_connect
 from app.modules.auth.service import AuthService
 from app.modules.organizations.public import OrganizationRead, get_organization
 from app.modules.users.public import UserRead
@@ -38,6 +45,14 @@ class LoginRequest(BaseModel):
 class AuthUserResponse(BaseModel):
     user: UserRead
     organization: OrganizationRead | None = None
+    second_step_required: bool = False
+
+
+class LoginResponse(BaseModel):
+    user: UserRead | None = None
+    organization: OrganizationRead | None = None
+    second_step_required: bool = False
+    second_step: ChallengeRead | None = None
 
 
 def set_session_cookies(response: Response, session: AuthSession, settings: Settings) -> None:
@@ -92,9 +107,26 @@ def login(
     response: Response,
     session: DbSession,
     settings: AppSettings,
-) -> AuthUserResponse:
+) -> LoginResponse:
     result = AuthService(session, settings).login(
         payload.email, payload.password, request.headers.get("user-agent")
+    )
+    if isinstance(result, ChallengeRead):
+        return LoginResponse(second_step=result)
+    set_session_cookies(response, result, settings)
+    return LoginResponse(user=result.user, second_step_required=result.second_step_required)
+
+
+@router.post("/login/code", dependencies=[Depends(rate_limited(AUTH_RULE))])
+def login_with_code(
+    payload: LoginCode,
+    request: Request,
+    response: Response,
+    session: DbSession,
+    settings: AppSettings,
+) -> AuthUserResponse:
+    result = AuthService(session, settings).login_with_code(
+        payload.token, payload.code, request.headers.get("user-agent")
     )
     set_session_cookies(response, result, settings)
     return AuthUserResponse(user=result.user)
@@ -107,7 +139,7 @@ def refresh(
     raw_token = request.cookies.get(REFRESH_COOKIE, "")
     result = AuthService(session, settings).refresh(raw_token, request.headers.get("user-agent"))
     set_session_cookies(response, result, settings)
-    return AuthUserResponse(user=result.user)
+    return AuthUserResponse(user=result.user, second_step_required=result.second_step_required)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
@@ -121,9 +153,13 @@ def logout(request: Request, session: DbSession, settings: AppSettings) -> Respo
 
 
 @router.get("/me")
-def me(user: CurrentUser, session: DbSession) -> AuthUserResponse:
+def me(user: EnrollingUser, claims: Claims, session: DbSession) -> AuthUserResponse:
     organization = get_organization(session, user.organization_id) if user.organization_id else None
-    return AuthUserResponse(user=user, organization=organization)
+    return AuthUserResponse(
+        user=user,
+        organization=organization,
+        second_step_required=claims.enrol and must_connect(session, user),
+    )
 
 
 @router.post(

@@ -93,6 +93,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(health.router)
     api.include_router(auth.router)
     api.include_router(auth.account_router)
+    api.include_router(auth.second_step_router)
     api.include_router(applications.router)
     api.include_router(applications.overview_router)
     api.include_router(applications.tasks_router)

@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_app_settings
@@ -14,9 +14,11 @@ from app.modules.auth.public import (
     AuthService,
     ResetLink,
     StaffUserCreate,
+    forget_second_step,
     issue_reset_link,
     require_roles,
     revoke_user_sessions,
+    users_with_second_step,
 )
 from app.modules.documents import public as documents
 from app.modules.rules import public as rules
@@ -65,21 +67,35 @@ def mail_log(
     return users.list_mail(session, settings.mail_mode, filters, pagination)
 
 
+class ManagedUser(UserRead):
+    second_step: bool
+
+
+def _managed(session: Session, found: list[UserRead]) -> list[ManagedUser]:
+    connected = users_with_second_step(session, [user.id for user in found])
+    return [ManagedUser(**user.model_dump(), second_step=user.id in connected) for user in found]
+
+
 @router.get("/users")
 def list_users(
     _: Admin,
     session: DbSession,
     pagination: Pagination,
     filters: Annotated[users.UserFilters, Query()],
-) -> Page[UserRead]:
-    items, total = users.list_users(session, filters, pagination)
-    return Page(items=items, page=pagination.page, page_size=pagination.page_size, total=total)
+) -> Page[ManagedUser]:
+    found, total = users.list_users(session, filters, pagination)
+    return Page(
+        items=_managed(session, found),
+        page=pagination.page,
+        page_size=pagination.page_size,
+        total=total,
+    )
 
 
 @router.post("/users", status_code=status.HTTP_201_CREATED)
 def create_user(
     data: StaffUserCreate, admin: Admin, session: DbSession, settings: AppSettings
-) -> UserRead:
+) -> ManagedUser:
     created = AuthService(session, settings).create_staff_user(data)
     _log(
         session,
@@ -87,13 +103,13 @@ def create_user(
         audit_public.AuditEvent("user.created", "user", created.id, {"role": created.role}),
     )
     session.commit()
-    return created
+    return _managed(session, [created])[0]
 
 
 @router.patch("/users/{user_id}")
 def change_user(
     user_id: UUID, change: users.UserChange, admin: Admin, session: DbSession
-) -> UserRead:
+) -> ManagedUser:
     if user_id == admin.id:
         raise AppError("auth.forbidden", 403)
     before, after = users.change_user(session, user_id, change)
@@ -111,7 +127,20 @@ def change_user(
     if not before.is_active and after.is_active:
         _log(session, admin, audit_public.AuditEvent("user.enabled", "user", user_id))
     session.commit()
-    return after
+    return _managed(session, [after])[0]
+
+
+@router.post("/users/{user_id}/second-step/reset", status_code=status.HTTP_204_NO_CONTENT)
+def reset_second_step(user_id: UUID, admin: Admin, session: DbSession) -> Response:
+    if user_id == admin.id:
+        raise AppError("auth.forbidden", 403)
+    if user_id not in users_with_second_step(session, [user_id]):
+        raise AppError("resource.not_found", 404)
+    forget_second_step(session, user_id)
+    revoke_user_sessions(session, user_id)
+    _log(session, admin, audit_public.AuditEvent("user.second_step_reset", "user", user_id))
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/users/{user_id}/reset-link")

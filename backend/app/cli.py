@@ -13,11 +13,17 @@ from app.core.errors import AppError
 from app.core.storage import FileStorage
 from app.demo.documents import write_samples
 from app.modules.ai.public import AllProvidersFailedError, LLMRequest, LLMTask, build_gateway
-from app.modules.auth.public import AuthService, StaffUserCreate
+from app.modules.audit.public import SYSTEM, AuditEvent, record
+from app.modules.auth.public import (
+    AuthService,
+    StaffUserCreate,
+    forget_second_step,
+    revoke_user_sessions,
+)
 from app.modules.auth.schemas import StaffRole
 from app.modules.reports.public import build_templates
 from app.modules.scoring.public import MIN_ROC_AUC, train_and_register
-from app.modules.users.public import Expertise
+from app.modules.users.public import Expertise, get_credentials
 from app.seed import seed
 from app.wiring import connect_modules
 
@@ -62,6 +68,24 @@ def _create_user(args: argparse.Namespace, stdin: TextIO, stdout: TextIO) -> int
 
     stdout.write(f"Created {user.role} {user.email} ({user.id})\n")
     return 0
+
+
+def _reset_second_step(args: argparse.Namespace, stdout: TextIO) -> int:
+    database = Database.from_url(get_settings().database_url)
+    try:
+        with database.session_factory() as session:
+            user = get_credentials(session, str(args.email).strip().lower())
+            if user is None:
+                stdout.write("No such user\n")
+                return 1
+            forget_second_step(session, user.id)
+            revoke_user_sessions(session, user.id)
+            record(session, SYSTEM, AuditEvent("user.second_step_reset", "user", user.id))
+            session.commit()
+            stdout.write(f"The second step of {user.email} is off\n")
+            return 0
+    finally:
+        database.engine.dispose()
 
 
 def _seed(stdout: TextIO) -> int:
@@ -162,6 +186,10 @@ def build_parser() -> argparse.ArgumentParser:
     create_user.add_argument("--expertise", choices=[item.value for item in Expertise])
     create_user.add_argument("--locale", default="ru", choices=["ru", "ky", "en"])
     create_user.add_argument("--password-stdin", action="store_true")
+    second_step = commands.add_parser(
+        "reset-second-step", help="turn off the second sign-in step of a user"
+    )
+    second_step.add_argument("--email", required=True)
     commands.add_parser("seed", help="fill the database with synthetic demo data")
     build_documents = commands.add_parser(
         "build-demo-documents", help="write the synthetic demo documents to a folder"
@@ -182,6 +210,7 @@ def main(
     args = build_parser().parse_args(argv)
     commands: dict[str, Callable[[], int]] = {
         "create-user": lambda: _create_user(args, stdin, stdout),
+        "reset-second-step": lambda: _reset_second_step(args, stdout),
         "seed": lambda: _seed(stdout),
         "build-demo-documents": lambda: _build_demo_documents(args, stdout),
         "llm-check": lambda: _llm_check(stdout),

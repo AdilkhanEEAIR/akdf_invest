@@ -15,10 +15,19 @@ from app.core.security import (
     verify_password,
 )
 from app.modules.audit.public import GUEST, AuditActor, AuditEvent, record
+from app.modules.auth.code_check import accept_code, invalid_code
 from app.modules.auth.invites import InviteAccept, accept_invite
 from app.modules.auth.models import RefreshToken
 from app.modules.auth.repository import RefreshTokenRepository
 from app.modules.auth.schemas import AuthSession, RegistrationRequest, StaffUserCreate
+from app.modules.auth.second_step import (
+    ChallengeRead,
+    find_challenge,
+    finish_connecting,
+    has_second_step,
+    must_connect,
+    open_challenge,
+)
 from app.modules.organizations.public import OrganizationRead, create_organization, inn_taken
 from app.modules.users.public import (
     NewUser,
@@ -100,7 +109,9 @@ class AuthService:
         self.session.commit()
         return user
 
-    def login(self, email: str, password: str, user_agent: str | None) -> AuthSession:
+    def login(
+        self, email: str, password: str, user_agent: str | None
+    ) -> AuthSession | ChallengeRead:
         credentials = get_credentials(self.session, email)
         if credentials is None:
             verify_password(timing_equalizer_hash(), password)
@@ -110,8 +121,33 @@ class AuthService:
         if not credentials.is_active:
             raise AppError("auth.account_disabled", 403)
 
-        record_login(self.session, credentials.id, clock.utc_now())
         user = UserRead.model_validate(credentials.model_dump())
+        if has_second_step(self.session, user.id):
+            challenge = open_challenge(self.session, user.id)
+            self.session.commit()
+            return challenge
+        return self._enter(user, user_agent)
+
+    def login_with_code(self, token: str, code: str, user_agent: str | None) -> AuthSession:
+        challenge = find_challenge(self.session, token)
+        user = get_user(self.session, challenge.user_id) if challenge else None
+        if challenge is None or user is None or not user.is_active:
+            raise invalid_code()
+        accept_code(self.session, self.settings, user, code)
+        challenge.used_at = clock.utc_now()
+        return self._enter(user, user_agent)
+
+    def connect_second_step(
+        self, user: UserRead, code: str, user_agent: str | None
+    ) -> tuple[AuthSession, list[str]]:
+        codes = finish_connecting(self.session, self.settings, user, code)
+        self.tokens.revoke_all_for_user(user.id, clock.utc_now())
+        session = self._issue_session(user, user_agent)
+        self.session.commit()
+        return session, codes
+
+    def _enter(self, user: UserRead, user_agent: str | None) -> AuthSession:
+        record_login(self.session, user.id, clock.utc_now())
         session = self._issue_session(user, user_agent)
         record(
             self.session,
@@ -135,7 +171,7 @@ class AuthService:
         token = self.tokens.get_by_hash(hash_opaque_token(raw_token))
         if token is None:
             raise _unauthenticated()
-        if token.revoked_at is not None:
+        if token.replaced_by_id is not None:
             self.tokens.revoke_all_for_user(token.user_id, now)
             self.session.commit()
             raise _unauthenticated()
@@ -197,11 +233,13 @@ class AuthService:
         )
         if replacing is not None:
             self.tokens.revoke(replacing, now, replaced_by=token)
+        enrol = must_connect(self.session, user)
         access_token = create_access_token(
             user_id=user.id,
             role=user.role,
             organization_id=user.organization_id,
             settings=self.settings,
+            enrol=enrol,
         )
         return AuthSession(
             user=user,
@@ -209,6 +247,7 @@ class AuthService:
             access_token=access_token,
             refresh_token=raw_token,
             refresh_expires_at=expires_at,
+            second_step_required=enrol,
         )
 
 

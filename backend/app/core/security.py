@@ -24,6 +24,7 @@ class AccessTokenClaims(BaseModel):
     iat: int
     exp: int
     jti: str
+    enrol: bool = False
 
 
 def hash_password(password: str) -> str:
@@ -47,7 +48,12 @@ def timing_equalizer_hash() -> str:
 
 
 def create_access_token(
-    *, user_id: UUID, role: str, organization_id: UUID | None, settings: Settings
+    *,
+    user_id: UUID,
+    role: str,
+    organization_id: UUID | None,
+    settings: Settings,
+    enrol: bool = False,
 ) -> str:
     issued_at = clock.utc_now()
     expires_at = issued_at + timedelta(minutes=settings.access_token_ttl_minutes)
@@ -58,6 +64,7 @@ def create_access_token(
         iat=int(issued_at.timestamp()),
         exp=int(expires_at.timestamp()),
         jti=uuid4().hex,
+        enrol=enrol,
     )
     return jwt.encode(
         claims.model_dump(mode="json"), settings.signing_key(), algorithm=JWT_ALGORITHM

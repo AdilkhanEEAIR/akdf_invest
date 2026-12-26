@@ -13,7 +13,7 @@ CALLS: dict[str, set[str]] = {
     "applications": {"audit", "organizations", "rules", "users"},
     "assistant": {"ai", "audit", "organizations", "rules", "users"},
     "audit": set(),
-    "auth": {"audit", "organizations", "users"},
+    "auth": {"audit", "organizations", "rules", "users"},
     "calendar": {"applications", "audit", "portfolio", "rules", "users"},
     "contracts": {
         "applications",

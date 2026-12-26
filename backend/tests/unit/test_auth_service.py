@@ -9,7 +9,12 @@ from app.core import clock
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.core.security import decode_access_token, hash_opaque_token
-from app.modules.auth.public import AuthService, RegistrationRequest, StaffUserCreate
+from app.modules.auth.public import (
+    AuthService,
+    AuthSession,
+    RegistrationRequest,
+    StaffUserCreate,
+)
 from app.modules.auth.repository import RefreshTokenRepository
 from app.modules.users.repository import UserRepository
 from tests.factories import BISHKEK_REGION_ID
@@ -42,6 +47,12 @@ def service(db_session: Session, settings: Settings) -> AuthService:
 
 def register(service: AuthService, **overrides: str) -> None:
     service.register(RegistrationRequest.model_validate(registration(**overrides)), "pytest")
+
+
+def enter(service: AuthService, email: str) -> AuthSession:
+    session = service.login(email, PASSWORD, None)
+    assert isinstance(session, AuthSession)
+    return session
 
 
 def test_registration_creates_applicant_with_organization_and_session(
@@ -94,7 +105,7 @@ def test_login_succeeds_and_records_the_time(
     moment = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
     monkeypatch.setattr(clock, "utc_now", lambda: moment)
 
-    result = service.login(" owner@EXAMPLE.test", PASSWORD, None)
+    result = enter(service, " owner@EXAMPLE.test")
 
     user = UserRepository(db_session).get(result.user.id)
     assert user is not None
@@ -131,7 +142,7 @@ def test_disabled_user_cannot_log_in(service: AuthService, db_session: Session) 
 
 def test_refresh_rotates_the_token(service: AuthService, db_session: Session) -> None:
     register(service)
-    first = service.login("owner@example.test", PASSWORD, None)
+    first = enter(service, "owner@example.test")
 
     second = service.refresh(first.refresh_token, "pytest")
 
@@ -149,7 +160,7 @@ def test_reusing_a_revoked_token_revokes_every_session(
     service: AuthService, db_session: Session
 ) -> None:
     register(service)
-    first = service.login("owner@example.test", PASSWORD, None)
+    first = enter(service, "owner@example.test")
     second = service.refresh(first.refresh_token, None)
 
     with pytest.raises(AppError) as error:
@@ -167,7 +178,7 @@ def test_expired_or_unknown_refresh_token_is_rejected(
     service: AuthService, settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     register(service)
-    session = service.login("owner@example.test", PASSWORD, None)
+    session = enter(service, "owner@example.test")
     later = clock.utc_now() + timedelta(days=settings.refresh_token_ttl_days, seconds=1)
     monkeypatch.setattr(clock, "utc_now", lambda: later)
 
@@ -179,7 +190,7 @@ def test_expired_or_unknown_refresh_token_is_rejected(
 
 def test_logout_revokes_the_token_and_is_idempotent(service: AuthService) -> None:
     register(service)
-    session = service.login("owner@example.test", PASSWORD, None)
+    session = enter(service, "owner@example.test")
 
     service.logout(session.refresh_token)
     service.logout(session.refresh_token)
@@ -197,4 +208,4 @@ def test_staff_user_is_created_without_organization(service: AuthService) -> Non
 
     assert user.role == "analyst"
     assert user.organization_id is None
-    assert service.login("analyst@example.test", PASSWORD, None).user.id == user.id
+    assert enter(service, "analyst@example.test").user.id == user.id

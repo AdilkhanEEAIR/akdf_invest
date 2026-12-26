@@ -39,6 +39,7 @@ class AuthSession(BaseModel):
     access_token: str
     refresh_token: str
     refresh_expires_at: datetime
+    second_step_required: bool = False
 
 
 class PasswordChange(BaseModel):
@@ -46,6 +47,26 @@ class PasswordChange(BaseModel):
 
     current_password: str = Field(max_length=PASSWORD_MAX_LENGTH)
     new_password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH)
+
+
+class CodeInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(min_length=1, max_length=40)
+
+
+class LoginCode(CodeInput):
+    token: str = Field(min_length=1, max_length=200)
+
+
+class SecondStepStart(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    password: str = Field(max_length=PASSWORD_MAX_LENGTH)
+
+
+class SecondStepDisable(CodeInput):
+    password: str = Field(max_length=PASSWORD_MAX_LENGTH)
 
 
 class PasswordForgot(BaseModel):
