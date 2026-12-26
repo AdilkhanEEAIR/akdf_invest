@@ -66,6 +66,8 @@ export const auditActions = [
   "overview.exported",
   "overview.pack_downloaded",
   "overview.pack_made",
+  "api_key.issued",
+  "api_key.revoked",
   "partner.accredited",
   "partner.rejected",
   "partner.suspended",

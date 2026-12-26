@@ -47,6 +47,9 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((input) => {
     const url = input instanceof Request ? input.url : input.toString();
+    if (url.includes("/api-keys")) {
+      return Promise.resolve(Response.json({ items: [] }));
+    }
     return Promise.resolve(Response.json(url.includes("/exchanges") ? journal : systems));
   });
   render(

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useSystems } from "@/entities/integration";
+import { ApiKeys } from "@/features/api-key-manage";
 import { PageHeader, QueryState } from "@/shared/ui";
 import { ExchangeJournal } from "./exchange-journal";
 import { SystemRow } from "./system-row";
@@ -24,6 +25,7 @@ export function AdminIntegrationsView() {
           )}
         </QueryState>
       </div>
+      <ApiKeys />
       <ExchangeJournal />
     </div>
   );

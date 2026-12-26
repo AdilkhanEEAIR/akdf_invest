@@ -3643,6 +3643,47 @@
         "reason": "Write the reason",
         "until": "A date from today up to three years ahead"
       }
+    },
+    "api-key-manage": {
+      "title": "Overview access keys",
+      "lead": "With a key another program reads the totals of the overview. It sees no staff names and no single applications, and it cannot change anything.",
+      "open": "Issue a key",
+      "formTitle": "New key",
+      "issuedTitle": "Key issued",
+      "formLead": "Read the overview only",
+      "close": "Close",
+      "name": "What the key is for",
+      "nameHint": "For example, “Director’s spreadsheet”. A clear name makes it easy to find and revoke.",
+      "until": "Valid until",
+      "untilHint": "One year at most.",
+      "issue": "Issue",
+      "key": "Key",
+      "once": "Save the key now: it will not be shown again",
+      "copy": "Copy",
+      "copied": "Copied",
+      "howTo": "The program sends the key in the request header:",
+      "empty": "There are no active keys.",
+      "past": "Revoked and expired: {count}",
+      "states": {
+        "active": "Active",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      },
+      "validUntil": "until {date}",
+      "issuedBy": "issued by {name}",
+      "lastUsed": "Last request {date}",
+      "neverUsed": "Not used yet",
+      "revoke": "Revoke",
+      "revokeFor": "Revoke the key “{name}”",
+      "revoked": "The key “{name}” is revoked",
+      "confirm": {
+        "title": "Revoke the key “{name}”?",
+        "text": "The program with this key stops receiving the overview at once. The key cannot be restored, but you can issue a new one."
+      },
+      "errors": {
+        "name": "Write what the key is for",
+        "until": "A date from today up to a year ahead"
+      }
     }
   },
   "pages": {
@@ -4272,6 +4313,10 @@
           "accredited": "partner accredited or extended",
           "rejected": "partner request rejected",
           "suspended": "partner suspended"
+        },
+        "api_key": {
+          "issued": "access key issued",
+          "revoked": "access key revoked"
         }
       }
     },
