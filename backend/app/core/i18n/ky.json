@@ -113,5 +113,14 @@
   "overview_export.rows.approved": "Мезгилде жактырылган",
   "overview_export.rows.rejected": "Мезгилде четке кагылган",
   "overview_export.rows.overdue": "Азыр мөөнөтү өткөн этаптар",
-  "errors.application.company_has_account": "Бул компаниянын кабинети бар. Өтүнмөнү компаниянын өзү берет"
+  "errors.application.company_has_account": "Бул компаниянын кабинети бар. Өтүнмөнү компаниянын өзү берет",
+  "mail.info_request.subject": "{number} өтүнмө: фонд маалыматты тактоону сурайт",
+  "mail.info_request.text": "Фонд {number} өтүнмөңүз боюнча суроо жөнөттү. Эмнени жана качанга чейин тактоо керектиги кабинетте жазылган:",
+  "mail.decision.subject": "{number} өтүнмө: чечим кабыл алынды",
+  "mail.decision.text": "{number} өтүнмө боюнча чечим кабыл алынды. Аны кабинеттен окуңуз:",
+  "mail.deadline_reminder.subject": "{number} өтүнмө: жооп берүү мөөнөтү жакындады",
+  "mail.deadline_reminder.text": "{number} өтүнмө боюнча фонддун суроосуна жооп берүү мөөнөтү үч күндөн кийин бүтөт. Кабинеттен жооп бере аласыз:",
+  "mail.password_reset.subject": "Сырсөздү калыбына келтирүү",
+  "mail.password_reset.text": "Сиз сырсөздү алмаштырууну сурадыңыз. Шилтеме бир жолу, 30 мүнөт иштейт. Бул сиз эмес болсоңуз, эч нерсе кылбаңыз:",
+  "mail.footer": "AKDF Invest, ойдон чыгарылган маалыматтагы прототип. Бул катка жооп берүүнүн кереги жок."
 }

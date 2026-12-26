@@ -113,5 +113,14 @@
   "overview_export.rows.approved": "Approved in the period",
   "overview_export.rows.rejected": "Rejected in the period",
   "overview_export.rows.overdue": "Stages overdue now",
-  "errors.application.company_has_account": "This company already has an account. It submits applications itself"
+  "errors.application.company_has_account": "This company already has an account. It submits applications itself",
+  "mail.info_request.subject": "Application {number}: the fund needs more details",
+  "mail.info_request.text": "The fund has sent a request about your application {number}. What to clarify and by when is in your account:",
+  "mail.decision.subject": "Application {number}: decision made",
+  "mail.decision.text": "A decision on application {number} has been made. Read it in your account:",
+  "mail.deadline_reminder.subject": "Application {number}: reply due soon",
+  "mail.deadline_reminder.text": "The time to answer the fund about application {number} ends in three days. You can answer in your account:",
+  "mail.password_reset.subject": "Password reset",
+  "mail.password_reset.text": "You asked to change your password. The link works once, for 30 minutes. If it was not you, do nothing:",
+  "mail.footer": "AKDF Invest, a prototype with fictional data. There is no need to reply to this email."
 }

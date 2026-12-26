@@ -13,7 +13,15 @@ from app.core.security import hash_opaque_token, hash_password, new_opaque_token
 from app.modules.audit.public import AuditActor, AuditEvent, record
 from app.modules.auth.models import PasswordResetToken
 from app.modules.auth.repository import RefreshTokenRepository
-from app.modules.users.public import UserRead, get_credentials, get_user, set_password_hash
+from app.modules.users.public import (
+    Letter,
+    MailTemplate,
+    UserRead,
+    get_credentials,
+    get_user,
+    queue_mail,
+    set_password_hash,
+)
 
 RESET_TOKEN_TTL = timedelta(minutes=30)
 
@@ -60,6 +68,9 @@ def request_reset(session: Session, settings: Settings, email: str) -> None:
     if credentials is None or not credentials.is_active:
         return
     link = issue_reset_link(session, settings, UserRead.model_validate(credentials.model_dump()))
+    prefix = f"{settings.frontend_url.rstrip('/')}/{credentials.locale}"
+    path = link.reset_url.removeprefix(prefix)
+    queue_mail(session, credentials.id, Letter(MailTemplate.RESET_LINK, path))
     session.commit()
     if settings.app_env == "development":
         logger.info(

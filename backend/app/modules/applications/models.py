@@ -153,6 +153,7 @@ class InfoRequest(IdMixin, TimestampMixin, Base):
     response_message: Mapped[str | None] = mapped_column(Text)
     responded_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     responded_at: Mapped[datetime | None]
+    reminded_at: Mapped[datetime | None]
 
 
 class Recommendation(StrEnum):

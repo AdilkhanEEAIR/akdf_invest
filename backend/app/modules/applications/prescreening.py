@@ -8,16 +8,30 @@ from sqlalchemy.orm import Session
 from app.core import clock, events
 from app.core.jobs.public import Job, JobRegistry, PermanentJobError
 from app.core.workdays import working_days_between
-from app.modules.applications.models import Application, ApplicationStatus, ReviewStage
+from app.modules.applications.models import (
+    Application,
+    ApplicationStatus,
+    InfoRequest,
+    InfoRequestStatus,
+    ReviewStage,
+)
 from app.modules.applications.notifications import notify_event
 from app.modules.applications.prescreening_queue import DEADLINE_CHECK, PRESCREENING_RUN
 from app.modules.applications.service import evaluate_application
 from app.modules.applications.stages import current_stage
 from app.modules.applications.state_machine import SYSTEM, TransitionContext, apply_transition
 from app.modules.rules.public import active_profile
-from app.modules.users.public import NotificationType, was_notified
+from app.modules.users.public import (
+    MailTemplate,
+    NotificationType,
+    application_letter,
+    organization_user_ids,
+    queue_mail,
+    was_notified,
+)
 
 STAGE_WARNING_WORKING_DAYS = 2
+REMINDER_BEFORE = timedelta(days=3)
 WATCHED_STATUSES = (
     ApplicationStatus.IN_REVIEW,
     ApplicationStatus.INFO_REQUESTED,
@@ -61,8 +75,34 @@ def check_deadlines(session: Session, now: datetime) -> dict[str, Any]:
         notify_event(session, application, NotificationType.DEADLINE_APPROACHING)
         notified += 1
     stage_notified = check_stage_deadlines(session, now)
+    reminded = remind_about_requests(session, now)
     session.commit()
-    return {"notified": notified, "stage_notified": stage_notified}
+    return {"notified": notified, "stage_notified": stage_notified, "reminded": reminded}
+
+
+def remind_about_requests(session: Session, now: datetime) -> int:
+    rows = session.execute(
+        select(InfoRequest, Application)
+        .join(Application, Application.id == InfoRequest.application_id)
+        .where(
+            InfoRequest.status == InfoRequestStatus.OPEN,
+            InfoRequest.reminded_at.is_(None),
+            InfoRequest.due_at > now,
+            InfoRequest.due_at <= now + REMINDER_BEFORE,
+        )
+    ).all()
+    reminded = 0
+    for request, application in rows:
+        if request.due_at is None or request.created_at > request.due_at - REMINDER_BEFORE:
+            continue
+        letter = application_letter(
+            MailTemplate.DEADLINE_REMINDER, application.id, application.number or ""
+        )
+        for user_id in organization_user_ids(session, application.organization_id):
+            queue_mail(session, user_id, letter)
+        request.reminded_at = now
+        reminded += 1
+    return reminded
 
 
 def _stage_kind(stage: ReviewStage, now: datetime, session: Session) -> NotificationType | None:

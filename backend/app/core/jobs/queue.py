@@ -26,6 +26,7 @@ class NewJob:
     application_id: UUID | None = None
     created_by_id: UUID | None = None
     priority: int = 100
+    run_after: datetime | None = None
 
 
 def enqueue(session: Session, new: NewJob) -> Job:
@@ -41,7 +42,7 @@ def enqueue(session: Session, new: NewJob) -> Job:
         application_id=new.application_id,
         created_by_id=new.created_by_id,
         priority=new.priority,
-        run_after=clock.utc_now(),
+        run_after=new.run_after or clock.utc_now(),
         request_id=current_request_id(),
     )
     session.add(job)

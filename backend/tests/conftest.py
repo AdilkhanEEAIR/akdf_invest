@@ -41,6 +41,8 @@ def settings(tmp_path: Path) -> Settings:
         openrouter_api_key=None,
         cerebras_api_key=None,
         mistral_api_key=None,
+        mail_mode="off",
+        mail_dir=tmp_path / "mail",
     )
 
 

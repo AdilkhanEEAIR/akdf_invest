@@ -8,6 +8,7 @@ from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MIN_SECRET_KEY_LENGTH = 32
+MailMode = Literal["off", "file", "smtp"]
 
 
 @cache
@@ -45,6 +46,14 @@ class Settings(BaseSettings):
     openrouter_api_key: SecretStr | None = None
     cerebras_api_key: SecretStr | None = None
     mistral_api_key: SecretStr | None = None
+    mail_mode: MailMode = "off"
+    mail_from: str = "AKDF Invest <no-reply@akdf.example>"
+    mail_dir: Path = Path("./var/mail")
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    smtp_user: str = ""
+    smtp_password: SecretStr | None = None
+    smtp_tls: Literal["none", "starttls", "ssl"] = "starttls"
 
     @field_validator(
         "secret_key",
@@ -54,6 +63,7 @@ class Settings(BaseSettings):
         "openrouter_api_key",
         "cerebras_api_key",
         "mistral_api_key",
+        "smtp_password",
         mode="before",
     )
     @classmethod

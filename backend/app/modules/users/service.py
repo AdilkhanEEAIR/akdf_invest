@@ -52,6 +52,8 @@ def update_profile(session: Session, user_id: UUID, changes: ProfileUpdate) -> U
     if user is None:
         raise AppError("resource.not_found", 404)
     for field, value in changes.model_dump(exclude_unset=True).items():
+        if value is None:
+            continue
         setattr(user, field, value)
     session.flush()
     return UserRead.model_validate(user)

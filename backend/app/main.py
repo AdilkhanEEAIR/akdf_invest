@@ -24,6 +24,7 @@ from app.modules.portfolio import public as portfolio
 from app.modules.reports import public as reports
 from app.modules.rules import public as rules
 from app.modules.scoring import public as scoring
+from app.modules.users import public as users
 from app.modules.users.router import router as notifications_router
 from app.wiring import connect_modules
 
@@ -34,6 +35,8 @@ def build_registry(settings: Settings, database: Database) -> JobRegistry:
     registry = JobRegistry()
     storage = FileStorage(settings.storage_dir)
     documents.register_jobs(registry, storage)
+    users.configure_mail(settings.mail_mode)
+    users.register_jobs(registry, settings)
     applications.register_jobs(registry)
     ai.register_jobs(registry, ai.build_gateway(settings, database.session_factory), storage)
     scoring.register_jobs(registry, settings.models_dir)

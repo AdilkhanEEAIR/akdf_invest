@@ -50,6 +50,7 @@ class User(IdMixin, TimestampMixin, Base):
     locale: Mapped[str] = mapped_column(String(2), default=UserLocale.RU.value)
     is_active: Mapped[bool] = mapped_column(default=True)
     last_login_at: Mapped[datetime | None]
+    muted_emails: Mapped[list[str]] = mapped_column(JSON, default=list, server_default="[]")
 
     @validates("email")
     def _normalize_email(self, _: str, value: str) -> str:
@@ -89,3 +90,35 @@ class Notification(IdMixin, CreatedMixin, Base):
     application_id: Mapped[UUID | None] = mapped_column(ForeignKey("applications.id"))
     params: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     is_read: Mapped[bool] = mapped_column(default=False)
+
+
+class MailTemplate(StrEnum):
+    INFO_REQUEST = "info_request"
+    DECISION = "decision"
+    DEADLINE_REMINDER = "deadline_reminder"
+    RESET_LINK = "password_reset"
+
+
+class MailStatus(StrEnum):
+    QUEUED = "queued"
+    SENT = "sent"
+    FAILED = "failed"
+    OFF = "off"
+
+
+class OutboxMessage(IdMixin, TimestampMixin, Base):
+    __tablename__ = "outbox_messages"
+    __table_args__ = (
+        CheckConstraint(enum_check("template", MailTemplate), name="template"),
+        CheckConstraint(enum_check("status", MailStatus), name="status"),
+    )
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    address: Mapped[str] = mapped_column(String(254))
+    template: Mapped[str] = mapped_column(String(30))
+    locale: Mapped[str] = mapped_column(String(2))
+    data: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))
+    status: Mapped[str] = mapped_column(String(10))
+    attempts: Mapped[int] = mapped_column(default=0)
+    sent_at: Mapped[datetime | None]
+    error: Mapped[str | None] = mapped_column(String(100))

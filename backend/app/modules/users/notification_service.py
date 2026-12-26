@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.pagination import PageParams
+from app.modules.users.mail import mail_notification
 from app.modules.users.models import Notification, NotificationType, UserRole
 from app.modules.users.notification_repository import NotificationRepository
 
@@ -48,6 +49,9 @@ def notify(
             for user_id in recipients
         ]
     )
+    if application_id is not None:
+        number = str((params or {}).get("number", ""))
+        mail_notification(session, recipients, kind, (application_id, number))
 
 
 def was_notified(

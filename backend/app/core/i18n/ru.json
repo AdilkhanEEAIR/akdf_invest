@@ -113,5 +113,14 @@
   "overview_export.rows.approved": "Одобрено за период",
   "overview_export.rows.rejected": "Отклонено за период",
   "overview_export.rows.overdue": "Просрочено этапов сейчас",
-  "errors.application.company_has_account": "У этой компании уже есть кабинет. Заявку подаёт сама компания"
+  "errors.application.company_has_account": "У этой компании уже есть кабинет. Заявку подаёт сама компания",
+  "mail.info_request.subject": "Заявка {number}: фонд просит уточнить данные",
+  "mail.info_request.text": "Фонд отправил запрос по вашей заявке {number}. Что нужно уточнить и до какого срока, написано в кабинете:",
+  "mail.decision.subject": "Заявка {number}: решение принято",
+  "mail.decision.text": "По заявке {number} принято решение. Прочитайте его в кабинете:",
+  "mail.deadline_reminder.subject": "Заявка {number}: скоро срок ответа",
+  "mail.deadline_reminder.text": "Через три дня заканчивается срок ответа на запрос фонда по заявке {number}. Ответить можно в кабинете:",
+  "mail.password_reset.subject": "Восстановление пароля",
+  "mail.password_reset.text": "Вы попросили сменить пароль. Ссылка работает один раз, 30 минут. Если это были не вы, ничего не делайте:",
+  "mail.footer": "AKDF Invest, прототип на вымышленных данных. Отвечать на это письмо не нужно."
 }

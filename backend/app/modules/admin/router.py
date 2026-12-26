@@ -54,6 +54,17 @@ def _log(session: Session, user: UserRead, event: audit_public.AuditEvent) -> No
     audit_public.record(session, _actor(user), event)
 
 
+@router.get("/mail")
+def mail_log(
+    _: Admin,
+    session: DbSession,
+    settings: AppSettings,
+    pagination: Pagination,
+    filters: Annotated[users.MailFilters, Query()],
+) -> users.MailPage:
+    return users.list_mail(session, settings.mail_mode, filters, pagination)
+
+
 @router.get("/users")
 def list_users(
     _: Admin,
