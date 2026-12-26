@@ -12,6 +12,7 @@ const bodies: unknown[] = [];
 let failing = false;
 let needsPerson = false;
 let limited = false;
+let extras: object = {};
 let gate: Promise<void> = Promise.resolve();
 const uploads: string[] = [];
 const asked: { url: string; body: unknown }[] = [];
@@ -80,6 +81,10 @@ beforeEach(() => {
           : Response.json(url.endsWith("/my-questions") ? saved : { code: "secret-code" }),
       );
     }
+    if (url.endsWith("/rating")) {
+      asked.push({ url, body: typeof init?.body === "string" ? JSON.parse(init.body) : null });
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
     if (typeof init?.body === "string") {
       bodies.push(JSON.parse(init.body));
     }
@@ -95,6 +100,7 @@ beforeEach(() => {
             citations: ["term"],
             in_scope: true,
             needs_person: needsPerson,
+            ...extras,
           }),
     );
   });
@@ -106,6 +112,7 @@ afterEach(() => {
   failing = false;
   needsPerson = false;
   limited = false;
+  extras = {};
   asked.length = 0;
   gate = Promise.resolve();
   uploads.length = 0;
@@ -373,6 +380,44 @@ describe("AssistantWidget", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Спросить сотрудника" }));
 
     expect(screen.getByRole("textbox", { name: "Вопрос сотруднику" })).toBeTruthy();
+  });
+
+  it("shows the source and saves the rating", async () => {
+    extras = {
+      sources: [{ title: "Памятка", url: "https://example.org/a", checked_on: "2026-12-12" }],
+      dialog_id: "d1",
+    };
+    renderWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    ask("Заверять план у нотариуса?");
+    const source = await screen.findByRole("link", { name: /^Памятка/ });
+    expect(source.getAttribute("href")).toBe("https://example.org/a");
+    expect(screen.getByText(/проверено 12 дек/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Полезно" }));
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Полезно" }).getAttribute("aria-pressed")).toBe(
+        "true",
+      );
+    });
+    expect(screen.queryByRole("textbox", { name: "Вопрос сотруднику" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Не помогло" }));
+
+    expect(await screen.findByRole("textbox", { name: "Вопрос сотруднику" })).toBeTruthy();
+    expect(asked).toEqual([
+      { url: "/api/v1/assistant/dialogs/d1/rating", body: { rating: "up" } },
+      { url: "/api/v1/assistant/dialogs/d1/rating", body: { rating: "down" } },
+    ]);
+  });
+
+  it("has no rating without a saved question", async () => {
+    renderWidget();
+
+    fireEvent.click(screen.getByRole("button", { name: "Задать вопрос" }));
+    ask("Привет");
+
+    expect(await screen.findByText("Не более 7 лет.")).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Оценка ответа" })).toBeNull();
   });
 
   it("does not offer staff to ask themselves", async () => {

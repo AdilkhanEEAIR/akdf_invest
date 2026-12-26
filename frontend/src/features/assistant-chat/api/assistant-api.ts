@@ -6,9 +6,21 @@ export const chatAnswerSchema = z.object({
   citations: z.array(z.string()),
   in_scope: z.boolean(),
   needs_person: z.boolean(),
+  sources: z
+    .array(
+      z.object({
+        title: z.string(),
+        url: z.string().startsWith("https://"),
+        checked_on: z.string(),
+      }),
+    )
+    .default([]),
+  dialog_id: z.string().nullable().default(null),
 });
 
 export type ChatAnswer = z.infer<typeof chatAnswerSchema>;
+export type AnswerSource = ChatAnswer["sources"][number];
+export type AnswerRating = "up" | "down";
 
 export const attachmentSchema = z.object({
   name: z.string(),
@@ -48,6 +60,14 @@ export function askAssistant(
     },
     schema: chatAnswerSchema,
     locale,
+  });
+}
+
+export function rateAnswer(dialogId: string, rating: AnswerRating): Promise<undefined> {
+  return apiRequest(`/assistant/dialogs/${dialogId}/rating`, {
+    method: "POST",
+    body: { rating },
+    schema: z.undefined(),
   });
 }
 

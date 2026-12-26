@@ -2331,6 +2331,17 @@
         "keep": "Save it: the link cannot be recovered.",
         "applicantHint": "We will let you know when it is answered.",
         "mine": "My questions"
+      },
+      "sources": {
+        "label": "Sources",
+        "checked": "checked {date}",
+        "newTab": "opens in a new tab"
+      },
+      "rating": {
+        "label": "Rate the answer",
+        "up": "Helpful",
+        "down": "Did not help",
+        "failed": "The rating was not saved"
       }
     },
     "theme-switch": {

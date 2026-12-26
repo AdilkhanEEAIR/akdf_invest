@@ -21,9 +21,12 @@ import {
   isAllowedFile,
   MAX_FILE_BYTES,
   readDocument,
+  type AnswerRating,
+  type AnswerSource,
   type Attachment,
   type ChatTurn,
 } from "../api/assistant-api";
+import { AnswerSources, RatingButtons } from "./answer-extras";
 import { ContextLine, FileChip } from "./file-chip";
 import { PersonQuestion, QuestionSent } from "./person-question";
 
@@ -33,7 +36,23 @@ export interface ChatMessage extends ChatTurn {
   attachment: string | null;
   needsPerson: boolean;
   sent: { link: string | null } | null;
+  sources: AnswerSource[];
+  dialogId: string | null;
+  rating: AnswerRating | null;
 }
+
+const plainMessage: ChatMessage = {
+  role: "assistant",
+  content: "",
+  citations: [],
+  inScope: true,
+  attachment: null,
+  needsPerson: false,
+  sent: null,
+  sources: [],
+  dialogId: null,
+  rating: null,
+};
 
 interface AssistantChatProps {
   messages: ChatMessage[];
@@ -122,13 +141,13 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
       onMessages([
         ...question.base,
         {
-          role: "assistant",
+          ...plainMessage,
           content: answer.answer,
           citations: answer.citations,
           inScope: answer.in_scope,
-          attachment: null,
           needsPerson: answer.needs_person,
-          sent: null,
+          sources: answer.sources,
+          dialogId: answer.dialog_id,
         },
       ]);
     },
@@ -194,13 +213,10 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
     const base: ChatMessage[] = [
       ...messages,
       {
+        ...plainMessage,
         role: "user",
         content: text,
-        citations: [],
-        inScope: true,
         attachment: ready?.name ?? null,
-        needsPerson: false,
-        sent: null,
       },
     ];
     onMessages(base);
@@ -231,6 +247,21 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
     setPersonOpen(false);
     onMessages([...messages.map((message) => ({ ...message, needsPerson: false })), ...added]);
     field.current?.focus();
+  };
+
+  const setRating = (index: number, rating: AnswerRating) => {
+    onMessages(
+      messages.map((message, position) =>
+        position === index
+          ? {
+              ...message,
+              rating,
+              needsPerson:
+                message.needsPerson || (rating === "down" && index === messages.length - 1),
+            }
+          : message,
+      ),
+    );
   };
 
   const personLink = (
@@ -328,6 +359,16 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
                   </span>
                 </>
               ) : null}
+              {message.sources.length > 0 ? <AnswerSources sources={message.sources} /> : null}
+              {message.inScope && message.dialogId ? (
+                <RatingButtons
+                  dialogId={message.dialogId}
+                  rating={message.rating}
+                  onRated={(rating) => {
+                    setRating(index, rating);
+                  }}
+                />
+              ) : null}
             </li>
           ),
         )}
@@ -373,17 +414,7 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
               focused={personOpen}
               onSent={(link) => {
                 ask.reset();
-                closePerson([
-                  {
-                    role: "assistant",
-                    content: "",
-                    citations: [],
-                    inScope: true,
-                    attachment: null,
-                    needsPerson: false,
-                    sent: { link },
-                  },
-                ]);
+                closePerson([{ ...plainMessage, sent: { link } }]);
               }}
               onDecline={() => {
                 closePerson([]);
