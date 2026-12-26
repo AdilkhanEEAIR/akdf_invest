@@ -1,0 +1,90 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from fastapi.responses import FileResponse
+from pydantic import StringConstraints
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings, get_app_settings
+from app.core.db import get_session
+from app.core.storage import FileStorage
+from app.modules.auth.public import CurrentUser
+from app.modules.documents.public import read_limited
+from app.modules.portfolio import obligations
+from app.modules.portfolio.files import ProjectContext, Upload, stored_file
+from app.modules.portfolio.own import OwnProjectList, own_projects
+
+router = APIRouter(prefix="/portfolio", tags=["portfolio"])
+
+DbSession = Annotated[Session, Depends(get_session)]
+Comment = Annotated[str | None, Form(), StringConstraints(strip_whitespace=True, max_length=2000)]
+
+
+def _context(
+    user: CurrentUser,
+    session: DbSession,
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> ProjectContext:
+    return ProjectContext(user, session, FileStorage(settings.storage_dir))
+
+
+Context = Annotated[ProjectContext, Depends(_context)]
+
+
+async def _upload(file: Annotated[UploadFile, File()]) -> Upload:
+    return Upload(file.filename, await read_limited(file))
+
+
+ProofUpload = Annotated[Upload, Depends(_upload)]
+
+
+@router.get("/my-projects")
+def my_projects(user: CurrentUser, session: DbSession) -> OwnProjectList:
+    return own_projects(session, user)
+
+
+@router.get("/projects/{project_id}/obligations")
+def list_obligations(
+    project_id: UUID, user: CurrentUser, session: DbSession
+) -> obligations.ObligationList:
+    return obligations.list_obligations(session, user, project_id)
+
+
+@router.post("/projects/{project_id}/obligations", status_code=status.HTTP_201_CREATED)
+def create_obligation(
+    project_id: UUID, body: obligations.ObligationWrite, user: CurrentUser, session: DbSession
+) -> obligations.ObligationRead:
+    return obligations.create_obligation(session, user, project_id, body)
+
+
+@router.patch("/obligations/{obligation_id}")
+def update_obligation(
+    obligation_id: UUID, body: obligations.ObligationWrite, user: CurrentUser, session: DbSession
+) -> obligations.ObligationRead:
+    return obligations.update_obligation(session, user, obligation_id, body)
+
+
+@router.post("/obligations/{obligation_id}/submit")
+def submit_obligation(
+    obligation_id: UUID, upload: ProofUpload, context: Context, comment: Comment = None
+) -> obligations.ObligationRead:
+    return obligations.submit_obligation(context, obligation_id, upload, comment or None)
+
+
+@router.post("/obligations/{obligation_id}/review")
+def review_obligation(
+    obligation_id: UUID, body: obligations.ObligationReview, user: CurrentUser, session: DbSession
+) -> obligations.ObligationRead:
+    return obligations.review_obligation(session, user, obligation_id, body)
+
+
+@router.get("/files/{file_id}")
+def download_file(file_id: UUID, context: Context) -> FileResponse:
+    found = stored_file(context, file_id)
+    return FileResponse(
+        found.path,
+        media_type=found.mime_type,
+        filename=found.filename,
+        headers={"X-Content-Type-Options": "nosniff"},
+    )

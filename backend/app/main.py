@@ -105,6 +105,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(reports.router)
     api.include_router(reports.packs_router)
     api.include_router(portfolio.router)
+    api.include_router(portfolio.project_router)
     api.include_router(calendar.router)
     api.include_router(assistant.router)
     api.include_router(assistant.questions_router)

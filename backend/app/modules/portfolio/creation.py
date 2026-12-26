@@ -10,6 +10,7 @@ from app.modules.applications.public import (
     decision_record,
 )
 from app.modules.portfolio.models import PortfolioProject, ProjectStatus
+from app.modules.portfolio.obligations import add_conditions
 
 
 def create_project(session: Session, application_id: UUID) -> PortfolioProject | None:
@@ -41,6 +42,8 @@ def create_project(session: Session, application_id: UUID) -> PortfolioProject |
         ).date(),
     )
     session.add(project)
+    session.flush()
+    add_conditions(session, project, decision.conditions)
     session.flush()
     return project
 

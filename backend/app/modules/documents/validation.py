@@ -3,6 +3,8 @@ import re
 import zipfile
 from dataclasses import dataclass
 
+from fastapi import UploadFile
+
 from app.core.errors import AppError
 from app.modules.documents.models import DocumentKind
 
@@ -27,6 +29,13 @@ RULES: dict[DocumentKind, KindRule] = {
     DocumentKind.OTHER: KindRule(frozenset({".pdf", ".xlsx"}), 10 * MB),
 }
 
+CHUNK_BYTES = MB
+PROOF_SIGNATURES = {
+    ".pdf": (b"%PDF-", PDF),
+    ".jpg": (b"\xff\xd8\xff", "image/jpeg"),
+    ".jpeg": (b"\xff\xd8\xff", "image/jpeg"),
+    ".png": (b"\x89PNG\r\n\x1a\n", "image/png"),
+}
 CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 
 
@@ -73,3 +82,26 @@ def check_file(kind: DocumentKind, filename: str, content: bytes) -> str:
         return PDF
     _check_xlsx(content)
     return XLSX
+
+
+def check_proof(filename: str, content: bytes, max_bytes: int = MAX_UPLOAD_BYTES) -> str:
+    known = PROOF_SIGNATURES.get(extension_of(filename))
+    if known is None:
+        raise _not_allowed()
+    signature, mime_type = known
+    if len(content) > max_bytes:
+        raise AppError("document.too_large", 413)
+    if not content.startswith(signature):
+        raise _not_allowed()
+    return mime_type
+
+
+async def read_limited(upload: UploadFile) -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    while chunk := await upload.read(CHUNK_BYTES):
+        total += len(chunk)
+        if total > MAX_UPLOAD_BYTES:
+            raise AppError("document.too_large", 413)
+        chunks.append(chunk)
+    return b"".join(chunks)

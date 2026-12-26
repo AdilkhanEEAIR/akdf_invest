@@ -2,7 +2,15 @@ from datetime import date, datetime
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedMixin, IdMixin, current_time, enum_check
@@ -17,6 +25,25 @@ class MetricKind(StrEnum):
     REVENUE = "revenue"
     NET_PROFIT = "net_profit"
     JOBS = "jobs"
+
+
+class ObligationKind(StrEnum):
+    BEFORE_FUNDING = "before_funding"
+    ONE_TIME = "one_time"
+    RECURRING = "recurring"
+
+
+class ObligationPeriod(StrEnum):
+    QUARTER = "quarter"
+    YEAR = "year"
+
+
+class ObligationStatus(StrEnum):
+    OPEN = "open"
+    SUBMITTED = "submitted"
+    FULFILLED = "fulfilled"
+    BREACHED = "breached"
+    WAIVED = "waived"
 
 
 class PortfolioProject(IdMixin, CreatedMixin, Base):
@@ -53,3 +80,43 @@ class PortfolioMetric(IdMixin, CreatedMixin, Base):
     fact_value: Mapped[int | None] = mapped_column(BigInteger)
     updated_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     updated_at: Mapped[datetime] = mapped_column(default=current_time, onupdate=current_time)
+
+
+class ProjectFile(IdMixin, CreatedMixin, Base):
+    __tablename__ = "project_files"
+
+    project_id: Mapped[UUID] = mapped_column(ForeignKey("portfolio_projects.id"), index=True)
+    filename: Mapped[str] = mapped_column(String(255))
+    mime_type: Mapped[str] = mapped_column(String(100))
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
+    storage_key: Mapped[str] = mapped_column(String(100))
+    uploaded_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+
+
+class Obligation(IdMixin, CreatedMixin, Base):
+    __tablename__ = "obligations"
+    __table_args__ = (
+        CheckConstraint(enum_check("kind", ObligationKind), name="kind"),
+        CheckConstraint(enum_check("status", ObligationStatus), name="status"),
+        CheckConstraint(
+            f"(kind = 'recurring') = (period IS NOT NULL) AND "
+            f"(period IS NULL OR {enum_check('period', ObligationPeriod)})",
+            name="period",
+        ),
+        Index("ix_obligations_project_status", "project_id", "status"),
+    )
+
+    project_id: Mapped[UUID] = mapped_column(ForeignKey("portfolio_projects.id"))
+    title: Mapped[str] = mapped_column(String(500))
+    kind: Mapped[str] = mapped_column(String(20))
+    period: Mapped[str | None] = mapped_column(String(10))
+    due_on: Mapped[date | None]
+    status: Mapped[str] = mapped_column(String(10), default=ObligationStatus.OPEN)
+    comment: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(Text)
+    file_id: Mapped[UUID | None] = mapped_column(ForeignKey("project_files.id"))
+    submitted_at: Mapped[datetime | None]
+    closed_at: Mapped[datetime | None]
+    checked_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    warned_at: Mapped[datetime | None]
+    overdue_at: Mapped[datetime | None]

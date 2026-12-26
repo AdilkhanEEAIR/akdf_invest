@@ -32,6 +32,12 @@ from app.modules.documents.texts import (
     business_plan_text,
     financial_model_file,
 )
+from app.modules.documents.validation import (
+    MAX_UPLOAD_BYTES,
+    check_proof,
+    clean_filename,
+    read_limited,
+)
 from app.modules.documents.workbook import (
     CellLine,
     CellView,
@@ -44,6 +50,7 @@ from app.modules.documents.workbook import (
 )
 
 __all__ = [
+    "MAX_UPLOAD_BYTES",
     "AcceptRequest",
     "AcceptedFile",
     "AcceptedFiles",
@@ -67,6 +74,8 @@ __all__ = [
     "accept_item",
     "accepted_files",
     "business_plan_text",
+    "check_proof",
+    "clean_filename",
     "create_items",
     "create_requirement",
     "financial_model_file",
@@ -75,6 +84,7 @@ __all__ = [
     "list_requirements",
     "missing_codes",
     "pending_codes",
+    "read_limited",
     "read_sheets",
     "register_jobs",
     "return_items",

@@ -9,19 +9,17 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_app_settings
 from app.core.db import get_session
-from app.core.errors import AppError
 from app.core.i18n.translator import Locale, negotiate_locale
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.documents import checklist, review, service
 from app.modules.documents.schemas import DocumentRead
-from app.modules.documents.validation import MAX_UPLOAD_BYTES
+from app.modules.documents.validation import read_limited
 from app.modules.users.public import UserRead
 
 router = APIRouter(tags=["documents"])
 
 DbSession = Annotated[Session, Depends(get_session)]
-CHUNK_BYTES = 1024 * 1024
 
 
 def get_storage(settings: Annotated[Settings, Depends(get_app_settings)]) -> FileStorage:
@@ -47,17 +45,6 @@ Context = Annotated[DocumentContext, Depends(get_context)]
 
 class DocumentList(BaseModel):
     items: list[DocumentRead]
-
-
-async def _read_limited(upload: UploadFile) -> bytes:
-    chunks: list[bytes] = []
-    total = 0
-    while chunk := await upload.read(CHUNK_BYTES):
-        total += len(chunk)
-        if total > MAX_UPLOAD_BYTES:
-            raise AppError("document.too_large", 413)
-        chunks.append(chunk)
-    return b"".join(chunks)
 
 
 @router.get("/applications/{application_id}/documents")
@@ -106,7 +93,7 @@ async def upload_document(
     context: Context,
 ) -> DocumentRead:
     upload = service.NewUpload(
-        item_id=item_id, filename=file.filename, content=await _read_limited(file)
+        item_id=item_id, filename=file.filename, content=await read_limited(file)
     )
     document = service.upload_document(
         context.session, context.storage, context.user, application_id, upload
