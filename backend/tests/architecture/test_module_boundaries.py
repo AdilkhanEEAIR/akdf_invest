@@ -8,7 +8,7 @@ import app
 
 MODULES = Path(app.__file__).parent / "modules"
 CALLS: dict[str, set[str]] = {
-    "admin": {"ai", "audit", "documents", "rules", "users"},
+    "admin": {"ai", "applications", "audit", "documents", "rules", "users"},
     "ai": {"applications", "documents", "rules", "scoring", "users"},
     "applications": {"audit", "organizations", "rules", "users"},
     "assignments": {"applications", "audit", "rules", "users"},

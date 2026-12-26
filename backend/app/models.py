@@ -1,5 +1,6 @@
 from app.core.db import Base
 from app.core.jobs.models import Job
+from app.modules.admin.models import ApiKey
 from app.modules.ai.models import LLMCall
 from app.modules.applications.models import Application, ApplicationStatusHistory
 from app.modules.assignments.models import Assignment
@@ -28,6 +29,7 @@ from app.modules.users.models import User
 metadata = Base.metadata
 
 __all__ = [
+    "ApiKey",
     "Application",
     "ApplicationStatusHistory",
     "Assignment",

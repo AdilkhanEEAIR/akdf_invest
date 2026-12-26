@@ -56,6 +56,7 @@
   "errors.report.not_ready": "Файл али даяр эмес",
   "errors.assignment.not_active": "Тапшырма жабылган же али тапшырыла элек",
   "errors.company_link.exists": "Бул компанияда мындай байланыш мурунтан бар",
+  "errors.api_key.invalid": "Кирүү ачкычы туура эмес, жокко чыгарылган же мөөнөтү бүткөн",
   "errors.integration.disabled": "Система администратор тарабынан өчүрүлгөн, сурам жөнөтүлгөн жок",
   "errors.integration.unavailable": "Система жооп берген жок. Кийинчерээк аракет кылыңыз",
   "errors.integration.no_consent": "Адегенде документтерден кредиттик тарыхты суроого макулдукту кабыл алыңыз",

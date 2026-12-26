@@ -56,6 +56,7 @@
   "errors.report.not_ready": "The file is not ready yet",
   "errors.assignment.not_active": "The assignment is already closed or not submitted yet",
   "errors.company_link.exists": "This company already has such a link",
+  "errors.api_key.invalid": "The access key is wrong, revoked or expired",
   "errors.integration.disabled": "An administrator has turned this system off, no request was sent",
   "errors.integration.unavailable": "The system did not respond. Try again later",
   "errors.integration.no_consent": "First accept the consent to a credit history request in the documents",

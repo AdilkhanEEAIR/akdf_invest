@@ -593,7 +593,7 @@ export default AnalystPipelinePage;
 | `counterparties` (с E21-C2 плана 08) | Участники компаний, связи, совпадения имён, конфликт интересов | `counterparties`, `counterparty_links`, `counterparty_matches` |
 | `partners` (с E28-C2 плана 08) | Заявки партнёров, решения, публичный список | `partners` |
 | `audit` | Журнал действий | `audit_log` |
-| `admin` | Маршруты администратора поверх публичных интерфейсов других модулей | нет |
+| `admin` | Маршруты администратора поверх публичных интерфейсов других модулей, ключи доступа к сводке (с E22-C8 плана 08) | `api_keys` (с E22-C8) |
 
 Таблица `jobs` принадлежит ядру (`core/jobs`), а не модулю.
 
@@ -632,7 +632,7 @@ export default AnalystPipelinePage;
 | `counterparties` (с E21-C2 плана 08) | `applications` (видна ли заявка, анкета компании, заявки других компаний), `users` (имена членов правления), `audit` |
 | `partners` (с E28-C2 плана 08) | `rules` (действующие регионы), `users` (кто принял решение), `audit` |
 | `audit` | никого |
-| `admin` | `users`, `rules`, `documents` (справочник требований), `ai`, `audit`, `auth` (создание сотрудника и отзыв сессий при блокировке) |
+| `admin` | `users`, `rules`, `documents` (справочник требований), `ai`, `audit`, `applications` (сводка для ключа доступа, с E22-C8 плана 08), `auth` (создание сотрудника и отзыв сессий при блокировке) |
 
 Циклов нет. Связи в обратную сторону идут через события ядра (`core/events.py`), которые вызываются синхронно внутри той же транзакции:
 
@@ -699,6 +699,7 @@ export default AnalystPipelinePage;
 | `integration.disabled` | 409 | Система отключена администратором, запрос не отправлен (с E27-C2 плана 08) |
 | `integration.unavailable` | 502 | Система не ответила, обращение записано с итогом `failed` (с E27-C2 плана 08) |
 | `integration.no_consent` | 409 | В заявке не принято согласие на запрос кредитной истории (с E27-C4 плана 08) |
+| `api_key.invalid` | 401 | Ключ доступа неверный, отозван или просрочен. Причина не уточняется (с E22-C8 плана 08) |
 | `company_link.exists` | 409 | Такая связь у компании уже есть (с E21-C2 плана 08) |
 | `assignment.not_active` | 409 | Поручение уже закрыто или ещё не сдано (с E19-C2 плана 08) |
 | `question.no_text` | 409 | Ни из одного документа заявки не извлечён текст, спрашивать не по чему (с E23-C3 плана 08) |
@@ -1470,6 +1471,8 @@ erDiagram
 
 **`partners`** (с E28-C2 плана 08, модуль `partners`): `name` String(200), `kind` (`consultant`, `appraiser`, `auditor`, `lawyer`, `engineer`), `region_id` FK, `languages` JSON (список из `ru`, `ky`, `en`), `about` String(500), `contact` String(200), `status` (`applied`, `accredited`, `suspended`, `rejected`) с индексом, `accredited_until` Date NULL, `reason` String(500) NULL, `decided_by_id` FK NULL, `decided_at` NULL, `created_at`. Срок заполнен у `accredited`, это проверяет CHECK. Состояния «срок истёк» в базе нет: его видно по дате.
 
+**`api_keys`** (с E22-C8 плана 08, модуль `admin`): `name` String(100), `prefix` String(12) (начало ключа, чтобы узнать его в списке), `key_hash` String(64) UNIQUE, `expires_on` Date, `created_by_id` FK, `created_at`, `last_used_at` NULL, `revoked_at` NULL. Ключ вида `akdf_` и 43 случайных знака, в базе только его SHA-256: случайность ключа 256 бит, поэтому медленный хэш не нужен.
+
 **`project_questions`** (с E23-C3 плана 08, модуль `ai`): `application_id` FK, индекс вместе с `created_at`, `author_id` FK, `question` String(300), `statements` JSON, `viewed` JSON, `unread` JSON, `hidden` Integer (сколько утверждений скрыто без цитаты), `provider` String(30), `model` String(100), `created_at`. Строка появляется только после ответа.
 
 **`contracts`** (с E15-C2 плана 08, модуль `contracts`): `project_id` FK, `kind` (`investment`, `shareholders`), `version_no`, `status` (`draft`, `on_approval`, `approved`, `signed`, `cancelled`), `terms` JSON (все значения, которые попали в текст), `file_key`, `signed_on` Date NULL, `scan_key`, `scan_mime` NULL, `created_by_id`. UNIQUE(`project_id`, `kind`, `version_no`). Каждая строка — одна версия.
@@ -1799,6 +1802,9 @@ erDiagram
 | PUT | `/admin/integrations/{system}` | admin (с E27-C3) | `{is_enabled}` | тот же список | |
 | POST | `/admin/integrations/{system}/check` | admin (с E27-C3) | | тот же список | `integration.disabled`, `integration.unavailable` |
 | GET | `/admin/integrations/exchanges` | admin (с E27-C3) | `system`, `page`, `page_size` | `{items: [{id, system, operation, outcome, simulated, requested_by, duration_ms, created_at}], page, page_size, total}` | |
+| GET, POST | `/admin/api-keys` | admin (с E22-C8 плана 08) | POST: `{name, expires_on}` | GET: `{items: [{id, name, prefix, expires_on, state, created_by, created_at, last_used_at}]}`, `state`: `active`, `expired`, `revoked`. POST: 201, то же и `key`, один раз | `validation.failed` |
+| POST | `/admin/api-keys/{id}/revoke` | admin (с E22-C8) | | ключ | `resource.not_found`, `resource.conflict` |
+| GET | `/external/overview` | ключ в заголовке `Authorization: Bearer akdf_…` (с E22-C8), 60 в минуту с адреса | `date_from`, `date_to` | `Overview` без `workload` | `api_key.invalid`, `validation.failed` |
 | GET | `/applications/{id}/company-links` | analyst, board, если заявка им видна (с E21-C2 плана 08) | | `{can_edit, items: [{participant: {id, name, kind, relations: [{relation, detail}]}, other: {id, name, relations, application: {id, number, title, status} или null}, match, decided_by}], manual: [{id, name, kind, inn, relation, detail, added_by}], members: [{participant_name, relations, member_name}]}`. `match`: `exact`, `possible`, `confirmed`, `rejected`. Член правления видит в `members` только себя | |
 | POST | `/applications/{id}/company-links` | analyst (с E21-C2) | `{kind, name, inn?, relation, detail}` | тот же ответ | `company_link.exists` |
 | DELETE | `/applications/{id}/company-links/{link_id}` | analyst (с E21-C2), только внесённую вручную | | тот же ответ | |
@@ -2726,6 +2732,7 @@ sequenceDiagram
 | `substitution.created`, `substitution.cancelled` | Замещение: кто, кого и даты (с E19-C3 плана 08) |
 | `letter.registered`, `letter.drafted`, `letter.updated`, `letter.file_added`, `letter.filed`, `letter.resolved`, `letter.sent_for_approval`, `letter.approved`, `letter.returned`, `letter.sent`, `letter.cancelled` | Письма: номер и направление, без текста (с E20 плана 08) |
 | `integration.enabled`, `integration.disabled`, `integration.requested` | Внешние системы: какая система и заявка, без ИНН и ответа (с E27-C2 плана 08) |
+| `api_key.issued`, `api_key.revoked` | Ключ доступа: название и срок, без самого ключа (с E22-C8 плана 08) |
 | `company_link.added`, `company_link.removed`, `company_link.match_decided` | Связи между компаниями: какая заявка и вид связи, без имён (с E21-C2 плана 08) |
 | `document.uploaded`, `document.deleted`, `document.downloaded` | Документы |
 | `rules.reevaluated` | Перезапуск проверки |
@@ -2753,7 +2760,7 @@ sequenceDiagram
 | Украдена резервная копия | То же, что для базы. Ключей и паролей настроек в копии нет | Данные заявок и файлы лежат открыто |
 | Сломался диск, удалили файлы | Команды `backup` и `restore`, 14 копий, контрольные суммы | Копия на том же диске не помогает: её нужно уносить на другую машину |
 | Вредоносный файл от заявителя | Проверка вида, подписи и макросов, файл не исполняется | Проверка на вирусы: часть E22-C5 плана 08, не сделана |
-| Внешняя программа читает сводку | | Ключей доступа нет: часть E22-C8 плана 08, не сделана |
+| Внешняя программа читает сводку | Отдельный ключ только для чтения, хэш в базе, срок до года, отзыв (с E22-C8 плана 08) | Владелец ключа может передать его другому. Видно только время последнего запроса |
 
 ## 16. Наблюдаемость
 

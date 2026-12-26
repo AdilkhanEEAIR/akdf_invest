@@ -53,6 +53,7 @@ ROUTERS = (
     rules.router,
     notifications_router,
     admin.router,
+    admin.api_keys_router,
     ai.router,
     scoring.router,
     reports.router,
