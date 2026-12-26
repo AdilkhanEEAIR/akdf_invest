@@ -2,7 +2,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedMixin, IdMixin, TimestampMixin, enum_check
@@ -77,3 +77,26 @@ class ResolutionAssignment(Base):
     assignment_id: Mapped[UUID] = mapped_column(
         ForeignKey("assignments.id"), primary_key=True, unique=True
     )
+
+
+class LetterDecision(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    RETURNED = "returned"
+
+
+class LetterApproval(IdMixin, Base):
+    __tablename__ = "letter_approvals"
+    __table_args__ = (
+        CheckConstraint(enum_check("decision", LetterDecision), name="decision"),
+        UniqueConstraint("letter_id", "revision", "position"),
+    )
+
+    letter_id: Mapped[UUID] = mapped_column(ForeignKey("letters.id"))
+    revision: Mapped[int]
+    position: Mapped[int]
+    approver_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    decided_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    decision: Mapped[str] = mapped_column(String(10), default=LetterDecision.PENDING)
+    note: Mapped[str | None] = mapped_column(Text)
+    decided_at: Mapped[datetime | None]

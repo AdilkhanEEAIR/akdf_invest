@@ -10,7 +10,7 @@ from app.core.db import get_session
 from app.core.pagination import Pagination
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
-from app.modules.correspondence import reading, register, resolutions
+from app.modules.correspondence import approvals, reading, register, resolutions
 from app.modules.correspondence.models import LetterDirection, LetterStatus
 from app.modules.correspondence.reading import LetterPage, LetterRead
 from app.modules.documents.public import read_limited
@@ -107,3 +107,27 @@ def add_resolution(
     letter_id: UUID, data: resolutions.ResolutionCreate, user: CurrentUser, session: DbSession
 ) -> LetterRead:
     return register.resolve(session, user, letter_id, data)
+
+
+@router.post("/{letter_id}/send")
+def send_letter(
+    letter_id: UUID, data: approvals.LetterSend, user: CurrentUser, session: DbSession
+) -> LetterRead:
+    return approvals.send_letter(session, user, letter_id, data)
+
+
+@router.post("/{letter_id}/decide")
+def decide_letter(
+    letter_id: UUID, data: approvals.LetterDecide, user: CurrentUser, session: DbSession
+) -> LetterRead:
+    return approvals.decide_letter(session, user, letter_id, data)
+
+
+@router.post("/{letter_id}/mark-sent")
+def mark_sent(letter_id: UUID, user: CurrentUser, session: DbSession) -> LetterRead:
+    return approvals.mark_sent(session, user, letter_id)
+
+
+@router.post("/{letter_id}/cancel")
+def cancel_letter(letter_id: UUID, user: CurrentUser, session: DbSession) -> LetterRead:
+    return approvals.cancel_letter(session, user, letter_id)

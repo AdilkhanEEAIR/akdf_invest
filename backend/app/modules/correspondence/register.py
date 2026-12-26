@@ -11,6 +11,7 @@ from app.core import clock
 from app.core.errors import AppError, ErrorDetail
 from app.core.storage import FileStorage
 from app.modules.applications.public import visible_facts
+from app.modules.correspondence.approval_chain import restart_approval
 from app.modules.correspondence.models import Letter, LetterDirection, LetterStatus
 from app.modules.correspondence.numbering import next_number
 from app.modules.correspondence.reading import (
@@ -115,6 +116,11 @@ def create_letter(session: Session, user: UserRead, data: LetterCreate) -> Lette
     return read_letter(session, user, letter)
 
 
+def _touched(session: Session, letter: Letter) -> None:
+    if letter.direction == LetterDirection.OUTGOING:
+        restart_approval(session, letter)
+
+
 def update_letter(
     session: Session, user: UserRead, letter_id: UUID, data: LetterUpdate
 ) -> LetterRead:
@@ -131,6 +137,7 @@ def update_letter(
     if changed:
         for name in changed:
             setattr(letter, name, given[name])
+        _touched(session, letter)
         log(session, user, letter, "updated", fields=changed)
         session.commit()
     return read_letter(session, user, letter)
@@ -144,6 +151,7 @@ def attach_file(
     letter.file_mime = check_proof(name, file.content)
     letter.file_key = storage.save(file.content)
     letter.file_name = name
+    _touched(session, letter)
     log(session, user, letter, "file_added")
     session.commit()
     return read_letter(session, user, letter)

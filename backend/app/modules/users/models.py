@@ -100,6 +100,9 @@ class NotificationType(StrEnum):
     ASSIGNMENT_OVERDUE = "assignment.overdue"
     SUBSTITUTION_SET = "substitution.set"
     LETTER_REGISTERED = "letter.registered"
+    LETTER_REQUESTED = "letter.approval_requested"
+    LETTER_RETURNED = "letter.returned"
+    LETTER_APPROVED = "letter.approved"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

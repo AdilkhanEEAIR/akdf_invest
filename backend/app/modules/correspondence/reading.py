@@ -3,7 +3,7 @@ from datetime import date, datetime
 from uuid import UUID
 
 from pydantic import BaseModel
-from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy import ColumnElement, and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
@@ -13,6 +13,14 @@ from app.core.workdays import local_date
 from app.modules.applications.public import visible_facts
 from app.modules.assignments.public import Assignment, is_late
 from app.modules.audit.public import AuditActor, AuditEvent, record
+from app.modules.correspondence.approval_chain import (
+    LetterApprovalRead,
+    approvals_of,
+    current_approval,
+    is_my_turn,
+    read_approvals,
+    waits_for,
+)
 from app.modules.correspondence.models import Letter, LetterDirection, LetterStatus
 from app.modules.correspondence.resolutions import (
     ResolutionRead,
@@ -77,9 +85,15 @@ class LetterRead(LetterItem):
     reply_to: LinkedLetter | None
     replies: list[LinkedLetter]
     resolutions: list[ResolutionRead]
+    approvals: list[LetterApprovalRead]
+    past_approvals: list[LetterApprovalRead]
     can_edit: bool
     can_file: bool
     can_resolve: bool
+    can_send: bool
+    can_decide: bool
+    can_mark_sent: bool
+    can_cancel: bool
 
 
 @dataclass(frozen=True)
@@ -129,12 +143,13 @@ def log(session: Session, user: UserRead, letter: Letter, action: str, **more: o
     )
 
 
-def _waiting(user: UserRead) -> ColumnElement[bool]:
-    return (
+def _waiting(session: Session, user: UserRead) -> ColumnElement[bool]:
+    own = (
         Letter.status == LetterStatus.REGISTERED
         if user.role == UserRole.BOARD
-        else Letter.id.is_(None)
+        else and_(Letter.status == LetterStatus.APPROVED, Letter.created_by_id == user.id)
     )
+    return or_(own, waits_for(session, user))
 
 
 def _item(letter: Letter, work: list[Assignment], day: date) -> LetterItem:
@@ -176,6 +191,7 @@ def read_letter(session: Session, user: UserRead, letter: Letter) -> LetterRead:
         select(Letter).where(Letter.reply_to_id == letter.id).order_by(Letter.created_at)
     )
     registrar = user.role in REGISTRARS
+    approvals = approvals_of(session, letter)
     day = today(session)
     resolvable = {LetterStatus.REGISTERED, LetterStatus.IN_WORK, LetterStatus.DONE}
     return LetterRead(
@@ -191,9 +207,19 @@ def read_letter(session: Session, user: UserRead, letter: Letter) -> LetterRead:
         reply_to=_linked(source) if source else None,
         replies=[_linked(row) for row in replies],
         resolutions=resolutions_of(session, letter, day),
+        approvals=read_approvals(
+            session, [row for row in approvals if row.revision == letter.revision]
+        ),
+        past_approvals=read_approvals(
+            session, [row for row in approvals if row.revision != letter.revision]
+        ),
         can_edit=registrar and letter.status in EDITABLE,
         can_file=registrar and letter.status == LetterStatus.REGISTERED,
         can_resolve=user.role == UserRole.BOARD and letter.status in resolvable,
+        can_send=registrar and letter.status == LetterStatus.DRAFT,
+        can_decide=is_my_turn(session, user, current_approval(session, letter)),
+        can_mark_sent=registrar and letter.status == LetterStatus.APPROVED,
+        can_cancel=registrar and letter.status in OPEN_OUTGOING,
     )
 
 
@@ -218,7 +244,7 @@ def list_letters(
     if filters.overdue:
         query = query.where(has_late_work(day))
     if filters.waiting:
-        query = query.where(_waiting(user))
+        query = query.where(_waiting(session, user))
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
     rows = session.scalars(
         query.order_by(Letter.created_at.desc(), Letter.id)
@@ -231,5 +257,5 @@ def list_letters(
         page=pagination.page,
         page_size=pagination.page_size,
         total=total,
-        waiting=session.scalar(select(func.count(Letter.id)).where(_waiting(user))) or 0,
+        waiting=session.scalar(select(func.count(Letter.id)).where(_waiting(session, user))) or 0,
     )
