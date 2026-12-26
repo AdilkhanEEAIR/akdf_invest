@@ -21,6 +21,7 @@ from app.modules.users.notification_service import (
     staff_ids,
     was_notified,
 )
+from app.modules.users.replacing import instead_of, replaced_by, substitutes_of
 from app.modules.users.schemas import NewUser, ProfileUpdate, UserCredentials, UserRead
 from app.modules.users.service import (
     active_staff,
@@ -37,6 +38,14 @@ from app.modules.users.service import (
     set_password_hash,
     update_profile,
 )
+from app.modules.users.substitutions import (
+    SubstitutionCreate,
+    SubstitutionList,
+    SubstitutionRead,
+    cancel_substitution,
+    create_substitution,
+    list_substitutions,
+)
 
 __all__ = [
     "Expertise",
@@ -47,6 +56,9 @@ __all__ = [
     "NewUser",
     "NotificationType",
     "ProfileUpdate",
+    "SubstitutionCreate",
+    "SubstitutionList",
+    "SubstitutionRead",
     "UserChange",
     "UserCredentials",
     "UserFilters",
@@ -56,8 +68,10 @@ __all__ = [
     "active_staff",
     "analyst_ids",
     "application_letter",
+    "cancel_substitution",
     "change_user",
     "configure_mail",
+    "create_substitution",
     "create_user",
     "email_taken",
     "expertise_error",
@@ -66,7 +80,9 @@ __all__ = [
     "get_credentials",
     "get_credentials_by_id",
     "get_user",
+    "instead_of",
     "list_mail",
+    "list_substitutions",
     "list_users",
     "notify",
     "organization_has_users",
@@ -74,8 +90,10 @@ __all__ = [
     "queue_mail",
     "record_login",
     "register_jobs",
+    "replaced_by",
     "set_password_hash",
     "staff_ids",
+    "substitutes_of",
     "update_profile",
     "was_notified",
 ]

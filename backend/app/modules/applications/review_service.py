@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock, events
 from app.core.errors import AppError
+from app.modules.applications.behalf import behalf
 from app.modules.applications.documents_provider import pending_documents
 from app.modules.applications.experts import opinion_gaps
 from app.modules.applications.info_service import assign_if_free
@@ -123,7 +124,11 @@ def write_conclusion(
             "conclusion.saved",
             "application",
             application.id,
-            {"recommendation": data.recommendation, "from_draft": data.from_draft},
+            {
+                "recommendation": data.recommendation,
+                "from_draft": data.from_draft,
+                **behalf(session, user.id, application.id),
+            },
         ),
     )
     session.commit()

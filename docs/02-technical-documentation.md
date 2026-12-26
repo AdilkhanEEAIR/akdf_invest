@@ -1427,7 +1427,7 @@ erDiagram
 
 **`contracts`** (с E15-C2 плана 08, модуль `contracts`): `project_id` FK, `kind` (`investment`, `shareholders`), `version_no`, `status` (`draft`, `on_approval`, `approved`, `signed`, `cancelled`), `terms` JSON (все значения, которые попали в текст), `file_key`, `signed_on` Date NULL, `scan_key`, `scan_mime` NULL, `created_by_id`. UNIQUE(`project_id`, `kind`, `version_no`). Каждая строка — одна версия.
 
-**`contract_approvals`** (с E15-C2): `contract_id` FK, `position`, `approver_id` FK, `decision` (`pending`, `approved`, `returned`), `note` Text NULL, `decided_at`. UNIQUE(`contract_id`, `position`).
+**`contract_approvals`** (с E15-C2): `contract_id` FK, `position`, `approver_id` FK, `decision` (`pending`, `approved`, `returned`), `note` Text NULL, `decided_by_id` FK NULL (кто ответил: согласующий или его заместитель, с E19-C3 плана 08), `decided_at`. UNIQUE(`contract_id`, `position`). В ответе у договора есть `can_decide`: ждут ли ответа этого пользователя.
 **`tranches`** (с E16-C2 плана 08, модуль `portfolio`): `project_id` FK, `position`, `amount` BigInteger, `purpose` String(500), `planned_on` Date, `status` (`planned`, `requested`, `approved`, `paid`, `rejected`), `requested_at`, `decided_at`, `decided_by_id`, `note` Text NULL, `paid_on` Date NULL. UNIQUE(`project_id`, `position`).
 
 **`tranche_conditions`** (с E16-C2): `tranche_id` FK, `obligation_id` FK, UNIQUE вместе.

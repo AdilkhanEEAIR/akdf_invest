@@ -32,6 +32,37 @@ from app.wiring import connect_modules
 
 API_PREFIX = "/api/v1"
 
+ROUTERS = (
+    health.router,
+    auth.router,
+    auth.account_router,
+    auth.second_step_router,
+    auth.substitution_router,
+    applications.router,
+    applications.overview_router,
+    applications.tasks_router,
+    applications.contacts_router,
+    applications.related_router,
+    applications.experts_router,
+    applications.meetings_router,
+    documents.router,
+    rules.router,
+    notifications_router,
+    admin.router,
+    ai.router,
+    scoring.router,
+    reports.router,
+    reports.packs_router,
+    portfolio.router,
+    portfolio.project_router,
+    contracts.router,
+    calendar.router,
+    assignments.router,
+    assistant.router,
+    assistant.questions_router,
+    assistant.knowledge_router,
+)
+
 
 def build_registry(settings: Settings, database: Database) -> JobRegistry:
     registry = JobRegistry()
@@ -69,6 +100,14 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
     )
 
 
+def build_api() -> APIRouter:
+    api = APIRouter(prefix=API_PREFIX, dependencies=[Depends(auth.verify_csrf)])
+    for router in ROUTERS:
+        api.include_router(router)
+    api.include_router(build_jobs_router(auth.get_current_user))
+    return api
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or get_settings()
     connect_modules()
@@ -94,34 +133,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.gateway = ai.build_gateway(resolved_settings, database.session_factory)
     app.add_middleware(RequestContextMiddleware, on_unhandled_error=internal_error_response)
     register_error_handlers(app)
-    api = APIRouter(prefix=API_PREFIX, dependencies=[Depends(auth.verify_csrf)])
-    api.include_router(health.router)
-    api.include_router(auth.router)
-    api.include_router(auth.account_router)
-    api.include_router(auth.second_step_router)
-    api.include_router(applications.router)
-    api.include_router(applications.overview_router)
-    api.include_router(applications.tasks_router)
-    api.include_router(applications.contacts_router)
-    api.include_router(applications.related_router)
-    api.include_router(applications.experts_router)
-    api.include_router(applications.meetings_router)
-    api.include_router(documents.router)
-    api.include_router(rules.router)
-    api.include_router(notifications_router)
-    api.include_router(admin.router)
-    api.include_router(ai.router)
-    api.include_router(scoring.router)
-    api.include_router(reports.router)
-    api.include_router(reports.packs_router)
-    api.include_router(portfolio.router)
-    api.include_router(portfolio.project_router)
-    api.include_router(contracts.router)
-    api.include_router(calendar.router)
-    api.include_router(assignments.router)
-    api.include_router(assistant.router)
-    api.include_router(assistant.questions_router)
-    api.include_router(assistant.knowledge_router)
-    api.include_router(build_jobs_router(auth.get_current_user))
-    app.include_router(api)
+    app.include_router(build_api())
     return app

@@ -18,8 +18,10 @@ from app.modules.contracts.reading import (
     APPROVERS,
     ContractRead,
     approvals_of,
+    my_turn,
     read_contract,
     visible_contract,
+    waiting_approval,
 )
 from app.modules.portfolio.public import ProjectBrief, project_brief
 from app.modules.users.public import (
@@ -28,8 +30,10 @@ from app.modules.users.public import (
     UserRead,
     UserRole,
     active_staff,
+    instead_of,
     notify,
     organization_user_ids,
+    replaced_by,
 )
 
 
@@ -121,14 +125,7 @@ def send_contract(
 
 
 def _current(session: Session, contract: Contract) -> ContractApproval | None:
-    if contract.status != ContractStatus.ON_APPROVAL:
-        return None
-    waiting = (
-        row
-        for row in approvals_of(session, contract.id)
-        if row.decision == ApprovalDecision.PENDING
-    )
-    return next(waiting, None)
+    return waiting_approval(contract, approvals_of(session, contract.id))
 
 
 def _finish_approval(session: Session, contract: Contract) -> None:
@@ -150,13 +147,14 @@ def decide_contract(
         raise AppError("auth.forbidden", 403)
     contract = visible_contract(session, user, contract_id)
     current = _current(session, contract)
-    if current is None or current.approver_id != user.id:
+    if current is None or not my_turn(session, user, current):
         raise AppError("contract.not_your_turn", 409)
     if data.decision == ApprovalDecision.RETURNED and not data.note:
         detail = ErrorDetail(field="note", code="required", message="required")
         raise AppError("validation.failed", 422, details=[detail])
     current.decision = data.decision
     current.note = data.note
+    current.decided_by_id = user.id
     current.decided_at = clock.utc_now()
     session.flush()
     if data.decision == ApprovalDecision.RETURNED:
@@ -164,7 +162,9 @@ def decide_contract(
         _tell_analyst(session, contract, NotificationType.CONTRACT_RETURNED)
     else:
         _finish_approval(session, contract)
-    log(session, user, contract, data.decision.value)
+    absent = instead_of(session, user.id, current.approver_id)
+    behalf = {"instead_of": str(absent)} if absent else {}
+    log(session, user, contract, data.decision.value, **behalf)
     session.commit()
     return read_contract(session, user, contract)
 
@@ -177,15 +177,16 @@ def contracts_to_approve(session: Session, user: UserRead) -> ToApproveList:
         .join(ContractApproval, ContractApproval.contract_id == Contract.id)
         .where(
             Contract.status == ContractStatus.ON_APPROVAL,
-            ContractApproval.approver_id == user.id,
+            ContractApproval.approver_id.in_([user.id, *replaced_by(session, user.id)]),
             ContractApproval.decision == ApprovalDecision.PENDING,
         )
         .order_by(Contract.created_at)
+        .distinct()
     )
     items = []
     for contract in session.scalars(query):
         current = _current(session, contract)
-        if current is not None and current.approver_id == user.id:
+        if my_turn(session, user, current):
             title = project_brief(session, contract.project_id).title
             read = read_contract(session, user, contract)
             items.append(ContractToApprove(**read.model_dump(), project_title=title))

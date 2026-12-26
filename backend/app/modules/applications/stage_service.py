@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.errors import AppError
 from app.core.i18n.translator import Locale
+from app.modules.applications.behalf import behalf
 from app.modules.applications.info_service import assign_if_free
 from app.modules.applications.models import Application, ReviewStage
 from app.modules.applications.schemas import (
@@ -134,7 +135,12 @@ def _record(
     record(
         session,
         audit_actor(user),
-        AuditEvent(action, "application", application.id, {"from": move[0], "to": move[1]}),
+        AuditEvent(
+            action,
+            "application",
+            application.id,
+            {"from": move[0], "to": move[1], **behalf(session, user.id, application.id)},
+        ),
     )
 
 

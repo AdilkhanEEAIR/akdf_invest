@@ -143,6 +143,26 @@ def reset_second_step(user_id: UUID, admin: Admin, session: DbSession) -> Respon
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.get("/users/{user_id}/substitutions")
+def user_substitutions(user_id: UUID, _: Admin, session: DbSession) -> users.SubstitutionList:
+    return users.list_substitutions(session, user_id)
+
+
+@router.post("/users/{user_id}/substitutions", status_code=status.HTTP_201_CREATED)
+def set_substitute(
+    user_id: UUID, data: users.SubstitutionCreate, admin: Admin, session: DbSession
+) -> users.SubstitutionRead:
+    offset = rules.active_profile(session).config.utc_offset_hours
+    return users.create_substitution(session, admin, user_id, data, offset)
+
+
+@router.post("/users/{user_id}/substitutions/{substitution_id}/cancel")
+def end_substitution(
+    user_id: UUID, substitution_id: UUID, admin: Admin, session: DbSession
+) -> users.SubstitutionRead:
+    return users.cancel_substitution(session, admin, user_id, substitution_id)
+
+
 @router.post("/users/{user_id}/reset-link")
 def create_reset_link(
     user_id: UUID, admin: Admin, session: DbSession, settings: AppSettings

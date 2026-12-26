@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.errors import AppError, ErrorDetail, conflict_error
 from app.core.workdays import local_date
+from app.modules.applications.behalf import behalf
 from app.modules.applications.info_service import assign_if_free
 from app.modules.applications.models import (
     Application,
@@ -195,6 +196,7 @@ def _log(session: Session, user: UserRead, action: str, row: ExpertOpinion) -> N
     details: dict[str, object] = {
         "application_id": str(row.application_id),
         "expertise": row.expertise,
+        **behalf(session, user.id, row.application_id),
     }
     if row.verdict:
         details["verdict"] = row.verdict

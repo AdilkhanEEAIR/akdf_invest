@@ -25,7 +25,13 @@ from app.modules.assignments.reading import (
 )
 from app.modules.audit.public import AuditActor, AuditEvent, record
 from app.modules.rules.public import active_profile
-from app.modules.users.public import NotificationType, UserRead, active_staff, notify
+from app.modules.users.public import (
+    NotificationType,
+    UserRead,
+    active_staff,
+    instead_of,
+    notify,
+)
 
 ASSIGNMENT_CHECK = "assignment.check"
 OVERDUE_WORKING_DAYS = 2
@@ -74,10 +80,13 @@ def _changed(
     notify(
         session, [receiver], kind, None, {"assignment_id": str(row.id), "title": _title(row.text)}
     )
+    details: dict[str, object] = {"assignee_id": str(row.assignee_id)}
+    if user.id != row.author_id and (absent := instead_of(session, user.id, row.assignee_id)):
+        details["instead_of"] = str(absent)
     record(
         session,
         AuditActor(role=user.role, user_id=user.id),
-        AuditEvent(kind.value, "assignment", row.id, {"assignee_id": str(row.assignee_id)}),
+        AuditEvent(kind.value, "assignment", row.id, details),
     )
     events.publish(session, events.AssignmentChanged(row.id))
 
@@ -118,7 +127,7 @@ def finish(
     session: Session, user: UserRead, assignment_id: UUID, data: AssignmentFinish
 ) -> AssignmentRead:
     row = visible(session, user, assignment_id)
-    if not is_doer(user, row):
+    if not is_doer(session, user, row):
         raise AppError("auth.forbidden", 403)
     if row.status not in WORKING:
         raise AppError("assignment.not_active", 409)

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Any
 from uuid import UUID
@@ -98,6 +98,7 @@ class NotificationType(StrEnum):
     ASSIGNMENT_RETURNED = "assignment.returned"
     ASSIGNMENT_CANCELLED = "assignment.cancelled"
     ASSIGNMENT_OVERDUE = "assignment.overdue"
+    SUBSTITUTION_SET = "substitution.set"
 
 
 class Notification(IdMixin, CreatedMixin, Base):
@@ -112,6 +113,23 @@ class Notification(IdMixin, CreatedMixin, Base):
     application_id: Mapped[UUID | None] = mapped_column(ForeignKey("applications.id"))
     params: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     is_read: Mapped[bool] = mapped_column(default=False)
+
+
+class Substitution(IdMixin, CreatedMixin, Base):
+    __tablename__ = "substitutions"
+    __table_args__ = (
+        CheckConstraint("user_id <> substitute_id", name="not_self"),
+        CheckConstraint("ends_on >= starts_on", name="period"),
+    )
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    substitute_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    starts_on: Mapped[date]
+    ends_on: Mapped[date]
+    starts_at: Mapped[datetime]
+    ends_at: Mapped[datetime]
+    created_by_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    cancelled_at: Mapped[datetime | None]
 
 
 class MailTemplate(StrEnum):

@@ -12,6 +12,10 @@ from app.core.pagination import PageParams
 from app.modules.users.mail import mail_notification
 from app.modules.users.models import Notification, NotificationType, UserRole
 from app.modules.users.notification_repository import NotificationRepository
+from app.modules.users.replacing import substitutes_of
+from app.modules.users.repository import UserRepository
+
+ONLY_IN_PERSON = frozenset({NotificationType.SENT_TO_COMMITTEE})
 
 
 class NotificationRead(BaseModel):
@@ -33,6 +37,16 @@ class NotificationPage(BaseModel):
     unread_total: int
 
 
+def _copies(session: Session, recipients: list[UUID]) -> dict[UUID, str]:
+    substitutes = substitutes_of(session, recipients)
+    names = UserRepository(session).full_names(set(substitutes))
+    return {
+        substitute: names[absent]
+        for absent, substitute in substitutes.items()
+        if substitute not in recipients
+    }
+
+
 def notify(
     session: Session,
     user_ids: Iterable[UUID | None],
@@ -41,12 +55,14 @@ def notify(
     params: dict[str, Any] | None = None,
 ) -> None:
     recipients = list(dict.fromkeys(user_id for user_id in user_ids if user_id is not None))
+    copies = {} if kind in ONLY_IN_PERSON else _copies(session, recipients)
+    addressed = [(user_id, params or {}) for user_id in recipients] + [
+        (user_id, {**(params or {}), "instead_of": name}) for user_id, name in copies.items()
+    ]
     NotificationRepository(session).add_many(
         [
-            Notification(
-                user_id=user_id, type=kind, application_id=application_id, params=params or {}
-            )
-            for user_id in recipients
+            Notification(user_id=user_id, type=kind, application_id=application_id, params=values)
+            for user_id, values in addressed
         ]
     )
     if application_id is not None:

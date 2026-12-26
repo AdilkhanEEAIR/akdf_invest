@@ -63,4 +63,5 @@ class ContractApproval(IdMixin, Base):
     approver_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
     decision: Mapped[str] = mapped_column(String(10), default=ApprovalDecision.PENDING)
     note: Mapped[str | None] = mapped_column(Text)
+    decided_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     decided_at: Mapped[datetime | None]

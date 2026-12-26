@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, ErrorDetail
+from app.modules.applications.behalf import behalf
 from app.modules.applications.models import (
     Application,
     ApplicationSource,
@@ -309,6 +310,7 @@ def apply_transition(
                 "transition": transition.code,
                 "from": current.value,
                 "to": transition.to_status.value,
+                **behalf(session, actor.user_id, application.id),
             },
         ),
     )

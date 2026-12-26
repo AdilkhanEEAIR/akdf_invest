@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.errors import AppError
+from app.modules.applications.behalf import behalf
 from app.modules.applications.models import Application, InfoRequest, InfoRequestStatus
 from app.modules.applications.notifications import notify_event
 from app.modules.applications.repository import InfoRequestRepository
@@ -69,7 +70,14 @@ def create_info_request(
     notify_event(session, application, NotificationType.INFO_REQUESTED)
     session.flush()
     record(
-        session, audit_actor(user), AuditEvent("info_request.created", "info_request", request.id)
+        session,
+        audit_actor(user),
+        AuditEvent(
+            "info_request.created",
+            "info_request",
+            request.id,
+            behalf(session, user.id, application.id),
+        ),
     )
     session.commit()
     return request

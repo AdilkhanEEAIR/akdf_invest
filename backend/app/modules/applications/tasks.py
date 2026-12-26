@@ -24,7 +24,7 @@ from app.modules.applications.models import (
 from app.modules.applications.prescreening import STAGE_WARNING_WORKING_DAYS
 from app.modules.applications.stages import route_of
 from app.modules.rules.public import FundProfileConfig, active_profile
-from app.modules.users.public import UserRead, UserRole
+from app.modules.users.public import UserRead, UserRole, replaced_by
 
 LIMIT = 100
 WEEK_DAYS = 7
@@ -68,6 +68,7 @@ class TaskItem(BaseModel):
     due_at: datetime
     group: TaskGroup
     reasons: list[TaskReason]
+    instead_of: str | None = None
 
 
 class TaskList(BaseModel):
@@ -80,7 +81,7 @@ URGENT = frozenset({TaskGroup.OVERDUE, TaskGroup.TODAY})
 
 
 class _Facts:
-    def __init__(self, session: Session, user: UserRead, ids: list[UUID]) -> None:
+    def __init__(self, session: Session, people: list[UUID], ids: list[UUID]) -> None:
         self.stages: dict[UUID, list[ReviewStage]] = {}
         for stage in session.scalars(
             select(ReviewStage)
@@ -98,7 +99,7 @@ class _Facts:
         }
         comments = session.execute(
             select(Comment.application_id, func.max(Comment.created_at))
-            .where(Comment.application_id.in_(ids), Comment.author_id == user.id)
+            .where(Comment.application_id.in_(ids), Comment.author_id.in_(people))
             .group_by(Comment.application_id)
         )
         self.comments: dict[UUID, datetime] = {row[0]: row[1] for row in comments}
@@ -134,8 +135,11 @@ class _Facts:
 
 
 class _Collector:
-    def __init__(self, config: FundProfileConfig, facts: _Facts, now: datetime) -> None:
+    def __init__(
+        self, config: FundProfileConfig, facts: _Facts, now: datetime, replaced: dict[UUID, str]
+    ) -> None:
         self.config = config
+        self.replaced = replaced
         self.facts = facts
         self.now = now
 
@@ -219,17 +223,22 @@ class _Collector:
             due_at=due_at,
             group=self._group(due_at),
             reasons=[reason for reason, _ in found],
+            instead_of=self.replaced.get(application.assigned_analyst_id)
+            if application.assigned_analyst_id
+            else None,
         )
 
 
 def personal_tasks(session: Session, user: UserRead, locale: Locale) -> TaskList:
     if user.role != UserRole.ANALYST:
         raise AppError("auth.forbidden", 403)
+    replaced = replaced_by(session, user.id)
+    people = [user.id, *replaced]
     applications = session.scalars(
         select(Application).where(
             or_(
                 and_(
-                    Application.assigned_analyst_id == user.id,
+                    Application.assigned_analyst_id.in_(people),
                     Application.status.in_(OPEN_STATUSES),
                 ),
                 and_(
@@ -241,8 +250,8 @@ def personal_tasks(session: Session, user: UserRead, locale: Locale) -> TaskList
     ).all()
     if not applications:
         return TaskList(items=[], total=0, urgent=0)
-    facts = _Facts(session, user, [application.id for application in applications])
-    collector = _Collector(active_profile(session).config, facts, clock.utc_now())
+    facts = _Facts(session, people, [application.id for application in applications])
+    collector = _Collector(active_profile(session).config, facts, clock.utc_now(), replaced)
     items = [
         item
         for application in applications

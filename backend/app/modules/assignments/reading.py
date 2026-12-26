@@ -13,7 +13,15 @@ from app.core.workdays import local_date
 from app.modules.applications.public import visible_facts
 from app.modules.assignments.models import Assignment, AssignmentStatus
 from app.modules.rules.public import active_profile
-from app.modules.users.public import UserRead, UserRole, active_staff, full_names
+from app.modules.users.public import (
+    UserRead,
+    UserRole,
+    active_staff,
+    full_names,
+    instead_of,
+    replaced_by,
+    substitutes_of,
+)
 
 STAFF = (UserRole.ANALYST, UserRole.BOARD, UserRole.ADMIN)
 WORKING = (AssignmentStatus.OPEN, AssignmentStatus.RETURNED)
@@ -37,6 +45,7 @@ class AssignmentRead(BaseModel):
     is_overdue: bool
     author_name: str
     assignee_name: str
+    instead_of: str | None
     done_by_name: str | None
     report: str | None
     note: str | None
@@ -61,6 +70,7 @@ class PersonRead(BaseModel):
     id: UUID
     full_name: str
     role: UserRole
+    substitute_name: str | None
 
 
 class PeopleList(BaseModel):
@@ -79,23 +89,38 @@ def check_staff(user: UserRead) -> None:
 def people(session: Session, user: UserRead) -> PeopleList:
     check_staff(user)
     rows = [row for row in active_staff(session, STAFF) if row.id != user.id]
+    substitutes = substitutes_of(session, [row.id for row in rows])
+    names = full_names(session, set(substitutes.values()))
     return PeopleList(
-        items=[PersonRead(id=row.id, full_name=row.full_name, role=row.role) for row in rows]
+        items=[
+            PersonRead(
+                id=row.id,
+                full_name=row.full_name,
+                role=row.role,
+                substitute_name=names.get(substitutes[row.id]) if row.id in substitutes else None,
+            )
+            for row in rows
+        ]
     )
 
 
-def _is_doer(user: UserRead) -> ColumnElement[bool]:
-    return Assignment.assignee_id == user.id
+def _is_doer(session: Session, user: UserRead) -> ColumnElement[bool]:
+    return and_(
+        Assignment.assignee_id.in_([user.id, *replaced_by(session, user.id)]),
+        Assignment.author_id != user.id,
+    )
 
 
-def is_doer(user: UserRead, row: Assignment) -> bool:
-    return row.assignee_id == user.id
+def is_doer(session: Session, user: UserRead, row: Assignment) -> bool:
+    if row.assignee_id == user.id:
+        return True
+    return row.author_id != user.id and bool(instead_of(session, user.id, row.assignee_id))
 
 
 def visible(session: Session, user: UserRead, assignment_id: UUID) -> Assignment:
     check_staff(user)
     row = session.get(Assignment, assignment_id)
-    if row is None or not (row.author_id == user.id or is_doer(user, row)):
+    if row is None or not (row.author_id == user.id or is_doer(session, user, row)):
         raise AppError("resource.not_found", 404)
     return row
 
@@ -118,6 +143,7 @@ def read_many(session: Session, user: UserRead, rows: list[Assignment]) -> list[
     }
     names = full_names(session, people_ids)
     day = today(session)
+    replaced = replaced_by(session, user.id)
     return [
         AssignmentRead(
             id=row.id,
@@ -127,6 +153,7 @@ def read_many(session: Session, user: UserRead, rows: list[Assignment]) -> list[
             is_overdue=row.status in WORKING and row.due_on < day,
             author_name=names.get(row.author_id, ""),
             assignee_name=names.get(row.assignee_id, ""),
+            instead_of=replaced.get(row.assignee_id) if row.author_id != user.id else None,
             done_by_name=names.get(row.done_by_id) if row.done_by_id else None,
             report=row.report,
             note=row.note,
@@ -134,7 +161,7 @@ def read_many(session: Session, user: UserRead, rows: list[Assignment]) -> list[
             created_at=row.created_at,
             done_at=row.done_at,
             closed_at=row.closed_at,
-            can_finish=row.status in WORKING and is_doer(user, row),
+            can_finish=row.status in WORKING and is_doer(session, user, row),
             can_judge=row.status == AssignmentStatus.DONE and row.author_id == user.id,
             can_cancel=row.status in ACTIVE and row.author_id == user.id,
         )
@@ -145,7 +172,7 @@ def read_many(session: Session, user: UserRead, rows: list[Assignment]) -> list[
 def _waiting(session: Session, user: UserRead) -> int:
     query = select(func.count(Assignment.id)).where(
         or_(
-            and_(_is_doer(user), Assignment.status.in_(WORKING)),
+            and_(_is_doer(session, user), Assignment.status.in_(WORKING)),
             and_(Assignment.author_id == user.id, Assignment.status == AssignmentStatus.DONE),
         )
     )
@@ -157,7 +184,7 @@ def list_assignments(
 ) -> AssignmentPage:
     check_staff(user)
     query = select(Assignment).where(
-        _is_doer(user) if box == "mine" else Assignment.author_id == user.id,
+        _is_doer(session, user) if box == "mine" else Assignment.author_id == user.id,
         Assignment.status.in_(ACTIVE) if state == "active" else Assignment.status.not_in(ACTIVE),
     )
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0

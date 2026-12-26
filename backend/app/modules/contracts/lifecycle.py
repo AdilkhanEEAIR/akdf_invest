@@ -33,7 +33,7 @@ class ContractFile:
     mime_type: str
 
 
-def log(session: Session, user: UserRead, contract: Contract, action: str) -> None:
+def log(session: Session, user: UserRead, contract: Contract, action: str, **more: object) -> None:
     record(
         session,
         AuditActor(role=user.role, user_id=user.id),
@@ -45,6 +45,7 @@ def log(session: Session, user: UserRead, contract: Contract, action: str) -> No
                 "project_id": str(contract.project_id),
                 "kind": contract.kind,
                 "version": contract.version_no,
+                **more,
             },
         ),
     )

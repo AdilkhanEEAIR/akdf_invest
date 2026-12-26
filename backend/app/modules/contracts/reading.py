@@ -15,7 +15,7 @@ from app.modules.contracts.models import (
     ContractStatus,
 )
 from app.modules.portfolio.public import visible_project
-from app.modules.users.public import UserRead, UserRole, full_names
+from app.modules.users.public import UserRead, UserRole, full_names, instead_of
 
 SHOWN_TO_COMPANY = (ContractStatus.APPROVED, ContractStatus.SIGNED)
 APPROVERS = (UserRole.EXPERT, UserRole.BOARD)
@@ -25,6 +25,7 @@ class ApprovalRead(BaseModel):
     position: int
     approver_id: UUID
     approver_name: str | None
+    decided_by_name: str | None
     decision: ApprovalDecision
     note: str | None
     decided_at: datetime | None
@@ -42,6 +43,7 @@ class ContractRead(BaseModel):
     created_at: datetime
     created_by: str | None
     approvals: list[ApprovalRead]
+    can_decide: bool
 
 
 class ContractList(BaseModel):
@@ -58,10 +60,25 @@ def approvals_of(session: Session, contract_id: UUID) -> list[ContractApproval]:
     )
 
 
+def waiting_approval(contract: Contract, rows: list[ContractApproval]) -> ContractApproval | None:
+    if contract.status != ContractStatus.ON_APPROVAL:
+        return None
+    return next((row for row in rows if row.decision == ApprovalDecision.PENDING), None)
+
+
+def my_turn(session: Session, user: UserRead, row: ContractApproval | None) -> bool:
+    if row is None or user.role not in APPROVERS:
+        return False
+    return row.approver_id == user.id or bool(instead_of(session, user.id, row.approver_id))
+
+
 def read_contract(session: Session, user: UserRead, contract: Contract) -> ContractRead:
     staff = user.role != UserRole.APPLICANT
     approvals = approvals_of(session, contract.id) if staff else []
-    names = full_names(session, {contract.created_by_id, *(row.approver_id for row in approvals)})
+    people = {contract.created_by_id}
+    for row in approvals:
+        people |= {row.approver_id} | ({row.decided_by_id} if row.decided_by_id else set())
+    names = full_names(session, people)
     return ContractRead(
         id=contract.id,
         project_id=contract.project_id,
@@ -78,12 +95,14 @@ def read_contract(session: Session, user: UserRead, contract: Contract) -> Contr
                 position=row.position,
                 approver_id=row.approver_id,
                 approver_name=names.get(row.approver_id),
+                decided_by_name=names.get(row.decided_by_id) if row.decided_by_id else None,
                 decision=ApprovalDecision(row.decision),
                 note=row.note,
                 decided_at=row.decided_at,
             )
             for row in approvals
         ],
+        can_decide=my_turn(session, user, waiting_approval(contract, approvals)),
     )
 
 

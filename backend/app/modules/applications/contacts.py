@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.errors import AppError, ErrorDetail
 from app.core.workdays import local_date
+from app.modules.applications.behalf import behalf
 from app.modules.applications.info_service import assign_if_free
 from app.modules.applications.models import ApplicationStatus, ContactEntry, ContactKind
 from app.modules.applications.service import audit_actor, get_accessible_application
@@ -119,7 +120,12 @@ def _read(session: Session, user: UserRead, entries: list[ContactEntry]) -> list
 def _record(
     session: Session, user: UserRead, action: str, entry: ContactEntry, **more: object
 ) -> None:
-    details = {"application_id": str(entry.application_id), "kind": entry.kind, **more}
+    details = {
+        "application_id": str(entry.application_id),
+        "kind": entry.kind,
+        **more,
+        **behalf(session, user.id, entry.application_id),
+    }
     record(session, audit_actor(user), AuditEvent(action, "contact", entry.id, details))
 
 
