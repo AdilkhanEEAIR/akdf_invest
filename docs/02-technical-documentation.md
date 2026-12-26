@@ -453,6 +453,8 @@ export default AnalystPipelinePage;
 | `/[locale]/{analyst,board,admin}/assignments` | `staff-assignments` | N-11, B-07, D-09 (с E19-C4 плана 08) |
 | `/[locale]/{analyst,board,admin}/letters`, `…/letters/[id]` | `letter-register`, `letter-card` | N-12, B-08, D-10 (с E20-C5 плана 08) |
 | `/[locale]/admin/integrations` | `admin-integrations` | D-11 (с E27-C5 плана 08) |
+| `/[locale]/admin/partners` | `admin-partners` | D-12 (с E28-C4 плана 08) |
+| `/[locale]/partners` | `partner-list` | P-10 (с E28-C3 плана 08) |
 
 Роль члена правления называется `board`, поэтому доска заявок аналитика называется `pipeline`. Слово `board` в коде означает только роль.
 
@@ -589,6 +591,7 @@ export default AnalystPipelinePage;
 | `correspondence` (с E20-C2 плана 08) | Входящие и исходящие письма, резолюции, согласование | `letters`, `letter_number_counters`, `resolutions`, `resolution_assignments`, `letter_approvals` |
 | `integrations` (с E27-C2 плана 08) | Протоколы внешних систем, имитации, выключатели, журнал обмена | `integration_settings`, `integration_exchanges` |
 | `counterparties` (с E21-C2 плана 08) | Участники компаний, связи, совпадения имён, конфликт интересов | `counterparties`, `counterparty_links`, `counterparty_matches` |
+| `partners` (с E28-C2 плана 08) | Заявки партнёров, решения, публичный список | `partners` |
 | `audit` | Журнал действий | `audit_log` |
 | `admin` | Маршруты администратора поверх публичных интерфейсов других модулей | нет |
 
@@ -627,6 +630,7 @@ export default AnalystPipelinePage;
 | `correspondence` (с E20-C2 плана 08) | `applications` (видна ли заявка, её этап), `assignments` (поручения по резолюции), `documents` (проверка файла), `reports` (Word), `rules` (часы фонда), `users`, `audit` |
 | `integrations` (с E27-C2 плана 08) | `applications` (видна ли заявка, ИНН компании), `documents` (принято ли согласие), `users`, `audit` |
 | `counterparties` (с E21-C2 плана 08) | `applications` (видна ли заявка, анкета компании, заявки других компаний), `users` (имена членов правления), `audit` |
+| `partners` (с E28-C2 плана 08) | `rules` (действующие регионы), `audit` |
 | `audit` | никого |
 | `admin` | `users`, `rules`, `documents` (справочник требований), `ai`, `audit`, `auth` (создание сотрудника и отзыв сессий при блокировке) |
 
@@ -1464,6 +1468,8 @@ erDiagram
 
 **`counterparty_matches`** (с E21-C2): `first_id`, `second_id` FK на `counterparties`, меньший идентификатор первым, `is_same` Boolean, `decided_by_id` FK, `decided_at`. UNIQUE `(first_id, second_id)`.
 
+**`partners`** (с E28-C2 плана 08, модуль `partners`): `name` String(200), `kind` (`consultant`, `appraiser`, `auditor`, `lawyer`, `engineer`), `region_id` FK, `languages` JSON (список из `ru`, `ky`, `en`), `about` String(500), `contact` String(200), `status` (`applied`, `accredited`, `suspended`, `rejected`) с индексом, `accredited_until` Date NULL, `reason` String(500) NULL, `decided_by_id` FK NULL, `decided_at` NULL, `created_at`. Срок заполнен у `accredited`, это проверяет CHECK. Состояния «срок истёк» в базе нет: его видно по дате.
+
 **`project_questions`** (с E23-C3 плана 08, модуль `ai`): `application_id` FK, индекс вместе с `created_at`, `author_id` FK, `question` String(300), `statements` JSON, `viewed` JSON, `unread` JSON, `hidden` Integer (сколько утверждений скрыто без цитаты), `provider` String(30), `model` String(100), `created_at`. Строка появляется только после ответа.
 
 **`contracts`** (с E15-C2 плана 08, модуль `contracts`): `project_id` FK, `kind` (`investment`, `shareholders`), `version_no`, `status` (`draft`, `on_approval`, `approved`, `signed`, `cancelled`), `terms` JSON (все значения, которые попали в текст), `file_key`, `signed_on` Date NULL, `scan_key`, `scan_mime` NULL, `created_by_id`. UNIQUE(`project_id`, `kind`, `version_no`). Каждая строка — одна версия.
@@ -1728,6 +1734,10 @@ erDiagram
 | PUT, DELETE | `/admin/knowledge/articles/{id}` | admin (с E24-C2) | PUT: статья и `version` | статья; у DELETE 204, только черновик | `resource.not_found`, `resource.conflict`, `validation.failed` |
 | GET | `/admin/knowledge/questions` | admin (с E24-C3) | `page` | вопросы без ответа и с оценкой `down`, новые сверху | |
 | POST | `/admin/knowledge/questions/{id}/handled` | admin (с E24-C3) | | 204 | `resource.not_found` |
+| GET | `/partners` | публичный (с E28-C2 плана 08) | `kind`, `region_id`, `page`, `page_size` | действующие партнёры по названию: `{id, name, kind, region_id, languages, about, contact, accredited_until}` | |
+| POST | `/partners` | публичный (с E28-C2), 5 в час с адреса | `{name, kind, region_id, languages, about, contact}` | 204 | `validation.failed`, `rate_limit.exceeded` |
+| GET | `/admin/partners` | admin (с E28-C2) | `group`: `applied`, `active`, `hidden`; `page`, `page_size` | партнёры и `applied_total`. У каждого `expired`, `reason`, `decided_by`, `decided_at` | |
+| POST | `/admin/partners/{id}/decision` | admin (с E28-C2) | `{action: accredit, reject, suspend; until?, reason}` | партнёр | `resource.not_found`, `resource.conflict`, `validation.failed` |
 | POST | `/assistant/questions` | public (с E4-C2 плана 08) | `{question, locale}` | 201, `{code}`: код показывается один раз | `rate_limit.exceeded` |
 | POST | `/assistant/questions/read` | public (с E4-C2 плана 08) | `{code}` | `{question, status, answer, created_at, handled_at}` | `resource.not_found` |
 | GET, POST | `/assistant/my-questions` | applicant (с E4-C2 плана 08) | POST: `{question, locale}` | GET: свои вопросы, новые сверху. POST: 201, вопрос | `rate_limit.exceeded` |
@@ -2062,6 +2072,7 @@ stateDiagram-v2
 | `report.generate` | `reports` | Формирует файл отчёта | 3 | `report:{report_id}` |
 | `deadline.check` | `applications` | Создаёт уведомления о близком сроке | 1 | `deadline:{дата}` |
 | `support.cleanup` | `assistant` | Удаляет вопросы сотруднику старше 90 дней (с E4-C2 плана 08) | 1 | `support:{дата}` |
+| `partners.cleanup` | `partners` | Удаляет отклонённые заявки партнёров старше 90 дней (с E28-C2 плана 08) | 1 | `partners:{дата}` |
 | `dialog.cleanup` | `assistant` | Удаляет вопросы помощнику старше 30 дней (с E24-C3 плана 08) | 1 | `dialog:{дата}` |
 | `assignment.check` | `assignments` | Предупреждает авторов о просроченных поручениях раз в день (с E19-C2 плана 08) | 1 | `assignment:{дата}` |
 
@@ -2710,6 +2721,7 @@ sequenceDiagram
 | `calendar.subscribed`, `calendar.unsubscribed` | Сотрудник создал ссылку для внешнего календаря или отключил её (с E6-C2 плана 08) |
 | `question.answered`, `question.closed` | Аналитик ответил на вопрос или закрыл его, без текста вопроса и ответа (с E4-C2 плана 08) |
 | `knowledge.created`, `knowledge.updated`, `knowledge.published`, `knowledge.unpublished`, `knowledge.deleted` | Статьи базы знаний, без их текста (с E24-C2 плана 08) |
+| `partner.accredited`, `partner.rejected`, `partner.suspended` | Решение по партнёру, срок и основание (с E28-C2 плана 08) |
 | `assignment.given`, `assignment.done`, `assignment.accepted`, `assignment.returned`, `assignment.cancelled` | Поручения, без текста (с E19-C2 плана 08) |
 | `substitution.created`, `substitution.cancelled` | Замещение: кто, кого и даты (с E19-C3 плана 08) |
 | `letter.registered`, `letter.drafted`, `letter.updated`, `letter.file_added`, `letter.filed`, `letter.resolved`, `letter.sent_for_approval`, `letter.approved`, `letter.returned`, `letter.sent`, `letter.cancelled` | Письма: номер и направление, без текста (с E20 плана 08) |
