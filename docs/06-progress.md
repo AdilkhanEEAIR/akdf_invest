@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 126 | 13 | 113 |
+| [План расширения](08-extension-plan.md) | 126 | 22 | 104 |
 
 ## 1. Основной план
 
@@ -271,15 +271,15 @@
 | E4-C2 | `feat(assistant): pass questions to staff` | `794e345` | 2026-12-25 | готово |
 | E4-C3 | `feat(assistant-chat): offer to ask a person` | `baf0e20` | 2026-12-25 | готово |
 | E4-C4 | `feat(support-questions): answer visitor questions` | `4436feb` | 2026-12-25 | готово |
-| E5-C1 | `docs: describe related applications` | | | не начато |
-| E5-C2 | `feat(applications): find related applications` | | | не начато |
-| E5-C3 | `feat(application-card): show company history` | | | не начато |
-| E6-C1 | `docs: describe the event calendar` | | | не начато |
-| E6-C2 | `feat(calendar): add event feed and subscription` | | | не начато |
-| E6-C3 | `feat(event-calendar): add month and list views` | | | не начато |
-| E12-C1 | `docs: describe the project dossier` | | | не начато |
-| E12-C2 | `feat(reports): build the project dossier` | | | не начато |
-| E12-C3 | `feat(reports-panel): download the dossier` | | | не начато |
+| E5-C1 | `docs: describe related applications` | `2c85c04` | 2026-12-26 | готово |
+| E5-C2 | `feat(applications): find related applications` | `456c195` | 2026-12-26 | готово |
+| E5-C3 | `feat(application-card): show company history` | `c160cac` | 2026-12-26 | готово |
+| E6-C1 | `docs: describe the event calendar` | `9fe8851` | 2026-12-26 | готово |
+| E6-C2 | `feat(calendar): add event feed and subscription` | `73877b1` | 2026-12-26 | готово |
+| E6-C3 | `feat(event-calendar): add month and list views` | `9e8e964` | 2026-12-26 | готово |
+| E12-C1 | `docs: describe the project dossier` | `8c21f96` | 2026-12-26 | готово |
+| E12-C2 | `feat(reports): build the project dossier` | `fe0acc8` | 2026-12-26 | готово |
+| E12-C3 | `feat(reports-panel): download the dossier` | `e008bc3` | 2026-12-26 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -287,6 +287,11 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `95b8f17` | 2026-12-26 | `docs: refresh the readme and screenshots` |
+| `aed6fd7` | 2026-12-26 | `test(e2e): cover the calendar and the dossier` |
+| `5750444` | 2026-12-26 | `fix(calendar): refuse far dates and shade weekends` |
+| `bdb600b` | 2026-12-26 | `fix(reports): fit the dossier inventory to the page` |
+| `5e7026a` | 2026-12-26 | `docs: plan the final stretch and owner redesign` |
 | `8ee6ab4` | 2026-12-25 | `fix(proxy): keep visitor addresses for rate limits` |
 | `9c1eb44` | 2026-12-25 | `fix(ai): name the main risk in the conclusion draft` |
 | `946a8b2` | 2026-12-16 | `fix(frontend): refresh a submitted application until it is checked` |
