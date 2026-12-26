@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { OwnContracts } from "@/entities/contract";
 import { ProjectStatus, useOwnProjects } from "@/entities/portfolio-project";
 import { OwnObligations } from "@/features/obligation-submit";
 import { Link } from "@/shared/i18n";
@@ -75,6 +76,7 @@ export function ApplicantProjectView({ projectId }: { projectId: string }) {
               ))}
             </dl>
             <OwnObligations projectId={project.id} active={project.status === "active"} />
+            <OwnContracts projectId={project.id} />
           </div>
         );
       }}

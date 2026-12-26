@@ -285,6 +285,44 @@
       "noDue": "no due date",
       "comment": "Company: {text}",
       "note": "Fund: {text}"
+    },
+    "contract": {
+      "heading": "Contracts",
+      "kinds": {
+        "investment": "Investment agreement",
+        "shareholders": "Shareholders agreement"
+      },
+      "statuses": {
+        "draft": "Draft",
+        "on_approval": "On approval",
+        "approved": "Approved",
+        "signed": "Signed",
+        "cancelled": "Cancelled"
+      },
+      "file": "Open the file",
+      "scan": "Scan, signed {date}",
+      "ownEmpty": "Contracts will appear here after the fund approves them",
+      "approvals": {
+        "label": "Approval",
+        "unknown": "Employee",
+        "pending": "waiting for an answer",
+        "approved": "approved",
+        "returned": "returned"
+      },
+      "terms": {
+        "amount": "Amount",
+        "share_percent": "Fund share",
+        "company_name": "Company name",
+        "company_inn": "Tax number",
+        "company_address": "Company address",
+        "company_director": "Company director",
+        "company_account": "Company account",
+        "founders": "Founders",
+        "fund_signatory": "Fund representative",
+        "conditions": "Board conditions",
+        "special_terms": "Special terms",
+        "planned_exit_on": "Planned exit"
+      }
     }
   },
   "widgets": {
@@ -352,7 +390,8 @@
         "expertQueue": "Requests",
         "meetings": "Meetings",
         "adminMail": "Emails",
-        "applicantProjects": "Projects"
+        "applicantProjects": "Projects",
+        "contracts": "Contracts"
       },
       "close": "Close menu",
       "waiting": "Waiting for your decision: {count}",
@@ -364,7 +403,8 @@
       "urgent": "Urgent: {count}",
       "newQuestions": "New questions: {count}",
       "waitingOpinions": "Waiting for your opinion: {count}",
-      "overdueObligations": "{count, plural, one {# overdue obligation} other {# overdue obligations}}"
+      "overdueObligations": "{count, plural, one {# overdue obligation} other {# overdue obligations}}",
+      "waitingContracts": "{count, plural, one {# contract waits for approval} other {# contracts wait for approval}}"
     },
     "fund-conditions": {
       "title": "Fund conditions",
@@ -585,7 +625,10 @@
         "obligation_due_soon": "Due soon: {title}",
         "obligation_overdue": "Overdue: {title}",
         "obligation_submitted": "Proof received: {title}",
-        "obligation_returned": "Proof returned: {title}"
+        "obligation_returned": "Proof returned: {title}",
+        "contract_requested": "A contract waits for your approval: {title}",
+        "contract_returned": "The contract was returned with a remark: {title}",
+        "contract_approved": "The contract is approved: {title}"
       }
     },
     "decision-queue": {
@@ -2513,6 +2556,84 @@
       "fileRequired": "Attach a file",
       "comment": "Comment, optional",
       "send": "Send"
+    },
+    "contract-manage": {
+      "sample": "The contract texts are samples with no legal force. The file is built in Russian.",
+      "none": "Not built yet",
+      "made": "Version {version}, {date}, {name}",
+      "more": "Other actions: {kind}",
+      "earlier": "Earlier versions: {count}",
+      "saved": "Done",
+      "close": "Close",
+      "actions": {
+        "build": "Build",
+        "rebuild": "New version",
+        "send": "Send for approval",
+        "sign": "Record the signature",
+        "cancel": "Cancel the contract"
+      },
+      "titles": {
+        "build": "Build: {kind}",
+        "send": "Approval: {kind}",
+        "sign": "Signature: {kind}"
+      },
+      "cancel": {
+        "title": "Cancel the contract?",
+        "description": "The contract moves to earlier versions. You can build a new one later.",
+        "confirm": "Cancel the contract",
+        "back": "Keep it"
+      },
+      "build": {
+        "missing": "The contract was not built. Missing data:",
+        "missingHint": "The company fills it in its own account, section “Company”.",
+        "source": "The amount, share and conditions come from the board decision, the details from the company profile. An earlier version, if any, moves to history.",
+        "signatory": "Who signs for the fund",
+        "signatoryRequired": "Enter the full name",
+        "special": "Special terms, optional",
+        "submit": "Build the contract"
+      },
+      "send": {
+        "add": "Approver",
+        "hint": "One to five people. Each one answers after the previous.",
+        "choose": "Choose an employee",
+        "board": "board member",
+        "required": "Add at least one",
+        "order": "Approval order",
+        "up": "Move up: {name}",
+        "remove": "Remove: {name}",
+        "submit": "Send"
+      },
+      "sign": {
+        "final": "After this the contract can no longer be changed.",
+        "date": "Signature date",
+        "dateRequired": "Enter a date not later than today",
+        "scan": "Scan of the signed contract",
+        "scanHint": "PDF, JPEG or PNG up to 20 MB.",
+        "choose": "Choose a file",
+        "scanRequired": "Attach the scan",
+        "submit": "Record the signature"
+      }
+    },
+    "contract-decide": {
+      "approve": "Approve",
+      "return": "Return with a remark",
+      "back": "Back",
+      "note": "What to fix",
+      "noteOptional": "Comment, optional",
+      "done": {
+        "approved": "The contract is approved",
+        "returned": "The contract is returned"
+      },
+      "confirm": {
+        "approved": {
+          "title": "Approve the contract “{title}”?",
+          "description": "The answer cannot be changed. The contract goes to the next approver or becomes ready to sign."
+        },
+        "returned": {
+          "title": "Return the contract “{title}”?",
+          "description": "The analyst will build a new version and the approval will start again."
+        }
+      }
     }
   },
   "pages": {
@@ -3082,6 +3203,14 @@
           "returned": "proof returned",
           "submitted": "proof sent",
           "waived": "obligation waived"
+        },
+        "contract": {
+          "approved": "contract approved by an approver",
+          "cancelled": "contract cancelled",
+          "created": "new contract version",
+          "returned": "contract returned with a remark",
+          "sent": "contract sent for approval",
+          "signed": "contract signed"
         }
       }
     },
@@ -3106,7 +3235,8 @@
       "tabs": {
         "label": "Project sections",
         "overview": "Overview",
-        "obligations": "Obligations"
+        "obligations": "Obligations",
+        "contracts": "Contracts"
       },
       "troubles": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}"
     },
@@ -3401,6 +3531,14 @@
       "share": "fund share",
       "investedAt": "decision date",
       "exitPlanned": "planned fund exit"
+    },
+    "contracts-to-approve": {
+      "title": "Contracts",
+      "lead": "Contracts that wait for your answer now.",
+      "empty": "No contracts to approve",
+      "emptyHint": "You will get a notification when an analyst sends one.",
+      "version": "version {version}",
+      "sent": "Built by {name}, {date}"
     }
   }
 }

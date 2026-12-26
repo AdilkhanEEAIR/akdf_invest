@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { LagText, ProjectStatus, useProject } from "@/entities/portfolio-project";
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
+import { ContractsPanel } from "@/features/contract-manage";
 import { ObligationsPanel } from "@/features/obligation-manage";
 import { ExitDialog } from "@/features/portfolio-exit";
 import { MetricsEditor } from "@/features/portfolio-metrics-edit";
@@ -22,7 +23,7 @@ import {
   Tabs,
 } from "@/shared/ui";
 
-const tabs = ["overview", "obligations"] as const;
+const tabs = ["overview", "obligations", "contracts"] as const;
 type ProjectTab = (typeof tabs)[number];
 
 interface PortfolioProjectViewProps {
@@ -164,6 +165,9 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
       <TabPanel id={tab}>
         {tab === "obligations" ? (
           <ObligationsPanel projectId={projectId} canManage={canManage} />
+        ) : null}
+        {tab === "contracts" ? (
+          <ContractsPanel projectId={projectId} canManage={canManage} />
         ) : null}
         {tab === "overview" ? (
           <div className="flex flex-col gap-8">

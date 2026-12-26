@@ -1,6 +1,13 @@
 import type { NotificationType } from "@/entities/notification";
 import type { UserRole } from "@/entities/session";
 
+function tabOf(type: NotificationType | undefined): string {
+  if (type?.startsWith("obligation.")) {
+    return "?tab=obligations";
+  }
+  return type?.startsWith("contract.") ? "?tab=contracts" : "";
+}
+
 export function notificationHref(
   role: UserRole,
   applicationId: string | null,
@@ -13,11 +20,16 @@ export function notificationHref(
   if (type === "meeting.planned" || type === "meeting.cancelled") {
     return role === "analyst" || role === "board" ? `/${role}/meetings` : null;
   }
+  if (type === "contract.approval_requested") {
+    return role === "expert" || role === "board" ? `/${role}/contracts` : null;
+  }
   if (typeof projectId === "string") {
     if (role === "applicant") {
       return `/applicant/projects/${projectId}`;
     }
-    return role === "analyst" || role === "board" ? `/${role}/portfolio/${projectId}` : null;
+    return role === "analyst" || role === "board"
+      ? `/${role}/portfolio/${projectId}${tabOf(type)}`
+      : null;
   }
   if (!applicationId) {
     return null;

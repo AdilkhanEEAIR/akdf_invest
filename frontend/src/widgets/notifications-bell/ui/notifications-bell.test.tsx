@@ -93,5 +93,14 @@ describe("NotificationsBell", () => {
     expect(notificationHref("admin", "a1")).toBeNull();
     expect(notificationHref("applicant", null)).toBeNull();
     expect(notificationHref("applicant", null, "question.answered")).toBe("/applicant/questions");
+    expect(notificationHref("expert", "a1", "contract.approval_requested", "p1")).toBe(
+      "/expert/contracts",
+    );
+    expect(notificationHref("analyst", "a1", "contract.returned", "p1")).toBe(
+      "/analyst/portfolio/p1?tab=contracts",
+    );
+    expect(notificationHref("applicant", "a1", "contract.approved", "p1")).toBe(
+      "/applicant/projects/p1",
+    );
   });
 });

@@ -8,6 +8,7 @@ import {
   ChartColumn,
   ClipboardPenLine,
   Cpu,
+  FileSignature,
   Gavel,
   History,
   Kanban,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useBoardQueue, useTasks } from "@/entities/application";
+import { useContractsToApprove } from "@/entities/contract";
 import { useOwnOpinions } from "@/entities/expert-opinion";
 import { useOwnProjects } from "@/entities/portfolio-project";
 import type { UserRole } from "@/entities/session";
@@ -43,6 +45,7 @@ type ItemLabel =
   | "calendar"
   | "meetings"
   | "portfolio"
+  | "contracts"
   | "boardQueue"
   | "expertQueue"
   | "overview"
@@ -89,6 +92,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/board/queue", label: "boardQueue", icon: Scale, cards: "/board/applications/" },
     { href: "/board/calendar", label: "calendar", icon: CalendarDays },
     { href: "/board/meetings", label: "meetings", icon: Gavel },
+    { href: "/board/contracts", label: "contracts", icon: FileSignature },
     { href: "/board/overview", label: "overview", icon: ChartColumn },
     { href: "/board/portfolio", label: "portfolio", icon: Briefcase },
   ],
@@ -99,6 +103,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
       icon: ClipboardPenLine,
       cards: "/expert/applications/",
     },
+    { href: "/expert/contracts", label: "contracts", icon: FileSignature },
   ],
   admin: [
     { href: "/admin/overview", label: "overview", icon: ChartColumn },
@@ -150,6 +155,8 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
   const tasks = useTasks(role === "analyst");
   const questions = useStaffQuestions(false, 1, role === "analyst");
   const opinions = useOwnOpinions(role === "expert");
+  const contracts = useContractsToApprove(role === "board" || role === "expert");
+  const toApprove = contracts.data?.items.length ?? 0;
   const waiting = opinions.data?.items.filter((item) => item.can_submit).length ?? 0;
   const badges: Partial<Record<ItemLabel, { count: number; label: string }>> = {
     boardQueue: {
@@ -157,6 +164,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
       label: t("waiting", { count: queue.data?.waiting.length ?? 0 }),
     },
     applicantProjects: { count: overdue, label: t("overdueObligations", { count: overdue }) },
+    contracts: { count: toApprove, label: t("waitingContracts", { count: toApprove }) },
     analystTasks: {
       count: tasks.data?.urgent ?? 0,
       label: t("urgent", { count: tasks.data?.urgent ?? 0 }),
