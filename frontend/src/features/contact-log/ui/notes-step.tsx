@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { readMeetingNotes } from "@/entities/contact";
 import { isApiError } from "@/shared/api";
@@ -25,6 +25,13 @@ export function NotesStep({ applicationId, happenedOn, hasText, onBack, onApply 
   const reading = useMutation({
     mutationFn: () => readMeetingNotes(applicationId, { text, happened_on: happenedOn }),
   });
+
+  const reviewing = reading.data !== undefined;
+  useEffect(() => {
+    if (!reviewing) {
+      document.getElementById("contact-notes")?.focus();
+    }
+  }, [reviewing]);
 
   if (reading.data) {
     return (

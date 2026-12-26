@@ -3049,7 +3049,7 @@
         "ru": "Russian",
         "ky": "Kyrgyz",
         "en": "English",
-        "empty": "{name}: empty"
+        "empty": "Not filled in: {names}"
       },
       "question": "Question",
       "answer": "Answer",

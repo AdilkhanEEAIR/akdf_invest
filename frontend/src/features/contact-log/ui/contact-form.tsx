@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   addContact,
   contactKinds,
@@ -63,6 +63,13 @@ export function ContactForm({ applicationId, contact, onSaved }: ContactFormProp
   const [draft, setDraft] = useState<ContactDraft>(() => draftOf(contact, opened));
   const [errors, setErrors] = useState<DraftErrors>({});
   const [readingNotes, setReadingNotes] = useState(false);
+  const returning = useRef(false);
+  useEffect(() => {
+    if (returning.current && !readingNotes) {
+      document.getElementById("contact-kind")?.focus();
+    }
+    returning.current = readingNotes;
+  }, [readingNotes]);
   const saving = useMutation({
     mutationFn: () => {
       const input = inputOf(draft, contact);

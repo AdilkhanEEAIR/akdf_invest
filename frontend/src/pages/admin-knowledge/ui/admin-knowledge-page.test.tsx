@@ -126,9 +126,12 @@ describe("AdminKnowledgePage", () => {
     fireEvent.click(dialog.getByRole("button", { name: "Опубликовать" }));
 
     expect(await dialog.findByText("Заполните поле")).toBeTruthy();
-    expect(
-      dialog.getByRole("tab", { name: "Кыргызский: не заполнен" }).getAttribute("aria-selected"),
-    ).toBe("true");
+    expect(dialog.getByRole("tab", { name: "Кыргызский" }).getAttribute("aria-selected")).toBe(
+      "true",
+    );
+    expect(dialog.getByText("Не заполнено: Русский, Кыргызский, Английский")).toBeTruthy();
+    fireEvent.change(dialog.getByLabelText("Ответ"), { target: { value: "Два месяца" } });
+    expect(dialog.queryByText("Заполните поле")).toBeNull();
     expect(sent[0]?.body).toMatchObject({
       status: "published",
       checked_on: null,

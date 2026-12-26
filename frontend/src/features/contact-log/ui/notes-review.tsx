@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { MeetingNotes, NoteTask } from "@/entities/contact";
 import { dayFormat } from "@/shared/lib";
 import { Button, ConfirmDialog, FormField, Mark, NativeSelect } from "@/shared/ui";
@@ -66,6 +66,10 @@ export function NotesReview({ notes, hasText, onBack, onApply }: NotesReviewProp
   const day = dayFormat(useLocale(), { day: "numeric", month: "long", year: "numeric" });
   const [choice, setChoice] = useState(() => startChoice(notes));
   const [replacing, setReplacing] = useState(false);
+  const start = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    start.current?.focus();
+  }, []);
   const dueOf = (task: NoteTask) =>
     task.due_on
       ? t("due", { date: day(task.due_on) })
@@ -80,7 +84,9 @@ export function NotesReview({ notes, hasText, onBack, onApply }: NotesReviewProp
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm text-fg-muted">{t("generated")}</p>
+      <p ref={start} tabIndex={-1} className="text-sm text-fg-muted outline-none">
+        {t("generated")}
+      </p>
       <Section title={t("summary")}>
         <p className="text-sm break-words whitespace-pre-line text-fg">{notes.summary}</p>
       </Section>

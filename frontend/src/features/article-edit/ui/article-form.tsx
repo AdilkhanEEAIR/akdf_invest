@@ -80,6 +80,7 @@ export function ArticleForm({ article, question, onChanged, onDone }: ArticleFor
   const [input, setInput] = useState(() => startOf(article, question));
   const [language, setLanguage] = useState<ArticleLanguage>(question?.locale ?? "ru");
   const [deleting, setDeleting] = useState(false);
+  const [problems, setProblems] = useState<Partial<Record<string, ProblemCode>>>({});
   const published = article?.status === "published";
 
   const finish = (message: "saved" | "published" | "unpublished" | "deleted") => {
@@ -101,7 +102,9 @@ export function ArticleForm({ article, question, onChanged, onDone }: ArticleFor
       finish(status === before ? "saved" : status === "published" ? "published" : "unpublished");
     },
     onError: (error) => {
-      const fields = Object.keys(problemsOf(error));
+      const found = problemsOf(error);
+      setProblems(found);
+      const fields = Object.keys(found);
       const missing = articleLanguages.find((item) =>
         fields.some((field) => field.startsWith(`texts.${item}.`)),
       );
@@ -116,20 +119,28 @@ export function ArticleForm({ article, question, onChanged, onDone }: ArticleFor
       finish("deleted");
     },
   });
-  const problems = problemsOf(save.error);
   const problemOf = (field: string) => {
     const code = problems[field];
     return code ? t(`problems.${code}`) : undefined;
   };
-  const change = (patch: Partial<ArticleInput>) => {
+  const change = (patch: Partial<ArticleInput>, fields = Object.keys(patch)) => {
     onChanged();
+    setProblems((current) =>
+      Object.fromEntries(Object.entries(current).filter(([field]) => !fields.includes(field))),
+    );
     setInput((current) => ({ ...current, ...patch }));
   };
   const changeText = (patch: Partial<ArticleInput["texts"]["ru"]>) => {
-    change({ texts: { ...input.texts, [language]: { ...input.texts[language], ...patch } } });
+    change(
+      { texts: { ...input.texts, [language]: { ...input.texts[language], ...patch } } },
+      Object.keys(patch).map((field) => `texts.${language}.${field}`),
+    );
   };
   const conflict = isApiError(save.error) && save.error.status === 409;
   const text = input.texts[language];
+  const empty = articleLanguages.filter(
+    (item) => !input.texts[item].question.trim() || !input.texts[item].answer.trim(),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -138,7 +149,7 @@ export function ArticleForm({ article, question, onChanged, onDone }: ArticleFor
           save.error
             ? conflict
               ? t("conflict")
-              : Object.keys(problems).length > 0
+              : isApiError(save.error) && save.error.status === 422
                 ? t("incomplete")
                 : errorMessage(save.error)
             : undefined
@@ -147,18 +158,17 @@ export function ArticleForm({ article, question, onChanged, onDone }: ArticleFor
       <div className="flex flex-col">
         <Tabs
           label={t("languages.label")}
-          tabs={articleLanguages.map((id) => {
-            const ready = input.texts[id].question.trim() && input.texts[id].answer.trim();
-            return {
-              id,
-              label: ready
-                ? t(`languages.${id}`)
-                : t("languages.empty", { name: t(`languages.${id}`) }),
-            };
-          })}
+          tabs={articleLanguages.map((id) => ({ id, label: t(`languages.${id}`) }))}
           value={language}
           onChange={setLanguage}
         />
+        {empty.length > 0 ? (
+          <p className="pt-3 text-sm text-fg-muted">
+            {t("languages.empty", {
+              names: empty.map((item) => t(`languages.${item}`)).join(", "),
+            })}
+          </p>
+        ) : null}
         <TabPanel id={language}>
           <div className="flex flex-col gap-5">
             <InputField
