@@ -234,6 +234,15 @@ def missing_codes(session: Session, application_id: UUID) -> list[str]:
     ]
 
 
+def awaited_documents(session: Session, application_id: UUID) -> list[str]:
+    return [
+        requirement.name_ru
+        for item, requirement in items_with_requirements(session, application_id)
+        if requirement.required_for in REQUIRED
+        and item.status in {ItemStatus.REQUESTED, ItemStatus.RETURNED}
+    ]
+
+
 def pending_codes(session: Session, application_id: UUID) -> list[str]:
     return [
         requirement.code

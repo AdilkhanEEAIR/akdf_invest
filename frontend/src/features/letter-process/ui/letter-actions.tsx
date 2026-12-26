@@ -15,6 +15,7 @@ import {
   type MenuItem,
 } from "@/shared/ui";
 import { LetterSheet } from "./letter-form";
+import { ReplyForm } from "./reply-form";
 import { ResolutionForm } from "./resolution-form";
 import { SendForm } from "./send-form";
 import { useLetterMove } from "./use-letter-move";
@@ -23,7 +24,7 @@ const NOTE_MIN = 3;
 const NOTE_MAX = 1000;
 
 type Question = "approve" | "return" | "file" | "markSent" | "cancel";
-type Panel = "resolution" | "send" | "edit";
+type Panel = "resolution" | "send" | "reply" | "edit";
 
 const needsNote: Record<Question, boolean> = {
   approve: false,
@@ -51,15 +52,17 @@ function toMove(question: Question, note: string): LetterMove {
 interface LetterActionsProps {
   letter: Letter;
   withApplications: boolean;
+  onReplied: (reply: Letter) => void;
 }
 
-export function LetterActions({ letter, withApplications }: LetterActionsProps) {
+export function LetterActions({ letter, withApplications, onReplied }: LetterActionsProps) {
   const t = useTranslations("features.letter-process");
   const errorMessage = useErrorMessage();
   const [asked, setAsked] = useState<Question | null>(null);
   const [shown, setShown] = useState<Question>("approve");
   const [note, setNote] = useState("");
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [sheet, setSheet] = useState<Exclude<Panel, "edit">>("resolution");
   const move = useLetterMove(letter.id, () => {
     setAsked(null);
     setNote("");
@@ -114,6 +117,12 @@ export function LetterActions({ letter, withApplications }: LetterActionsProps) 
   const close = () => {
     setPanel(null);
   };
+  const open = (next: Panel) => {
+    if (next !== "edit") {
+      setSheet(next);
+    }
+    setPanel(next);
+  };
 
   return (
     <div className="flex flex-wrap gap-2 empty:hidden">
@@ -122,7 +131,7 @@ export function LetterActions({ letter, withApplications }: LetterActionsProps) 
           type="button"
           variant={letter.resolutions.length === 0 ? "default" : "outline"}
           onClick={() => {
-            setPanel("resolution");
+            open("resolution");
           }}
         >
           {t(letter.resolutions.length === 0 ? "actions.resolve" : "actions.resolveAgain")}
@@ -132,10 +141,21 @@ export function LetterActions({ letter, withApplications }: LetterActionsProps) 
         <Button
           type="button"
           onClick={() => {
-            setPanel("send");
+            open("send");
           }}
         >
           {t("actions.send")}
+        </Button>
+      ) : null}
+      {letter.can_reply ? (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            open("reply");
+          }}
+        >
+          {t("actions.reply")}
         </Button>
       ) : null}
       {buttons.map((question) => (
@@ -192,17 +212,15 @@ export function LetterActions({ letter, withApplications }: LetterActionsProps) 
         <FormError message={move.error ? errorMessage(move.error) : undefined} />
       </ConfirmDialog>
       <Sheet
-        open={panel === "resolution" || panel === "send"}
+        open={panel !== null && panel !== "edit"}
         onOpenChange={close}
-        title={t(panel === "send" ? "send.title" : "resolution.title")}
-        description={t(panel === "send" ? "send.lead" : "resolution.lead")}
+        title={t(`${sheet}.title`)}
+        description={t(`${sheet}.lead`)}
         closeLabel={t("form.close")}
       >
-        {panel === "send" ? (
-          <SendForm letterId={letter.id} onSaved={close} />
-        ) : (
-          <ResolutionForm letterId={letter.id} onSaved={close} />
-        )}
+        {sheet === "send" ? <SendForm letterId={letter.id} onSaved={close} /> : null}
+        {sheet === "reply" ? <ReplyForm letter={letter} onReplied={onReplied} /> : null}
+        {sheet === "resolution" ? <ResolutionForm letterId={letter.id} onSaved={close} /> : null}
       </Sheet>
       <LetterSheet
         open={panel === "edit"}

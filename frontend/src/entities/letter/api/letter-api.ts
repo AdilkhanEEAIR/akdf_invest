@@ -6,6 +6,7 @@ import {
   type Letter,
   type LetterDirection,
   type LetterPage,
+  type ReplyTemplate,
 } from "../model/schema";
 
 export interface LetterQuery {
@@ -93,4 +94,16 @@ export function moveLetter(id: string, move: LetterMove): Promise<Letter> {
     ...("body" in move ? { body: move.body } : {}),
     schema: letterSchema,
   });
+}
+
+export function replyToLetter(id: string, template: ReplyTemplate): Promise<Letter> {
+  return apiRequest(`/letters/${id}/reply`, {
+    method: "POST",
+    body: { template },
+    schema: letterSchema,
+  });
+}
+
+export function letterWordUrl(id: string): string {
+  return `${API_PREFIX}/letters/${id}/word`;
 }

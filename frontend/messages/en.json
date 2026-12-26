@@ -84,7 +84,8 @@
         "approved": "You approved the letter",
         "returned": "Letter sent back to its author",
         "mark-sent": "Letter marked as sent, number {number}",
-        "cancel": "Letter cancelled"
+        "cancel": "Letter cancelled",
+        "reply": "Draft reply is ready"
       }
     },
     "password-input": {
@@ -3343,7 +3344,8 @@
         "send": "Send for approval",
         "edit": "Edit",
         "more": "More",
-        "back": "Back"
+        "back": "Back",
+        "reply": "Prepare a reply"
       },
       "noteWhy": "Why no reply is needed",
       "noteFix": "What to fix",
@@ -3374,6 +3376,26 @@
           "title": "Cancel the letter?",
           "description": "A cancelled letter cannot be reopened."
         }
+      },
+      "reply": {
+        "title": "Reply to the letter",
+        "lead": "This creates a draft. Check the text and send it for approval.",
+        "template": "Template",
+        "templates": {
+          "received": "Letter received",
+          "documents": "Documents needed",
+          "status": "Application status",
+          "blank": "Blank letter"
+        },
+        "about": {
+          "received": "Confirms the letter was received and gives its number.",
+          "documents": "Lists the documents the fund is still waiting for.",
+          "status": "Describes the application status in words for the applicant, without internal assessments.",
+          "blank": "Only the greeting and the fund's signature."
+        },
+        "noApplication": "No application is linked to this letter, so the document and status templates are unavailable.",
+        "nothingMissing": "All documents for this application have already been received.",
+        "submit": "Create draft"
       }
     }
   },
@@ -4494,7 +4516,8 @@
         "approved": "Everyone agrees. Send the letter and mark it as sent.",
         "sent": "The letter has been sent and cannot be changed.",
         "cancelled": "The letter was cancelled."
-      }
+      },
+      "word": "Download Word"
     }
   }
 }

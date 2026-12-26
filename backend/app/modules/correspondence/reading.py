@@ -94,6 +94,7 @@ class LetterRead(LetterItem):
     can_decide: bool
     can_mark_sent: bool
     can_cancel: bool
+    can_reply: bool
 
 
 @dataclass(frozen=True)
@@ -220,6 +221,7 @@ def read_letter(session: Session, user: UserRead, letter: Letter) -> LetterRead:
         can_decide=is_my_turn(session, user, current_approval(session, letter)),
         can_mark_sent=registrar and letter.status == LetterStatus.APPROVED,
         can_cancel=registrar and letter.status in OPEN_OUTGOING,
+        can_reply=registrar and letter.direction == LetterDirection.INCOMING,
     )
 
 

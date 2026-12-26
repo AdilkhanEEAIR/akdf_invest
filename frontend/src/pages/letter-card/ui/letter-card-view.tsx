@@ -6,11 +6,13 @@ import {
   LetterApprovals,
   LetterBoundary,
   LetterMark,
+  letterWordUrl,
   useLetter,
   type Letter,
 } from "@/entities/letter";
 import { LetterActions } from "@/features/letter-process";
-import { Breadcrumbs, PageHeader, QueryState } from "@/shared/ui";
+import { useRouter } from "@/shared/i18n";
+import { Breadcrumbs, Button, PageHeader, QueryState } from "@/shared/ui";
 import { LetterFacts } from "./letter-facts";
 import { LetterResolutions } from "./letter-resolutions";
 
@@ -29,6 +31,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 function LetterCard({ letter, area }: { letter: Letter; area: Area }) {
   const t = useTranslations("pages.letter-card");
+  const router = useRouter();
 
   return (
     <div className="grid max-w-[70rem] gap-x-8 gap-y-6 @min-[64rem]:grid-cols-[minmax(0,1fr)_18rem]">
@@ -47,7 +50,13 @@ function LetterCard({ letter, area }: { letter: Letter; area: Area }) {
       </div>
       <aside className="flex h-fit flex-col gap-4 rounded-2xl border border-line bg-surface p-5 @min-[64rem]:col-start-2 @min-[64rem]:row-start-2">
         <p className="text-sm text-fg">{t(`next.${letter.status}`)}</p>
-        <LetterActions letter={letter} withApplications={area === "analyst"} />
+        <LetterActions
+          letter={letter}
+          withApplications={area === "analyst"}
+          onReplied={(reply) => {
+            router.push(`/${area}/letters/${reply.id}`);
+          }}
+        />
       </aside>
       <div className="flex min-w-0 flex-col gap-8 @min-[64rem]:col-start-1 @min-[64rem]:row-start-2">
         <LetterFacts letter={letter} area={area} />
@@ -58,7 +67,14 @@ function LetterCard({ letter, area }: { letter: Letter; area: Area }) {
         ) : null}
         <Section id="letter-body" title={t("body")}>
           {letter.body ? (
-            <p className="break-words whitespace-pre-line text-fg">{letter.body}</p>
+            <>
+              <p className="break-words whitespace-pre-line text-fg">{letter.body}</p>
+              {letter.direction === "outgoing" ? (
+                <Button asChild variant="outline" size="sm" className="w-fit">
+                  <a href={letterWordUrl(letter.id)}>{t("word")}</a>
+                </Button>
+              ) : null}
+            </>
           ) : (
             <p className="text-sm text-fg-muted">{t("noBody")}</p>
           )}

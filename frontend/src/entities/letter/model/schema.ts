@@ -4,6 +4,8 @@ export const letterDirections = ["incoming", "outgoing"] as const;
 export const incomingStatuses = ["registered", "in_work", "done", "filed"] as const;
 export const outgoingStatuses = ["draft", "on_approval", "approved", "sent", "cancelled"] as const;
 
+export const replyTemplates = ["received", "documents", "status", "blank"] as const;
+
 const statusSchema = z.enum([...incomingStatuses, ...outgoingStatuses]);
 
 export const letterItemSchema = z.object({
@@ -84,9 +86,11 @@ export const letterSchema = letterItemSchema.extend({
   can_decide: z.boolean(),
   can_mark_sent: z.boolean(),
   can_cancel: z.boolean(),
+  can_reply: z.boolean(),
 });
 
 export type LetterDirection = (typeof letterDirections)[number];
+export type ReplyTemplate = (typeof replyTemplates)[number];
 export type LetterStatus = z.infer<typeof statusSchema>;
 export type LetterItem = z.infer<typeof letterItemSchema>;
 export type LetterPage = z.infer<typeof letterPageSchema>;

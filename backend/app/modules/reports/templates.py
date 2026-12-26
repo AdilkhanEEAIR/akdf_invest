@@ -5,6 +5,7 @@ from app.modules.reports.contract_files import (
     build_investment_contract,
     build_shareholders_contract,
 )
+from app.modules.reports.correspondence_files import build_outgoing_letter
 from app.modules.reports.letter import build_approval_letter, build_rejection_letter
 from app.modules.reports.meeting_templates import (
     build_agenda_template,
@@ -32,6 +33,7 @@ BUILDERS: dict[str, Callable[[Path], None]] = {
     "meeting_extract.docx": build_extract_template,
     "letter_approved.docx": build_approval_letter,
     "letter_rejected.docx": build_rejection_letter,
+    "letter_outgoing.docx": build_outgoing_letter,
     "contract_investment.docx": build_investment_contract,
     "contract_shareholders.docx": build_shareholders_contract,
 }

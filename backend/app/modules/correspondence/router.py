@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
@@ -10,17 +10,21 @@ from app.core.db import get_session
 from app.core.pagination import Pagination
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
-from app.modules.correspondence import approvals, reading, register, resolutions
+from app.modules.correspondence import approvals, reading, register, replies, resolutions
 from app.modules.correspondence.models import LetterDirection, LetterStatus
 from app.modules.correspondence.reading import LetterPage, LetterRead
 from app.modules.documents.public import read_limited
+from app.modules.reports.public import WORD_MIME
 
 router = APIRouter(prefix="/letters", tags=["correspondence"])
 
 DbSession = Annotated[Session, Depends(get_session)]
 
 
-def _storage(settings: Annotated[Settings, Depends(get_app_settings)]) -> FileStorage:
+AppSettings = Annotated[Settings, Depends(get_app_settings)]
+
+
+def _storage(settings: AppSettings) -> FileStorage:
     return FileStorage(settings.storage_dir)
 
 
@@ -131,3 +135,21 @@ def mark_sent(letter_id: UUID, user: CurrentUser, session: DbSession) -> LetterR
 @router.post("/{letter_id}/cancel")
 def cancel_letter(letter_id: UUID, user: CurrentUser, session: DbSession) -> LetterRead:
     return approvals.cancel_letter(session, user, letter_id)
+
+
+@router.post("/{letter_id}/reply", status_code=status.HTTP_201_CREATED)
+def reply_to_letter(
+    letter_id: UUID, data: replies.ReplyCreate, user: CurrentUser, session: DbSession
+) -> LetterRead:
+    return replies.reply_to_letter(session, user, letter_id, data)
+
+
+@router.get("/{letter_id}/word")
+def letter_word(
+    letter_id: UUID, user: CurrentUser, session: DbSession, settings: AppSettings
+) -> Response:
+    return Response(
+        replies.letter_word(session, user, letter_id, settings),
+        media_type=WORD_MIME,
+        headers={"Content-Disposition": 'attachment; filename="letter.docx"'},
+    )

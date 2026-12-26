@@ -2,7 +2,9 @@ export {
   createLetter,
   letterFileUrl,
   letterKeys,
+  letterWordUrl,
   moveLetter,
+  replyToLetter,
   updateLetter,
   uploadLetterFile,
   useLetter,
@@ -14,6 +16,7 @@ export {
 export {
   incomingStatuses,
   outgoingStatuses,
+  replyTemplates,
   type Letter,
   type LetterApproval,
   type LetterDirection,
@@ -21,6 +24,7 @@ export {
   type LetterResolution,
   type LetterStatus,
   type LinkedLetter,
+  type ReplyTemplate,
 } from "./model/schema";
 export { LetterApprovals } from "./ui/letter-approvals";
 export { LetterBoundary, LetterMark } from "./ui/letter-mark";

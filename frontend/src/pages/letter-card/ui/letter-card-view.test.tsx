@@ -38,6 +38,7 @@ const incoming: Letter = {
   can_decide: false,
   can_mark_sent: false,
   can_cancel: false,
+  can_reply: false,
 };
 const draft: Letter = {
   ...incoming,
@@ -63,6 +64,12 @@ const people = {
   ],
 };
 const fetchMock = vi.fn<typeof fetch>();
+const push = vi.hoisted(() => vi.fn());
+
+vi.mock("@/shared/i18n", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouter: () => ({ push }),
+}));
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
@@ -165,5 +172,20 @@ describe("LetterCardView", () => {
     expect(screen.queryByRole("link", { name: /Интенсивный сад/ })).toBeNull();
     expect(screen.getByText(/ждёт резолюции члена правления/)).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("drafts a reply and opens it, without application templates when there is none", async () => {
+    show({ ...incoming, application: null, can_reply: true }, "analyst");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Подготовить ответ" }));
+    const sheet = within(await screen.findByRole("dialog", { name: "Ответ на письмо" }));
+    expect(sheet.queryByLabelText("Состояние заявки")).toBeNull();
+    fireEvent.click(sheet.getByLabelText("Пустой лист"));
+    fireEvent.click(sheet.getByRole("button", { name: "Создать черновик" }));
+
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith("/analyst/letters/l1");
+    });
+    expect(sent()).toEqual([["/api/v1/letters/l1/reply", { template: "blank" }]]);
   });
 });
