@@ -54,6 +54,13 @@ class TrancheStatus(StrEnum):
     REJECTED = "rejected"
 
 
+class ReportStatus(StrEnum):
+    DUE = "due"
+    SUBMITTED = "submitted"
+    ACCEPTED = "accepted"
+    RETURNED = "returned"
+
+
 class PortfolioProject(IdMixin, CreatedMixin, Base):
     __tablename__ = "portfolio_projects"
     __table_args__ = (CheckConstraint(enum_check("status", ProjectStatus), name="status"),)
@@ -158,3 +165,26 @@ class TrancheCondition(IdMixin, Base):
 
     tranche_id: Mapped[UUID] = mapped_column(ForeignKey("tranches.id"))
     obligation_id: Mapped[UUID] = mapped_column(ForeignKey("obligations.id"))
+
+
+class ProjectReport(IdMixin, CreatedMixin, Base):
+    __tablename__ = "project_reports"
+    __table_args__ = (
+        CheckConstraint(enum_check("status", ReportStatus), name="status"),
+        UniqueConstraint("project_id", "period"),
+    )
+
+    project_id: Mapped[UUID] = mapped_column(ForeignKey("portfolio_projects.id"))
+    period: Mapped[str] = mapped_column(String(7))
+    due_on: Mapped[date]
+    status: Mapped[str] = mapped_column(String(10), default=ReportStatus.DUE)
+    revenue: Mapped[int | None] = mapped_column(BigInteger)
+    net_profit: Mapped[int | None] = mapped_column(BigInteger)
+    jobs: Mapped[int | None] = mapped_column(BigInteger)
+    comment: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(Text)
+    file_id: Mapped[UUID | None] = mapped_column(ForeignKey("project_files.id"))
+    submitted_at: Mapped[datetime | None]
+    checked_at: Mapped[datetime | None]
+    checked_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    overdue_at: Mapped[datetime | None]

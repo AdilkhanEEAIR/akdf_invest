@@ -16,6 +16,7 @@ from app.modules.portfolio.models import (
     PortfolioProject,
     ProjectStatus,
 )
+from app.modules.portfolio.monitoring import MONITORING_CHECK, check_reports
 from app.modules.portfolio.notices import notify_company, notify_staff
 from app.modules.portfolio.obligations import is_overdue
 from app.modules.users.public import NotificationType
@@ -82,4 +83,8 @@ def register_jobs(registry: JobRegistry) -> None:
     def obligations(session: Session, _job: Job) -> dict[str, Any]:
         return check_obligations(session)
 
+    def monitoring(session: Session, _job: Job) -> dict[str, Any]:
+        return check_reports(session)
+
     registry.register(OBLIGATION_CHECK, obligations)
+    registry.register(MONITORING_CHECK, monitoring)

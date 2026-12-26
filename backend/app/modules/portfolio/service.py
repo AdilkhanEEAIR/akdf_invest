@@ -15,6 +15,7 @@ from app.modules.portfolio.models import (
     PortfolioProject,
     ProjectStatus,
 )
+from app.modules.portfolio.monitoring import late_reports
 from app.modules.portfolio.obligation_check import Troubles, obligation_troubles
 from app.modules.portfolio.schemas import (
     Breakdown,
@@ -58,7 +59,7 @@ def signals_of(metrics: list[PortfolioMetric], limit: float) -> list[Signal]:
     for row in metrics:
         if not row.plan_value or row.fact_value is None:
             continue
-        deviation = (row.fact_value - row.plan_value) / row.plan_value * 100
+        deviation = (row.fact_value - row.plan_value) / abs(row.plan_value) * 100
         if deviation < -limit:
             found.append(
                 Signal(
@@ -77,6 +78,7 @@ class ProjectState:
     signals: list[Signal]
     troubles: Troubles
     released: int
+    late_reports: int
 
 
 def _states(
@@ -86,8 +88,9 @@ def _states(
     metrics = _metrics(session, project_ids)
     troubles = obligation_troubles(session, project_ids)
     released = released_amounts(session, project_ids)
+    late = late_reports(session, project_ids)
     states = {
-        key: ProjectState(signals_of(metrics[key], limit), troubles[key], released[key])
+        key: ProjectState(signals_of(metrics[key], limit), troubles[key], released[key], late[key])
         for key in project_ids
     }
     return states, metrics
@@ -117,6 +120,7 @@ def _read(session: Session, project: PortfolioProject, state: ProjectState) -> P
         overdue_obligations=state.troubles.overdue,
         breached_obligations=state.troubles.breached,
         released_amount=state.released,
+        overdue_reports=state.late_reports,
     )
 
 
@@ -244,13 +248,15 @@ def summary(session: Session) -> PortfolioSummary:
     for project in projects:
         found = states[project.id].signals
         late = states[project.id].troubles
-        if (found or late.total) and project.status == ProjectStatus.ACTIVE:
+        reports = states[project.id].late_reports
+        if (found or late.total or reports) and project.status == ProjectStatus.ACTIVE:
             signalled.append(
                 SignalledProject(
                     id=project.id,
                     title=project.title,
                     signals=len(found),
                     obligations=late.total,
+                    reports=reports,
                 )
             )
     return PortfolioSummary(

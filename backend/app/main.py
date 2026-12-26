@@ -56,6 +56,7 @@ def build_worker(settings: Settings, database: Database, registry: JobRegistry) 
         daily_kinds=(
             applications.DEADLINE_CHECK,
             assistant.CLEANUP,
+            portfolio.MONITORING_CHECK,
             portfolio.OBLIGATION_CHECK,
             reports.CLEANUP,
             reports.MONTHLY_PACK,

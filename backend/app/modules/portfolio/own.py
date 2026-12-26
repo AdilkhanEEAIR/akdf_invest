@@ -11,8 +11,11 @@ from app.modules.portfolio.models import (
     Obligation,
     ObligationStatus,
     PortfolioProject,
+    ProjectReport,
     ProjectStatus,
 )
+from app.modules.portfolio.monitoring import WAITING as REPORT_WAITING
+from app.modules.portfolio.monitoring import is_late
 from app.modules.portfolio.obligations import CLOSED, is_overdue
 from app.modules.users.public import UserRead, UserRole
 
@@ -28,6 +31,8 @@ class OwnProject(BaseModel):
     planned_exit_date: date
     open_obligations: int
     overdue_obligations: int
+    waiting_reports: int
+    overdue_reports: int
 
 
 class OwnProjectList(BaseModel):
@@ -52,6 +57,14 @@ def own_projects(session: Session, user: UserRead) -> OwnProjectList:
             )
         )
     )
+    reports = list(
+        session.scalars(
+            select(ProjectReport).where(
+                ProjectReport.project_id.in_([project.id for project in projects]),
+                ProjectReport.status.in_(REPORT_WAITING),
+            )
+        )
+    )
     day = today(session)
     return OwnProjectList(
         items=[
@@ -67,6 +80,10 @@ def own_projects(session: Session, user: UserRead) -> OwnProjectList:
                 open_obligations=sum(item.project_id == project.id for item in waiting),
                 overdue_obligations=sum(
                     item.project_id == project.id and is_overdue(item, day) for item in waiting
+                ),
+                waiting_reports=sum(row.project_id == project.id for row in reports),
+                overdue_reports=sum(
+                    row.project_id == project.id and is_late(row, day) for row in reports
                 ),
             )
             for project in projects

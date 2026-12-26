@@ -87,6 +87,11 @@ class NotificationType(StrEnum):
     TRANCHE_APPROVED = "tranche.approved"
     TRANCHE_REJECTED = "tranche.rejected"
     TRANCHE_PAID = "tranche.paid"
+    REPORT_DUE = "project_report.due"
+    REPORT_OVERDUE = "project_report.overdue"
+    REPORT_SUBMITTED = "project_report.submitted"
+    REPORT_ACCEPTED = "project_report.accepted"
+    REPORT_RETURNED = "project_report.returned"
 
 
 class Notification(IdMixin, CreatedMixin, Base):

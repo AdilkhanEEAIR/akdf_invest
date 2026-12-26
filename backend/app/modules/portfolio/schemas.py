@@ -1,7 +1,8 @@
 from datetime import date, datetime
+from typing import Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.modules.portfolio.models import MetricKind, ProjectStatus
 
@@ -46,6 +47,7 @@ class ProjectRead(BaseModel):
     overdue_obligations: int
     breached_obligations: int
     released_amount: int
+    overdue_reports: int
 
 
 class ProjectDetail(ProjectRead):
@@ -58,8 +60,16 @@ class MetricWrite(BaseModel):
 
     period: str = Field(pattern=PERIOD_PATTERN)
     metric: MetricKind
-    plan_value: int | None = Field(default=None, ge=0)
-    fact_value: int | None = Field(default=None, ge=0)
+    plan_value: int | None = None
+    fact_value: int | None = None
+
+    @model_validator(mode="after")
+    def _only_profit_is_negative(self) -> Self:
+        lowest = min(self.plan_value or 0, self.fact_value or 0)
+        if self.metric != MetricKind.NET_PROFIT and lowest < 0:
+            msg = "only net profit may be negative"
+            raise ValueError(msg)
+        return self
 
 
 class MetricsWrite(BaseModel):
@@ -92,6 +102,7 @@ class SignalledProject(BaseModel):
     title: str
     signals: int
     obligations: int
+    reports: int
 
 
 class PortfolioSummary(BaseModel):

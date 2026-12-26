@@ -198,7 +198,7 @@ def test_the_daily_check_warns_once_and_raises_a_signal(
     [seen] = analyst.get(f"{BASE}/projects").json()["items"]
     assert (seen["overdue_obligations"], seen["breached_obligations"]) == (1, 0)
     assert analyst.get(f"{BASE}/summary").json()["with_signals"] == [
-        {"id": project, "title": seen["title"], "signals": 0, "obligations": 1}
+        {"id": project, "title": seen["title"], "signals": 0, "obligations": 1, "reports": 0}
     ]
 
 

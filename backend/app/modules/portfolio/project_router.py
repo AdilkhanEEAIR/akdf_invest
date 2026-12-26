@@ -11,7 +11,7 @@ from app.core.db import get_session
 from app.core.storage import FileStorage
 from app.modules.auth.public import CurrentUser
 from app.modules.documents.public import read_limited
-from app.modules.portfolio import obligations, tranche_release, tranches
+from app.modules.portfolio import company_reports, obligations, tranche_release, tranches
 from app.modules.portfolio.files import ProjectContext, Upload, stored_file
 from app.modules.portfolio.own import OwnProjectList, own_projects
 
@@ -37,6 +37,13 @@ async def _upload(file: Annotated[UploadFile, File()]) -> Upload:
 
 
 ProofUpload = Annotated[Upload, Depends(_upload)]
+
+
+async def _optional_upload(file: Annotated[UploadFile | None, File()] = None) -> Upload | None:
+    return Upload(file.filename, await read_limited(file)) if file else None
+
+
+OptionalUpload = Annotated[Upload | None, Depends(_optional_upload)]
 
 
 @router.get("/my-projects")
@@ -122,6 +129,39 @@ def pay_tranche(
     tranche_id: UUID, body: tranche_release.TranchePay, user: CurrentUser, session: DbSession
 ) -> tranches.TrancheRead:
     return tranche_release.pay_tranche(session, user, tranche_id, body)
+
+
+@router.get("/projects/{project_id}/reports")
+def list_reports(
+    project_id: UUID, user: CurrentUser, session: DbSession
+) -> company_reports.ReportList:
+    return company_reports.list_reports(session, user, project_id)
+
+
+def _figures(
+    revenue: Annotated[int, Form(ge=0, le=company_reports.LIMIT)],
+    net_profit: Annotated[int, Form(ge=-company_reports.LIMIT, le=company_reports.LIMIT)],
+    jobs: Annotated[int, Form(ge=0, le=company_reports.MAX_JOBS)],
+    comment: Comment = None,
+) -> company_reports.ReportFigures:
+    return company_reports.ReportFigures(revenue, net_profit, jobs, comment or None)
+
+
+@router.post("/reports/{report_id}/submit")
+def submit_report(
+    report_id: UUID,
+    figures: Annotated[company_reports.ReportFigures, Depends(_figures)],
+    upload: OptionalUpload,
+    context: Context,
+) -> company_reports.ReportRead:
+    return company_reports.submit_report(context, report_id, figures, upload)
+
+
+@router.post("/reports/{report_id}/review")
+def review_report(
+    report_id: UUID, body: company_reports.ReportReview, user: CurrentUser, session: DbSession
+) -> company_reports.ReportRead:
+    return company_reports.review_report(session, user, report_id, body)
 
 
 @router.get("/files/{file_id}")
