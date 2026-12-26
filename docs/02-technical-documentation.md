@@ -827,7 +827,7 @@ erDiagram
 
 **`backup_codes`** (с E22-C2): `user_id` FK, индекс, `code_hash` String(64) UNIQUE, SHA-256, `used_at` NULL. Код из 16 знаков, 80 случайных бит, поэтому перебор по хэшу невозможен.
 
-**`login_challenges`** (с E22-C3): `user_id` FK, `token_hash` String(64) UNIQUE, `expires_at`, `used_at` NULL. Подтверждение, что пароль уже введён верно, живёт 5 минут. Просроченные строки пользователя удаляются при его следующем входе.
+**`login_challenges`** (с E22-C2): `user_id` FK, `token_hash` String(64) UNIQUE, `expires_at`, `used_at` NULL. Подтверждение, что пароль уже введён верно, живёт 5 минут. Просроченные строки пользователя удаляются при его следующем входе.
 
 **`notifications`**
 
