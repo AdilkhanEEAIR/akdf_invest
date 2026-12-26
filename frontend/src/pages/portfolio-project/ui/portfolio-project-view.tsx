@@ -8,7 +8,7 @@ import { LagText, ProjectStatus, useProject } from "@/entities/portfolio-project
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { ContractsPanel } from "@/features/contract-manage";
 import { ObligationsPanel } from "@/features/obligation-manage";
-import { ExitDialog } from "@/features/portfolio-exit";
+import { ExitDialog, ReturnsPanel } from "@/features/portfolio-exit";
 import { ReportsPanel } from "@/features/report-review";
 import { TranchesPanel } from "@/features/tranche-manage";
 import { VisitsPanel } from "@/features/visit-record";
@@ -26,7 +26,7 @@ import {
   Tabs,
 } from "@/shared/ui";
 
-const tabs = ["overview", "obligations", "contracts", "tranches", "monitoring"] as const;
+const tabs = ["overview", "obligations", "contracts", "tranches", "monitoring", "returns"] as const;
 type ProjectTab = (typeof tabs)[number];
 
 interface PortfolioProjectViewProps {
@@ -175,6 +175,15 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
         ) : null}
         {tab === "tranches" ? (
           <TranchesPanel projectId={projectId} area={area} active={data.status === "active"} />
+        ) : null}
+        {tab === "returns" ? (
+          <ReturnsPanel
+            project={data}
+            isAnalyst={area === "analyst"}
+            onExit={() => {
+              setExiting(true);
+            }}
+          />
         ) : null}
         {tab === "monitoring" ? (
           <div className="flex flex-col gap-10">

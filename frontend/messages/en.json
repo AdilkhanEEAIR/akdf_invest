@@ -2154,6 +2154,88 @@
         "description": "The project moves to exited, and plan and fact become read-only.",
         "action": "Record exit",
         "cancel": "Cancel"
+      },
+      "title": "Returns",
+      "estimate": "Estimate by the exit plan",
+      "figures": {
+        "invested": "invested",
+        "received": "received",
+        "moic": "MOIC, received per dollar",
+        "irr": "IRR, yearly return"
+      },
+      "basis": {
+        "actual": "Calculated from actual amounts and dates.",
+        "estimate": "Actuals and future payments of the plan: {expected} more.",
+        "none": "Returns will be calculated once there is invested money and an exit plan with payments."
+      },
+      "flows": "Cash flow",
+      "addFlow": "Add an inflow",
+      "noFlows": "No cash flow yet",
+      "columns": {
+        "date": "Date",
+        "kind": "Kind",
+        "note": "Comment",
+        "amount": "Amount"
+      },
+      "kinds": {
+        "investment": "Investment",
+        "dividend": "Dividends",
+        "buyout": "Share buyout",
+        "other": "Other inflow"
+      },
+      "ways": {
+        "founders_buyback": "Buyback by the founders",
+        "strategic_sale": "Sale to a strategic investor",
+        "third_party_sale": "Sale to a third party",
+        "other": "Another way"
+      },
+      "remove": "Delete",
+      "removeNamed": "Delete: {kind}, {date}",
+      "removeTitle": "Delete the entry?",
+      "removeText": "{kind}, {date}, {amount}. Returns will be recalculated.",
+      "removed": "Entry deleted",
+      "back": "Back",
+      "close": "Close",
+      "exitProject": "Record the exit",
+      "flow": {
+        "kind": "Kind",
+        "date": "Date",
+        "dateError": "The date must be between the fund entry and today",
+        "amount": "Amount, USD",
+        "amountError": "Enter a whole amount above zero",
+        "note": "Comment, optional",
+        "save": "Add",
+        "saved": "Entry added"
+      },
+      "plan": {
+        "title": "Exit plan",
+        "create": "Create a plan",
+        "edit": "Edit the plan",
+        "empty": "No plan yet",
+        "lead": "{way}, {date}",
+        "way": "Way",
+        "date": "Exit date",
+        "dateHint": "It becomes the planned exit date of the project.",
+        "dateError": "The date must be after the fund entry",
+        "payments": "Payment schedule",
+        "noPayments": "No payments: add rows or calculate the schedule.",
+        "rowDate": "Payment {number}, date",
+        "rowAmount": "Payment {number}, amount in USD",
+        "removeRow": "Remove payment {number}",
+        "addRow": "Add a payment",
+        "rowsError": "Check the payments: a date after the fund entry and a whole amount above zero",
+        "sum": "Total {value}",
+        "note": "Comment, optional",
+        "save": "Save the plan",
+        "saved": "Exit plan saved"
+      },
+      "schedule": {
+        "title": "Calculate the schedule",
+        "hint": "The amount is split evenly by years. You can edit the rows afterwards.",
+        "total": "Amount, USD",
+        "year": "First year",
+        "count": "Payments",
+        "calculate": "Calculate the schedule"
       }
     },
     "assistant-chat": {
@@ -3416,6 +3498,13 @@
         },
         "site_visit": {
           "recorded": "site visit recorded"
+        },
+        "cashflow": {
+          "recorded": "cash flow recorded",
+          "deleted": "cash flow deleted"
+        },
+        "exit_plan": {
+          "saved": "exit plan saved"
         }
       }
     },
@@ -3443,7 +3532,8 @@
         "obligations": "Obligations",
         "contracts": "Contracts",
         "tranches": "Tranches",
-        "monitoring": "Monitoring"
+        "monitoring": "Monitoring",
+        "returns": "Returns and exit"
       },
       "troubles": "{count, plural, one {# obligation is overdue or breached} other {# obligations are overdue or breached}}",
       "released": "released",
