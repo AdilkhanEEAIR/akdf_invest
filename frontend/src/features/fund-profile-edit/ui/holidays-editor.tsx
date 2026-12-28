@@ -3,8 +3,8 @@
 import { Plus, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { dateTimeFormat } from "@/shared/lib";
-import { Button, fieldA11yProps, FormField, Input } from "@/shared/ui";
+import { cn, dateTimeFormat } from "@/shared/lib";
+import { Button, fieldA11yProps, FormField, Input, tileClass, wellClass } from "@/shared/ui";
 
 interface HolidaysEditorProps {
   holidays: string[];
@@ -27,17 +27,13 @@ export function HolidaysEditor({ holidays, onChange, errorOf }: HolidaysEditorPr
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-fg-muted">{t("note")}</p>
       {holidays.length === 0 ? (
-        <p className="rounded-xl bg-sunken px-3 py-2 text-sm text-fg-muted">{t("empty")}</p>
+        <p className={cn(wellClass, "text-sm text-fg-muted")}>{t("empty")}</p>
       ) : (
-        <ul className="flex flex-col">
+        <ul data-row="3" className="card-grid grid gap-4">
           {[...months.entries()].map(([month, days]) => (
-            <li
-              key={month}
-              className="grid gap-2 border-t border-line py-3 @min-[48rem]:grid-cols-[11rem_minmax(0,1fr)]"
-            >
-              <span className="pt-1 text-sm font-medium text-fg first-letter:uppercase">
+            <li key={month} className={cn(tileClass, "flex flex-col gap-3")}>
+              <span className="font-semibold text-fg first-letter:uppercase">
                 {monthName.format(new Date(`${month}-01T00:00:00Z`))}
               </span>
               <ul className="flex flex-wrap gap-2">
@@ -46,12 +42,12 @@ export function HolidaysEditor({ holidays, onChange, errorOf }: HolidaysEditorPr
                   const label = date.format(new Date(`${day}T00:00:00Z`));
                   return (
                     <li key={day} className="flex flex-col gap-1">
-                      <span className="inline-flex h-9 items-center gap-1 rounded-full border border-line-field bg-surface pr-1 pl-3 text-sm text-fg">
+                      <span className="inline-flex h-10 items-center gap-1 rounded-lg border border-line bg-page pr-1 pl-3.5 text-sm font-semibold text-fg shadow-disc">
                         <time dateTime={day}>{Number(day.slice(8))}</time>
                         <button
                           type="button"
                           aria-label={t("remove", { date: label })}
-                          className="inline-flex size-7 items-center justify-center rounded-full text-fg-muted transition-colors duration-(--duration-fast) hover:bg-danger-soft hover:text-fg-danger focus-visible:outline-2 focus-visible:outline-line-brand"
+                          className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-fg-muted transition-colors duration-(--duration-fast) hover:bg-danger-soft hover:text-fg-danger focus-visible:outline-2 focus-visible:outline-line-brand"
                           onClick={() => {
                             onChange(holidays.filter((item) => item !== day));
                           }}

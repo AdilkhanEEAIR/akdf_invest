@@ -3,7 +3,8 @@
 import { ArrowDown, ArrowUp, Lock, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReviewStage, TextLanguage } from "@/entities/fund-profile";
-import { Button, fieldA11yProps, FormField, Input } from "@/shared/ui";
+import { cn } from "@/shared/lib";
+import { Button, fieldA11yProps, FormField, Input, tileClass } from "@/shared/ui";
 
 const languages: TextLanguage[] = ["ru", "ky", "en"];
 export const MAX_STAGE_DAYS = 60;
@@ -55,8 +56,7 @@ export function RouteEditor({ route, onChange, errorOf }: RouteEditorProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="rounded-xl bg-sunken px-3 py-2 text-sm text-fg-muted">{t("note")}</p>
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-4">
         {route.map((stage, index) => {
           const committee = stage.status === "committee";
           const prefix = `route-${String(index)}`;
@@ -64,21 +64,27 @@ export function RouteEditor({ route, onChange, errorOf }: RouteEditorProps) {
           return (
             <li
               key={stage.code}
-              className="flex flex-col gap-3 rounded-xl border border-line p-4"
+              className={cn(tileClass, "flex flex-col gap-4 p-5")}
               aria-label={t("stageLabel", { position: index + 1 })}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-fg">
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-fg">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-9 items-center justify-center rounded-full bg-inverse text-sm font-bold text-fg-on-inverse shadow-disc"
+                  >
+                    {index + 1}
+                  </span>
                   {t("stageLabel", { position: index + 1 })}
                   {committee ? (
-                    <span className="ml-2 inline-flex items-center gap-1 text-xs font-medium text-fg-muted">
-                      <Lock aria-hidden="true" className="size-3.5" />
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted">
+                      <Lock aria-hidden="true" className="size-4" />
                       {t("committeePinned")}
                     </span>
                   ) : null}
                 </span>
                 {committee ? null : (
-                  <div className="flex gap-1">
+                  <div className="flex gap-2">
                     <Button
                       type="button"
                       variant="outline"
@@ -119,7 +125,7 @@ export function RouteEditor({ route, onChange, errorOf }: RouteEditorProps) {
                   </div>
                 )}
               </div>
-              <div className="grid gap-3 @min-[48rem]:grid-cols-4">
+              <div className="grid gap-4 @min-[40rem]:grid-cols-2 @min-[80rem]:grid-cols-4">
                 {languages.map((language) => (
                   <FormField
                     key={language}

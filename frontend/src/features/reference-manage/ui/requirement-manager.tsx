@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   createRequirement,
+  requirementGroups,
   requirementsKey,
   updateRequirement,
   type Requirement,
@@ -17,12 +18,22 @@ import {
   Button,
   ConfirmDialog,
   FormError,
+  Mark,
+  Panel,
   Sheet,
   Switch,
+  tileClass,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
+import { CodeMark } from "./code-mark";
 import { RequirementForm } from "./requirement-form";
+
+const stageMarks = {
+  submission: { tone: "info", state: 1 },
+  committee: { tone: "info", state: 0.5 },
+  optional: { tone: "none", state: 0 },
+} as const;
 
 function RequirementLine({
   requirement,
@@ -49,43 +60,51 @@ function RequirementLine({
   });
 
   return (
-    <li
-      data-active={active}
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-line py-3 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto_auto]"
-    >
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className={cn("font-medium break-words", active ? "text-fg" : "text-fg-muted")}>
-          {name}
-        </span>
-        <span className="text-xs break-words text-fg-muted">
-          {tDocument(`groups.${requirement.group_code}`)} ·{" "}
-          {tDocument(`requiredFor.${requirement.required_for}`)} ·{" "}
-          {requirement.extensions.map((extension) => extension.toUpperCase()).join(", ")} ·{" "}
-          <span className="font-mono">{requirement.code}</span>
-        </span>
-        <FormError message={update.error ? errorMessage(update.error) : undefined} />
-      </span>
-      <Switch
-        checked={active}
-        disabled={update.isPending}
-        label={t("requirement.activeOf", { name })}
-        onCheckedChange={(checked) => {
-          if (checked) {
-            update.mutate({ is_active: true });
-          } else {
-            setConfirmingOff(true);
-          }
-        }}
-      />
-      <Button
-        variant="outline"
-        size="sm"
-        className="col-span-2 w-fit @min-[48rem]:col-span-1"
-        aria-label={t("requirement.editLabel", { name })}
-        onClick={onEdit}
-      >
-        {t("requirement.edit")}
-      </Button>
+    <li data-active={active} className={cn(tileClass, "flex flex-col gap-4 p-4 @min-[40rem]:p-5")}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <p className={cn("font-semibold break-words", active ? "text-fg" : "text-fg-muted")}>
+            {name}
+          </p>
+          <Mark {...stageMarks[requirement.required_for]}>
+            {tDocument(`requiredFor.${requirement.required_for}`)}
+          </Mark>
+        </div>
+        <Switch
+          checked={active}
+          disabled={update.isPending}
+          label={t("requirement.activeOf", { name })}
+          onCheckedChange={(checked) => {
+            if (checked) {
+              update.mutate({ is_active: true });
+            } else {
+              setConfirmingOff(true);
+            }
+          }}
+        />
+      </div>
+      <FormError message={update.error ? errorMessage(update.error) : undefined} />
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {requirement.extensions.map((extension) => (
+            <span
+              key={extension}
+              className="rounded-md bg-inverse px-2 py-1.5 text-xs font-bold text-fg-on-inverse shadow-disc"
+            >
+              {extension.toUpperCase()}
+            </span>
+          ))}
+          <CodeMark>{requirement.code}</CodeMark>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={t("requirement.editLabel", { name })}
+          onClick={onEdit}
+        >
+          {t("requirement.edit")}
+        </Button>
+      </div>
       <ConfirmDialog
         open={confirmingOff}
         onOpenChange={setConfirmingOff}
@@ -170,6 +189,7 @@ function emptyRequirement(position: number): RequirementFields {
 export function RequirementManager({ requirements }: { requirements: Requirement[] }) {
   const t = useTranslations("features.reference-manage.requirement");
   const tManage = useTranslations("features.reference-manage");
+  const tDocument = useTranslations("entities.document");
   const toast = useToast();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<Requirement | "new" | null>(null);
@@ -190,12 +210,11 @@ export function RequirementManager({ requirements }: { requirements: Requirement
   );
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-sm text-fg-muted">{t("lead")}</p>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-2xl text-fg-muted">{t("lead")}</p>
         <Button
           type="button"
-          variant="outline"
           onClick={() => {
             create.reset();
             setEditing("new");
@@ -205,17 +224,29 @@ export function RequirementManager({ requirements }: { requirements: Requirement
           {t("create")}
         </Button>
       </div>
-      <ul className="flex flex-col border-b border-line">
-        {sorted.map((requirement) => (
-          <RequirementLine
-            key={requirement.id}
-            requirement={requirement}
-            onEdit={() => {
-              setEditing(requirement);
-            }}
-          />
-        ))}
-      </ul>
+      {requirementGroups.map((group) => {
+        const items = sorted.filter((requirement) => requirement.group_code === group);
+        return items.length === 0 ? null : (
+          <Panel
+            key={group}
+            id={`requirements-${group}`}
+            title={tDocument(`groups.${group}`)}
+            count={items.length}
+          >
+            <ul className="grid gap-4 @min-[52rem]:grid-cols-2 @min-[52rem]:[&>:last-child:nth-child(odd)]:col-span-2">
+              {items.map((requirement) => (
+                <RequirementLine
+                  key={requirement.id}
+                  requirement={requirement}
+                  onEdit={() => {
+                    setEditing(requirement);
+                  }}
+                />
+              ))}
+            </ul>
+          </Panel>
+        );
+      })}
       <Sheet
         open={editing !== null}
         onOpenChange={(open) => {

@@ -19,6 +19,7 @@ import {
 import { localizedName, useSectors } from "@/entities/reference";
 import {
   Button,
+  CheckTile,
   ConfirmDialog,
   fieldA11yProps,
   Form,
@@ -26,9 +27,12 @@ import {
   FormField,
   Input,
   NativeSelect,
+  Panel,
+  StateGlyph,
+  surfaceClass,
   Switch,
   Textarea,
-  ToggleChip,
+  tileClass,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
@@ -158,7 +162,6 @@ const fieldErrorCodes = [
 function isFieldErrorCode(code: string): code is (typeof fieldErrorCodes)[number] {
   return fieldErrorCodes.some((item) => item === code);
 }
-const heading = "text-lg font-semibold text-fg";
 
 interface FundProfileFormProps {
   profile: AdminProfile;
@@ -374,10 +377,13 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
   return (
     <Form
       onSubmit={submit}
-      className="grid items-start gap-x-8 gap-y-5 @min-[64rem]:grid-cols-[12rem_minmax(0,1fr)]"
+      className="grid items-start gap-x-6 gap-y-5 @min-[64rem]:grid-cols-[14rem_minmax(0,1fr)]"
     >
-      <nav aria-label={t("sectionsNav")} className="hidden @min-[64rem]:block">
-        <ul className="sticky top-24 flex flex-col gap-0.5">
+      <nav
+        aria-label={t("sectionsNav")}
+        className={cn(surfaceClass, "sticky top-24 hidden p-2 @min-[64rem]:block")}
+      >
+        <ul className="flex flex-col gap-1">
           {profileSections.map((item) => (
             <li key={item}>
               <button
@@ -385,9 +391,9 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                 aria-current={item === section ? "true" : undefined}
                 data-changed={changed.has(item) || undefined}
                 className={cn(
-                  "flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-line-brand",
+                  "flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3.5 text-left text-sm font-medium transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-line-brand",
                   item === section
-                    ? "bg-brand-subtle font-semibold text-fg-brand"
+                    ? "bg-brand text-fg-on-brand shadow-tile"
                     : "text-fg-muted hover:bg-brand-subtle hover:text-fg",
                 )}
                 onClick={() => {
@@ -397,7 +403,7 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                 <span className="flex-1">{t(`sections.${item}`)}</span>
                 {changed.has(item) ? (
                   <>
-                    <span aria-hidden="true" className="size-2 rounded-full bg-highlight" />
+                    <StateGlyph tone="warning" state="attention" />
                     <span className="sr-only">{t("sectionChanged")}</span>
                   </>
                 ) : null}
@@ -426,10 +432,11 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
       </NativeSelect>
       <div className="flex min-w-0 flex-col gap-5">
         {section === "conditions" ? (
-          <fieldset className="grid gap-4 @min-[48rem]:grid-cols-2">
-            <legend className={cn(heading, "float-left mb-4 w-full @min-[48rem]:col-span-2")}>
-              {t("sections.conditions")}
-            </legend>
+          <Panel
+            id="profile-conditions-title"
+            title={t("sections.conditions")}
+            bodyClassName="grid gap-5 @min-[48rem]:grid-cols-2"
+          >
             <FormField id="profile-name" label={t("name")} className="@min-[48rem]:col-span-2">
               <Input
                 id="profile-name"
@@ -453,45 +460,37 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                 />
               </FormField>
             ))}
-          </fieldset>
+          </Panel>
         ) : null}
         {section === "sectors" ? (
-          <fieldset className="flex flex-col gap-2">
-            <legend className={cn(heading, "float-left mb-1 w-full")}>
-              {t("prioritySectors")}
-            </legend>
-            <p className="text-sm text-fg-muted">{t("sectorsLead")}</p>
-            <div className="grid gap-2 pt-2 @min-[40rem]:grid-cols-2 @min-[78rem]:grid-cols-3">
+          <Panel
+            id="profile-sectors-title"
+            title={t("prioritySectors")}
+            count={priority.length}
+            description={t("sectorsLead")}
+          >
+            <div className="grid gap-3 @min-[40rem]:grid-cols-2 @min-[78rem]:grid-cols-3">
               {sortedSectors.map((sector) => (
-                <label
+                <CheckTile
                   key={sector.code}
-                  className="flex min-h-11 items-center gap-3 rounded-lg border border-line px-3 text-sm text-fg transition-colors duration-(--duration-fast) hover:border-line-brand-soft has-checked:border-line-brand has-checked:bg-brand-subtle"
+                  checked={priority.includes(sector.code)}
+                  onCheckedChange={(checked) => {
+                    setPriority(
+                      checked
+                        ? [...priority, sector.code]
+                        : priority.filter((code) => code !== sector.code),
+                    );
+                  }}
                 >
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-(--bg-accent)"
-                    checked={priority.includes(sector.code)}
-                    onChange={(event) => {
-                      setPriority(
-                        event.target.checked
-                          ? [...priority, sector.code]
-                          : priority.filter((code) => code !== sector.code),
-                      );
-                    }}
-                  />
                   {sector.name}
-                </label>
+                </CheckTile>
               ))}
             </div>
-          </fieldset>
+          </Panel>
         ) : null}
         {section === "rules" ? (
-          <section aria-labelledby="profile-rules-title" className="flex flex-col gap-2">
-            <h2 id="profile-rules-title" className={heading}>
-              {t("sections.rules")}
-            </h2>
-            <p className="text-sm text-fg-muted">{t("rulesLead")}</p>
-            <ul className="flex flex-col pt-2">
+          <Panel id="profile-rules-title" title={t("sections.rules")} description={t("rulesLead")}>
+            <ul className="flex flex-col gap-3">
               {profile.config.rules.map((rule) => {
                 const field = isParameterField(rule.parameter) ? rule.parameter : null;
                 const title = isRuleName(rule.parameter)
@@ -502,15 +501,18 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                   <li
                     key={rule.code}
                     data-enabled={on}
-                    className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-line py-2.5 @min-[48rem]:grid-cols-[minmax(0,1fr)_17rem_auto]"
+                    className={cn(
+                      tileClass,
+                      "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 @min-[48rem]:grid-cols-[minmax(0,1fr)_17rem_auto]",
+                    )}
                   >
                     <span className="flex min-w-0 flex-col">
-                      <span className={cn("font-medium", on ? "text-fg" : "text-fg-muted")}>
+                      <span className={cn("font-semibold", on ? "text-fg" : "text-fg-muted")}>
                         {title}
                       </span>
-                      <span className="text-xs text-fg-muted">
+                      <span className="text-sm text-fg-muted">
                         {rule.code}
-                        {rule.severity === "warning" ? ` · ${t("ruleWarning")}` : ""}
+                        {rule.severity === "warning" ? `, ${t("ruleWarning")}` : ""}
                       </span>
                     </span>
                     {field && field in parameters ? (
@@ -550,7 +552,10 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
               {loose.map((field) => (
                 <li
                   key={field}
-                  className="grid min-h-14 items-center gap-x-4 gap-y-2 border-t border-line py-2.5 @min-[48rem]:grid-cols-[minmax(0,1fr)_17rem_3rem]"
+                  className={cn(
+                    tileClass,
+                    "grid items-center gap-x-5 gap-y-3 @min-[48rem]:grid-cols-[minmax(0,1fr)_17rem_3rem]",
+                  )}
                 >
                   <label htmlFor={`profile-${field}`} className="font-medium text-fg">
                     {t(`fields.${field}`)}
@@ -568,60 +573,63 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                 </li>
               ))}
             </ul>
-          </section>
+          </Panel>
         ) : null}
         {section === "route" ? (
-          <fieldset className="flex flex-col gap-4">
-            <legend className={cn(heading, "float-left mb-4 w-full")}>{t("sections.route")}</legend>
-            {routeError ? (
-              <p role="alert" className="text-sm text-fg-danger">
-                {routeError}
-              </p>
-            ) : null}
-            <RouteEditor route={route} onChange={setRoute} errorOf={errorOf} />
-            <div
-              role="group"
-              aria-labelledby="required-expertise"
-              className="flex flex-col gap-2 border-t border-line pt-5"
+          <>
+            <Panel
+              id="profile-route-title"
+              title={t("sections.route")}
+              description={t("route.note")}
             >
-              <p id="required-expertise" className="font-semibold text-fg">
-                {t("expertise.title")}
-              </p>
-              <p className="text-sm text-fg-muted">{t("expertise.note")}</p>
-              <div className="flex flex-wrap gap-2 pt-1">
+              {routeError ? (
+                <p role="alert" className="text-sm text-fg-danger">
+                  {routeError}
+                </p>
+              ) : null}
+              <RouteEditor route={route} onChange={setRoute} errorOf={errorOf} />
+            </Panel>
+            <Panel
+              id="required-expertise"
+              title={t("expertise.title")}
+              description={t("expertise.note")}
+            >
+              <div className="grid gap-3 @min-[40rem]:grid-cols-3">
                 {expertises.map((kind) => (
-                  <ToggleChip
+                  <CheckTile
                     key={kind}
-                    pressed={required.includes(kind)}
-                    onPressedChange={(on) => {
+                    checked={required.includes(kind)}
+                    onCheckedChange={(on) => {
                       setRequired(
                         on ? [...required, kind] : required.filter((item) => item !== kind),
                       );
                     }}
                   >
                     {tExpertise(kind)}
-                  </ToggleChip>
+                  </CheckTile>
                 ))}
               </div>
-            </div>
-          </fieldset>
+            </Panel>
+          </>
         ) : null}
         {section === "holidays" ? (
-          <fieldset className="flex flex-col gap-4">
-            <legend className={cn(heading, "float-left mb-4 w-full")}>
-              {t("sections.holidays")}
-            </legend>
+          <Panel
+            id="profile-holidays-title"
+            title={t("sections.holidays")}
+            count={holidays.length}
+            description={t("holidays.note")}
+          >
             <HolidaysEditor holidays={holidays} onChange={setHolidays} errorOf={errorOf} />
-          </fieldset>
+          </Panel>
         ) : null}
         {section === "voting" ? (
-          <fieldset className="flex flex-col gap-4">
-            <legend className={cn(heading, "float-left mb-1 w-full")}>
-              {t("sections.voting")}
-            </legend>
-            <p className="max-w-2xl text-sm text-fg-muted">{t("voting.lead")}</p>
-            <div className="flex min-h-11 items-center justify-between gap-4 border-y border-line py-3 @min-[48rem]:max-w-xl">
-              <span className="text-sm font-medium text-fg">{t("voting.enabled")}</span>
+          <Panel
+            id="profile-voting-title"
+            title={t("sections.voting")}
+            description={t("voting.lead")}
+          >
+            <div className={cn(tileClass, "flex items-center justify-between gap-4")}>
+              <span className="font-semibold text-fg">{t("voting.enabled")}</span>
               <Switch
                 checked={votingOn}
                 label={t("voting.enabled")}
@@ -648,21 +656,18 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                 />
               </FormField>
             ) : null}
-          </fieldset>
+          </Panel>
         ) : null}
         {section === "access" ? (
-          <fieldset className="flex flex-col gap-4">
-            <legend className={cn(heading, "float-left mb-1 w-full")}>
-              {t("sections.access")}
-            </legend>
-            <p className="max-w-2xl text-sm text-fg-muted">{t("access.lead")}</p>
-            <ul className="flex flex-col border-t border-line @min-[48rem]:max-w-xl">
+          <Panel
+            id="profile-access-title"
+            title={t("sections.access")}
+            description={t("access.lead")}
+          >
+            <ul className="grid gap-3 @min-[48rem]:grid-cols-2">
               {staffRoles.map((role) => (
-                <li
-                  key={role}
-                  className="flex min-h-11 items-center justify-between gap-4 border-b border-line py-3"
-                >
-                  <span className="text-sm font-medium text-fg">{tRole(role)}</span>
+                <li key={role} className={cn(tileClass, "flex items-center justify-between gap-4")}>
+                  <span className="font-semibold text-fg">{tRole(role)}</span>
                   <Switch
                     checked={guarded.includes(role)}
                     label={tRole(role)}
@@ -678,18 +683,17 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                 {t("access.selfNote")}
               </p>
             ) : null}
-          </fieldset>
+          </Panel>
         ) : null}
         {section === "texts" ? (
-          <section aria-labelledby="profile-texts-title" className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="profile-texts-title" className={heading}>
-                {t("textsTitle")}
-              </h2>
+          <Panel
+            id="profile-texts-title"
+            title={t("textsTitle")}
+            actions={
               <div
                 role="group"
                 aria-label={t("textLanguage")}
-                className="inline-flex rounded-lg border border-line-field p-0.5"
+                className="inline-flex gap-1 rounded-[14px] border border-line bg-surface p-1 shadow-disc"
               >
                 {languages.map((code) => (
                   <button
@@ -697,9 +701,9 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                     type="button"
                     aria-pressed={code === language}
                     className={cn(
-                      "inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
+                      "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-[10px] px-4 text-sm font-medium transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
                       code === language
-                        ? "bg-brand-soft text-fg-brand"
+                        ? "bg-brand text-fg-on-brand"
                         : "text-fg-muted hover:text-fg",
                     )}
                     onClick={() => {
@@ -709,19 +713,23 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                     {t(`languages.${code}`)}
                     {emptyText(code) ? (
                       <>
-                        <span aria-hidden="true" className="size-2 rounded-full bg-data-danger" />
+                        <StateGlyph tone="bad" state="attention" />
                         <span className="sr-only">{t("textEmpty")}</span>
                       </>
                     ) : null}
                   </button>
                 ))}
               </div>
-            </div>
-            <ul className="flex flex-col">
+            }
+          >
+            <ul className="flex flex-col gap-4">
               {texts[language].map((item, index) => (
                 <li
                   key={item.id}
-                  className="grid gap-2 border-t border-line py-3 @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+                  className={cn(
+                    tileClass,
+                    "grid items-start gap-3 @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]",
+                  )}
                 >
                   <Input
                     aria-label={t("conditionTitle", { id: item.id, language })}
@@ -740,7 +748,7 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                 </li>
               ))}
             </ul>
-          </section>
+          </Panel>
         ) : null}
         <ConfirmDialog
           open={confirming}
@@ -754,7 +762,7 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
             save.mutate();
           }}
         >
-          <ul className="flex max-h-64 flex-col gap-1.5 overflow-y-auto rounded-xl bg-sunken p-3 text-sm text-fg">
+          <ul className="flex max-h-64 flex-col gap-1.5 overflow-y-auto rounded-lg border border-line bg-page p-4 text-sm text-fg shadow-well">
             {changes.map((change) => (
               <li
                 key={`${change.kind}-${"field" in change ? change.field : "code" in change ? change.code : ""}`}

@@ -18,13 +18,17 @@ import {
   ConfirmDialog,
   Form,
   FormError,
-  FormField,
-  Input,
+  FormSection,
+  InputField,
   Sheet,
+  SheetActions,
+  sheetFormClass,
   Switch,
+  tileClass,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
+import { CodeMark } from "./code-mark";
 
 export interface ReferenceItem {
   id: string;
@@ -43,7 +47,7 @@ function others(item: ReferenceItem, locale: string): string {
   return names
     .map((name) => item[name])
     .filter((value) => value !== shown)
-    .join(" · ");
+    .join(", ");
 }
 
 function ReferenceForm({
@@ -57,6 +61,7 @@ function ReferenceForm({
 }) {
   const t = useTranslations("features.reference-manage");
   const tToast = useTranslations("shared.toast");
+  const tConfirm = useTranslations("shared.confirm");
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
@@ -91,53 +96,67 @@ function ReferenceForm({
   };
 
   return (
-    <Form onSubmit={submit} className="flex flex-col gap-4">
-      {item ? (
-        <p className="text-sm text-fg-muted">
-          {t("codeOf")} <span className="font-mono text-fg">{item.code}</span>
-        </p>
-      ) : (
-        <FormField id={`${kind}-code`} label={t("fields.code")}>
-          <Input
+    <Form onSubmit={submit} className={sheetFormClass}>
+      <FormSection
+        title={t("sections.names")}
+        aside={item ? <CodeMark>{item.code}</CodeMark> : undefined}
+      >
+        {names.map((name) => (
+          <InputField
+            key={name}
+            id={`${kind}-${name}`}
+            label={t(`fields.${name}`)}
+            required
+            value={values[name]}
+            onValue={(value) => {
+              setValues({ ...values, [name]: value });
+            }}
+          />
+        ))}
+      </FormSection>
+      {item ? null : (
+        <FormSection title={t(kind === "regions" ? "sections.place" : "sections.code")}>
+          <InputField
             id={`${kind}-code`}
+            label={t("fields.code")}
+            hint={t("codeHint")}
             required
             value={values.code}
-            onChange={(event) => {
-              setValues({ ...values, code: event.target.value });
+            onValue={(value) => {
+              setValues({ ...values, code: value });
             }}
           />
-        </FormField>
+          {coordinates.length > 0 ? (
+            <div className="grid gap-5 @min-[28rem]:grid-cols-2">
+              {coordinates.map((name) => (
+                <InputField
+                  key={name}
+                  id={`${kind}-${name}`}
+                  label={t(`fields.${name}`)}
+                  type="number"
+                  step="0.0001"
+                  required
+                  value={values[name]}
+                  onValue={(value) => {
+                    setValues({ ...values, [name]: value });
+                  }}
+                />
+              ))}
+            </div>
+          ) : null}
+        </FormSection>
       )}
-      {names.map((name) => (
-        <FormField key={name} id={`${kind}-${name}`} label={t(`fields.${name}`)}>
-          <Input
-            id={`${kind}-${name}`}
-            required
-            value={values[name]}
-            onChange={(event) => {
-              setValues({ ...values, [name]: event.target.value });
-            }}
-          />
-        </FormField>
-      ))}
-      {coordinates.map((name) => (
-        <FormField key={name} id={`${kind}-${name}`} label={t(`fields.${name}`)}>
-          <Input
-            id={`${kind}-${name}`}
-            type="number"
-            step="0.0001"
-            required
-            value={values[name]}
-            onChange={(event) => {
-              setValues({ ...values, [name]: event.target.value });
-            }}
-          />
-        </FormField>
-      ))}
-      <FormError message={save.error ? errorMessage(save.error) : undefined} />
-      <Button type="submit" className="w-fit" loading={save.isPending}>
-        {item ? t("save") : t("add")}
-      </Button>
+      <SheetActions>
+        <FormError message={save.error ? errorMessage(save.error) : undefined} />
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" loading={save.isPending}>
+            {item ? t("save") : t("add")}
+          </Button>
+          <Button type="button" variant="outline" onClick={onDone}>
+            {tConfirm("cancel")}
+          </Button>
+        </div>
+      </SheetActions>
     </Form>
   );
 }
@@ -168,40 +187,40 @@ function ReferenceLine({
   return (
     <li
       data-active={item.is_active}
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-line py-3 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto_auto]"
+      className={cn(tileClass, "flex flex-col gap-4 p-4 @min-[40rem]:p-5")}
     >
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span
-          className={cn("font-medium break-words", item.is_active ? "text-fg" : "text-fg-muted")}
-        >
-          {name}
-        </span>
-        <span className="text-xs break-words text-fg-muted">
-          {others(item, locale)} · <span className="font-mono">{item.code}</span>
-        </span>
-        <FormError message={update.error ? errorMessage(update.error) : undefined} />
-      </span>
-      <Switch
-        checked={item.is_active}
-        disabled={update.isPending}
-        label={t("activeOf", { code: name })}
-        onCheckedChange={(checked) => {
-          if (checked) {
-            update.mutate({ is_active: true });
-          } else {
-            setConfirmingOff(true);
-          }
-        }}
-      />
-      <Button
-        variant="outline"
-        size="sm"
-        className="col-span-2 w-fit @min-[48rem]:col-span-1"
-        aria-label={t("editLabel", { name })}
-        onClick={onEdit}
-      >
-        {t("edit")}
-      </Button>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <p
+            className={cn(
+              "font-semibold break-words",
+              item.is_active ? "text-fg" : "text-fg-muted",
+            )}
+          >
+            {name}
+          </p>
+          <p className="text-sm break-words text-fg-muted">{others(item, locale)}</p>
+        </div>
+        <Switch
+          checked={item.is_active}
+          disabled={update.isPending}
+          label={t("activeOf", { code: name })}
+          onCheckedChange={(checked) => {
+            if (checked) {
+              update.mutate({ is_active: true });
+            } else {
+              setConfirmingOff(true);
+            }
+          }}
+        />
+      </div>
+      <FormError message={update.error ? errorMessage(update.error) : undefined} />
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+        <CodeMark>{item.code}</CodeMark>
+        <Button variant="outline" size="sm" aria-label={t("editLabel", { name })} onClick={onEdit}>
+          {t("edit")}
+        </Button>
+      </div>
       <ConfirmDialog
         open={confirmingOff}
         onOpenChange={setConfirmingOff}
@@ -228,12 +247,11 @@ export function ReferenceManager({ kind, items }: { kind: ReferenceKind; items: 
   const item = editing === "new" ? null : editing;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-fg-muted">{t("disabledHint")}</p>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-2xl text-fg-muted">{t("disabledHint")}</p>
         <Button
           type="button"
-          variant="outline"
           onClick={() => {
             setEditing("new");
           }}
@@ -242,7 +260,7 @@ export function ReferenceManager({ kind, items }: { kind: ReferenceKind; items: 
           {t(`create.${kind}`)}
         </Button>
       </div>
-      <ul className="flex flex-col border-b border-line">
+      <ul data-row="3" className="card-grid grid gap-4">
         {sorted.map((entry) => (
           <ReferenceLine
             key={entry.id}

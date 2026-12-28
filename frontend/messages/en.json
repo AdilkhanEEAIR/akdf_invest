@@ -2259,18 +2259,24 @@
         "formats": "Formats",
         "noFormat": "Choose at least one format.",
         "name": {
-          "ru": "Name, Russian",
-          "ky": "Name, Kyrgyz",
-          "en": "Name, English"
+          "ru": "In Russian",
+          "ky": "In Kyrgyz",
+          "en": "In English"
         },
         "hint": {
-          "ru": "Hint, Russian",
-          "ky": "Hint, Kyrgyz",
-          "en": "Hint, English"
+          "ru": "Hint in Russian",
+          "ky": "Hint in Kyrgyz",
+          "en": "Hint in English"
         },
         "badFormats": "The business plan, certificate and charter are accepted in PDF only.",
         "lead": "A new requirement appears in new applications. The document list of submitted ones does not change.",
-        "editTitle": "Document requirement"
+        "editTitle": "Document requirement",
+        "sections": {
+          "names": "Document name",
+          "rules": "When and which file is needed",
+          "hints": "Hint for the applicant"
+        },
+        "hintsLead": "Shown under the document name in the application. It can be left empty."
       },
       "edit": "Edit",
       "editLabel": "Edit: {name}",
@@ -2280,7 +2286,12 @@
         "sectors": "Sector",
         "regions": "Region"
       },
-      "codeOf": "Code:"
+      "sections": {
+        "names": "Name",
+        "code": "Code",
+        "place": "Code and place on the map"
+      },
+      "codeHint": "Latin letters, digits and underscores. It cannot be changed later."
     },
     "fund-profile-edit": {
       "name": "Profile name",
