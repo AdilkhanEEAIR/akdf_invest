@@ -1560,8 +1560,9 @@
         "doneText": "All previous sessions are closed. Sign in with the new password.",
         "signIn": "Sign in",
         "invalidTitle": "This link does not work",
-        "invalidText": "The link is wrong, already used or older than 30 minutes. Request a new one.",
-        "requestNew": "Request a new link"
+        "invalidText": "Request a new one, it takes a minute.",
+        "requestNew": "Request a new link",
+        "expired": "More than 30 minutes have passed"
       },
       "invite": {
         "company": "Company",
@@ -1571,14 +1572,21 @@
         "hint": "At least 10 characters",
         "submit": "Open the account",
         "invalidTitle": "This link does not work",
-        "invalidText": "The link is wrong, already used or older than 7 days. Ask the fund for a new one.",
-        "home": "To the home page"
+        "invalidText": "Ask the fund staff to send a new one.",
+        "home": "To the home page",
+        "expired": "More than 7 days have passed",
+        "ask": "Ask the staff"
       },
       "code": {
         "label": "Code from the app",
         "hint": "Six digits or a backup code",
         "submit": "Sign in",
         "restart": "Enter the password again"
+      },
+      "link": {
+        "why": "Why this happens",
+        "used": "The link has already been used",
+        "cut": "It was not copied in full"
       }
     },
     "logout": {

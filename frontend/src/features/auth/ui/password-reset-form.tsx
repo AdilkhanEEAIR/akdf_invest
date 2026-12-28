@@ -2,27 +2,29 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { CircleCheck, Link2Off } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { resetPasswordRequest } from "@/entities/session";
 import { isApiError } from "@/shared/api";
+import { Link } from "@/shared/i18n";
 import {
   Button,
   FormError,
   FormField,
+  Outcome,
   PasswordInput,
+  buttonVariants,
   fieldA11yProps,
   useErrorMessage,
 } from "@/shared/ui";
 import { PASSWORD_MIN_LENGTH } from "../model/validation";
-import { Outcome } from "./outcome";
 
-export function PasswordResetForm() {
+export function PasswordResetForm({ intro }: { intro?: ReactNode }) {
   const t = useTranslations("features.auth.reset");
+  const tLink = useTranslations("features.auth.link");
   const tValidation = useTranslations("features.auth.validation");
   const errorMessage = useErrorMessage();
   const token = useSearchParams()?.get("token") ?? "";
@@ -52,62 +54,69 @@ export function PasswordResetForm() {
 
   if (reset.isSuccess) {
     return (
-      <Outcome
-        icon={<CircleCheck aria-hidden="true" className="size-5" />}
-        title={t("doneTitle")}
-        text={t("doneText")}
-        href="/login"
-        action={t("signIn")}
-      />
+      <Outcome joined title={t("doneTitle")} text={t("doneText")}>
+        <Link href="/login" className={buttonVariants({ size: "lg" })}>
+          {t("signIn")}
+        </Link>
+      </Outcome>
     );
   }
   if (invalid) {
     return (
       <Outcome
-        icon={<Link2Off aria-hidden="true" className="size-5" />}
         title={t("invalidTitle")}
         text={t("invalidText")}
-        href="/password/forgot"
-        action={t("requestNew")}
-      />
+        reasonsTitle={tLink("why")}
+        reasons={[tLink("used"), t("expired"), tLink("cut")]}
+      >
+        <Link href="/password/forgot" className={buttonVariants({ size: "lg" })}>
+          {t("requestNew")}
+        </Link>
+        <Link href="/login" className={buttonVariants({ size: "lg", variant: "outline" })}>
+          {t("signIn")}
+        </Link>
+      </Outcome>
     );
   }
 
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-5"
-      onSubmit={(event) => {
-        void form.handleSubmit((values) => {
-          reset.mutate(values.password);
-        })(event);
-      }}
-    >
-      <FormError message={reset.error ? errorMessage(reset.error) : undefined} />
-      <FormField
-        id="password"
-        label={t("password")}
-        hint={t("hint")}
-        error={errors.password?.message}
+    <>
+      {intro}
+      <form
+        noValidate
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          void form.handleSubmit((values) => {
+            reset.mutate(values.password);
+          })(event);
+        }}
       >
-        <PasswordInput
-          autoComplete="new-password"
-          className="h-12 rounded-xl"
-          {...fieldA11yProps("password", errors.password?.message, true)}
-          {...form.register("password")}
-        />
-      </FormField>
-      <FormField id="repeat" label={t("repeat")} error={errors.repeat?.message}>
-        <PasswordInput
-          autoComplete="new-password"
-          className="h-12 rounded-xl"
-          {...fieldA11yProps("repeat", errors.repeat?.message)}
-          {...form.register("repeat")}
-        />
-      </FormField>
-      <Button type="submit" size="lg" className="w-full rounded-xl" loading={reset.isPending}>
-        {t("submit")}
-      </Button>
-    </form>
+        <FormError message={reset.error ? errorMessage(reset.error) : undefined} />
+        <FormField
+          id="password"
+          label={t("password")}
+          hint={t("hint")}
+          error={errors.password?.message}
+        >
+          <PasswordInput
+            autoComplete="new-password"
+            className="h-12 rounded-xl"
+            {...fieldA11yProps("password", errors.password?.message, true)}
+            {...form.register("password")}
+          />
+        </FormField>
+        <FormField id="repeat" label={t("repeat")} error={errors.repeat?.message}>
+          <PasswordInput
+            autoComplete="new-password"
+            className="h-12 rounded-xl"
+            {...fieldA11yProps("repeat", errors.repeat?.message)}
+            {...form.register("repeat")}
+          />
+        </FormField>
+        <Button type="submit" size="lg" className="w-full rounded-xl" loading={reset.isPending}>
+          {t("submit")}
+        </Button>
+      </form>
+    </>
   );
 }
