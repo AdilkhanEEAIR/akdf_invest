@@ -8,9 +8,10 @@ import {
   askAsGuest,
   QUESTION_MAX_LENGTH,
   QUESTION_MIN_LENGTH,
+  useQuestionLink,
 } from "@/entities/support-question";
 import { isApiError } from "@/shared/api";
-import { getPathname, Link } from "@/shared/i18n";
+import { Link } from "@/shared/i18n";
 import { submitOnEnter } from "@/shared/lib";
 import { Button, buttonVariants, Input, Textarea, useErrorMessage } from "@/shared/ui";
 
@@ -32,6 +33,7 @@ export function PersonQuestion({
   const t = useTranslations("features.assistant-chat.person");
   const tEnter = useTranslations("shared.validation");
   const locale = useLocale();
+  const linkTo = useQuestionLink();
   const errorMessage = useErrorMessage();
   const field = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(question);
@@ -42,8 +44,7 @@ export function PersonQuestion({
         await askAsApplicant({ question: value, locale });
         return null;
       }
-      const code = await askAsGuest({ question: value, locale });
-      return `${window.location.origin}${getPathname({ href: "/questions", locale })}#${code}`;
+      return linkTo(await askAsGuest({ question: value, locale }));
     },
     onSuccess: onSent,
   });

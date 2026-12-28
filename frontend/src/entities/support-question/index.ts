@@ -18,4 +18,5 @@ export {
   type OwnQuestion,
   type StaffQuestion,
 } from "./model/schema";
+export { questionCodeFrom, useQuestionLink } from "./lib/question-link";
 export { QuestionRecord } from "./ui/question-record";

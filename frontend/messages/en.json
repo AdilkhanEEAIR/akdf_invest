@@ -89,7 +89,8 @@
         "mark-sent": "Letter marked as sent, number {number}",
         "cancel": "Letter cancelled",
         "reply": "Draft reply is ready"
-      }
+      },
+      "questionSent": "Question sent"
     },
     "password-input": {
       "show": "Show password",
@@ -310,7 +311,8 @@
     },
     "support-question": {
       "staff": "Fund staff, {date}",
-      "closed": "The question was closed without an answer"
+      "closed": "The question was closed without an answer",
+      "asked": "You asked on {date}"
     },
     "expert-opinion": {
       "expertises": {
@@ -494,7 +496,8 @@
       "signIn": "Sign in",
       "register": "Register",
       "logo": "Azerbaijan-Kyrgyz Development Fund",
-      "partners": "Partners"
+      "partners": "Partners",
+      "question": "Ask the staff"
     },
     "app-header": {
       "signIn": "Sign in",
@@ -3764,6 +3767,14 @@
         "until": "A date from today up to a year ahead"
       },
       "section": "About the key"
+    },
+    "question-ask": {
+      "field": "Your question",
+      "privacy": "Do not include surnames, phone numbers or document numbers.",
+      "count": "{count} of {max}",
+      "tooShort": "Describe the question in more detail, at least {min} characters",
+      "limit": "You can send up to five questions an hour. Try again later.",
+      "send": "Send question"
     }
   },
   "pages": {
@@ -4605,19 +4616,61 @@
       "title": "Your question",
       "lead": "Anyone with the link can see this page.",
       "waiting": "No answer yet. Check back later.",
-      "incomplete": "The link is incomplete",
-      "incompleteHint": "Copy the whole link, including the part after the # sign.",
       "missing": "Question not found",
-      "missingHint": "Check the link. A question is deleted 90 days after it is answered."
+      "missingHint": "There is nothing at this link. You can ask the question again.",
+      "askTitle": "Ask the fund staff",
+      "askLead": "Write what is unclear in the terms, documents or deadlines. A person will answer, not AI.",
+      "reasonsTitle": "Why this happens",
+      "reasons": {
+        "cut": "The link was not copied in full",
+        "old": "90 days have passed since the answer and the question was deleted"
+      },
+      "askNew": "Ask a new question",
+      "askMore": "Ask another question",
+      "link": {
+        "label": "Personal link to the answer",
+        "copy": "Copy",
+        "copied": "Copied",
+        "keep": "Save it: the link cannot be recovered."
+      },
+      "sent": {
+        "title": "Question sent",
+        "text": "We will let you know when it is answered. The answer will appear in your account.",
+        "mine": "My questions"
+      },
+      "find": {
+        "title": "Asked before?",
+        "text": "Paste the link you saved after sending.",
+        "field": "Link to the answer",
+        "open": "Open the answer",
+        "wrong": "Paste the whole link, including the part after #"
+      },
+      "path": {
+        "label": "Path of the question",
+        "send": {
+          "title": "You send a question",
+          "hint": "No sign-up, email or phone needed."
+        },
+        "reply": {
+          "title": "A staff member replies",
+          "hint": "Fund analysts see the question.",
+          "closed": "A staff member closed the question without an answer."
+        },
+        "read": {
+          "title": "You read the answer",
+          "hint": "By a personal link you get after sending.",
+          "applicant": "In your account, on the My questions page."
+        }
+      }
     },
     "my-questions": {
       "title": "My questions",
       "back": "My applications",
-      "lead": "Questions you passed to the fund's staff from the chat.",
+      "lead": "Questions you sent to the fund staff.",
       "waiting": "No answer yet. We will send you a notification.",
       "empty": "No questions yet",
-      "emptyHint": "Ask the assistant. If it does not know the answer, you can pass the question to the staff.",
-      "openAssistant": "Open the assistant"
+      "emptyHint": "Ask about the terms, documents or deadlines. A fund staff member will answer.",
+      "ask": "Ask a question"
     },
     "support-questions": {
       "title": "Questions",

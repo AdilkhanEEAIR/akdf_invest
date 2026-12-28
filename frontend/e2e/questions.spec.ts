@@ -57,3 +57,30 @@ test("a question from the chat reaches a person and the guest reads the answer",
     await expectNoSideScroll(guest, "answer");
   });
 });
+
+test("a guest asks on the page and finds the question by a pasted link", async ({ browser }) => {
+  const guest = await open(browser);
+  const text = `Какие документы нужны на земельный участок? ${Date.now().toString()}`;
+
+  await guest.goto("/ru");
+  await guest.getByRole("link", { name: "Вопрос сотруднику" }).click();
+  await expectAccessible(guest, "question form");
+  await guest.getByLabel("Ваш вопрос").fill("Срок?");
+  await guest.getByRole("button", { name: "Отправить вопрос" }).click();
+  await expect(guest.getByText("Опишите вопрос подробнее, хотя бы 10 символов")).toBeVisible();
+
+  await guest.getByLabel("Ваш вопрос").fill(text);
+  await guest.getByLabel("Ваш вопрос").press("Enter");
+  await expect(guest.getByRole("heading", { name: "Ваш вопрос" })).toBeVisible();
+  await expect(guest.getByText(text)).toBeVisible();
+  const link = await guest.getByLabel("Личная ссылка на ответ").inputValue();
+  expect(link).toBe(guest.url());
+
+  await guest.getByRole("button", { name: "Задать ещё вопрос" }).click();
+  await guest.getByLabel("Ссылка на ответ").fill(link);
+  await guest.getByRole("button", { name: "Открыть ответ" }).click();
+  await expect(guest.getByText(text)).toBeVisible();
+  await guest.setViewportSize({ width: 360, height: 740 });
+  await settle(guest);
+  await expectNoSideScroll(guest, "own question");
+});

@@ -31,6 +31,9 @@ export function AppFooter() {
           <Link href={{ pathname: "/", hash: "fund-conditions" }} className={linkClass}>
             {t("conditions")}
           </Link>
+          <Link href="/questions" className={linkClass}>
+            {t("question")}
+          </Link>
         </nav>
         <nav aria-label={t("account")} className="flex flex-col gap-3">
           <p className="text-xs font-semibold tracking-[0.08em] text-fg-highlight uppercase">

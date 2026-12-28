@@ -2,8 +2,18 @@
 
 import { useTranslations } from "next-intl";
 import { QuestionRecord, useMyQuestions } from "@/entities/support-question";
-import { openAssistant } from "@/features/assistant-chat";
-import { Breadcrumbs, Button, EmptyState, ErrorState, LoadingState, PageHeader } from "@/shared/ui";
+import { Link } from "@/shared/i18n";
+import { cn } from "@/shared/lib";
+import {
+  Breadcrumbs,
+  buttonVariants,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+  riseStyle,
+  surfaceClass,
+} from "@/shared/ui";
 
 function Questions() {
   const t = useTranslations("pages.my-questions");
@@ -23,31 +33,12 @@ function Questions() {
     );
   }
   if (questions.data.length === 0) {
-    return (
-      <EmptyState
-        title={t("empty")}
-        description={t("emptyHint")}
-        action={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={(event) => {
-              openAssistant(event.currentTarget);
-            }}
-          >
-            {t("openAssistant")}
-          </Button>
-        }
-      />
-    );
+    return <EmptyState title={t("empty")} description={t("emptyHint")} />;
   }
   return (
     <ul className="flex flex-col gap-4">
-      {questions.data.map((question) => (
-        <li
-          key={question.id}
-          className="rounded-xl border-2 border-line-card bg-surface p-5 shadow-sm"
-        >
+      {questions.data.map((question, index) => (
+        <li key={question.id} style={riseStyle(index)} className={cn(surfaceClass, "rise p-6")}>
           <QuestionRecord record={question} waiting={t("waiting")} />
         </li>
       ))}
@@ -59,13 +50,18 @@ export function MyQuestionsPage() {
   const t = useTranslations("pages.my-questions");
 
   return (
-    <div className="flex max-w-[47.5rem] flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader
         breadcrumbs={
           <Breadcrumbs items={[{ label: t("back"), href: "/applicant" }]} current={t("title")} />
         }
         title={t("title")}
         description={t("lead")}
+        actions={
+          <Link href="/questions" className={buttonVariants({ variant: "outline" })}>
+            {t("ask")}
+          </Link>
+        }
       />
       <Questions />
     </div>

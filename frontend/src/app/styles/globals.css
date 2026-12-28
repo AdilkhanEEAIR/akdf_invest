@@ -596,6 +596,57 @@ a:is(:hover, :focus-visible) > .contact-wipe {
   transition-delay: 0ms;
 }
 
+@keyframes link-part-left {
+  from {
+    translate: 11px 0;
+  }
+}
+
+@keyframes link-part-right {
+  from {
+    translate: -11px 0;
+  }
+}
+
+@keyframes link-join-left {
+  from {
+    translate: -14px 0;
+  }
+}
+
+@keyframes link-join-right {
+  from {
+    translate: 14px 0;
+  }
+}
+
+.link-art-left {
+  animation: link-part-left 620ms var(--motion-ease-out) 220ms backwards;
+}
+
+.link-art-right {
+  animation: link-part-right 620ms var(--motion-ease-out) 220ms backwards;
+}
+
+.link-art-left[data-joined="true"] {
+  animation-name: link-join-left;
+}
+
+.link-art-right[data-joined="true"] {
+  animation-name: link-join-right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-art-left,
+  .link-art-right {
+    animation: none;
+  }
+}
+
+html[data-a11y-motion="off"] :is(.link-art-left, .link-art-right) {
+  animation: none;
+}
+
 @keyframes glyph-sector {
   from {
     stroke-dasharray: 0 100;

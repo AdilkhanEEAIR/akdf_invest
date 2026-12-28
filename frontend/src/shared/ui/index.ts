@@ -26,6 +26,7 @@ export { Label } from "./label";
 export {
   AnalysisPendingArt,
   EmptyListArt,
+  LinkArt,
   NoDocumentsArt,
   NoNotificationsArt,
   NothingFoundArt,
@@ -87,3 +88,6 @@ export { Segmented, type SegmentedOption } from "./segmented";
 export { DayLeaf, type DayLeafTone } from "./day-leaf";
 export { FigureTiles, type FigureTile } from "./figure-tiles";
 export { RecordHeader } from "./record-header";
+export { CopyField } from "./copy-field";
+export { Outcome } from "./outcome";
+export { pathStates, PathSteps, type PathStep, type PathStepState } from "./path-steps";
