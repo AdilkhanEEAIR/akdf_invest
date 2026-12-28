@@ -171,7 +171,7 @@ export function StaffAssignmentsPage() {
   const cards = role === "analyst" || role === "board" ? `/${role}/applications` : null;
 
   return (
-    <div className="flex max-w-[80rem] flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title={t("title")}
         description={waiting === undefined ? undefined : t("lead", { count: waiting })}

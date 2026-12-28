@@ -50,12 +50,12 @@ export function AssignmentActions({ assignment }: { assignment: Assignment }) {
     return null;
   }
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-3">
       {available.map((action, index) => (
         <Button
           key={action}
           type="button"
-          variant={action === "cancel" ? "ghost" : index === 0 ? "default" : "outline"}
+          variant={action !== "cancel" && index === 0 ? "default" : "outline"}
           onClick={() => {
             move.reset();
             setShown(action);

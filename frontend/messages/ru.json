@@ -4814,7 +4814,15 @@
       },
       "previous": "Назад",
       "next": "Вперёд",
-      "current": "Страница {page} из {pages}"
+      "current": "Страница {page} из {pages}",
+      "steps": {
+        "label": "Ход поручения",
+        "given": "Поручение дано",
+        "done": "Работа сдана",
+        "closed": "Поручение закрыто",
+        "doneAhead": "Сдать работу",
+        "closedAhead": "Принять работу"
+      }
     },
     "letter-register": {
       "title": "Переписка",

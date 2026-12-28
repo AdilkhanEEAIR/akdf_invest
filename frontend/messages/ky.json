@@ -4814,7 +4814,15 @@
       },
       "previous": "Артка",
       "next": "Алдыга",
-      "current": "{pages} ичинен {page}-барак"
+      "current": "{pages} ичинен {page}-барак",
+      "steps": {
+        "label": "Тапшырманын жүрүшү",
+        "given": "Тапшырма берилди",
+        "done": "Иш тапшырылды",
+        "closed": "Тапшырма жабылды",
+        "doneAhead": "Ишти тапшыруу",
+        "closedAhead": "Ишти кабыл алуу"
+      }
     },
     "letter-register": {
       "title": "Кат алышуу",

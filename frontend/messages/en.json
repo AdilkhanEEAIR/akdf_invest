@@ -4814,7 +4814,15 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "current": "Page {page} of {pages}"
+      "current": "Page {page} of {pages}",
+      "steps": {
+        "label": "Assignment progress",
+        "given": "Assignment given",
+        "done": "Work handed in",
+        "closed": "Assignment closed",
+        "doneAhead": "Hand in the work",
+        "closedAhead": "Accept the work"
+      }
     },
     "letter-register": {
       "title": "Letters",
