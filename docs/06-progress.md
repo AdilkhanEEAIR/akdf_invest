@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 140 | 140 | 0 |
+| [План расширения](08-extension-plan.md) | 163 | 148 | 15 |
 
 ## 1. Основной план
 
@@ -398,6 +398,14 @@
 | E29-C13 | `feat(applications): use even cards without photos` | `984aed4` | 2026-12-28 | готово |
 | E29-C14 | `feat(calendar): show an agenda and a deadline scale` | `f105619` | 2026-12-28 | готово |
 | E29-C15 | `feat(staff-work): clean up panels and records` | `057a3e6` | 2026-12-28 | готово |
+| E29-C16 | `docs: describe fixes and redesign for other roles` | `f012ef2` | 2026-12-28 | готово |
+| E29-C17 | `fix(ui): keep the header while menus are open` | `ad1801e` | 2026-12-28 | готово |
+| E29-C18 | `feat(auth): end the session after an idle hour` | `5295efb` | 2026-12-28 | готово |
+| E29-C19 | `feat(ui): use one outlined progress line` | `533865b` | 2026-12-28 | готово |
+| E29-C20 | `fix(ui): tighten numerals and balance card rows` | `407e022` | 2026-12-28 | готово |
+| E29-C21 | `feat(forms): validate dates and times while typing` | `eecb2b9` | 2026-12-28 | готово |
+| E29-C22 | `feat(messages): send on enter and restyle toasts` | `d134330` | 2026-12-28 | готово |
+| E29-C23 | `feat(ui): redraw state signs` | `6d4ea9a` | 2026-12-28 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -405,6 +413,7 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `552a92e` | 2026-12-28 | `docs: refresh cabinet screenshots` |
 | `936f069` | 2026-12-28 | `docs: refresh cabinet screenshots` |
 | `3fc70b6` | 2026-12-27 | `fix(app-header): keep the row within tablet width` |
 | `167ffcc` | 2026-12-27 | `docs: add new blocks to the demo scenario` |
