@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePublicPortfolio } from "@/entities/portfolio-project";
 import { localizedName, useSectors } from "@/entities/reference";
 import { cn, numberFormat } from "@/shared/lib";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
+import { EmptyState, ErrorState, LoadingState, Meter } from "@/shared/ui";
 import { PortfolioMap } from "@/widgets/portfolio-map";
 
 export function PublicResultsPage() {
@@ -62,9 +62,7 @@ export function PublicResultsPage() {
                   )}
                 >
                   <dt className="text-sm text-fg-muted">{label}</dt>
-                  <dd className="font-serif text-4xl font-semibold text-fg-brand tabular-nums">
-                    {value}
-                  </dd>
+                  <dd className="font-serif text-4xl font-semibold text-fg-brand">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -85,19 +83,11 @@ export function PublicResultsPage() {
                           <span className="text-fg">
                             {sector ? localizedName(sector, locale) : "–"}
                           </span>
-                          <span className="font-medium whitespace-nowrap text-fg tabular-nums">
+                          <span className="font-medium whitespace-nowrap text-fg">
                             {t("projectsCount", { count: item.projects })}
                           </span>
                         </div>
-                        <div aria-hidden="true" className="sector-bar-track">
-                          <div
-                            className="sector-bar-fill"
-                            style={{
-                              width: `${String((item.projects / maxSector) * 100)}%`,
-                              animationDelay: `${String(index * 80)}ms`,
-                            }}
-                          />
-                        </div>
+                        <Meter value={item.projects / maxSector} order={index} />
                       </li>
                     );
                   })}

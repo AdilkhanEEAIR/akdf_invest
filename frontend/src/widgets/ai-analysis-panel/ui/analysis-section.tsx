@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { AnalysisStatusBadge, type Analysis, type AnalysisKind } from "@/entities/ai-analysis";
-import { Panel, Spinner } from "@/shared/ui";
+import { Meter, Panel, Spinner } from "@/shared/ui";
 import { formatDateTime } from "./format";
 
 const errorKeys = {
@@ -57,9 +57,7 @@ export function AnalysisSection({
             <Spinner className="text-fg-brand" />
             {t(`progress.${analysis.status}`)}
           </p>
-          <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-page">
-            <div className="analysis-progress h-full w-1/3 rounded-full bg-brand" />
-          </div>
+          <Meter value={1} busy />
         </div>
       ) : null}
       {analysis?.status === "failed" ? (

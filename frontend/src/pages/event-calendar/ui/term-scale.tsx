@@ -5,7 +5,7 @@ import { useRef } from "react";
 import type { CalendarEvent } from "@/entities/calendar-event";
 import { Link } from "@/shared/i18n";
 import { cn, dateTimeFormat, useSeen } from "@/shared/lib";
-import { riseStyle, surfaceClass } from "@/shared/ui";
+import { Meter, riseStyle, surfaceClass } from "@/shared/ui";
 import { dayDate, daysBetween, daysOf } from "../lib/month";
 import { place, scaleRows, scaleRuns } from "../lib/scale";
 import { eventHref, eventKey, kindBorders, type CalendarRole } from "./event-link";
@@ -90,7 +90,7 @@ export function TermScale({
                   .map((day) => (
                     <span
                       key={day}
-                      className="absolute bottom-2 hidden -translate-x-1/2 tabular-nums @min-[18rem]:inline-block"
+                      className="absolute bottom-2 hidden -translate-x-1/2 @min-[18rem]:inline-block"
                       style={at(day)}
                     >
                       {Number(day.slice(8))}
@@ -98,7 +98,7 @@ export function TermScale({
                   ))}
                 {inside ? (
                   <span
-                    className="absolute bottom-0.5 grid size-7 -translate-x-1/2 place-items-center rounded-full bg-highlight font-semibold text-fg-on-highlight tabular-nums"
+                    className="absolute bottom-0.5 grid size-7 -translate-x-1/2 place-items-center rounded-full bg-highlight font-semibold text-fg-on-highlight"
                     style={at(today)}
                   >
                     {Number(today.slice(8))}
@@ -148,21 +148,25 @@ export function TermScale({
                       {grid}
                       {late ? (
                         <span
-                          className="term-scale-run absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-data-danger"
+                          className="absolute top-1/2 -translate-y-1/2"
                           style={{ left: `${String(late.from)}%`, width: `${String(late.width)}%` }}
-                        />
+                        >
+                          <Meter value={1} tone="bad" order={index} />
+                        </span>
                       ) : null}
                       {left ? (
                         <span
-                          className="term-scale-run absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-brand"
+                          className="absolute top-1/2 -translate-y-1/2"
                           style={{ left: `${String(left.from)}%`, width: `${String(left.width)}%` }}
-                        />
+                        >
+                          <Meter value={1} order={index} />
+                        </span>
                       ) : null}
                       {own.map((event) => (
                         <span
                           key={eventKey(event)}
                           className={cn(
-                            "term-scale-mark absolute top-1/2 grid size-8 -translate-1/2 place-items-center rounded-full border-[2.5px] bg-surface text-xs font-semibold tabular-nums",
+                            "term-scale-mark absolute top-1/2 grid size-8 -translate-1/2 place-items-center rounded-full border-[2.5px] bg-surface text-xs font-semibold",
                             event.is_overdue
                               ? "border-data-danger text-fg-danger"
                               : cn("text-fg", kindBorders[event.kind]),

@@ -13,31 +13,49 @@ const tones = {
 
 export type MeterTone = keyof typeof tones;
 
-type MeterStyle = CSSProperties & { "--meter": string; "--meter-delay": string };
+type MeterStyle = CSSProperties & {
+  "--meter": string;
+  "--meter-delay": string;
+  "--meter-time"?: string;
+  "--meter-mark"?: string;
+};
 
 interface MeterProps {
   value: number;
   tone?: MeterTone;
   order?: number;
+  label?: string;
   labelledBy?: string;
   bounds?: { now: number; max: number };
+  mark?: number | null;
+  timeMs?: number;
+  busy?: boolean;
   className?: string;
+}
+
+function percent(share: number): string {
+  return `${String(Math.round(Math.min(Math.max(share, 0), 1) * 1000) / 10)}%`;
 }
 
 export function Meter({
   value,
   tone = "brand",
   order = 0,
+  label,
   labelledBy,
   bounds,
+  mark,
+  timeMs,
+  busy = false,
   className,
 }: MeterProps) {
   const ref = useRef<HTMLDivElement>(null);
   useSeen(ref);
-  const share = Math.min(Math.max(value, 0), 1);
   const style: MeterStyle = {
-    "--meter": `${String(Math.round(share * 1000) / 10)}%`,
-    "--meter-delay": `${String(Math.min(order, 8) * 80)}ms`,
+    "--meter": value > 0 ? `max(${percent(value)}, 0.625rem)` : "0%",
+    "--meter-delay": `${String(Math.min(order, 8) * 90)}ms`,
+    ...(timeMs === undefined ? {} : { "--meter-time": `${String(timeMs)}ms` }),
+    ...(mark ? { "--meter-mark": percent(mark) } : {}),
   };
 
   return (
@@ -45,11 +63,13 @@ export function Meter({
       ref={ref}
       data-slot="meter"
       data-tone={tone}
+      data-busy={busy || undefined}
       style={style}
-      className={cn("meter h-1 w-full overflow-hidden rounded-full bg-sunken", className)}
-      {...(labelledBy && bounds
+      className={cn("meter", className)}
+      {...(bounds && (label ?? labelledBy)
         ? {
             role: "progressbar",
+            "aria-label": label,
             "aria-labelledby": labelledBy,
             "aria-valuemin": 0,
             "aria-valuemax": bounds.max,
@@ -57,7 +77,8 @@ export function Meter({
           }
         : { "aria-hidden": true })}
     >
-      <div className={cn("meter-fill h-full", tones[tone])} />
+      <div className={cn("meter-fill", tones[tone])} />
+      {mark ? <span className="meter-mark" /> : null}
     </div>
   );
 }

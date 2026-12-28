@@ -10,12 +10,13 @@ import {
   type CallFilters,
   type ProviderStatus,
 } from "@/entities/llm-provider";
-import { cn, dateTimeFormat } from "@/shared/lib";
+import { dateTimeFormat } from "@/shared/lib";
 import {
   EmptyState,
   ErrorState,
   LoadingState,
   Mark,
+  Meter,
   NativeSelect,
   Pager,
   PageHeader,
@@ -41,25 +42,17 @@ function usage(used: number, limit: number | null): string {
   return limit === null ? String(used) : `${String(used)} / ${String(limit)}`;
 }
 
-function Meter({ text, used, limit }: { text: string; used: number; limit: number | null }) {
+function Usage({ text, used, limit }: { text: string; used: number; limit: number | null }) {
   const share = limit ? Math.min(used / limit, 1) : null;
   return (
-    <span className="flex flex-col gap-1">
-      <span className="tabular-nums">{text}</span>
+    <span className="flex flex-col gap-1.5">
+      <span>{text}</span>
       {share === null ? null : (
-        <span
-          aria-hidden="true"
-          data-level={share >= 0.9 ? "high" : share >= 0.7 ? "medium" : "low"}
-          className="h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-sunken"
-        >
-          <span
-            className={cn(
-              "block h-full origin-left rounded-full",
-              share >= 0.9 ? "bg-data-danger" : share >= 0.7 ? "bg-highlight" : "bg-brand",
-            )}
-            style={{ transform: `scaleX(${String(share)})` }}
-          />
-        </span>
+        <Meter
+          value={share}
+          tone={share >= 0.9 ? "bad" : share >= 0.7 ? "warning" : "brand"}
+          className="max-w-40"
+        />
       )}
     </span>
   );
@@ -194,14 +187,14 @@ export function AdminAiView() {
                           </div>
                           {used ? (
                             <div className="grid grid-cols-2 gap-4 text-xs text-fg-muted">
-                              <Meter
+                              <Usage
                                 text={t("requestsDay", {
                                   value: usage(day.requests, item.limits.requests_per_day),
                                 })}
                                 used={day.requests}
                                 limit={item.limits.requests_per_day}
                               />
-                              <Meter
+                              <Usage
                                 text={t("tokensDay", {
                                   value: usage(day.tokens, item.limits.tokens_per_day),
                                 })}
@@ -261,7 +254,7 @@ export function AdminAiView() {
                       data-outcome={call.outcome}
                       className="grid grid-cols-2 gap-x-3 gap-y-1 border-b border-line py-3 align-top @min-[64rem]:table-row @min-[64rem]:py-0"
                     >
-                      <td className="order-2 text-right text-xs whitespace-nowrap text-fg-muted tabular-nums @min-[64rem]:py-3 @min-[64rem]:pr-3 @min-[64rem]:text-left @min-[64rem]:text-sm">
+                      <td className="order-2 text-right text-xs whitespace-nowrap text-fg-muted @min-[64rem]:py-3 @min-[64rem]:pr-3 @min-[64rem]:text-left @min-[64rem]:text-sm">
                         {dates.format(new Date(call.created_at))}
                       </td>
                       <th scope="row" className="order-1 font-medium text-fg @min-[64rem]:p-3">
@@ -298,11 +291,11 @@ export function AdminAiView() {
                           </span>
                         ) : null}
                       </td>
-                      <td className="order-5 text-xs text-fg-muted tabular-nums @min-[64rem]:p-3 @min-[64rem]:text-sm @min-[64rem]:text-fg">
+                      <td className="order-5 text-xs text-fg-muted @min-[64rem]:p-3 @min-[64rem]:text-sm @min-[64rem]:text-fg">
                         <span className="@min-[64rem]:hidden">{t("callColumns.tokens")}: </span>
                         {call.prompt_tokens ?? "—"} / {call.completion_tokens ?? "—"}
                       </td>
-                      <td className="order-6 text-right text-xs text-fg-muted tabular-nums @min-[64rem]:py-3 @min-[64rem]:pl-3 @min-[64rem]:text-left @min-[64rem]:text-sm @min-[64rem]:text-fg">
+                      <td className="order-6 text-right text-xs text-fg-muted @min-[64rem]:py-3 @min-[64rem]:pl-3 @min-[64rem]:text-left @min-[64rem]:text-sm @min-[64rem]:text-fg">
                         {t("duration", { ms: call.duration_ms })}
                       </td>
                     </tr>

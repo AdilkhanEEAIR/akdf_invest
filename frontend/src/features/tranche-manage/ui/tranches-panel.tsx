@@ -152,7 +152,7 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
                 <p className="font-serif text-xl font-semibold text-fg">
                   {t("released", { paid: money.format(paid), approved: money.format(approved) })}
                 </p>
-                <Meter value={share} className="h-1.5" />
+                <Meter value={share} />
                 {planned < approved && items.length > 0 ? (
                   <p className="text-sm text-fg-muted">
                     {t("unplanned", { left: money.format(approved - planned) })}
@@ -185,7 +185,7 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
                           />
                           <div className="flex min-w-0 flex-col gap-1.5">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                              <p className="text-lg font-semibold text-fg tabular-nums">
+                              <p className="text-lg font-semibold text-fg">
                                 {`${String(item.position)}. ${money.format(item.amount)}`}
                               </p>
                               <Mark tone={tones[item.status]}>{t(`statuses.${item.status}`)}</Mark>

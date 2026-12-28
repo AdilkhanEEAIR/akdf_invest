@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { WizardStep } from "@/entities/application";
 import { cn } from "@/shared/lib";
+import { Meter } from "@/shared/ui";
 import { activeSteps, stepIndex, type ActiveStep } from "../model/steps";
 
 interface StepIndicatorProps {
@@ -59,11 +60,10 @@ export function StepIndicator({ current, disabled, onSelect }: StepIndicatorProp
             <span
               key={step}
               data-segment={index <= currentIndex ? "reached" : "ahead"}
-              className={cn(
-                "h-1.5 flex-1 rounded-full",
-                index <= currentIndex ? "bg-brand" : "bg-line",
-              )}
-            />
+              className="flex-1"
+            >
+              <Meter value={index <= currentIndex ? 1 : 0} order={index} />
+            </span>
           ))}
         </span>
       </button>

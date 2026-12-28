@@ -59,11 +59,11 @@ function Distribution({
           <li key={item.id} className="flex flex-col gap-2 text-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <span className="min-w-0 text-fg">{name(item.id)}</span>
-              <span className="text-right whitespace-nowrap text-fg-muted tabular-nums">
+              <span className="text-right whitespace-nowrap text-fg-muted">
                 {t("projectsShort", { count: item.projects })} · {money(item.invested_amount)}
               </span>
             </div>
-            <Meter value={item.invested_amount / top} order={index} className="h-1.5" />
+            <Meter value={item.invested_amount / top} order={index} />
           </li>
         ))}
       </ul>
@@ -145,7 +145,7 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
           <h2 id="portfolio-lagging" className={heading}>
             {t("lagging")}
           </h2>
-          <ul className="grid gap-4 @min-[64rem]:grid-cols-2">
+          <ul data-row="2" className="card-grid grid gap-4">
             {lagging.map((project, index) => (
               <li key={project.id} className="rise flex" style={riseStyle(index)}>
                 <article className={cn(surfaceClass, "flex w-full flex-col gap-3 p-5")}>
@@ -158,7 +158,7 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
                   <ul className="flex flex-col gap-1.5 text-sm text-fg">
                     {project.signals.map((signal) => (
                       <li key={`${signal.metric}-${signal.period}`} className="flex gap-2">
-                        <StateGlyph tone="warning" state="attention" className="mt-[3px]" />
+                        <StateGlyph tone="warning" state="attention" />
                         <span className="first-letter:uppercase">
                           <LagText signal={signal} />
                         </span>
@@ -166,13 +166,13 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
                     ))}
                     {project.overdue_reports > 0 ? (
                       <li className="flex gap-2">
-                        <StateGlyph tone="bad" state="attention" className="mt-[3px]" />
+                        <StateGlyph tone="bad" state="attention" />
                         {t("reports", { count: project.overdue_reports })}
                       </li>
                     ) : null}
                     {troubles(project) > 0 ? (
                       <li className="flex gap-2">
-                        <StateGlyph tone="bad" state="attention" className="mt-[3px]" />
+                        <StateGlyph tone="bad" state="attention" />
                         {t("obligations", { count: troubles(project) })}
                       </li>
                     ) : null}
@@ -193,7 +193,7 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
         </section>
       ) : (
         <p className={cn(surfaceClass, "flex items-center gap-3 px-5 py-4 font-medium text-fg")}>
-          <StateGlyph tone="good" state="done" className="size-4" />
+          <StateGlyph tone="good" state="done" />
           {t("onPlan")}
         </p>
       )}
@@ -260,7 +260,7 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
                 <td className={cn(cell, "order-3 text-fg-muted @min-[64rem]:text-fg")}>
                   {sectorName(project.sector_id)}
                 </td>
-                <td className={cn(cell, "order-2 text-right tabular-nums @min-[64rem]:text-left")}>
+                <td className={cn(cell, "order-2 text-right @min-[64rem]:text-left")}>
                   <span className="font-semibold text-fg">{money(project.invested_amount)}</span>
                   <span className="block text-xs text-fg-muted">
                     {t("share", { value: numbers.format(project.fund_share_percent) })}

@@ -4,7 +4,13 @@ import { useReducedMotionConfig } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { cn } from "@/shared/lib";
-import { ApplicationStepArt, DecisionStepArt, DocumentsStepArt, RulesStepArt } from "@/shared/ui";
+import {
+  ApplicationStepArt,
+  DecisionStepArt,
+  DocumentsStepArt,
+  Meter,
+  RulesStepArt,
+} from "@/shared/ui";
 
 const steps: readonly {
   key: "application" | "rules" | "documents" | "decision";
@@ -114,17 +120,10 @@ export function HomeSteps() {
       <div ref={frame} data-rising={rising || undefined} className="mt-10">
         <div aria-hidden="true" className="relative mb-6 hidden @min-[64rem]:block">
           <div
-            className="absolute top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-sunken"
+            className="absolute top-1/2 -translate-y-1/2"
             style={{ left: "calc((100% - 3rem) / 8)", right: "calc((100% - 3rem) / 8)" }}
           >
-            <div
-              data-slot="steps-fill"
-              className={cn(
-                "h-full origin-left rounded-full bg-brand transition-transform",
-                rising ? "duration-[800ms] ease-in-out" : "duration-150 ease-out",
-              )}
-              style={{ transform: `scaleX(${String(fill)})` }}
-            />
+            <Meter value={fill} timeMs={rising ? 900 : 150} />
           </div>
           <div className="relative grid grid-cols-4 gap-4">
             {steps.map((step, index) => {

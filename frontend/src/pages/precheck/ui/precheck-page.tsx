@@ -22,7 +22,6 @@ const asideItems: readonly {
 export function PrecheckPage() {
   const t = useTranslations("pages.precheck");
   const [result, setResult] = useState<EvaluationResult | null>(null);
-  const [checks, setChecks] = useState(0);
 
   return (
     <main className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-12 @min-[40rem]:px-6 @min-[64rem]:grid-cols-[minmax(0,1fr)_22rem] @min-[64rem]:items-start">
@@ -40,13 +39,12 @@ export function PrecheckPage() {
           <PrecheckForm
             onResult={(next) => {
               setResult(next);
-              setChecks((count) => count + 1);
             }}
           />
         </div>
         {result ? (
           <div className="flex flex-col gap-4 rounded-xl border-2 border-line-card bg-surface p-6 shadow-md @min-[40rem]:p-7">
-            <RuleResults evaluation={result} animateBars={checks === 1} />
+            <RuleResults evaluation={result} />
             <p className="text-sm text-fg-muted">{t("notSaved")}</p>
             <Button asChild className="self-start">
               <Link href="/register">{t("apply")}</Link>

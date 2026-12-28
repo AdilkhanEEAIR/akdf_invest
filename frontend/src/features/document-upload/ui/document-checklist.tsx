@@ -17,7 +17,14 @@ import {
   type DocumentItem,
 } from "@/entities/document";
 import { cn } from "@/shared/lib";
-import { ConfirmButton, ErrorState, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
+import {
+  ConfirmButton,
+  ErrorState,
+  FormError,
+  LoadingState,
+  Meter,
+  useErrorMessage,
+} from "@/shared/ui";
 
 interface DocumentChecklistProps {
   applicationId: string;
@@ -199,19 +206,12 @@ function ItemSlot({ applicationId, item, editable }: ItemSlotProps) {
         />
       ) : null}
       {progress === null ? null : (
-        <div
-          role="progressbar"
-          aria-label={t("progress")}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
-          className="h-1.5 overflow-hidden rounded-full bg-page"
-        >
-          <div
-            className="h-full origin-left rounded-full bg-brand transition-transform duration-(--duration-fast) ease-out"
-            style={{ transform: `scaleX(${String(progress)})` }}
-          />
-        </div>
+        <Meter
+          value={progress}
+          label={t("progress")}
+          bounds={{ now: Math.round(progress * 100), max: 100 }}
+          timeMs={240}
+        />
       )}
       <FormError message={error ? errorMessage(error) : undefined} />
       {editable && full ? <p className="text-sm text-fg-muted">{t("full")}</p> : null}

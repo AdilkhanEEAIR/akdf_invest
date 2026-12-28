@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib";
+import { Meter } from "@/shared/ui";
 
 export interface BarRow {
   key: string;
@@ -17,10 +18,6 @@ interface BarTableProps {
   rows: BarRow[];
   note?: ReactNode;
   className?: string;
-}
-
-function percent(value: number, top: number): string {
-  return `${String(Math.min((value / top) * 100, 100))}%`;
 }
 
 export function BarTable({ title, labelHeader, headers, rows, note, className }: BarTableProps) {
@@ -53,36 +50,25 @@ export function BarTable({ title, labelHeader, headers, rows, note, className }:
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {rows.map((row, index) => (
               <tr key={row.key} className="border-t border-line align-top">
                 <th
                   scope="row"
                   className="w-full min-w-24 py-3 pr-2 wrap-break-word font-normal text-fg"
                 >
                   {row.label}
-                  <span
-                    aria-hidden="true"
-                    className="relative mt-2 block h-2 rounded-r-sm bg-sunken"
-                  >
-                    <span
-                      className={cn(
-                        "absolute inset-y-0 left-0 rounded-r-sm",
-                        row.warning ? "bg-data-danger" : "bg-brand",
-                      )}
-                      style={{ width: percent(row.value, top) }}
-                    />
-                    {row.mark ? (
-                      <span
-                        className="absolute -inset-y-1 w-0.5 bg-fg"
-                        style={{ left: `calc(${percent(row.mark, top)} - 2px)` }}
-                      />
-                    ) : null}
-                  </span>
+                  <Meter
+                    value={row.value / top}
+                    tone={row.warning ? "bad" : "brand"}
+                    mark={row.mark ? row.mark / top : null}
+                    order={index}
+                    className="mt-2"
+                  />
                 </th>
-                {row.cells.map((cell, index) => (
+                {row.cells.map((cell, column) => (
                   <td
-                    key={headers[index]}
-                    className="py-3 pl-2 text-right whitespace-nowrap text-fg tabular-nums @min-[40rem]:pl-4"
+                    key={headers[column]}
+                    className="py-3 pl-2 text-right whitespace-nowrap text-fg @min-[40rem]:pl-4"
                   >
                     {cell}
                   </td>

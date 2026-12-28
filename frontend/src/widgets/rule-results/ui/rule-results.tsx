@@ -4,9 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { EvaluationResult, RuleResult, RuleValue } from "@/entities/rule-evaluation";
 import { localizedName, useSectors } from "@/entities/reference";
-import { Button, insetClass, Mark, riseStyle, StateGlyph, surfaceClass } from "@/shared/ui";
+import { Button, insetClass, Mark, Meter, riseStyle, StateGlyph, surfaceClass } from "@/shared/ui";
 import { cn, countryName, isCountryCode, numberFormat } from "@/shared/lib";
-import { ThresholdBar } from "./rule-bars";
 
 const ruleNames = [
   "R-001",
@@ -32,6 +31,13 @@ const overallLooks = {
   not_eligible: { tone: "bad", state: "failed" },
 } as const;
 
+const barTones = {
+  pass: "good",
+  fail: "bad",
+  warning: "warning",
+  not_applicable: "muted",
+} as const;
+
 const statusTones = {
   pass: "good",
   fail: "bad",
@@ -55,17 +61,11 @@ function ratioOf(result: RuleResult): number | null {
 
 interface RuleResultsProps {
   evaluation: EvaluationResult;
-  animateBars?: boolean;
   brief?: boolean;
   dense?: boolean;
 }
 
-export function RuleResults({
-  evaluation,
-  animateBars = false,
-  brief = false,
-  dense = false,
-}: RuleResultsProps) {
+export function RuleResults({ evaluation, brief = false, dense = false }: RuleResultsProps) {
   const t = useTranslations("widgets.rule-results");
   const locale = useLocale();
   const sectors = useSectors();
@@ -150,16 +150,12 @@ export function RuleResults({
                 className={cn(insetClass, "rise flex flex-col gap-2 text-sm")}
               >
                 <span className="flex min-w-0 items-start gap-2 font-semibold text-fg">
-                  <StateGlyph
-                    tone={statusTones[tone]}
-                    state={tone === "pass" ? "done" : 0}
-                    className="mt-[3px]"
-                  />
+                  <StateGlyph tone={statusTones[tone]} state={tone === "pass" ? "done" : 0} />
                   <span className="sr-only">{t(`status.${tone}`)}: </span>
                   {isOneOf(ruleNames, result.code) ? t(`rules.${result.code}`) : result.code}
                 </span>
                 {result.unit === "flags" ? null : (
-                  <span className="pl-6 text-fg-muted tabular-nums">
+                  <span className="pl-6 text-fg-muted">
                     {t("actual")}:{" "}
                     <span className="text-fg">{format(result.actual, result.unit)}</span>
                     {" · "}
@@ -194,21 +190,19 @@ export function RuleResults({
                 <dl className="grid gap-1 text-sm text-fg-muted @min-[40rem]:grid-cols-2">
                   <div>
                     <dt className="inline">{t("actual")}: </dt>
-                    <dd className="inline font-medium text-fg tabular-nums">
+                    <dd className="inline font-medium text-fg">
                       {format(result.actual, result.unit)}
                     </dd>
                   </div>
                   <div>
                     <dt className="inline">{t("threshold")}: </dt>
-                    <dd className="inline font-medium text-fg tabular-nums">
+                    <dd className="inline font-medium text-fg">
                       {format(result.threshold, result.unit)}
                     </dd>
                   </div>
                 </dl>
               )}
-              {ratio === null ? null : (
-                <ThresholdBar ratio={ratio} tone={tone} animate={animateBars} />
-              )}
+              {ratio === null ? null : <Meter value={ratio} tone={barTones[tone]} order={index} />}
             </li>
           );
         })}

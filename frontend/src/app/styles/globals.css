@@ -141,6 +141,7 @@
   --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --motion-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-ease-fill: cubic-bezier(0.45, 0.05, 0.15, 1);
   --duration-instant: 0ms;
   --duration-fast: 120ms;
   --duration-base: 180ms;
@@ -338,13 +339,45 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   animation: tab-enter var(--duration-medium) var(--motion-ease-out) both;
 }
 
+.meter {
+  position: relative;
+  width: 100%;
+  height: 0.75rem;
+  border: 1px solid var(--border-field);
+  border-radius: 9999px;
+  background-color: var(--bg-sunken);
+}
+
 .meter-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background-image: linear-gradient(180deg, oklch(1 0 0 / 0.24), oklch(1 0 0 / 0) 55%);
   clip-path: inset(0 100% 0 0 round 9999px);
-  transition: clip-path 900ms var(--motion-ease-out) var(--meter-delay, 0ms);
+  transition: clip-path var(--meter-time, 1400ms) var(--motion-ease-fill) var(--meter-delay, 0ms);
 }
 
 .meter[data-seen] .meter-fill {
   clip-path: inset(0 calc(100% - var(--meter)) 0 0 round 9999px);
+}
+
+.meter[data-busy] {
+  overflow: hidden;
+}
+
+.meter[data-busy] .meter-fill {
+  width: 33%;
+  clip-path: none;
+  animation: analysis-progress 1400ms var(--motion-ease-in-out) infinite;
+}
+
+.meter-mark {
+  position: absolute;
+  inset-block: -0.25rem;
+  left: calc(var(--meter-mark) - 1.5px);
+  width: 3px;
+  border-radius: 9999px;
+  background-color: var(--text-primary);
+  box-shadow: 0 0 0 1.5px var(--bg-surface);
 }
 
 .glyph-sector {
@@ -393,18 +426,9 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   scale: 1 1;
 }
 
-.term-scale-run {
-  clip-path: inset(0 100% 0 0 round 9999px);
-  transition: clip-path 900ms var(--motion-ease-out) calc(var(--rise-step, 0) * 80ms);
-}
-
 .term-scale-mark {
   opacity: 0;
-  transition: opacity 320ms var(--motion-ease-out) calc(var(--rise-step, 0) * 80ms + 400ms);
-}
-
-.term-scale[data-seen] .term-scale-run {
-  clip-path: inset(0 0 0 0 round 9999px);
+  transition: opacity 320ms var(--motion-ease-out) calc(var(--rise-step, 0) * 90ms + 700ms);
 }
 
 .term-scale[data-seen] .term-scale-mark {
@@ -625,10 +649,6 @@ html[data-theme="dark"] .portfolio-map .leaflet-tile-pane {
   }
 }
 
-.analysis-progress {
-  animation: analysis-progress 1400ms var(--ease-in-out) infinite;
-}
-
 @keyframes analysis-progress {
   from {
     transform: translateX(-100%);
@@ -636,35 +656,6 @@ html[data-theme="dark"] .portfolio-map .leaflet-tile-pane {
   to {
     transform: translateX(300%);
   }
-}
-
-.sector-bar-track {
-  height: 0.875rem;
-  border-radius: 9999px;
-  background-color: var(--bg-sunken);
-  box-shadow: inset 0 1px 2px oklch(0.27 0.075 15 / 0.16);
-}
-
-.sector-bar-fill {
-  position: relative;
-  height: 100%;
-  min-width: 0.875rem;
-  border-radius: 9999px;
-  background-image: linear-gradient(180deg, var(--bg-accent-hover), var(--bg-accent-pressed));
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.28),
-    0 2px 6px oklch(0.27 0.075 15 / 0.28);
-  animation: sector-bar-reveal 900ms var(--motion-ease-out) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sector-bar-fill {
-    animation: none;
-  }
-}
-
-html[data-a11y-motion="off"] .sector-bar-fill {
-  animation: none;
 }
 
 .section-done::after {
@@ -717,15 +708,6 @@ html[data-a11y-motion="off"] .section-done::after {
 
 html[data-a11y-motion="off"] .auth-rise {
   animation: none;
-}
-
-@keyframes sector-bar-reveal {
-  from {
-    clip-path: inset(0 100% 0 0 round 9999px);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 9999px);
-  }
 }
 
 @keyframes toast-countdown {
