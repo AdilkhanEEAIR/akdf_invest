@@ -128,6 +128,13 @@ describe("LoginForm", () => {
     });
   });
 
+  it("explains why an idle session ended", () => {
+    searchString = "next=%2Fapplicant&reason=idle";
+    renderForm();
+
+    expect(screen.getByRole("status").textContent).toContain("час ничего не делали");
+  });
+
   it("ignores an external return address", async () => {
     searchString = "next=https%3A%2F%2Fevil.example";
     renderForm();

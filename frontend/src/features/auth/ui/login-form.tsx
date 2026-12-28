@@ -16,6 +16,7 @@ import {
   type AuthUserResponse,
 } from "@/entities/session";
 import { Link, useRouter } from "@/shared/i18n";
+import { cn } from "@/shared/lib";
 import {
   Button,
   FormError,
@@ -23,6 +24,7 @@ import {
   Input,
   PasswordInput,
   fieldA11yProps,
+  noticeClass,
   useErrorMessage,
 } from "@/shared/ui";
 import { EMAIL_PATTERN } from "../model/validation";
@@ -36,6 +38,7 @@ export function LoginForm() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const requestedPath = safeNextPath(searchParams?.get("next"));
+  const idle = searchParams?.get("reason") === "idle";
   const { data: currentSession } = useCurrentSession();
   const [codeToken, setCodeToken] = useState<string | null>(null);
 
@@ -98,6 +101,11 @@ export function LoginForm() {
         })(event);
       }}
     >
+      {idle && !login.error ? (
+        <p role="status" className={cn(noticeClass, "px-4 py-3 text-sm text-fg")}>
+          {t("idle")}
+        </p>
+      ) : null}
       <FormError message={login.error ? errorMessage(login.error) : undefined} />
       <FormField id="email" label={t("email")} error={errors.email?.message}>
         <Input

@@ -1,4 +1,3 @@
-from datetime import timedelta
 from uuid import UUID
 
 from sqlalchemy.orm import Session
@@ -222,7 +221,7 @@ class AuthService:
     ) -> AuthSession:
         now = clock.utc_now()
         raw_token = new_opaque_token()
-        expires_at = now + timedelta(days=self.settings.refresh_token_ttl_days)
+        expires_at = now + self.settings.refresh_token_ttl
         token = self.tokens.add(
             RefreshToken(
                 user_id=user.id,

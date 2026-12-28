@@ -68,7 +68,7 @@ def set_session_cookies(response: Response, session: AuthSession, settings: Sett
     response.set_cookie(
         REFRESH_COOKIE,
         session.refresh_token,
-        max_age=settings.refresh_token_ttl_days * 24 * 60 * 60,
+        max_age=int(settings.refresh_token_ttl.total_seconds()),
         path=REFRESH_COOKIE_PATH,
         secure=settings.cookie_secure,
         httponly=True,

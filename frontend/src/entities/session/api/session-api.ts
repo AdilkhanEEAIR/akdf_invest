@@ -1,6 +1,7 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { ApiError, apiRequest, isApiError } from "@/shared/api";
+import { markActivity } from "../model/activity";
 import {
   sessionUserSchema,
   authUserResponseSchema,
@@ -123,6 +124,9 @@ export function changePasswordRequest(
 
 export function replaceSession(queryClient: QueryClient, session: AuthUserResponse | null) {
   queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== sessionKeys.all[0] });
+  if (session) {
+    markActivity();
+  }
   queryClient.setQueryData(sessionKeys.current(), session);
 }
 

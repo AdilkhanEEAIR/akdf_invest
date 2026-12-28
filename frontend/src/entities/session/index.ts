@@ -24,6 +24,7 @@ export {
   startSecondStep,
   useSecondStep,
 } from "./api/second-step-api";
+export { lastActivity, markActivity, SESSION_IDLE_MS } from "./model/activity";
 export { safeNextPath } from "./model/next-path";
 export { PASSWORD_MIN_LENGTH } from "./model/password";
 export { roleHomePath, sessionHomePath } from "./model/role-home";

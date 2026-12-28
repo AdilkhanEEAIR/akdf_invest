@@ -179,13 +179,31 @@ def test_expired_or_unknown_refresh_token_is_rejected(
 ) -> None:
     register(service)
     session = enter(service, "owner@example.test")
-    later = clock.utc_now() + timedelta(days=settings.refresh_token_ttl_days, seconds=1)
+    later = clock.utc_now() + settings.refresh_token_ttl + timedelta(seconds=1)
     monkeypatch.setattr(clock, "utc_now", lambda: later)
 
     for raw_token in (session.refresh_token, "unknown-token"):
         with pytest.raises(AppError) as error:
             service.refresh(raw_token, None)
         assert error.value.code == "auth.unauthenticated"
+
+
+def test_a_session_outlives_an_idle_hour_only_by_the_access_token(
+    service: AuthService, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    register(service)
+    session = enter(service, "owner@example.test")
+    started = clock.utc_now()
+    lifetime = timedelta(minutes=60 + settings.access_token_ttl_minutes)
+    assert settings.refresh_token_ttl == lifetime
+
+    monkeypatch.setattr(clock, "utc_now", lambda: started + timedelta(minutes=70))
+    session = service.refresh(session.refresh_token, None)
+
+    monkeypatch.setattr(clock, "utc_now", lambda: started + timedelta(minutes=146))
+    with pytest.raises(AppError) as error:
+        service.refresh(session.refresh_token, None)
+    assert error.value.code == "auth.unauthenticated"
 
 
 def test_logout_revokes_the_token_and_is_idempotent(service: AuthService) -> None:

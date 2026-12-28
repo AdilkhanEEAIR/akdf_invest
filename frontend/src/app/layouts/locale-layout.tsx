@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { IdleLogout } from "@/features/logout";
 import { routing } from "@/shared/i18n";
 import {
   A11Y_COOKIE,
@@ -79,6 +80,7 @@ export async function LocaleLayout({ children, params }: Readonly<LocaleLayoutPr
                 </div>
                 <AppFooter />
                 <AssistantWidget />
+                <IdleLogout />
                 <LargeTextTables />
               </ToastProvider>
             </MotionProvider>

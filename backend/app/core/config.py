@@ -1,4 +1,5 @@
 import secrets
+from datetime import timedelta
 from functools import cache
 from pathlib import Path
 from typing import Literal, Self, cast
@@ -25,7 +26,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./var/akdf.db"
     secret_key: SecretStr | None = None
     access_token_ttl_minutes: int = 15
-    refresh_token_ttl_days: int = 14
+    session_idle_minutes: int = 60
     cookie_secure: bool = True
     allowed_origins: str = "http://localhost:3000,http://localhost:8000"
     frontend_url: str = "http://localhost:3000"
@@ -56,6 +57,10 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: SecretStr | None = None
     smtp_tls: Literal["none", "starttls", "ssl"] = "starttls"
+
+    @property
+    def refresh_token_ttl(self) -> timedelta:
+        return timedelta(minutes=self.session_idle_minutes + self.access_token_ttl_minutes)
 
     @field_validator(
         "secret_key",

@@ -1465,7 +1465,8 @@
         "password": "Password",
         "submit": "Sign in",
         "submitting": "Signing in…",
-        "forgot": "Forgot your password?"
+        "forgot": "Forgot your password?",
+        "idle": "You were signed out after an hour without activity. Sign in and we will take you back to the same page."
       },
       "register": {
         "userSection": "User",
@@ -1542,7 +1543,13 @@
       "done": "You signed out",
       "doneHint": "Sign in again to continue.",
       "offline": "You signed out on this device",
-      "offlineHint": "The server did not respond. Check your internet connection."
+      "offlineHint": "The server did not respond. Check your internet connection.",
+      "idle": {
+        "title": "Are you still here?",
+        "description": "You have not done anything for a while. The account will close in less than a minute so that no one sees your data.",
+        "stay": "Stay",
+        "done": "There was no activity for an hour, so the account was closed."
+      }
     },
     "precheck-form": {
       "country": "Company country of registration",
@@ -2787,17 +2794,17 @@
       "send": "Send answer",
       "cancel": "Cancel",
       "close": "Close without an answer",
-      "answerConfirm": {
-        "title": "Send the answer?",
-        "description": "You cannot change it later.",
-        "action": "Send"
-      },
       "closeConfirm": {
         "title": "Close the question without an answer?",
         "description": "Use this for spam and questions with someone else's personal data. The person who asked will see that it was closed. This cannot be undone.",
         "action": "Close question"
       },
-      "taken": "A colleague has already handled this question"
+      "taken": "A colleague has already handled this question",
+      "answerConfirm": {
+        "title": "Send the answer?",
+        "description": "You cannot change it later.",
+        "action": "Send"
+      }
     },
     "calendar-subscribe": {
       "open": "Subscribe",
