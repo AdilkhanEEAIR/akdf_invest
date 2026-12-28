@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Download, FileQuestion, FileText } from "lucide-react";
+import { Download } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { applicationKeys, type Application } from "@/entities/application";
@@ -31,7 +31,8 @@ import {
   FormError,
   FormField,
   LoadingState,
-  ProgressRing,
+  Meter,
+  noticeClass,
   riseStyle,
   surfaceClass,
   Textarea,
@@ -40,13 +41,6 @@ import {
 } from "@/shared/ui";
 
 export const MIN_NOTE_LENGTH = 5;
-
-const tiles: Record<DocumentItem["status"], string> = {
-  requested: "bg-sunken text-fg-muted",
-  received: "bg-info-soft text-fg-info",
-  accepted: "bg-success-soft text-fg-success",
-  returned: "bg-warning-soft text-fg-warning",
-};
 
 function VersionLink({
   version,
@@ -166,24 +160,17 @@ export function DocumentReview({ application }: { application: Application }) {
   return (
     <div className="flex flex-col gap-6">
       <div className={cn(surfaceClass, "flex items-center gap-5 p-5 @min-[40rem]:p-6")}>
-        <ProgressRing value={accepted} total={required} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
           <p id="documents-ready" className="text-lg font-semibold text-fg">
             {t("ready", { accepted, required })}
           </p>
-          <div
-            role="progressbar"
-            aria-labelledby="documents-ready"
-            aria-valuemin={0}
-            aria-valuemax={required}
-            aria-valuenow={accepted}
-            className="h-2 overflow-hidden rounded-full bg-sunken"
-          >
-            <div
-              className="path-fill h-full rounded-full bg-data-success"
-              style={{ width: `${String(required === 0 ? 0 : (accepted / required) * 100)}%` }}
-            />
-          </div>
+          <Meter
+            value={required === 0 ? 0 : accepted / required}
+            tone="good"
+            labelledBy="documents-ready"
+            bounds={{ now: accepted, max: required }}
+            className="h-1.5"
+          />
           {editable ? null : (
             <p className="text-sm text-fg-muted">
               {application.status === "info_requested" ? t("waitingAnswer") : t("readOnly")}
@@ -221,30 +208,15 @@ export function DocumentReview({ application }: { application: Application }) {
                       marked && "border-line-brand",
                     )}
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="flex min-w-0 items-start gap-3.5">
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "grid size-11 shrink-0 place-items-center rounded-xl",
-                            tiles[item.status],
-                          )}
-                        >
-                          {latest ? (
-                            <FileText className="size-5" />
-                          ) : (
-                            <FileQuestion className="size-5" />
-                          )}
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <span className="font-semibold break-words text-fg">
+                          {item.requirement.name}
                         </span>
-                        <div className="flex min-w-0 flex-col gap-1">
-                          <span className="font-semibold break-words text-fg">
-                            {item.requirement.name}
-                          </span>
-                          <span className="text-xs text-fg-muted">
-                            {tDocument(`requiredFor.${item.requirement.required_for}`)} ·{" "}
-                            {item.requirement.extensions.map((ext) => ext.toUpperCase()).join(", ")}
-                          </span>
-                        </div>
+                        <span className="text-xs text-fg-muted">
+                          {tDocument(`requiredFor.${item.requirement.required_for}`)} ·{" "}
+                          {item.requirement.extensions.map((ext) => ext.toUpperCase()).join(", ")}
+                        </span>
                       </div>
                       <ItemStatusBadge status={item.status} />
                     </div>
@@ -258,7 +230,7 @@ export function DocumentReview({ application }: { application: Application }) {
                     )}
                     {latest?.check ? <WorkbookCheckView check={latest.check} /> : null}
                     {item.status === "returned" && item.note ? (
-                      <p className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-fg">
+                      <p className={cn(noticeClass, "px-3 py-2 text-sm")}>
                         {t("noteShown", { note: item.note })}
                       </p>
                     ) : null}

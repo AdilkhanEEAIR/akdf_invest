@@ -1,6 +1,5 @@
 "use client";
 
-import { FileChartColumn } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuarterName } from "@/entities/portfolio-project";
@@ -20,7 +19,7 @@ export function OwnReports({ projectId, active }: { projectId: string; active: b
   const [opened, setOpened] = useState<ProjectReport | null>(null);
 
   return (
-    <Panel id="own-reports" title={t("heading")} icon={FileChartColumn}>
+    <Panel id="own-reports" title={t("heading")}>
       <QueryState query={reports}>
         {({ items }) => {
           const waiting = items

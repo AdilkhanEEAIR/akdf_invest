@@ -1,6 +1,5 @@
 "use client";
 
-import { PenLine } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -157,22 +156,14 @@ function ConclusionForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-sm @min-[40rem]:p-6"
+      className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 shadow-xs @min-[40rem]:p-6"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
           save.mutate(values);
         })(event);
       }}
     >
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-fg-brand"
-        >
-          <PenLine className="size-[18px]" />
-        </span>
-        <h2 className="text-lg font-semibold text-fg">{t("title")}</h2>
-      </div>
+      <h2 className="text-lg font-semibold text-fg">{t("title")}</h2>
       <DraftPanel
         applicationId={applicationId}
         open={draftOpen}

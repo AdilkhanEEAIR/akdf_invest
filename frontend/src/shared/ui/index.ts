@@ -69,6 +69,5 @@ export { coverLinkClass, insetClass, liftClass, noticeClass, surfaceClass } from
 export { riseStyle } from "./rise";
 export { Segmented, type SegmentedOption } from "./segmented";
 export { DayLeaf, type DayLeafTone } from "./day-leaf";
-export { ProgressRing } from "./progress-ring";
 export { FigureTiles, type FigureTile } from "./figure-tiles";
 export { RecordHeader } from "./record-header";

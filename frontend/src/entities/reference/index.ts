@@ -18,4 +18,3 @@ export {
   type Sector,
 } from "./model/schema";
 export { sectorPhotos } from "./model/sector-photos";
-export { SectorPhoto, useSectorPhoto } from "./ui/sector-photo";

@@ -17,28 +17,27 @@ import {
 } from "@/shared/ui";
 import { MeetingStatus, type MeetingRole } from "./meeting-status";
 
+const SHOWN = 3;
+
 function MeetingRow({
   meeting,
   role,
   index,
-  next,
 }: {
   meeting: Meeting;
   role: MeetingRole;
   index: number;
-  next: boolean;
 }) {
   const t = useTranslations("pages.board-meetings");
   const locale = useLocale();
   const moment = dateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" });
   return (
-    <li className={cn("rise flex", next && "@min-[64rem]:col-span-2")} style={riseStyle(index)}>
+    <li className="rise flex" style={riseStyle(index)}>
       <article
         className={cn(
           surfaceClass,
           liftClass,
           "group relative flex w-full flex-col gap-5 p-5 @min-[40rem]:p-6",
-          next && "border-transparent bg-inverse text-fg-on-inverse",
         )}
       >
         <div className="flex items-start gap-4">
@@ -52,39 +51,24 @@ function MeetingRow({
               className={cn(
                 coverLinkClass,
                 "w-fit font-semibold transition-colors duration-(--duration-fast)",
-                next
-                  ? "font-serif text-2xl focus-visible:after:outline-fg-on-inverse"
-                  : "text-lg text-fg group-hover:text-fg-brand",
+                "text-lg text-fg group-hover:text-fg-brand",
               )}
             >
               {t("name", { number: meeting.number })}
             </Link>
-            <p
-              className={cn(
-                "text-sm break-words",
-                next ? "text-fg-on-inverse-muted" : "text-fg-muted",
-              )}
-            >
+            <p className="text-sm break-words text-fg-muted">
               {moment.format(new Date(meeting.held_at))} · {meeting.place}
             </p>
           </div>
           <MeetingStatus status={meeting.status} />
         </div>
         <div className="flex flex-col gap-2 text-sm">
-          <p className={next ? "text-fg-on-inverse-muted" : "text-fg-muted"}>
-            {t("count", { count: meeting.items.length })}
-          </p>
-          {next && meeting.items.length > 0 ? (
-            <ol className="grid gap-2 @min-[40rem]:grid-cols-2">
-              {meeting.items.map((item, position) => (
-                <li
-                  key={item.application_id}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 ring-1 ring-fg-on-inverse/25"
-                >
-                  <span aria-hidden="true" className="font-semibold tabular-nums">
-                    {position + 1}
-                  </span>
-                  <span className="min-w-0 break-words">{item.title ?? item.number}</span>
+          <p className="text-fg-muted">{t("count", { count: meeting.items.length })}</p>
+          {meeting.items.length > 0 ? (
+            <ol className="flex list-inside list-decimal flex-col gap-1 text-fg marker:text-fg-muted">
+              {meeting.items.slice(0, SHOWN).map((item) => (
+                <li key={item.application_id} className="truncate">
+                  {item.title ?? item.number}
                 </li>
               ))}
             </ol>
@@ -112,9 +96,6 @@ export function MeetingsView({ role }: { role: MeetingRole }) {
       <PageHeader title={t("title")} description={t("lead")} actions={plan} />
       <QueryState query={meetings}>
         {({ items }) => {
-          const nearest = items
-            .filter((item) => item.status === "planned")
-            .toSorted((first, second) => first.held_at.localeCompare(second.held_at))[0];
           return items.length === 0 ? (
             <EmptyState
               title={t("empty")}
@@ -125,7 +106,12 @@ export function MeetingsView({ role }: { role: MeetingRole }) {
             <>
               {(
                 [
-                  ["planned", items.filter((item) => item.status === "planned")],
+                  [
+                    "planned",
+                    items
+                      .filter((item) => item.status === "planned")
+                      .toSorted((first, second) => first.held_at.localeCompare(second.held_at)),
+                  ],
                   ["past", items.filter((item) => item.status !== "planned")],
                 ] as const
               ).map(([key, rows]) =>
@@ -136,13 +122,7 @@ export function MeetingsView({ role }: { role: MeetingRole }) {
                     </h2>
                     <ul className="grid gap-4 @min-[64rem]:grid-cols-2">
                       {rows.map((meeting, index) => (
-                        <MeetingRow
-                          key={meeting.id}
-                          meeting={meeting}
-                          role={role}
-                          index={index}
-                          next={meeting === nearest}
-                        />
+                        <MeetingRow key={meeting.id} meeting={meeting} role={role} index={index} />
                       ))}
                     </ul>
                   </section>

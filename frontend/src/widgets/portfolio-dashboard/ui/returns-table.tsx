@@ -1,6 +1,5 @@
 "use client";
 
-import { TrendingUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePortfolioReturns } from "@/entities/project-return";
 import { Link } from "@/shared/i18n";
@@ -20,7 +19,7 @@ export function ReturnsTable({ cardHref }: { cardHref: string | undefined }) {
   const percent = numberFormat(locale, { maximumFractionDigits: 2 });
 
   return (
-    <Panel id="portfolio-returns" title={t("title")} icon={TrendingUp}>
+    <Panel id="portfolio-returns" title={t("title")}>
       <QueryState query={returns}>
         {({ items }) => (
           <FactTable

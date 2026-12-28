@@ -7,13 +7,13 @@ import { useCurrentSession } from "@/entities/session";
 import { staffRoles, useUsers, type UserFilters } from "@/entities/user";
 import { SubstitutionSettings } from "@/features/substitution-edit";
 import { CreateUserForm, UserActions } from "@/features/user-manage";
-import { cn } from "@/shared/lib";
 import {
   Avatar,
   Button,
   EmptyState,
   ErrorState,
   Input,
+  Mark,
   NativeSelect,
   PageHeader,
   Pager,
@@ -196,16 +196,12 @@ export function AdminUsersView() {
                     .join(" · ")}
                 </td>
                 <td className="order-4 col-span-2 pl-12 @min-[48rem]:px-3">
-                  <span
-                    className={cn(
-                      "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                      user.is_active
-                        ? "bg-success-soft text-fg-success"
-                        : "bg-sunken text-fg-muted",
-                    )}
+                  <Mark
+                    tone={user.is_active ? "good" : "none"}
+                    state={user.is_active ? "done" : "failed"}
                   >
                     {user.is_active ? t("active") : t("blocked")}
-                  </span>
+                  </Mark>
                   {user.second_step ? (
                     <span className="ml-2 text-xs whitespace-nowrap text-fg-muted">
                       {t("secondStep")}

@@ -3,13 +3,14 @@
 import { useTranslations } from "next-intl";
 import type { CompletenessResult, PlanSection } from "@/entities/ai-analysis";
 import { cn } from "@/shared/lib";
-import { badgeStyle, cellStyle, DataTable, headStyle, rowStyle } from "./data-table";
+import { Mark, Meter, type MarkTone } from "@/shared/ui";
+import { cellStyle, DataTable, headStyle, rowStyle } from "./data-table";
 
-const tones: Record<PlanSection["status"], string> = {
-  present: "bg-success-soft text-fg-success",
-  partial: "bg-warning-soft text-fg-warning",
-  missing: "bg-danger-soft text-fg-danger",
-  unverified: "bg-sunken text-fg-muted",
+const tones: Record<PlanSection["status"], MarkTone> = {
+  present: "good",
+  partial: "warning",
+  missing: "bad",
+  unverified: "none",
 };
 
 export function CompletenessView({ result }: { result: CompletenessResult }) {
@@ -22,6 +23,11 @@ export function CompletenessView({ result }: { result: CompletenessResult }) {
         <p className="text-lg font-semibold text-fg">
           {t("covered", { present, total: result.sections.length })}
         </p>
+        <Meter
+          value={present / Math.max(result.sections.length, 1)}
+          tone="good"
+          className="my-2 max-w-md"
+        />
         <p className="text-fg-muted">{t("counts", { partial, missing, unverified })}</p>
         <p className="text-fg-muted">{t("note")}</p>
       </div>
@@ -32,9 +38,9 @@ export function CompletenessView({ result }: { result: CompletenessResult }) {
               {t(`sections.${section.code}`)}
             </th>
             <td data-label={t("state")} className={cellStyle}>
-              <span className={cn(badgeStyle, "whitespace-nowrap", tones[section.status])}>
+              <Mark tone={tones[section.status]} className="whitespace-nowrap">
                 {t(`statuses.${section.status}`)}
-              </span>
+              </Mark>
             </td>
             <td data-label={t("proof")} className={cn(cellStyle, "text-fg-muted")}>
               {section.quote ? (

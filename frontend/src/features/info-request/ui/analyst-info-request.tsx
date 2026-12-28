@@ -1,6 +1,5 @@
 "use client";
 
-import { MessageCircleQuestion } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -121,7 +120,7 @@ export function PendingInfoRequest({ applicationId }: { applicationId: string })
     return null;
   }
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-warning-soft p-3 text-sm">
+    <div className="flex flex-col gap-2 rounded-lg border border-highlight/80 bg-surface p-3 text-sm">
       <p className="font-semibold text-fg-warning">
         {pending.due_at
           ? t("waitingUntil", { date: date.format(new Date(pending.due_at)) })
@@ -155,12 +154,7 @@ export function InfoRequestHistory({ applicationId }: { applicationId: string })
     return null;
   }
   return (
-    <Panel
-      id="info-requests-title"
-      title={t("title")}
-      icon={MessageCircleQuestion}
-      count={requests.data.length}
-    >
+    <Panel id="info-requests-title" title={t("title")} count={requests.data.length}>
       <InfoRequestList requests={requests.data} />
     </Panel>
   );

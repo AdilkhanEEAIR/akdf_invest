@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChartColumn, Pencil, Plus, TriangleAlert } from "lucide-react";
+import { Pencil, Plus, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -141,7 +141,6 @@ export function MetricsEditor({ project, canEdit }: MetricsEditorProps) {
     <Panel
       id="metrics-title"
       title={t("title")}
-      icon={ChartColumn}
       actions={
         canEdit && draft === null && periods.length > 0 ? (
           <Button type="button" variant="outline" onClick={start}>

@@ -1,11 +1,18 @@
 "use client";
 
-import { Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useLetterExecution } from "@/entities/letter";
 import { cn, isoDay } from "@/shared/lib";
-import { Button, FactTable, FigureTiles, InputField, Panel, QueryState } from "@/shared/ui";
+import {
+  Button,
+  FactTable,
+  FigureTiles,
+  InputField,
+  Panel,
+  QueryState,
+  surfaceClass,
+} from "@/shared/ui";
 
 const figures = [
   "received",
@@ -43,8 +50,8 @@ export function LetterExecutionReport({ onShowOverdue }: { onShowOverdue: () => 
           <>
             <div
               className={cn(
-                "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl px-5 py-4",
-                data.overdue > 0 ? "bg-danger-soft" : "bg-success-soft",
+                surfaceClass,
+                "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4",
               )}
             >
               <p
@@ -70,7 +77,7 @@ export function LetterExecutionReport({ onShowOverdue }: { onShowOverdue: () => 
                 items={figures.map((name) => ({ key: name, label: t(name), value: data[name] }))}
               />
             </section>
-            <Panel id="execution-people" title={t("people")} icon={Users}>
+            <Panel id="execution-people" title={t("people")}>
               {data.people.length > 0 ? (
                 <FactTable
                   caption={t("people")}

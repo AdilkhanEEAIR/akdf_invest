@@ -1,6 +1,5 @@
 "use client";
 
-import { UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useStaffQuestions, type StaffQuestion } from "@/entities/support-question";
@@ -60,9 +59,9 @@ function QuestionRow({
       <div className="flex items-start gap-3.5">
         <span
           aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-fg-brand"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-sunken text-xs font-semibold text-fg"
         >
-          {question.asked_by ? initialsOf(question.asked_by) : <UserRound className="size-5" />}
+          {question.asked_by ? initialsOf(question.asked_by) : "?"}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-fg-muted">
@@ -83,7 +82,7 @@ function QuestionRow({
               {t(question.status === "answered" ? "answeredBy" : "closedBy", handled)}
             </p>
             {question.answer ? (
-              <p className="w-fit max-w-full rounded-2xl rounded-tr-sm bg-brand-soft px-4 py-3 break-words whitespace-pre-line text-fg">
+              <p className="w-fit max-w-full rounded-2xl rounded-tr-sm bg-sunken px-4 py-3 break-words whitespace-pre-line text-fg">
                 {question.answer}
               </p>
             ) : null}

@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib";
 import { riseStyle } from "./rise";
@@ -8,7 +7,6 @@ export interface FigureTile {
   key: string;
   label: string;
   value: ReactNode;
-  icon?: LucideIcon;
   extra?: ReactNode;
 }
 

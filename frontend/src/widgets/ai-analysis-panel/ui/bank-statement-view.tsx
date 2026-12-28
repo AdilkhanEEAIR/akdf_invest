@@ -83,7 +83,7 @@ export function BankStatementView({ result }: { result: BankStatementResult }) {
 
   if (result.problem) {
     return (
-      <p className="flex items-start gap-2 rounded-lg bg-warning-soft p-3 text-sm text-fg">
+      <p className="flex items-start gap-2 rounded-lg border border-highlight/80 bg-surface p-3 text-sm text-fg">
         <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-fg-warning" />
         {t(`problems.${result.problem}`)}
       </p>

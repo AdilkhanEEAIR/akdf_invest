@@ -64,7 +64,7 @@ function OwnOpinion({ opinion }: { opinion: ExpertOpinion }) {
     );
   }
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
+    <article className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
       <h2 className={heading}>{t("yourOpinion")}</h2>
       <p className="text-sm text-fg-muted">{tExpertise(opinion.expertise)}</p>
       {opinion.verdict ? (

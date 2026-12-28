@@ -1,6 +1,5 @@
 "use client";
 
-import { Network } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCompanyLinks, useRelationText } from "@/entities/company-link";
 import { AddLinkButton, MatchButtons, RemoveLinkButton } from "@/features/company-link-edit";
@@ -16,7 +15,7 @@ export function CompanyLinksPanel({ applicationId }: { applicationId: string }) 
   const links = useCompanyLinks(applicationId);
 
   return (
-    <Panel id="company-links" title={t("title")} icon={Network} description={t("boundary")}>
+    <Panel id="company-links" title={t("title")} description={t("boundary")}>
       <QueryState query={links} rows={3}>
         {({ items, manual, members, can_edit: canEdit }) => {
           const shown = items.filter((item) => item.match !== "rejected");
@@ -28,7 +27,7 @@ export function CompanyLinksPanel({ applicationId }: { applicationId: string }) 
               {members.map((member) => (
                 <p
                   key={`${member.participant_name}-${member.member_name}`}
-                  className="rounded-xl bg-warning-soft p-4 text-sm text-fg-warning"
+                  className="rounded-lg border border-highlight/80 bg-surface p-4 text-sm text-fg"
                 >
                   {t("boardMember", {
                     member: member.member_name,

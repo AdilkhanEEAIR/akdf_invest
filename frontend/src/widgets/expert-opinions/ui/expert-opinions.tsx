@@ -1,6 +1,5 @@
 "use client";
 
-import { GraduationCap } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Application } from "@/entities/application";
 import { useApplicationOpinions, VerdictMark, type ExpertOpinion } from "@/entities/expert-opinion";
@@ -87,7 +86,6 @@ export function ExpertOpinions({ application }: { application: Application }) {
       id="expert-opinions-title"
       anchor="expert-opinions"
       title={t("title")}
-      icon={GraduationCap}
       count={opinions.data?.items.length}
     >
       <QueryState query={opinions} rows={2}>

@@ -1,6 +1,5 @@
 "use client";
 
-import { Route } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge, useApplicationHistory } from "@/entities/application";
 import { ErrorState, insetClass, LoadingState, Panel, riseStyle } from "@/shared/ui";
@@ -21,7 +20,7 @@ export function StatusTimeline({ applicationId }: { applicationId: string }) {
     isActorRole(role) ? t(`actors.${role}`) : t("actors.system");
 
   return (
-    <Panel id="status-timeline-title" title={t("title")} icon={Route}>
+    <Panel id="status-timeline-title" title={t("title")}>
       {history.isPending ? <LoadingState rows={3} /> : null}
       {history.isError ? (
         <ErrorState

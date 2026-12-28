@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Banknote, Check, Ellipsis, Plus, X } from "lucide-react";
+import { Ellipsis, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { portfolioKeys } from "@/entities/portfolio-project";
@@ -18,6 +18,7 @@ import { cn, dayFormat, isoDay, numberFormat } from "@/shared/lib";
 import {
   Button,
   ConfirmDialog,
+  DayLeaf,
   EmptyState,
   FormError,
   InputField,
@@ -25,6 +26,7 @@ import {
   Mark,
   type MarkTone,
   Menu,
+  Meter,
   Panel,
   QueryState,
   riseStyle,
@@ -126,7 +128,6 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
     <Panel
       id="tranches-title"
       title={t("heading")}
-      icon={Banknote}
       actions={
         area === "analyst" && active ? (
           <Button
@@ -147,16 +148,11 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
           const share = approved > 0 ? Math.min(paid / approved, 1) : 0;
           return (
             <>
-              <div className="flex flex-col gap-3 rounded-xl bg-brand-soft p-5">
+              <div className={cn(insetClass, "flex flex-col gap-3 p-5")}>
                 <p className="font-serif text-xl font-semibold text-fg">
                   {t("released", { paid: money.format(paid), approved: money.format(approved) })}
                 </p>
-                <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-surface">
-                  <div
-                    className="path-fill h-full rounded-full bg-brand"
-                    style={{ width: `${String(share * 100)}%` }}
-                  />
-                </div>
+                <Meter value={share} className="h-1.5" />
                 {planned < approved && items.length > 0 ? (
                   <p className="text-sm text-fg-muted">
                     {t("unplanned", { left: money.format(approved - planned) })}
@@ -166,7 +162,7 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
               {items.length === 0 ? (
                 <EmptyState illustration={null} title={t("empty")} />
               ) : (
-                <ol className="flex flex-col">
+                <ol className="flex flex-col gap-3">
                   {items.map((item, index) => {
                     const previousOpen = items
                       .slice(0, index)
@@ -175,40 +171,18 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
                     return (
                       <li
                         key={item.id}
-                        className="rise relative flex gap-4 pb-4 last:pb-0"
                         style={riseStyle(index)}
+                        className={cn(
+                          insetClass,
+                          "rise flex flex-col gap-4 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between",
+                        )}
                       >
-                        {index < items.length - 1 ? (
-                          <span
-                            aria-hidden="true"
-                            className="absolute top-14 -bottom-4 left-5 w-px bg-line-brand/30"
+                        <div className="flex min-w-0 items-start gap-4">
+                          <DayLeaf
+                            date={new Date(item.paid_on ?? item.planned_on)}
+                            timeZone="UTC"
+                            tone={item.status === "paid" ? "calm" : "brand"}
                           />
-                        ) : null}
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "z-10 mt-4 grid size-10 shrink-0 place-items-center rounded-full",
-                            item.status === "paid"
-                              ? "bg-success-soft text-fg-success"
-                              : item.status === "rejected"
-                                ? "bg-danger-soft text-fg-danger"
-                                : "bg-brand-soft text-fg-brand",
-                          )}
-                        >
-                          {item.status === "paid" ? (
-                            <Check className="size-5" />
-                          ) : item.status === "rejected" ? (
-                            <X className="size-5" />
-                          ) : (
-                            <Banknote className="size-5" />
-                          )}
-                        </span>
-                        <div
-                          className={cn(
-                            insetClass,
-                            "flex min-w-0 flex-1 flex-col gap-3 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between",
-                          )}
-                        >
                           <div className="flex min-w-0 flex-col gap-1.5">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                               <p className="text-lg font-semibold text-fg tabular-nums">
@@ -238,56 +212,56 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
                               </p>
                             ) : null}
                           </div>
-                          <div className="flex shrink-0 flex-wrap items-center gap-2">
-                            {actionsFor(item).map((action) => (
-                              <Button
-                                key={action}
-                                type="button"
-                                size="sm"
-                                variant={action === "reject" ? "outline" : "default"}
-                                disabled={
-                                  (action === "request" && previousOpen) ||
-                                  (action === "approve" && item.blockers.length > 0)
-                                }
-                                onClick={() => {
-                                  ask(action, item);
-                                }}
-                              >
-                                {t(`actions.${action}`)}
-                              </Button>
-                            ))}
-                            {area === "analyst" && active && item.status === "planned" ? (
-                              <Menu
-                                trigger={
-                                  <Button
-                                    type="button"
-                                    size="icon"
-                                    variant="ghost"
-                                    aria-label={t("more", { position: item.position })}
-                                  >
-                                    <Ellipsis aria-hidden="true" />
-                                  </Button>
-                                }
-                                items={[
-                                  {
-                                    id: "edit",
-                                    label: t("actions.edit"),
-                                    onSelect: () => {
-                                      setForm({ item });
-                                    },
+                        </div>
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                          {actionsFor(item).map((action) => (
+                            <Button
+                              key={action}
+                              type="button"
+                              size="sm"
+                              variant={action === "reject" ? "outline" : "default"}
+                              disabled={
+                                (action === "request" && previousOpen) ||
+                                (action === "approve" && item.blockers.length > 0)
+                              }
+                              onClick={() => {
+                                ask(action, item);
+                              }}
+                            >
+                              {t(`actions.${action}`)}
+                            </Button>
+                          ))}
+                          {area === "analyst" && active && item.status === "planned" ? (
+                            <Menu
+                              trigger={
+                                <Button
+                                  type="button"
+                                  size="icon"
+                                  variant="ghost"
+                                  aria-label={t("more", { position: item.position })}
+                                >
+                                  <Ellipsis aria-hidden="true" />
+                                </Button>
+                              }
+                              items={[
+                                {
+                                  id: "edit",
+                                  label: t("actions.edit"),
+                                  onSelect: () => {
+                                    setForm({ item });
                                   },
-                                  {
-                                    id: "delete",
-                                    label: t("actions.delete"),
-                                    tone: "danger",
-                                    onSelect: () => {
-                                      ask("delete", item);
-                                    },
+                                },
+                                {
+                                  id: "delete",
+                                  label: t("actions.delete"),
+                                  tone: "danger",
+                                  onSelect: () => {
+                                    ask("delete", item);
                                   },
-                                ]}
-                              />
-                            ) : null}
-                          </div>
+                                },
+                              ]}
+                            />
+                          ) : null}
                         </div>
                       </li>
                     );

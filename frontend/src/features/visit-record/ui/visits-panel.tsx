@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPinned, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
@@ -29,7 +29,6 @@ export function VisitsPanel({ projectId, canManage }: { projectId: string; canMa
     <Panel
       id="visits-title"
       title={t("heading")}
-      icon={MapPinned}
       actions={
         canManage ? (
           <Button

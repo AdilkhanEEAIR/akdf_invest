@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, MessageCircleQuestion, MessagesSquare } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -86,7 +86,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
         <Skeleton className="h-12 w-full max-w-xl" />
         <div className="grid gap-7 @min-[78rem]:grid-cols-[minmax(0,1fr)_17.5rem]">
           <Skeleton className="h-64 w-full rounded-xl" />
-          <Skeleton className="h-56 w-full rounded-2xl" />
+          <Skeleton className="h-56 w-full rounded-xl" />
         </div>
       </div>
     );
@@ -182,7 +182,7 @@ function AnalystCard({
     documents: (
       <div className="flex flex-col gap-6">
         <DocumentReview application={data} />
-        <Panel id="project-questions-title" title={t("questions")} icon={MessageCircleQuestion}>
+        <Panel id="project-questions-title" title={t("questions")}>
           <ProjectQuestions applicationId={data.id} />
         </Panel>
       </div>
@@ -200,7 +200,7 @@ function AnalystCard({
     ),
     risk: <RiskScorePanel applicationId={data.id} canRecalculate />,
     comments: (
-      <Panel id="comments-title" title={t("tabs.comments")} icon={MessagesSquare} count={count}>
+      <Panel id="comments-title" title={t("tabs.comments")} count={count}>
         {comments.data && comments.data.length > 0 ? (
           <CommentList comments={comments.data} />
         ) : (

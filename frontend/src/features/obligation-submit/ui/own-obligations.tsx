@@ -1,6 +1,5 @@
 "use client";
 
-import { ListChecks } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ObligationRow, useObligations, type Obligation } from "@/entities/obligation";
@@ -16,7 +15,7 @@ export function OwnObligations({ projectId, active }: { projectId: string; activ
   const [opened, setOpened] = useState<Obligation | null>(null);
 
   return (
-    <Panel id="own-obligations" title={t("heading")} icon={ListChecks}>
+    <Panel id="own-obligations" title={t("heading")}>
       <QueryState query={list}>
         {({ items }) =>
           items.length === 0 ? (

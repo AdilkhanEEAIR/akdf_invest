@@ -36,4 +36,3 @@ export const rowStyle =
 export const cellStyle =
   "block px-3 py-1 before:block before:text-xs before:font-normal before:text-fg-muted before:content-[attr(data-label)] @min-[48rem]:table-cell @min-[48rem]:p-3 @min-[48rem]:before:hidden";
 export const headStyle = "block px-3 py-1 font-medium @min-[48rem]:table-cell @min-[48rem]:p-3";
-export const badgeStyle = "inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold";

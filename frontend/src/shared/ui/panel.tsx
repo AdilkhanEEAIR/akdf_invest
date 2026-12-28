@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib";
 import { surfaceClass } from "./surface";
@@ -6,7 +5,6 @@ import { surfaceClass } from "./surface";
 interface PanelProps {
   id: string;
   title: ReactNode;
-  icon?: LucideIcon;
   count?: number | undefined;
   description?: ReactNode;
   actions?: ReactNode;

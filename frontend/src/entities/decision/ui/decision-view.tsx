@@ -1,8 +1,8 @@
 "use client";
 
-import { CircleCheck, CircleX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
+import { StateGlyph, surfaceClass } from "@/shared/ui";
 import type { Decision } from "../model/schema";
 
 export function DecisionView({ decision }: { decision: Decision }) {
@@ -19,20 +19,17 @@ export function DecisionView({ decision }: { decision: Decision }) {
   return (
     <section
       aria-labelledby="decision-title"
-      className={cn(
-        "flex flex-col gap-2 rounded-2xl p-6 text-sm",
-        approved ? "bg-success-soft text-fg-success" : "bg-danger-soft text-fg-danger",
-      )}
+      className={cn(surfaceClass, "flex flex-col gap-2 p-6 text-sm text-fg")}
     >
       <h2
         id="decision-title"
         className="flex items-center gap-2 text-xl font-semibold tracking-tight"
       >
-        {approved ? (
-          <CircleCheck aria-hidden="true" className="size-6" />
-        ) : (
-          <CircleX aria-hidden="true" className="size-6" />
-        )}
+        <StateGlyph
+          tone={approved ? "good" : "bad"}
+          state={approved ? "done" : "failed"}
+          className="size-5"
+        />
         {t(`outcomes.${decision.outcome}`)}
       </h2>
       <p className="text-xs">{date.format(new Date(decision.created_at))}</p>

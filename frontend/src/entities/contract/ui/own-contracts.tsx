@@ -1,6 +1,5 @@
 "use client";
 
-import { FileSignature } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/shared/lib";
 import { insetClass, Panel, QueryState } from "@/shared/ui";
@@ -12,7 +11,7 @@ export function OwnContracts({ projectId }: { projectId: string }) {
   const t = useTranslations("entities.contract");
   const contracts = useContracts(projectId);
   return (
-    <Panel id="own-contracts" title={t("heading")} icon={FileSignature}>
+    <Panel id="own-contracts" title={t("heading")}>
       <QueryState query={contracts} rows={2}>
         {({ items }) =>
           items.length === 0 ? (

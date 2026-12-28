@@ -1,6 +1,5 @@
 "use client";
 
-import { Files, History } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import { StatusBadge, useRelated, type RelatedItem } from "@/entities/application";
@@ -79,7 +78,7 @@ function RelatedList({ title, items, note, company = false }: RelatedListProps) 
   const id = useId();
 
   return (
-    <Panel id={id} title={title} icon={company ? Files : History} count={items.length}>
+    <Panel id={id} title={title} count={items.length}>
       <ul aria-label={title} className="flex flex-col gap-3">
         {items.map((item) => {
           const text = note(item);
@@ -88,10 +87,10 @@ function RelatedList({ title, items, note, company = false }: RelatedListProps) 
               key={item.id}
               className={cn(
                 insetClass,
-                "flex flex-col gap-x-6 gap-y-3 text-sm transition-colors duration-(--duration-fast) hover:border-line-brand/45 @min-[48rem]:flex-row @min-[48rem]:items-center",
+                "flex flex-wrap items-center gap-x-6 gap-y-3 text-sm transition-colors duration-(--duration-fast) hover:border-line-brand/45",
               )}
             >
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
                 <Link
                   href={`/analyst/applications/${item.id}`}
                   className="w-fit max-w-full text-base font-semibold break-words text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-fg-brand hover:decoration-current"

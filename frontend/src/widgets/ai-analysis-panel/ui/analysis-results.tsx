@@ -1,6 +1,5 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   indicatorNames,
@@ -10,13 +9,13 @@ import {
 } from "@/entities/ai-analysis";
 import { localizedName, useSectors } from "@/entities/reference";
 import { cn } from "@/shared/lib";
-import { insetClass } from "@/shared/ui";
+import { insetClass, Mark, noticeClass, StateGlyph } from "@/shared/ui";
 import { formatValue } from "./format";
 
-const severityStyles = {
-  low: "bg-sunken text-fg-muted",
-  medium: "bg-warning-soft text-fg-warning",
-  high: "bg-danger-soft text-fg-danger",
+const severityTones = {
+  low: "none",
+  medium: "warning",
+  high: "bad",
 } as const;
 
 const categories = [
@@ -41,10 +40,7 @@ export function SummaryView({ result }: { result: SummaryResult }) {
           <ul className="flex flex-col gap-2">
             {result.strengths.map((item) => (
               <li key={item} className="flex items-start gap-2.5">
-                <CircleCheck
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-fg-success"
-                />
+                <StateGlyph tone="good" state="done" className="mt-0.5" />
                 <span className="min-w-0">{item}</span>
               </li>
             ))}
@@ -57,14 +53,9 @@ export function SummaryView({ result }: { result: SummaryResult }) {
           <ul className="space-y-2">
             {result.weaknesses.map((item) => (
               <li key={item.text} className="flex flex-wrap items-start gap-2">
-                <span
-                  className={cn(
-                    "rounded-full px-2 py-0.5 text-xs font-medium",
-                    severityStyles[item.severity],
-                  )}
-                >
+                <Mark tone={severityTones[item.severity]} className="@min-[40rem]:w-24">
                   {t(`severity.${item.severity}`)}
-                </span>
+                </Mark>
                 <span className="flex-1">{item.text}</span>
               </li>
             ))}
@@ -115,10 +106,7 @@ export function ClassificationView({ result }: { result: ClassificationResult | 
       ) : (
         <ul className="flex flex-col gap-2" aria-label={t("signals")}>
           {result.signals.map((signal) => (
-            <li
-              key={`${signal.category}-${signal.quote}`}
-              className="rounded-xl bg-warning-soft p-4 text-fg-warning"
-            >
+            <li key={`${signal.category}-${signal.quote}`} className={cn(noticeClass, "p-4")}>
               <p className="font-medium">
                 {isCategory(signal.category) ? t(`categories.${signal.category}`) : signal.category}
                 {" · "}

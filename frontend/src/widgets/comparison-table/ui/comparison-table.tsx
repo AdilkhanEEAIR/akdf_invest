@@ -73,7 +73,7 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
   };
 
   return (
-    <table className="block w-full border-separate border-spacing-0 text-left text-sm @min-[64rem]:table @min-[64rem]:rounded-2xl @min-[64rem]:border @min-[64rem]:border-line @min-[64rem]:bg-surface @min-[64rem]:shadow-sm">
+    <table className="block w-full border-separate border-spacing-0 text-left text-sm @min-[64rem]:table @min-[64rem]:rounded-xl @min-[64rem]:border @min-[64rem]:border-line @min-[64rem]:bg-surface @min-[64rem]:shadow-xs">
       <caption className="sr-only">{t("caption")}</caption>
       <thead className="hidden @min-[64rem]:table-header-group">
         <tr>
@@ -95,7 +95,7 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
             <tr
               key={row.field}
               data-status={row.status}
-              className="group grid grid-cols-2 gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface p-4 align-top shadow-sm @min-[64rem]:table-row @min-[64rem]:border-0 @min-[64rem]:bg-transparent @min-[64rem]:p-0 @min-[64rem]:shadow-none"
+              className="group grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-4 align-top shadow-xs @min-[64rem]:table-row @min-[64rem]:border-0 @min-[64rem]:bg-transparent @min-[64rem]:p-0 @min-[64rem]:shadow-none"
             >
               <th scope="row" className={cn(cell, "col-start-1 row-start-1 font-semibold text-fg")}>
                 {isField(row.field) ? t(`fields.${row.field}`) : row.field}

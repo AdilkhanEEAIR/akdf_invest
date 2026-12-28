@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ListChecks, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ObligationRow, useObligations, type Obligation } from "@/entities/obligation";
@@ -55,7 +55,6 @@ export function ObligationsPanel({ projectId, canManage }: ObligationsPanelProps
     <Panel
       id="obligations-title"
       title={t("heading")}
-      icon={ListChecks}
       actions={
         canManage ? (
           <Button

@@ -1,11 +1,11 @@
 "use client";
 
-import { ChevronDown, LogOut, TriangleAlert } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { LagText, ProjectStatus, useProject } from "@/entities/portfolio-project";
-import { localizedName, useRegions, useSectorPhoto, useSectors } from "@/entities/reference";
+import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { ContractsPanel } from "@/features/contract-manage";
 import { ObligationsPanel } from "@/features/obligation-manage";
 import { ExitDialog, ReturnsPanel } from "@/features/portfolio-exit";
@@ -14,7 +14,7 @@ import { TranchesPanel } from "@/features/tranche-manage";
 import { VisitsPanel } from "@/features/visit-record";
 import { MetricsEditor } from "@/features/portfolio-metrics-edit";
 import { Link, usePathname, useRouter } from "@/shared/i18n";
-import { dateTimeFormat, numberFormat } from "@/shared/lib";
+import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
 import {
   Breadcrumbs,
   Button,
@@ -23,6 +23,8 @@ import {
   Menu,
   Panel,
   RecordHeader,
+  StateGlyph,
+  noticeClass,
   TabPanel,
   Tabs,
 } from "@/shared/ui";
@@ -46,7 +48,6 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
   const project = useProject(projectId);
   const sectors = useSectors();
   const regions = useRegions();
-  const photo = useSectorPhoto(project.data?.sector_id);
   const [exiting, setExiting] = useState(false);
   const numbers = numberFormat(locale, { maximumFractionDigits: 1 });
   const money = numberFormat(locale, {
@@ -92,7 +93,6 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
   return (
     <div className="flex max-w-[80rem] flex-col gap-6">
       <RecordHeader
-        photo={photo}
         figuresLabel={t("figures")}
         figures={figures.map(([key, value]) => ({ key, label: t(key), value }))}
         breadcrumbs={
@@ -105,7 +105,7 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
         description={about.join(" · ")}
         meta={
           <>
-            <ProjectStatus status={data.status} />
+            <ProjectStatus status={data.status} inverse />
             <Link
               href={`/${area}/applications/${data.application_id}`}
               className="rounded-sm text-fg-on-inverse underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-on-inverse"
@@ -184,8 +184,8 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
         {tab === "overview" ? (
           <div className="flex flex-col gap-4">
             {troubles > 0 ? (
-              <p className="flex items-center gap-3 rounded-2xl bg-warning-soft px-5 py-4 text-fg">
-                <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-fg-warning" />
+              <p className={cn(noticeClass, "flex items-center gap-3 px-5 py-4")}>
+                <StateGlyph tone="warning" state="attention" className="size-4" />
                 <Link
                   href={`${pathname}?tab=obligations`}
                   className="font-semibold text-fg-brand underline-offset-4 hover:underline"
@@ -195,8 +195,8 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
               </p>
             ) : null}
             {data.overdue_reports > 0 ? (
-              <p className="flex items-center gap-3 rounded-2xl bg-warning-soft px-5 py-4 text-fg">
-                <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-fg-warning" />
+              <p className={cn(noticeClass, "flex items-center gap-3 px-5 py-4")}>
+                <StateGlyph tone="warning" state="attention" className="size-4" />
                 <Link
                   href={`${pathname}?tab=monitoring`}
                   className="font-semibold text-fg-brand underline-offset-4 hover:underline"
@@ -206,7 +206,7 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
               </p>
             ) : null}
             {data.signals.length > 0 ? (
-              <Panel id="project-lagging" title={t("lagging")} icon={TriangleAlert}>
+              <Panel id="project-lagging" title={t("lagging")}>
                 <ul className="flex flex-col gap-1 text-fg">
                   {data.signals.map((signal) => (
                     <li

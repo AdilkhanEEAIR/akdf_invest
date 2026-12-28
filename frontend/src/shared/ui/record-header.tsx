@@ -7,7 +7,6 @@ interface RecordHeaderProps {
   description?: ReactNode;
   meta?: ReactNode;
   actions?: ReactNode;
-  photo?: { src: string; focus: string } | undefined;
   figures?: readonly { key: string; label: string; value: ReactNode }[];
   figuresLabel?: string;
   children?: ReactNode;

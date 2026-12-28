@@ -151,7 +151,7 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
         </div>
         <div className="grid gap-7 @min-[80rem]:grid-cols-[minmax(0,1fr)_22.5rem]">
           <Skeleton className="h-64 w-full rounded-xl" />
-          <Skeleton className="h-72 w-full rounded-2xl" />
+          <Skeleton className="h-72 w-full rounded-xl" />
         </div>
       </div>
     );
@@ -261,7 +261,7 @@ function DecisionMemo({ application: data }: { application: Application }) {
             </>
           ) : null}
           {data.status === "committee" && voting.isPending ? (
-            <Skeleton className="h-72 w-full rounded-2xl" />
+            <Skeleton className="h-72 w-full rounded-xl" />
           ) : null}
           {voting.isError ? (
             <ErrorState

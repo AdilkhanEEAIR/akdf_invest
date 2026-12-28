@@ -1,6 +1,5 @@
 "use client";
 
-import { ScanText, TrendingDown, TrendingUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { localizedName, useSectors } from "@/entities/reference";
 import {
@@ -12,7 +11,14 @@ import {
 } from "@/entities/risk-score";
 import { RecalculateRiskButton } from "@/features/risk-score-recalculate";
 import { cn, numberFormat } from "@/shared/lib";
-import { EmptyState, ErrorState, LoadingState, surfaceClass } from "@/shared/ui";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Mark,
+  surfaceClass,
+  type MarkTone,
+} from "@/shared/ui";
 import { ContributionChart } from "./contribution-chart";
 import { RiskGauge } from "./risk-gauge";
 
@@ -32,10 +38,10 @@ const featureNames = [
   "sector",
 ] as const;
 
-const bandStyles: Record<RiskBand, string> = {
-  low: "bg-success-soft text-fg-success",
-  medium: "bg-warning-soft text-fg-warning",
-  high: "bg-danger-soft text-fg-danger",
+const bandTones: Record<RiskBand, MarkTone> = {
+  low: "good",
+  medium: "warning",
+  high: "bad",
 };
 
 function isFeature(value: string): value is (typeof featureNames)[number] {
@@ -120,10 +126,7 @@ export function RiskScorePanel({ applicationId, canRecalculate }: RiskScorePanel
         </h2>
         {recalculate}
       </div>
-      <p className="flex items-start gap-2 rounded-2xl bg-info-soft px-4 py-3 text-sm text-fg-info">
-        <ScanText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        {t("disclaimer")}
-      </p>
+      <p className="max-w-3xl text-sm text-fg-muted">{t("disclaimer")}</p>
       <div className="grid gap-5 @min-[64rem]:grid-cols-[18rem_minmax(0,1fr)]">
         <div
           role="status"
@@ -138,9 +141,9 @@ export function RiskScorePanel({ applicationId, canRecalculate }: RiskScorePanel
             band={data.band}
             percent={`${numbers.format(data.score * 100)}%`}
           />
-          <p className={cn("rounded-full px-3 py-1 text-sm font-semibold", bandStyles[data.band])}>
+          <Mark tone={bandTones[data.band]} className="text-base font-semibold">
             {t(`bands.${data.band}`)}
-          </p>
+          </Mark>
         </div>
         <div className={cn(surfaceClass, "flex min-w-0 flex-col gap-2 p-6")}>
           <h3 className="font-semibold text-fg">{t("contributionsTitle")}</h3>
@@ -166,11 +169,6 @@ export function RiskScorePanel({ applicationId, canRecalculate }: RiskScorePanel
                     item.contribution > 0 ? "text-fg-danger" : "text-fg-success",
                   )}
                 >
-                  {item.contribution > 0 ? (
-                    <TrendingUp aria-hidden="true" className="size-4" />
-                  ) : (
-                    <TrendingDown aria-hidden="true" className="size-4" />
-                  )}
                   {item.contribution > 0 ? t("raises") : t("lowers")}{" "}
                   {numbers.format(Math.abs(item.contribution))}
                 </span>

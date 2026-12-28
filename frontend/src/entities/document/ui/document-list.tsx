@@ -2,15 +2,16 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
+import { dateTimeFormat, numberFormat } from "@/shared/lib";
+import { Mark } from "@/shared/ui";
 import { downloadUrl } from "../api/document-api";
 import type { Document } from "../model/schema";
 import { isFileOpen, ScanMark } from "./scan-mark";
 
 const statusTones = {
-  pending: "bg-info-soft text-fg-info",
-  extracted: "bg-success-soft text-fg-success",
-  failed: "bg-danger-soft text-fg-danger",
+  pending: "info",
+  extracted: "good",
+  failed: "bad",
 } as const;
 
 function extensionOf(filename: string): string {
@@ -40,15 +41,11 @@ export function DocumentList({ documents, action }: DocumentListProps) {
       {documents.map((document) => (
         <li
           key={document.id}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3 text-sm transition-colors duration-(--duration-fast) hover:border-line-brand-soft"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-3 text-sm transition-colors duration-(--duration-fast) hover:border-line-brand-soft"
         >
           <div className="flex min-w-0 items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="relative grid h-12 w-10 shrink-0 place-items-end rounded-md border border-line bg-page pb-1.5 text-[0.625rem] font-bold tracking-wide text-fg-brand [clip-path:polygon(0_0,70%_0,100%_22%,100%_100%,0_100%)]"
-            >
-              <span className="absolute top-0 right-0 size-3 rounded-bl-sm bg-brand-soft" />
-              <span className="w-full text-center">{extensionOf(document.original_filename)}</span>
+            <span aria-hidden="true" className="w-10 shrink-0 text-xs font-semibold text-fg-muted">
+              {extensionOf(document.original_filename)}
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
               {isFileOpen(document) ? (
@@ -72,16 +69,11 @@ export function DocumentList({ documents, action }: DocumentListProps) {
           </div>
           <div className="flex items-center gap-2">
             {document.text_status === "not_applicable" || !isFileOpen(document) ? null : (
-              <span
-                className={cn(
-                  "rounded-full px-2.5 py-0.5 text-xs font-medium",
-                  statusTones[document.text_status],
-                )}
-              >
+              <Mark tone={statusTones[document.text_status]}>
                 {document.text_status === "failed" && document.text_error === "no_text_layer"
                   ? t("text.no_text_layer")
                   : t(`text.${document.text_status}`)}
-              </span>
+              </Mark>
             )}
             {action?.(document)}
           </div>

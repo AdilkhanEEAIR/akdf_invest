@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { SearchCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   integrationKeys,
@@ -106,13 +105,7 @@ export function CompanyChecks({ applicationId, canAsk, heading = "h2" }: Company
   }
 
   return (
-    <Panel
-      id="company-checks"
-      title={t("title")}
-      icon={SearchCheck}
-      description={t("boundary")}
-      heading={heading}
-    >
+    <Panel id="company-checks" title={t("title")} description={t("boundary")} heading={heading}>
       <QueryState query={checks} rows={3}>
         {({ items }) => (
           <ul className="grid gap-3 @min-[40rem]:grid-cols-2">

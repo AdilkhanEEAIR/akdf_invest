@@ -1,6 +1,5 @@
 "use client";
 
-import { ScanText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import {
@@ -19,13 +18,13 @@ import {
   liftClass,
   LoadingState,
   riseStyle,
+  StateGlyph,
   surfaceClass,
 } from "@/shared/ui";
 import { AnalysisSection } from "./analysis-section";
 import { ClassificationView, ExtractionView, SummaryView } from "./analysis-results";
 import { BankStatementView } from "./bank-statement-view";
 import { CompletenessView } from "./completeness-view";
-import { KindTile } from "./kind-tile";
 import { FinancialModelView } from "./financial-model-view";
 
 const kindOrder = [
@@ -37,6 +36,14 @@ const kindOrder = [
   "extraction",
   "comparison",
 ] as const satisfies readonly AnalysisKind[];
+
+const looks = {
+  failed: { tone: "bad", state: "failed" },
+  running: { tone: "info", state: 0.5 },
+  flagged: { tone: "warning", state: "attention" },
+  clear: { tone: "good", state: "done" },
+  none: { tone: "none", state: 0 },
+} as const;
 
 interface AiAnalysisPanelProps {
   applicationId: string;
@@ -139,26 +146,25 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
       const analysis = set[kind];
       const detail = details[kind];
       if (analysis?.status === "failed") {
-        return { kind, state: t("states.failed"), flagged: true };
+        return { kind, state: t("states.failed"), flagged: true, look: looks.failed };
       }
       if (analysis?.status === "pending" || analysis?.status === "running") {
-        return { kind, state: t("states.running"), flagged: false };
+        return { kind, state: t("states.running"), flagged: false, look: looks.running };
       }
-      return detail ? { kind, ...detail } : { kind, state: t("states.none"), flagged: false };
+      return detail
+        ? { kind, ...detail, look: detail.flagged ? looks.flagged : looks.clear }
+        : { kind, state: t("states.none"), flagged: false, look: looks.none };
     })
     .sort((first, second) => Number(second.flagged) - Number(first.flagged));
 
   return (
     <section aria-labelledby="ai-analysis-title" className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex max-w-3xl flex-col gap-3">
+        <div className="flex max-w-3xl flex-col gap-1">
           <h2 id="ai-analysis-title" className="text-lg font-semibold text-fg">
             {t("title")}
           </h2>
-          <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-fg-info">
-            <ScanText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            {t("disclaimer")}
-          </p>
+          <p className="text-sm text-fg-muted">{t("disclaimer")}</p>
         </div>
         {canRun ? <RunAnalysisButton applicationId={applicationId} /> : null}
       </div>
@@ -175,10 +181,10 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
                     className={cn(
                       surfaceClass,
                       liftClass,
-                      "group flex w-full items-center gap-3 p-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
+                      "group flex w-full items-start gap-3 p-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
                     )}
                   >
-                    <KindTile kind={item.kind} flagged={item.flagged} />
+                    <StateGlyph {...item.look} className="mt-1" />
                     <span className="flex min-w-0 flex-col">
                       <span className="font-semibold text-fg group-hover:text-fg-brand">
                         {t(`kinds.${item.kind}`)}

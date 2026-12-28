@@ -9,7 +9,7 @@ import {
   StatusBadge,
   type Application,
 } from "@/entities/application";
-import { localizedName, useRegions, useSectorPhoto, useSectors } from "@/entities/reference";
+import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { cn } from "@/shared/lib";
 import { Breadcrumbs, RecordHeader, surfaceClass, UpdatedMark } from "@/shared/ui";
 import { formatters, snapshotText } from "./format";
@@ -41,7 +41,6 @@ export function ApplicationPassport({
   const locale = useLocale();
   const sectors = useSectors();
   const regions = useRegions();
-  const photo = useSectorPhoto(application.sector_id);
   const format = formatters(locale);
   const sector = sectors.data?.find((item) => item.id === application.sector_id);
   const region = regions.data?.find((item) => item.id === application.project_region_id);
@@ -75,11 +74,10 @@ export function ApplicationPassport({
         breadcrumbs={<Breadcrumbs items={[parent]} current={number} />}
         title={application.title ?? t("untitled")}
         description={about.length > 0 ? about.join(" · ") : undefined}
-        photo={photo}
         meta={
           <>
             <UpdatedMark value={application.status}>
-              <StatusBadge status={application.status} />
+              <StatusBadge status={application.status} inverse />
             </UpdatedMark>
             {application.number ? (
               <span className="@min-[40rem]:hidden">{application.number}</span>

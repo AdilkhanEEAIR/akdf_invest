@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { AnalysisStatusBadge, type Analysis, type AnalysisKind } from "@/entities/ai-analysis";
 import { Panel, Spinner } from "@/shared/ui";
 import { formatDateTime } from "./format";
-import { kindIcons } from "./kind-tile";
 
 const errorKeys = {
   "ai.unavailable": "unavailable",
@@ -46,7 +45,6 @@ export function AnalysisSection({
     <Panel
       id={titleId}
       title={t(`kinds.${kind}`)}
-      icon={kindIcons[kind]}
       heading="h3"
       actions={analysis ? <AnalysisStatusBadge status={analysis.status} /> : undefined}
     >

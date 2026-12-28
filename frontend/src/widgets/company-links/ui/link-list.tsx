@@ -1,6 +1,6 @@
 "use client";
 
-import { Link2 } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { MatchMark, useRelationText, type LinkItem } from "@/entities/company-link";
@@ -33,12 +33,10 @@ export function LinkList({ items, label, applicationHref, actions }: LinkListPro
                 {describe(item.participant.relations) || t("applicant")}
               </p>
             </div>
-            <span
+            <ArrowLeftRight
               aria-hidden="true"
-              className="grid size-8 place-items-center justify-self-center rounded-full bg-brand text-fg-on-brand"
-            >
-              <Link2 className="size-4" />
-            </span>
+              className="size-5 justify-self-center text-fg-muted @max-[40rem]:rotate-90"
+            />
             <div className="flex min-w-0 flex-col gap-0.5 self-stretch rounded-lg bg-surface p-3 shadow-xs">
               <p className="font-semibold break-words text-fg">{item.other.name}</p>
               <p className="break-words text-fg-muted">

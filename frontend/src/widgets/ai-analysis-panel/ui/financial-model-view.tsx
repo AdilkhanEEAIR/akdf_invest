@@ -1,16 +1,16 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { FinancialModelResult, FlowIndicators, FormCheck } from "@/entities/ai-analysis";
 import { cn, numberFormat } from "@/shared/lib";
-import { badgeStyle, cellStyle, DataTable, headStyle, rowStyle } from "./data-table";
+import { Mark, noticeClass, StateGlyph, type MarkTone } from "@/shared/ui";
+import { cellStyle, DataTable, headStyle, rowStyle } from "./data-table";
 
-const formTones: Record<FormCheck["status"], string> = {
-  match: "bg-success-soft text-fg-success",
-  mismatch: "bg-danger-soft text-fg-danger",
-  missing_in_document: "bg-warning-soft text-fg-warning",
-  not_comparable: "bg-sunken text-fg-muted",
+const formTones: Record<FormCheck["status"], MarkTone> = {
+  match: "good",
+  mismatch: "bad",
+  missing_in_document: "warning",
+  not_comparable: "none",
 };
 
 function useFormats() {
@@ -41,16 +41,9 @@ function KeyFigures({ result, base }: { result: FinancialModelResult; base: Flow
         <dd className="flex flex-col items-start gap-1.5">
           <span className="text-2xl font-semibold text-fg tabular-nums">{irr(base)}</span>
           {result.below_minimum === null ? null : (
-            <span
-              className={cn(
-                badgeStyle,
-                result.below_minimum
-                  ? "bg-warning-soft text-fg-warning"
-                  : "bg-success-soft text-fg-success",
-              )}
-            >
+            <Mark tone={result.below_minimum ? "warning" : "good"}>
               {t(result.below_minimum ? "below" : "above", { value: threshold })}
-            </span>
+            </Mark>
           )}
           {base.irr_reason ? (
             <span className="text-xs text-fg-muted">{t(`irrReasons.${base.irr_reason}`)}</span>
@@ -165,9 +158,7 @@ function FormComparison({ checks }: { checks: FormCheck[] }) {
               {check.model_value === null ? "—" : whole(check.model_value)}
             </td>
             <td data-label={t("form.state")} className={cellStyle}>
-              <span className={cn(badgeStyle, formTones[check.status])}>
-                {t(`form.statuses.${check.status}`)}
-              </span>
+              <Mark tone={formTones[check.status]}>{t(`form.statuses.${check.status}`)}</Mark>
               {check.deviation_percent === null ? null : (
                 <span className="mt-1 block text-xs text-fg-muted tabular-nums">
                   {t("form.deviation", {
@@ -194,8 +185,8 @@ export function FinancialModelView({ result }: { result: FinancialModelResult })
   return (
     <div className="flex flex-col gap-6 text-sm">
       {result.problem ? (
-        <p className="flex items-start gap-2 rounded-lg bg-warning-soft p-3 text-fg">
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-fg-warning" />
+        <p className={cn(noticeClass, "flex items-start gap-2 p-3")}>
+          <StateGlyph tone="warning" state="attention" className="mt-0.5" />
           {t(`problems.${result.problem}`)}
         </p>
       ) : null}

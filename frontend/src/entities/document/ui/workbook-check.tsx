@@ -26,7 +26,7 @@ export function WorkbookCheckView({ check }: { check: WorkbookCheck }) {
   return (
     <ul
       aria-label={t("title")}
-      className="flex flex-col gap-2 rounded-lg bg-warning-soft p-3 text-sm text-fg"
+      className="flex flex-col gap-2 rounded-lg border border-highlight/80 bg-surface p-3 text-sm text-fg"
     >
       {check.findings.map(({ code, details }) => (
         <li key={code} className="flex items-start gap-2">

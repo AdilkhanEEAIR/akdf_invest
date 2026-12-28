@@ -15,6 +15,7 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
+  Mark,
   NativeSelect,
   Pager,
   PageHeader,
@@ -77,11 +78,11 @@ function state(item: ProviderStatus, now: number): "off" | "nokey" | "paused" | 
   return "ready";
 }
 
-const stateStyles = {
-  off: "bg-sunken text-fg-muted",
-  nokey: "bg-warning-soft text-fg-warning",
-  paused: "bg-danger-soft text-fg-danger",
-  ready: "bg-success-soft text-fg-success",
+const stateTones = {
+  off: "none",
+  nokey: "warning",
+  paused: "bad",
+  ready: "good",
 } as const;
 
 export function AdminAiView() {
@@ -178,14 +179,7 @@ export function AdminAiView() {
                               <span className="font-mono text-sm break-all text-fg">
                                 {item.model}
                               </span>
-                              <span
-                                className={cn(
-                                  "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                                  stateStyles[current],
-                                )}
-                              >
-                                {t(`states.${current}`)}
-                              </span>
+                              <Mark tone={stateTones[current]}>{t(`states.${current}`)}</Mark>
                             </span>
                             {current === "paused" && item.cooldown_until ? (
                               <span className="text-xs text-fg-muted">

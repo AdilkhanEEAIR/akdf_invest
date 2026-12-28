@@ -78,7 +78,7 @@ export function DecisionForm({ application }: { application: Application }) {
   return (
     <form
       noValidate
-      className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5"
+      className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
           setPending(values);

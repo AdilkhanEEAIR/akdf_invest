@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftRight, LogOut, Pencil, Plus, TrendingUp, X } from "lucide-react";
+import { Pencil, Plus, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { portfolioKeys, type ProjectDetail } from "@/entities/portfolio-project";
@@ -71,7 +71,6 @@ export function ReturnsPanel({ project, isAnalyst, onExit }: ReturnsPanelProps) 
             <Panel
               id="returns-title"
               title={t("title")}
-              icon={TrendingUp}
               actions={
                 data.basis === "estimate" ? <Mark tone="info">{t("estimate")}</Mark> : undefined
               }
@@ -96,7 +95,6 @@ export function ReturnsPanel({ project, isAnalyst, onExit }: ReturnsPanelProps) 
             <Panel
               id="flows-title"
               title={t("flows")}
-              icon={ArrowLeftRight}
               actions={
                 isAnalyst ? (
                   <Button
@@ -159,7 +157,6 @@ export function ReturnsPanel({ project, isAnalyst, onExit }: ReturnsPanelProps) 
             <Panel
               id="plan-title"
               title={t("plan.title")}
-              icon={LogOut}
               actions={
                 canPlan ? (
                   <Button

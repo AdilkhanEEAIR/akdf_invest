@@ -1,6 +1,5 @@
 "use client";
 
-import { Vote } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ProposalView, RoundVotes, type VotingRound } from "@/entities/voting";
 import { DissentButton } from "@/features/vote-dissent";
@@ -26,7 +25,7 @@ export function ClosedRounds({
     return null;
   }
   return (
-    <Panel id="rounds-title" title={t("closedTitle")} icon={Vote} count={closed.length}>
+    <Panel id="rounds-title" title={t("closedTitle")} count={closed.length}>
       {closed.map((round) => (
         <details
           key={round.position}

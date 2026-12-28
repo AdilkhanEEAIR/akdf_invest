@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ListOrdered } from "lucide-react";
+import { Download } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge } from "@/entities/application";
 import {
@@ -115,13 +115,12 @@ export function MeetingView({ meetingId, role }: { meetingId: string; role: Meet
                 }
                 title={name}
                 description={`${moment.format(new Date(data.held_at))} · ${data.place}`}
-                meta={<MeetingStatus status={data.status} />}
+                meta={<MeetingStatus status={data.status} inverse />}
               />
             </div>
             <Panel
               id="agenda-title"
               title={t("agenda")}
-              icon={ListOrdered}
               count={data.items.length}
               className="self-start"
             >
@@ -134,7 +133,7 @@ export function MeetingView({ meetingId, role }: { meetingId: string; role: Meet
             {data.status === "cancelled" ? null : (
               <aside
                 aria-label={t("files")}
-                className="flex flex-col gap-3 self-start rounded-2xl border border-line bg-surface p-5 shadow-sm"
+                className="flex flex-col gap-3 self-start rounded-xl border border-line bg-surface p-5 shadow-xs"
               >
                 <h2 className="text-lg font-semibold text-fg">{t("files")}</h2>
                 <a href={meetingFileUrl(data.id, "agenda", locale)} className={fileClass}>

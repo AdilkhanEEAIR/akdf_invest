@@ -15,7 +15,7 @@ export function CommentList({ comments }: { comments: Comment[] }) {
         <li key={comment.id} className="rise flex gap-3" style={riseStyle(index)}>
           <span
             aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-fg-brand"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-sunken text-xs font-semibold text-fg"
           >
             {initialsOf(comment.author_name)}
           </span>

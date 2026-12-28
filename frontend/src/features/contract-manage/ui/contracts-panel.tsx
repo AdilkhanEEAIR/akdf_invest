@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Ellipsis, FileSignature } from "lucide-react";
+import { ChevronDown, Ellipsis } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -152,12 +152,7 @@ export function ContractsPanel({ projectId, canManage }: ContractsPanelProps) {
   };
 
   return (
-    <Panel
-      id="contracts-title"
-      title={tEntity("heading")}
-      icon={FileSignature}
-      description={t("sample")}
-    >
+    <Panel id="contracts-title" title={tEntity("heading")} description={t("sample")}>
       <QueryState query={contracts}>
         {({ items }) => (
           <ul className="grid gap-3 @min-[64rem]:grid-cols-2">

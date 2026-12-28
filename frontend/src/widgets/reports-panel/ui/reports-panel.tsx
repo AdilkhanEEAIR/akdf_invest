@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  Archive,
-  Download,
-  FileSpreadsheet,
-  FileText,
-  Mail,
-  Presentation,
-  ScrollText,
-  type LucideIcon,
-} from "lucide-react";
+import { Download } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useApplication } from "@/entities/application";
 import { formatSize } from "@/entities/document";
@@ -33,14 +24,6 @@ import {
   Spinner,
   surfaceClass,
 } from "@/shared/ui";
-
-const icons: Record<ReportKind, LucideIcon> = {
-  excel_export: FileSpreadsheet,
-  memorandum: FileText,
-  presentation: Presentation,
-  board_protocol: ScrollText,
-  dossier: Archive,
-};
 
 interface ReportsPanelProps {
   applicationId: string;
@@ -122,7 +105,6 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
       <ul aria-label={t("listLabel")} className="grid gap-4 empty:hidden @min-[56rem]:grid-cols-2">
         {shown.map((kind, index) => {
           const report = latest.get(kind);
-          const Icon = icons[kind];
           const first = !report;
           const primary =
             first &&
@@ -135,9 +117,6 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
               className={cn(surfaceClass, "rise flex flex-col justify-between gap-5 p-5")}
             >
               <div className="flex min-w-0 items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-fg-brand">
-                  <Icon aria-hidden="true" className="size-5" />
-                </span>
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="font-semibold text-fg">{t(`kinds.${kind}`)}</span>
                   <span className="text-sm text-fg-muted">{t(`inside.${kind}`)}</span>
@@ -156,7 +135,7 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
                   </span>
                 </div>
               </div>
-              <div className="flex shrink-0 flex-wrap items-start gap-2 pl-13">
+              <div className="flex shrink-0 flex-wrap items-start gap-2">
                 {report?.status === "pending" ? (
                   <p
                     role="status"
@@ -191,9 +170,6 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
           )}
         >
           <div className="flex min-w-0 items-start gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-fg-brand">
-              <Mail aria-hidden="true" className="size-5" />
-            </span>
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="font-semibold text-fg">{t("letter.name")}</span>
               <span className="text-sm text-fg-muted">{t("letter.inside")}</span>
@@ -204,7 +180,7 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
             className={buttonVariants({
               variant: "outline",
               size: "sm",
-              className: "ml-13 w-fit @min-[48rem]:ml-0",
+              className: "w-fit",
             })}
             download
             aria-label={t("letter.download")}

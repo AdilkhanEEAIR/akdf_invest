@@ -1,6 +1,5 @@
 "use client";
 
-import { Building2, Coins, Sprout } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { prohibitedFlagNames, type Application } from "@/entities/application";
 import { Panel } from "@/shared/ui";
@@ -17,7 +16,6 @@ export function ApplicationFormData({ application }: { application: Application 
   const sections = [
     {
       key: "company",
-      icon: Building2,
       title: t("company"),
       rows: [
         [t("fields.legal_name"), snapshotText(company, "legal_name")],
@@ -35,7 +33,6 @@ export function ApplicationFormData({ application }: { application: Application 
     },
     {
       key: "project",
-      icon: Sprout,
       title: t("project"),
       rows: [
         [t("fields.planned_start_date"), format.day(application.planned_start_date)],
@@ -48,7 +45,6 @@ export function ApplicationFormData({ application }: { application: Application 
     },
     {
       key: "finance",
-      icon: Coins,
       title: t("finance"),
       rows: [
         [
@@ -75,12 +71,7 @@ export function ApplicationFormData({ application }: { application: Application 
   return (
     <div className="grid items-start gap-4 @min-[80rem]:grid-cols-2">
       {sections.map((section) => (
-        <Panel
-          key={section.key}
-          id={`form-${section.key}`}
-          title={section.title}
-          icon={section.icon}
-        >
+        <Panel key={section.key} id={`form-${section.key}`} title={section.title}>
           <dl className="flex flex-col text-sm">
             {section.rows.map(([label, value]) => (
               <div

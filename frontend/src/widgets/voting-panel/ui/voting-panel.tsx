@@ -18,7 +18,7 @@ export function VotingPanel({
   return (
     <section
       aria-labelledby="voting-title"
-      className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5"
+      className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5"
     >
       <div className="flex flex-col gap-1">
         <h2 id="voting-title" className="text-lg font-semibold text-fg">

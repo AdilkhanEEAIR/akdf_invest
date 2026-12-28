@@ -78,10 +78,8 @@ function LetterRow({
             <p
               data-overdue={letter.is_overdue}
               className={cn(
-                "w-fit rounded-lg px-2.5 py-1 text-sm",
-                letter.is_overdue
-                  ? "bg-danger-soft font-semibold text-fg-danger"
-                  : "bg-sunken text-fg-muted",
+                "mt-auto text-sm",
+                letter.is_overdue ? "font-semibold text-fg-danger" : "text-fg-muted",
               )}
             >
               {t(letter.is_overdue ? "overdue" : "until", { date: day(letter.due_on) })}

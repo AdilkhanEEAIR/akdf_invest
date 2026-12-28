@@ -1,6 +1,5 @@
 "use client";
 
-import { FileChartColumn } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -107,7 +106,7 @@ export function ReportsPanel({ project, canManage }: ReportsPanelProps) {
   };
 
   return (
-    <Panel id="reports-title" title={t("heading")} icon={FileChartColumn}>
+    <Panel id="reports-title" title={t("heading")}>
       <QueryState query={reports}>
         {({ items }) => {
           const submitted = items.filter((item) => item.status === "submitted");

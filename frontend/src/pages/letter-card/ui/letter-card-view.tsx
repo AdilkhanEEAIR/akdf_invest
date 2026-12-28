@@ -1,6 +1,5 @@
 "use client";
 
-import { FileText, History, Mail, Stamp, StickyNote, UserCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   LetterApprovals,
@@ -37,7 +36,7 @@ function LetterCard({ letter, area }: { letter: Letter; area: Area }) {
         />
         <LetterBoundary />
       </div>
-      <aside className="flex h-fit flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm @min-[64rem]:col-start-2 @min-[64rem]:row-start-2">
+      <aside className="flex h-fit flex-col gap-4 rounded-xl border border-line bg-surface p-5 shadow-xs @min-[64rem]:col-start-2 @min-[64rem]:row-start-2">
         <p className="text-sm text-fg">{t(`next.${letter.status}`)}</p>
         <LetterActions
           letter={letter}
@@ -48,15 +47,15 @@ function LetterCard({ letter, area }: { letter: Letter; area: Area }) {
         />
       </aside>
       <div className="flex min-w-0 flex-col gap-4 @min-[64rem]:col-start-1 @min-[64rem]:row-start-2">
-        <Panel id="letter-facts" title={t("facts.title")} icon={Mail}>
+        <Panel id="letter-facts" title={t("facts.title")}>
           <LetterFacts letter={letter} area={area} />
         </Panel>
         {letter.note ? (
-          <Panel id="letter-note" title={t("note")} icon={StickyNote}>
+          <Panel id="letter-note" title={t("note")}>
             <p className="break-words whitespace-pre-line text-fg">{letter.note}</p>
           </Panel>
         ) : null}
-        <Panel id="letter-body" title={t("body")} icon={FileText}>
+        <Panel id="letter-body" title={t("body")}>
           {letter.body ? (
             <>
               <p className="leading-relaxed break-words whitespace-pre-line text-fg">
@@ -73,17 +72,17 @@ function LetterCard({ letter, area }: { letter: Letter; area: Area }) {
           )}
         </Panel>
         {letter.resolutions.length > 0 ? (
-          <Panel id="letter-resolutions" title={t("resolutions.title")} icon={Stamp}>
+          <Panel id="letter-resolutions" title={t("resolutions.title")}>
             <LetterResolutions resolutions={letter.resolutions} />
           </Panel>
         ) : null}
         {letter.approvals.length > 0 ? (
-          <Panel id="letter-approvals" title={t("approvals")} icon={UserCheck}>
+          <Panel id="letter-approvals" title={t("approvals")}>
             <LetterApprovals label={t("approvals")} approvals={letter.approvals} />
           </Panel>
         ) : null}
         {letter.past_approvals.length > 0 ? (
-          <Panel id="letter-past" title={t("pastApprovals")} icon={History}>
+          <Panel id="letter-past" title={t("pastApprovals")}>
             <LetterApprovals label={t("pastApprovals")} approvals={letter.past_approvals} />
           </Panel>
         ) : null}
