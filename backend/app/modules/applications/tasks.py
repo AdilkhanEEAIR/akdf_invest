@@ -64,8 +64,8 @@ class TaskItem(BaseModel):
     number: str | None
     title: str | None
     organization_name: str | None
-    sector_id: UUID | None
     stage_name: str
+    stage_started_at: datetime
     due_at: datetime
     group: TaskGroup
     reasons: list[TaskReason]
@@ -220,8 +220,8 @@ class _Collector:
             number=application.number,
             title=application.title,
             organization_name=legal_name if isinstance(legal_name, str) else None,
-            sector_id=application.sector_id,
             stage_name=names.get(code, code),
+            stage_started_at=stages[-1].started_at,
             due_at=due_at,
             group=self._group(due_at),
             reasons=[reason for reason, _ in found],

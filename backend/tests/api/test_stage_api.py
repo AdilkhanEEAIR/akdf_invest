@@ -85,11 +85,13 @@ def test_the_applicant_sees_the_stage_name_without_terms(
         "name": "Screening",
         "position": 1,
         "total": 4,
+        "started_at": None,
         "due_at": None,
         "is_overdue": None,
         "is_paused": None,
     }
     assert staff["code"] == "screening"
+    assert staff["started_at"] is not None
     assert staff["due_at"] is not None
     assert staff["is_overdue"] is False
     assert staff["is_paused"] is False

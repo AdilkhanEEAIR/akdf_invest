@@ -59,6 +59,7 @@ def current_view(
     view = CurrentStage(name=_name(route[index], locale), position=index + 1, total=len(route))
     if staff:
         view.code = stage.stage_code
+        view.started_at = stage.started_at
         view.due_at = stage.due_at
         view.is_paused = stage.paused_at is not None
         view.is_overdue = _overdue(stage, clock.utc_now())

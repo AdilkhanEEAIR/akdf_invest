@@ -60,6 +60,7 @@ class CurrentStage(BaseModel):
     name: str
     position: int
     total: int
+    started_at: datetime | None = None
     due_at: datetime | None = None
     is_overdue: bool | None = None
     is_paused: bool | None = None
