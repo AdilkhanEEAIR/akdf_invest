@@ -52,7 +52,7 @@ export function ExpertQueueView() {
   const t = useTranslations("pages.expert-queue");
   const opinions = useOwnOpinions();
   return (
-    <div className="flex max-w-[60rem] flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <PageHeader title={t("title")} description={t("lead")} />
       <QueryState query={opinions}>
         {({ items }) => {

@@ -64,7 +64,7 @@ function OwnOpinion({ opinion }: { opinion: ExpertOpinion }) {
     );
   }
   return (
-    <article className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
+    <article className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 shadow-slab">
       <h2 className={heading}>{t("yourOpinion")}</h2>
       <p className="text-sm text-fg-muted">{tExpertise(opinion.expertise)}</p>
       {opinion.verdict ? (
@@ -89,7 +89,7 @@ export function ExpertApplicationView({ applicationId }: { applicationId: string
   return (
     <QueryState query={application} rows={8}>
       {(data) => (
-        <div className="grid max-w-[70rem] gap-x-7 gap-y-8 @min-[80rem]:grid-cols-[minmax(0,1fr)_22.5rem] @min-[80rem]:grid-rows-[auto_1fr]">
+        <div className="grid gap-x-7 gap-y-8 @min-[80rem]:grid-cols-[minmax(0,1fr)_22.5rem] @min-[80rem]:grid-rows-[auto_1fr]">
           <div className="min-w-0 @min-[80rem]:col-span-2">
             <ApplicationPassport
               application={data}

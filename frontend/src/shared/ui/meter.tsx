@@ -30,6 +30,8 @@ interface MeterProps {
   mark?: number | null;
   timeMs?: number;
   busy?: boolean;
+  vertical?: boolean;
+  delayMs?: number;
   className?: string;
 }
 
@@ -47,13 +49,15 @@ export function Meter({
   mark,
   timeMs,
   busy = false,
+  vertical = false,
+  delayMs,
   className,
 }: MeterProps) {
   const ref = useRef<HTMLDivElement>(null);
   useSeen(ref);
   const style: MeterStyle = {
     "--meter": value > 0 ? `max(${percent(value)}, 0.625rem)` : "0%",
-    "--meter-delay": `${String(Math.min(order, 8) * 90)}ms`,
+    "--meter-delay": `${String(delayMs ?? Math.min(order, 8) * 90)}ms`,
     ...(timeMs === undefined ? {} : { "--meter-time": `${String(timeMs)}ms` }),
     ...(mark ? { "--meter-mark": percent(mark) } : {}),
   };
@@ -64,6 +68,7 @@ export function Meter({
       data-slot="meter"
       data-tone={tone}
       data-busy={busy || undefined}
+      data-vertical={vertical || undefined}
       style={style}
       className={cn("meter", className)}
       {...(bounds && (label ?? labelledBy)

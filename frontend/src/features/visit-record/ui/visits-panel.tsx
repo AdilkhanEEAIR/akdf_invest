@@ -10,7 +10,7 @@ import {
   Button,
   DayLeaf,
   EmptyState,
-  insetClass,
+  tileClass,
   Panel,
   QueryState,
   Sheet,
@@ -51,7 +51,7 @@ export function VisitsPanel({ projectId, canManage }: { projectId: string; canMa
           ) : (
             <ul className="flex flex-col gap-3">
               {items.map((visit) => (
-                <li key={visit.id} className={cn(insetClass, "flex items-start gap-4")}>
+                <li key={visit.id} className={cn(tileClass, "flex items-start gap-4")}>
                   <DayLeaf date={new Date(visit.visited_on)} timeZone="UTC" />
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <h3 className="font-semibold text-fg">{day(visit.visited_on)}</h3>

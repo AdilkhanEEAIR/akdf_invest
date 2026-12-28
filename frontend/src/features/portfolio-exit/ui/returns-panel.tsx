@@ -12,7 +12,7 @@ import {
   ConfirmDialog,
   FactTable,
   FormError,
-  insetClass,
+  tileClass,
   Mark,
   Panel,
   QueryState,
@@ -79,7 +79,7 @@ export function ReturnsPanel({ project, isAnalyst, onExit }: ReturnsPanelProps) 
                 {figures.map(([key, value]) => (
                   <div
                     key={key}
-                    className={cn(insetClass, "flex min-w-0 flex-col-reverse justify-end gap-1")}
+                    className={cn(tileClass, "flex min-w-0 flex-col-reverse justify-end gap-1")}
                   >
                     <dt className="text-sm text-fg-muted">{t(`figures.${key}`)}</dt>
                     <dd className="font-serif text-2xl font-semibold text-fg">{value}</dd>

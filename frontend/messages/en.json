@@ -144,7 +144,13 @@
         "position": "Stage {position} of {total}: {name}",
         "positionDue": "Stage {position} of {total}: {name}, due {date}",
         "positionOverdue": "Stage {position} of {total}: {name}, was due {date}",
-        "positionPaused": "Stage {position} of {total}: {name}, paused"
+        "positionPaused": "Stage {position} of {total}: {name}, paused",
+        "path": "Application path",
+        "notes": {
+          "done": "Passed",
+          "current": "Now here",
+          "ahead": "Ahead"
+        }
       },
       "next": {
         "draft": "Continue filling in",
@@ -391,11 +397,11 @@
       },
       "due": "due {date}",
       "submitted": "sent {date}",
+      "comment": "Company comment: {text}",
+      "note": "Fund remark: {text}",
       "revenue": "revenue {value}",
       "profit": "net profit {value}",
-      "jobs": "jobs: {value}",
-      "comment": "Company comment: {text}",
-      "note": "Fund remark: {text}"
+      "jobs": "jobs: {value}"
     },
     "assignment": {
       "statuses": {
@@ -1277,12 +1283,7 @@
       "workingDays": "{days, plural, one {# working day} other {# working days}}",
       "byAnalyst": "Led by the analyst",
       "byBoard": "Decided by the board",
-      "lastReturn": "Last return from “{stage}”: {note}",
-      "more": "Details",
-      "less": "Hide details",
-      "lineDue": "due {date}",
-      "lineOverdue": "was due {date}",
-      "linePaused": "paused"
+      "lastReturn": "Last return from “{stage}”: {note}"
     },
     "voting-panel": {
       "title": "Voting, round {position}",
@@ -3899,8 +3900,8 @@
       "decisionDue": "Decision by {date}",
       "decisionOverdue": "The decision was due {date}",
       "documentsDraft": "Files will appear once the draft is filled in.",
-      "about": "About the project",
-      "project": "Open the project"
+      "project": "Open the project",
+      "about": "About the project"
     },
     "analyst-applications": {
       "title": "Application list",

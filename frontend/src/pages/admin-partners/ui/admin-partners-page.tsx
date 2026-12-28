@@ -98,7 +98,7 @@ export function AdminPartnersPage() {
   const waiting = useStaffPartners("applied", 1).data?.applied_total;
 
   return (
-    <div className="flex max-w-[60rem] flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title={t("title")}
         description={waiting === undefined ? undefined : t("lead", { count: waiting })}

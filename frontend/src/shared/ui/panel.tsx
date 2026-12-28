@@ -37,7 +37,8 @@ export function Panel({
       <div
         className={cn(
           "flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-3.5 @min-[40rem]:px-6",
-          children ? "border-b border-line" : null,
+          "rounded-t-xl bg-page",
+          children ? "border-b border-line" : "rounded-b-xl",
         )}
       >
         <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
@@ -45,7 +46,7 @@ export function Panel({
             <Heading
               id={id}
               data-slot="panel-title"
-              className="scroll-mt-24 text-lg leading-7 font-semibold text-fg"
+              className="scroll-mt-24 font-serif text-xl leading-7 font-semibold text-fg"
             >
               {title}
             </Heading>

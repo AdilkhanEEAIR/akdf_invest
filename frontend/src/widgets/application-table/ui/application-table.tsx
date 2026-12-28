@@ -78,7 +78,7 @@ export function ApplicationTable({
 
   return (
     <div className="flex flex-col gap-4">
-      <table className="block w-full border-separate border-spacing-0 text-left text-sm @min-[64rem]:table @min-[64rem]:rounded-xl @min-[64rem]:border @min-[64rem]:border-line @min-[64rem]:bg-surface @min-[64rem]:shadow-xs">
+      <table className="block w-full border-separate border-spacing-0 text-left text-sm @min-[64rem]:table @min-[64rem]:rounded-xl @min-[64rem]:border @min-[64rem]:border-line @min-[64rem]:bg-surface @min-[64rem]:shadow-slab">
         <thead className="hidden @min-[64rem]:table-header-group">
           <tr>
             {headers.map((header) => (
@@ -86,7 +86,7 @@ export function ApplicationTable({
                 key={header}
                 scope="col"
                 className={cn(
-                  "sticky top-[calc(4rem+1px)] z-10 border-b border-line bg-surface px-4 py-3 text-sm font-medium whitespace-nowrap text-fg-muted first:rounded-tl-xl first:pl-5 last:rounded-tr-xl last:pr-5",
+                  "sticky top-[calc(4rem+1px)] z-10 border-b border-line bg-page px-4 py-3 text-sm font-medium whitespace-nowrap text-fg-muted first:rounded-tl-xl first:pl-5 last:rounded-tr-xl last:pr-5",
                   header === "amount" && "text-right",
                 )}
               >
@@ -108,7 +108,7 @@ export function ApplicationTable({
               <tr
                 key={item.id}
                 className={cn(
-                  "group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-4 align-top shadow-xs transition-colors duration-(--duration-fast) @min-[64rem]:table-row @min-[64rem]:h-[5.5rem] @min-[64rem]:border-0 @min-[64rem]:bg-transparent @min-[64rem]:p-0 @min-[64rem]:shadow-none",
+                  "group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-4 align-top shadow-slab transition-colors duration-(--duration-fast) @min-[64rem]:table-row @min-[64rem]:h-[5.5rem] @min-[64rem]:border-0 @min-[64rem]:bg-transparent @min-[64rem]:p-0 @min-[64rem]:shadow-none",
                   href !== null && "cursor-pointer hover:bg-page @min-[64rem]:hover:bg-page",
                 )}
                 onClick={(event) => {

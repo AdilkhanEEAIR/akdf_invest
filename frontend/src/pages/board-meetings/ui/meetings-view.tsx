@@ -92,7 +92,7 @@ export function MeetingsView({ role }: { role: MeetingRole }) {
       />
     ) : undefined;
   return (
-    <div className="flex max-w-[80rem] flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <PageHeader title={t("title")} description={t("lead")} actions={plan} />
       <QueryState query={meetings}>
         {({ items }) => {

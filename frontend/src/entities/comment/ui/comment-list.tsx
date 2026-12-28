@@ -2,7 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { dateTimeFormat } from "@/shared/lib";
-import { initialsOf, insetClass, riseStyle } from "@/shared/ui";
+import { initialsOf, tileClass, riseStyle } from "@/shared/ui";
 import type { Comment } from "../model/schema";
 
 export function CommentList({ comments }: { comments: Comment[] }) {
@@ -19,7 +19,7 @@ export function CommentList({ comments }: { comments: Comment[] }) {
           >
             {initialsOf(comment.author_name)}
           </span>
-          <div className={`${insetClass} min-w-0 flex-1 rounded-tl-sm`}>
+          <div className={`${tileClass} min-w-0 flex-1 rounded-tl-sm`}>
             <p className="text-xs text-fg-muted">
               {comment.author_name} · {time.format(new Date(comment.created_at))}
             </p>

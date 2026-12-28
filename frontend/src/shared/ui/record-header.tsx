@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib";
+import { darkSlabClass } from "./surface";
 
 interface RecordHeaderProps {
   title: ReactNode;
@@ -25,7 +26,7 @@ export function RecordHeader({
   return (
     <header className="flex flex-col gap-3">
       {breadcrumbs}
-      <div className="overflow-hidden rounded-xl bg-inverse text-fg-on-inverse ring-1 ring-line">
+      <div className={darkSlabClass}>
         <div className="flex flex-col gap-4 p-5 @min-[40rem]:p-7">
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
             <div className="flex min-w-0 flex-1 basis-72 flex-col gap-2">
@@ -48,7 +49,7 @@ export function RecordHeader({
         {figures.length > 0 ? (
           <dl
             aria-label={figuresLabel}
-            className="grid grid-cols-2 gap-px border-t border-fg-on-inverse/15 bg-fg-on-inverse/15 @min-[48rem]:auto-cols-fr @min-[48rem]:grid-flow-col @min-[48rem]:grid-cols-none"
+            className="grid grid-cols-2 gap-px overflow-hidden rounded-b-[0.8125rem] border-t border-fg-on-inverse/15 bg-fg-on-inverse/15 @min-[48rem]:auto-cols-fr @min-[48rem]:grid-flow-col @min-[48rem]:grid-cols-none"
           >
             {figures.map(({ key, label, value }, index) => (
               <div
@@ -59,7 +60,9 @@ export function RecordHeader({
                 )}
               >
                 <dt className="text-sm text-fg-on-inverse-muted">{label}</dt>
-                <dd className="font-semibold break-words @min-[30rem]:text-lg">{value}</dd>
+                <dd className="font-serif text-lg font-semibold break-words @min-[30rem]:text-xl">
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>

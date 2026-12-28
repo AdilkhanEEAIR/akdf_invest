@@ -16,6 +16,7 @@ export { ErrorState } from "./error-state";
 export { ForbiddenState } from "./forbidden-state";
 export { FormError, FormField, fieldA11yProps, type FieldA11yProps } from "./form-field";
 export { Form } from "./form";
+export { FormSection } from "./form-section";
 export { FileField } from "./file-field";
 export { FactTable, type FactColumn, type FactRow } from "./fact-table";
 export { InputField, SelectField, TextareaField } from "./fields";
@@ -64,9 +65,21 @@ export { PageHeader } from "./page-header";
 export { ToggleChip } from "./toggle-chip";
 export { Switch } from "./switch";
 export { Sheet } from "./sheet";
+export { DataTable, type TableColumn, type TableRow } from "./data-table";
+export { ApprovalSteps, type ApprovalStep } from "./approval-steps";
 export { Avatar, initialsOf } from "./avatar";
 export { CountMark, Panel } from "./panel";
-export { coverLinkClass, insetClass, liftClass, noticeClass, surfaceClass } from "./surface";
+export {
+  coverLinkClass,
+  darkSlabClass,
+  insetClass,
+  liftClass,
+  noticeClass,
+  surfaceClass,
+  tileClass,
+  wellClass,
+} from "./surface";
+export { MiniStepper, Stepper, type StepperItem, type StepperState } from "./stepper";
 export { riseStyle } from "./rise";
 export { Segmented, type SegmentedOption } from "./segmented";
 export { DayLeaf, type DayLeafTone } from "./day-leaf";

@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 import type { Stages } from "@/entities/application";
@@ -37,6 +37,7 @@ function current(code: string, extra: Partial<NonNullable<Stages["current"]>> = 
     name: route[position - 1]?.name ?? code,
     position,
     total: route.length,
+    steps: route.map((item) => item.name),
     started_at: null,
     due_at: "2026-12-08T17:59:59Z",
     is_overdue: false,
@@ -122,17 +123,17 @@ describe("ReviewPath", () => {
 
     const steps = screen.getAllByRole("listitem");
     expect(steps.map((step) => step.getAttribute("data-state"))).toEqual([
-      "passed",
+      "done",
       "paused",
-      "future",
-      "future",
+      "ahead",
+      "ahead",
     ]);
     expect(steps[1]?.querySelector("[aria-current=step]")?.textContent).toContain("Концепция");
-    expect(steps[1]?.textContent).toBe("Концепция, на паузе");
+    expect(steps[1]?.textContent).toContain("На паузе, ждём ответ заявителя");
     expect(steps[3]?.textContent).toContain("Впереди");
   });
 
-  it("opens the dates and the last return on request", () => {
+  it("shows the dates and the last return at once", () => {
     const client = new QueryClient();
     client.setQueryData(["applications", "stages", "a1"], {
       route,
@@ -155,15 +156,9 @@ describe("ReviewPath", () => {
       </NextIntlClientProvider>,
     );
 
-    const toggle = screen.getByRole("button", { name: "Подробнее" });
-    const note = screen.getByText("Последний возврат с этапа «Концепция»: Нужен договор аренды");
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(note.closest("[hidden]")).toBeTruthy();
-
-    fireEvent.click(toggle);
-
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(note.closest("[hidden]")).toBeNull();
-    expect(screen.getByText("Впереди · 20 рабочих дней")).toBeTruthy();
+    expect(
+      screen.getByText("Последний возврат с этапа «Концепция»: Нужен договор аренды"),
+    ).toBeTruthy();
+    expect(screen.getByText("20 рабочих дней")).toBeTruthy();
   });
 });

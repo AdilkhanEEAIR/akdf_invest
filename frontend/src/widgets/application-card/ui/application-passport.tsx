@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import {
   deadlineOf,
   openStatuses,
-  StageProgress,
+  StagePath,
   StatusBadge,
   type Application,
 } from "@/entities/application";
@@ -106,8 +106,8 @@ export function ApplicationPassport({
       </RecordHeader>
       {path ??
         (application.current_stage ? (
-          <div className={cn(surfaceClass, "p-5")}>
-            <StageProgress stage={application.current_stage} />
+          <div className={cn(surfaceClass, "p-5 @min-[48rem]:px-7 @min-[48rem]:py-6")}>
+            <StagePath stage={application.current_stage} />
           </div>
         ) : null)}
     </div>

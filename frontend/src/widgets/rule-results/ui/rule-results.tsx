@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { EvaluationResult, RuleResult, RuleValue } from "@/entities/rule-evaluation";
 import { localizedName, useSectors } from "@/entities/reference";
-import { Button, insetClass, Mark, Meter, riseStyle, StateGlyph, surfaceClass } from "@/shared/ui";
+import { Button, tileClass, Mark, Meter, riseStyle, StateGlyph, surfaceClass } from "@/shared/ui";
 import { cn, countryName, isCountryCode, numberFormat } from "@/shared/lib";
 
 const ruleNames = [
@@ -110,18 +110,18 @@ export function RuleResults({ evaluation, brief = false, dense = false }: RuleRe
   return (
     <section
       aria-labelledby="rule-results-title"
-      className={cn("flex flex-col gap-5", dense && [surfaceClass, "p-5 @min-[40rem]:p-6"])}
+      className={cn(
+        "flex flex-col gap-5",
+        (dense || brief) && [surfaceClass, "p-5 @min-[40rem]:p-6"],
+      )}
     >
       <div className="flex items-center gap-4">
-        <StateGlyph
-          {...overallLooks[evaluation.overall]}
-          className={brief ? "size-8" : "size-10"}
-        />
+        <StateGlyph {...overallLooks[evaluation.overall]} className="size-10" />
         <div className="flex flex-col gap-0.5">
           <h2 id="rule-results-title" className="text-sm text-fg-muted">
             {t("title")}
           </h2>
-          <p role="status" className="text-xl font-semibold text-fg">
+          <p role="status" className="font-serif text-xl leading-7 font-semibold text-fg">
             {t(`overall.${evaluation.overall}`)}
           </p>
           {brief ? (
@@ -136,6 +136,7 @@ export function RuleResults({ evaluation, brief = false, dense = false }: RuleRe
         className={cn(
           "empty:hidden",
           dense ? "grid gap-3 @min-[40rem]:grid-cols-2" : "flex flex-col",
+          brief && "gap-3",
         )}
       >
         {visible.map((result, index) => {
@@ -147,7 +148,7 @@ export function RuleResults({ evaluation, brief = false, dense = false }: RuleRe
                 key={result.code}
                 data-status={tone}
                 style={riseStyle(index)}
-                className={cn(insetClass, "rise flex flex-col gap-2 text-sm")}
+                className={cn(tileClass, "rise flex flex-col gap-2 text-sm")}
               >
                 <span className="flex min-w-0 items-start gap-2 font-semibold text-fg">
                   <StateGlyph tone={statusTones[tone]} state={tone === "pass" ? "done" : 0} />
@@ -171,7 +172,9 @@ export function RuleResults({ evaluation, brief = false, dense = false }: RuleRe
               key={result.code}
               className={cn(
                 "flex flex-col gap-2",
-                dense ? [insetClass, "@min-[40rem]:col-span-2"] : "border-t border-line py-4",
+                dense || brief
+                  ? [tileClass, "@min-[40rem]:col-span-2"]
+                  : "border-t border-line py-4",
               )}
             >
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

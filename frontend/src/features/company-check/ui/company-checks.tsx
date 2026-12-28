@@ -10,7 +10,7 @@ import {
   type CompanyCheck,
 } from "@/entities/integration";
 import { cn, dateTimeFormat } from "@/shared/lib";
-import { Button, FormError, insetClass, Panel, QueryState, useErrorMessage } from "@/shared/ui";
+import { Button, FormError, tileClass, Panel, QueryState, useErrorMessage } from "@/shared/ui";
 
 function Answer({ check }: { check: CompanyCheck }) {
   const t = useTranslations("features.company-check");
@@ -54,7 +54,7 @@ function CheckRow({ check, applicationId, canAsk }: CheckRowProps) {
     : t("disabled");
 
   return (
-    <li className={cn(insetClass, "flex flex-col justify-between gap-4")}>
+    <li className={cn(tileClass, "flex flex-col justify-between gap-4")}>
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-semibold text-fg">{name}</p>

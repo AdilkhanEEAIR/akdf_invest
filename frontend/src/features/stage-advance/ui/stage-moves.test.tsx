@@ -69,6 +69,7 @@ function stagesAt(code: string): Stages {
       name: route[position - 1]?.name ?? "",
       position,
       total: route.length,
+      steps: route.map((item) => item.name),
       started_at: null,
       due_at: "2026-12-20T17:59:59Z",
       is_overdue: false,

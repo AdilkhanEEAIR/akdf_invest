@@ -61,7 +61,7 @@ export function AdminMailPage() {
   const log = useMailLog(filters);
 
   return (
-    <section className="flex max-w-[60rem] flex-col gap-5">
+    <section className="flex flex-col gap-5">
       <PageHeader
         title={t("title")}
         description={log.data ? t(`modes.${log.data.mode}`) : undefined}

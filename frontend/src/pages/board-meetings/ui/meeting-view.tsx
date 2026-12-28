@@ -16,7 +16,7 @@ import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
 import {
   Breadcrumbs,
   buttonVariants,
-  insetClass,
+  tileClass,
   Mark,
   Panel,
   QueryState,
@@ -51,7 +51,7 @@ function AgendaItem({
   });
   const held = meeting.status === "held";
   return (
-    <li className={cn(insetClass, "flex flex-col gap-3")}>
+    <li className={cn(tileClass, "flex flex-col gap-3")}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
           <Link
@@ -104,7 +104,7 @@ export function MeetingView({ meetingId, role }: { meetingId: string; role: Meet
       {(data) => {
         const name = t("name", { number: data.number });
         return (
-          <div className="grid max-w-[80rem] gap-x-6 gap-y-6 @min-[78rem]:grid-cols-[minmax(0,1fr)_17.5rem]">
+          <div className="grid gap-x-6 gap-y-6 @min-[78rem]:grid-cols-[minmax(0,1fr)_17.5rem]">
             <div className="min-w-0 @min-[78rem]:col-span-2">
               <RecordHeader
                 breadcrumbs={
@@ -133,7 +133,7 @@ export function MeetingView({ meetingId, role }: { meetingId: string; role: Meet
             {data.status === "cancelled" ? null : (
               <aside
                 aria-label={t("files")}
-                className="flex flex-col gap-3 self-start rounded-xl border border-line bg-surface p-5 shadow-xs"
+                className="flex flex-col gap-3 self-start rounded-xl border border-line bg-surface p-5 shadow-slab"
               >
                 <h2 className="text-lg font-semibold text-fg">{t("files")}</h2>
                 <a href={meetingFileUrl(data.id, "agenda", locale)} className={fileClass}>

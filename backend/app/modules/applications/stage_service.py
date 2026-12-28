@@ -56,7 +56,8 @@ def current_view(
     if stage.stage_code not in codes:
         return None
     index = codes.index(stage.stage_code)
-    view = CurrentStage(name=_name(route[index], locale), position=index + 1, total=len(route))
+    steps = [_name(item, locale) for item in route]
+    view = CurrentStage(name=steps[index], position=index + 1, total=len(route), steps=steps)
     if staff:
         view.code = stage.stage_code
         view.started_at = stage.started_at

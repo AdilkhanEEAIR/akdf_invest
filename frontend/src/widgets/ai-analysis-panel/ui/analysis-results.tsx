@@ -9,7 +9,7 @@ import {
 } from "@/entities/ai-analysis";
 import { localizedName, useSectors } from "@/entities/reference";
 import { cn } from "@/shared/lib";
-import { insetClass, Mark, noticeClass, StateGlyph } from "@/shared/ui";
+import { tileClass, Mark, noticeClass, StateGlyph } from "@/shared/ui";
 import { formatValue } from "./format";
 
 const severityTones = {
@@ -35,7 +35,7 @@ export function SummaryView({ result }: { result: SummaryResult }) {
     <div className="flex flex-col gap-4 text-sm">
       <p className="text-base leading-relaxed whitespace-pre-line">{result.summary}</p>
       {result.strengths.length > 0 ? (
-        <div className={insetClass}>
+        <div className={tileClass}>
           <h4 className="mb-3 font-semibold text-fg">{t("strengths")}</h4>
           <ul className="flex flex-col gap-2">
             {result.strengths.map((item) => (
@@ -48,7 +48,7 @@ export function SummaryView({ result }: { result: SummaryResult }) {
         </div>
       ) : null}
       {result.weaknesses.length > 0 ? (
-        <div className={insetClass}>
+        <div className={tileClass}>
           <h4 className="mb-3 font-semibold text-fg">{t("weaknesses")}</h4>
           <ul className="space-y-2">
             {result.weaknesses.map((item) => (
@@ -63,7 +63,7 @@ export function SummaryView({ result }: { result: SummaryResult }) {
         </div>
       ) : null}
       {result.questions.length > 0 ? (
-        <div className={insetClass}>
+        <div className={tileClass}>
           <h4 className="mb-3 font-semibold text-fg">{t("questions")}</h4>
           <ol className="list-decimal space-y-1 pl-5">
             {result.questions.map((item) => (

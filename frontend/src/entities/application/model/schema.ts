@@ -34,6 +34,7 @@ export const currentStageSchema = z.object({
   name: z.string(),
   position: z.number(),
   total: z.number(),
+  steps: z.array(z.string()).default([]),
   started_at: z.string().nullable().default(null),
   due_at: z.string().nullable(),
   is_overdue: z.boolean().nullable(),

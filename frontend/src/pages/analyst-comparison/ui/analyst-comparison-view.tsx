@@ -38,7 +38,7 @@ export function AnalystComparisonView({ applicationId }: { applicationId: string
   const tolerance = view.tolerance_percent ?? 0;
 
   return (
-    <div className="flex max-w-[80rem] flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <PageHeader
         breadcrumbs={
           <Breadcrumbs

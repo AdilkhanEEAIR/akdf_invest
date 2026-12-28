@@ -77,7 +77,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
 
   if (application.isPending) {
     return (
-      <div role="status" aria-busy="true" className="flex max-w-[80rem] flex-col gap-6">
+      <div role="status" aria-busy="true" className="flex flex-col gap-6">
         <div className="flex flex-col gap-3">
           <Skeleton className="h-4 w-48" />
           <Skeleton className="h-9 w-2/3" />
@@ -289,7 +289,7 @@ function AnalystCard({
   ];
 
   return (
-    <div className="grid max-w-[80rem] gap-x-7 gap-y-6 @min-[78rem]:grid-cols-[minmax(0,1fr)_17.5rem] @min-[78rem]:grid-rows-[auto_auto_1fr]">
+    <div className="grid gap-x-7 gap-y-6 @min-[78rem]:grid-cols-[minmax(0,1fr)_17.5rem] @min-[78rem]:grid-rows-[auto_auto_1fr]">
       <div className="min-w-0 @min-[78rem]:col-span-2">
         <ApplicationPassport
           application={data}

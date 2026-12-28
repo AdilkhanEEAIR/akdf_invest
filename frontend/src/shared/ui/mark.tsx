@@ -34,7 +34,7 @@ export function Mark({
       data-tone={tone}
       data-status={status}
       className={cn(
-        "inline-flex w-fit items-center gap-1.5 text-sm leading-5 font-medium",
+        "inline-flex w-fit items-center align-middle gap-1.5 text-sm leading-5 font-medium",
         inverse ? "text-fg-on-inverse" : "text-fg",
         className,
       )}

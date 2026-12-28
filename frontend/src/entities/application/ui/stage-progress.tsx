@@ -1,7 +1,22 @@
 import { useLocale, useTranslations } from "next-intl";
 import { cn, dateTimeFormat } from "@/shared/lib";
-import { Meter } from "@/shared/ui";
+import { MiniStepper, Stepper, type StepperState } from "@/shared/ui";
 import type { CurrentStage } from "../model/schema";
+
+function statesOf(stage: CurrentStage): StepperState[] {
+  let current: StepperState = "current";
+  if (stage.is_paused) {
+    current = "paused";
+  } else if (stage.is_overdue) {
+    current = "late";
+  }
+  return Array.from({ length: stage.total }, (_, index) => {
+    if (index + 1 === stage.position) {
+      return current;
+    }
+    return index + 1 < stage.position ? "done" : "ahead";
+  });
+}
 
 export function StageProgress({ stage, className }: { stage: CurrentStage; className?: string }) {
   const t = useTranslations("entities.application.stage");
@@ -19,7 +34,7 @@ export function StageProgress({ stage, className }: { stage: CurrentStage; class
   }
 
   return (
-    <div className={cn("flex max-w-md flex-col gap-2", className)}>
+    <div className={cn("flex flex-col gap-3", className)}>
       <p
         className={cn(
           "text-sm font-medium text-fg",
@@ -29,17 +44,30 @@ export function StageProgress({ stage, className }: { stage: CurrentStage; class
       >
         {text}
       </p>
-      <div aria-hidden="true" className="flex gap-1">
-        {Array.from({ length: stage.total }, (_, index) => (
-          <span
-            key={index}
-            data-segment={index < stage.position ? "reached" : "ahead"}
-            className="flex-1"
-          >
-            <Meter value={index < stage.position ? 1 : 0} order={index} />
-          </span>
-        ))}
-      </div>
+      <MiniStepper states={statesOf(stage)} />
     </div>
+  );
+}
+
+export function StagePath({ stage }: { stage: CurrentStage }) {
+  const t = useTranslations("entities.application.stage");
+
+  if (stage.steps.length === 0) {
+    return <StageProgress stage={stage} />;
+  }
+  const states = statesOf(stage);
+  return (
+    <Stepper
+      label={t("path")}
+      items={stage.steps.map((name, index) => {
+        const state = states[index] ?? "ahead";
+        return {
+          key: name,
+          state,
+          name,
+          note: t(`notes.${state === "done" || state === "ahead" ? state : "current"}`),
+        };
+      })}
+    />
   );
 }

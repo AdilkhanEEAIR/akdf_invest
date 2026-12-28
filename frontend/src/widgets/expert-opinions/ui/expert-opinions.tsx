@@ -5,7 +5,7 @@ import type { Application } from "@/entities/application";
 import { useApplicationOpinions, VerdictMark, type ExpertOpinion } from "@/entities/expert-opinion";
 import { CancelOpinionButton, RequestOpinionButton } from "@/features/opinion-request";
 import { cn, dateTimeFormat, dayFormat } from "@/shared/lib";
-import { insetClass, Panel, QueryState } from "@/shared/ui";
+import { tileClass, Panel, QueryState } from "@/shared/ui";
 
 const working = new Set(["in_review", "info_requested"]);
 
@@ -16,7 +16,7 @@ function OpinionRow({ opinion, canCancel }: { opinion: ExpertOpinion; canCancel:
   const day = dayFormat(locale);
   const moment = dateTimeFormat(locale, { dateStyle: "medium" });
   return (
-    <li className={cn(insetClass, "flex flex-col gap-2 text-sm")}>
+    <li className={cn(tileClass, "flex flex-col gap-2 text-sm")}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
         <p className="min-w-0">
           <span className="font-semibold text-fg">{tExpertise(opinion.expertise)}</span>

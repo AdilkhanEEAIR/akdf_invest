@@ -144,7 +144,13 @@
         "position": "{total} этаптын {position}-этабы: {name}",
         "positionDue": "{total} этаптын {position}-этабы: {name}, {date} чейин",
         "positionOverdue": "{total} этаптын {position}-этабы: {name}, мөөнөтү {date} болгон",
-        "positionPaused": "{total} этаптын {position}-этабы: {name}, тыныгууда"
+        "positionPaused": "{total} этаптын {position}-этабы: {name}, тыныгууда",
+        "path": "Арыздын жолу",
+        "notes": {
+          "done": "Өттү",
+          "current": "Азыр ушул жерде",
+          "ahead": "Алдыда"
+        }
       },
       "next": {
         "draft": "Толтурууну улантуу",
@@ -391,11 +397,11 @@
       },
       "due": "мөөнөтү {date}",
       "submitted": "{date} жөнөтүлдү",
+      "comment": "Компаниянын комментарийи: {text}",
+      "note": "Фонддун эскертүүсү: {text}",
       "revenue": "киреше {value}",
       "profit": "таза пайда {value}",
-      "jobs": "жумуш орундары: {value}",
-      "comment": "Компаниянын комментарийи: {text}",
-      "note": "Фонддун эскертүүсү: {text}"
+      "jobs": "жумуш орундары: {value}"
     },
     "assignment": {
       "statuses": {
@@ -1277,12 +1283,7 @@
       "workingDays": "{days} жумуш күнү",
       "byAnalyst": "Аналитик жүргүзөт",
       "byBoard": "Башкарма чечет",
-      "lastReturn": "«{stage}» этабынан акыркы кайтаруу: {note}",
-      "more": "Толугураак",
-      "less": "Чоо-жайын жашыруу",
-      "lineDue": "{date} чейин",
-      "lineOverdue": "мөөнөтү {date} болгон",
-      "linePaused": "тыныгууда"
+      "lastReturn": "«{stage}» этабынан акыркы кайтаруу: {note}"
     },
     "voting-panel": {
       "title": "Добуш берүү, {position}-айлампа",
@@ -3899,8 +3900,8 @@
       "decisionDue": "Чечим {date} чейин",
       "decisionOverdue": "Чечимдин мөөнөтү {date} өттү",
       "documentsDraft": "Файлдар долбоорду толтургандан кийин пайда болот.",
-      "about": "Долбоор жөнүндө",
-      "project": "Долбоорду ачуу"
+      "project": "Долбоорду ачуу",
+      "about": "Долбоор жөнүндө"
     },
     "analyst-applications": {
       "title": "Арыздар тизмеси",

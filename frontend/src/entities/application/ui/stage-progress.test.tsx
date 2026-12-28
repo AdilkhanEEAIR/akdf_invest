@@ -10,6 +10,7 @@ const stage = {
   name: "Концепция",
   position: 2,
   total: 4,
+  steps: [],
   started_at: null,
   due_at: null,
   is_overdue: null,
@@ -29,8 +30,9 @@ describe("StageProgress", () => {
     const { container } = renderStage();
 
     expect(screen.getByText("Этап 2 из 4: Концепция")).toBeTruthy();
-    expect(container.querySelectorAll("[data-segment=reached]")).toHaveLength(2);
-    expect(container.querySelectorAll("[data-segment=ahead]")).toHaveLength(2);
+    expect(container.querySelectorAll("[data-step=done]")).toHaveLength(1);
+    expect(container.querySelectorAll("[data-step=current]")).toHaveLength(1);
+    expect(container.querySelectorAll("[data-step=ahead]")).toHaveLength(2);
   });
 
   it("says in words that the stage is due, overdue or paused", () => {

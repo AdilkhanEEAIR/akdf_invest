@@ -81,6 +81,12 @@
   --shadow-sm: var(--elevation-sm);
   --shadow-md: var(--elevation-md);
   --shadow-lg: var(--elevation-lg);
+  --shadow-slab: var(--elevation-slab);
+  --shadow-slab-lift: var(--elevation-slab-lift);
+  --shadow-tile: var(--elevation-tile);
+  --shadow-well: var(--elevation-well);
+  --shadow-dark: var(--elevation-dark);
+  --shadow-disc: var(--elevation-disc);
 
   --ease-out: var(--motion-ease-out);
   --ease-in-out: var(--motion-ease-in-out);
@@ -137,6 +143,25 @@
   --elevation-sm: 0 1px 2px oklch(0.27 0.075 15 / 0.06), 0 1px 1px oklch(0.27 0.075 15 / 0.04);
   --elevation-md: 0 4px 12px oklch(0.27 0.075 15 / 0.08), 0 1px 3px oklch(0.27 0.075 15 / 0.06);
   --elevation-lg: 0 16px 40px oklch(0.27 0.075 15 / 0.14), 0 4px 10px oklch(0.27 0.075 15 / 0.06);
+  --slab-edge: #d3cac5;
+  --slab-edge-dark: #22070d;
+  --slab-outline-dark: #22070d;
+  --elevation-slab:
+    inset 0 1px 0 oklch(1 0 0 / 0.9), 0 3px 0 var(--slab-edge),
+    0 14px 26px -10px oklch(0.27 0.075 15 / 0.2);
+  --elevation-slab-lift:
+    inset 0 1px 0 oklch(1 0 0 / 0.9), 0 5px 0 var(--slab-edge),
+    0 28px 40px -14px oklch(0.27 0.075 15 / 0.32);
+  --elevation-tile:
+    inset 0 1px 0 oklch(1 0 0 / 0.9), 0 2px 0 var(--slab-edge),
+    0 8px 14px -8px oklch(0.27 0.075 15 / 0.2);
+  --elevation-well: inset 0 2px 5px oklch(0.27 0.075 15 / 0.1);
+  --elevation-dark:
+    inset 0 1px 0 oklch(1 0 0 / 0.16), 0 4px 0 var(--slab-edge-dark),
+    0 20px 34px -12px oklch(0.27 0.075 15 / 0.45);
+  --elevation-disc:
+    inset 0 2px 1px oklch(1 0 0 / 0.3), inset 0 -3px 2px oklch(0 0 0 / 0.16),
+    0 3px 6px oklch(0.27 0.075 15 / 0.24);
 
   --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -220,6 +245,24 @@ html[data-theme="dark"] {
   --elevation-sm: 0 1px 2px oklch(0 0 0 / 0.35);
   --elevation-md: 0 4px 12px oklch(0 0 0 / 0.4);
   --elevation-lg: 0 16px 40px oklch(0 0 0 / 0.5);
+  --slab-edge: #0c0708;
+  --slab-edge-dark: #000000;
+  --slab-outline-dark: #3d3133;
+  --elevation-slab:
+    inset 0 1px 0 oklch(1 0 0 / 0.09), 0 3px 0 var(--slab-edge),
+    0 14px 26px -10px oklch(0 0 0 / 0.7);
+  --elevation-slab-lift:
+    inset 0 1px 0 oklch(1 0 0 / 0.14), 0 5px 0 var(--slab-edge),
+    0 28px 40px -14px oklch(0 0 0 / 0.85);
+  --elevation-tile:
+    inset 0 1px 0 oklch(1 0 0 / 0.08), 0 2px 0 var(--slab-edge), 0 8px 14px -8px oklch(0 0 0 / 0.6);
+  --elevation-well: inset 0 2px 6px oklch(0 0 0 / 0.45);
+  --elevation-dark:
+    inset 0 1px 0 oklch(1 0 0 / 0.12), 0 4px 0 var(--slab-edge-dark),
+    0 20px 34px -12px oklch(0 0 0 / 0.8);
+  --elevation-disc:
+    inset 0 2px 1px oklch(1 0 0 / 0.2), inset 0 -3px 2px oklch(0 0 0 / 0.25),
+    0 3px 6px oklch(0 0 0 / 0.5);
 
   color-scheme: dark;
 }
@@ -273,6 +316,25 @@ html[data-theme="dark"] {
     --elevation-sm: 0 1px 2px oklch(0 0 0 / 0.35);
     --elevation-md: 0 4px 12px oklch(0 0 0 / 0.4);
     --elevation-lg: 0 16px 40px oklch(0 0 0 / 0.5);
+    --slab-edge: #0c0708;
+    --slab-edge-dark: #000000;
+    --slab-outline-dark: #3d3133;
+    --elevation-slab:
+      inset 0 1px 0 oklch(1 0 0 / 0.09), 0 3px 0 var(--slab-edge),
+      0 14px 26px -10px oklch(0 0 0 / 0.7);
+    --elevation-slab-lift:
+      inset 0 1px 0 oklch(1 0 0 / 0.14), 0 5px 0 var(--slab-edge),
+      0 28px 40px -14px oklch(0 0 0 / 0.85);
+    --elevation-tile:
+      inset 0 1px 0 oklch(1 0 0 / 0.08), 0 2px 0 var(--slab-edge),
+      0 8px 14px -8px oklch(0 0 0 / 0.6);
+    --elevation-well: inset 0 2px 6px oklch(0 0 0 / 0.45);
+    --elevation-dark:
+      inset 0 1px 0 oklch(1 0 0 / 0.12), 0 4px 0 var(--slab-edge-dark),
+      0 20px 34px -12px oklch(0 0 0 / 0.8);
+    --elevation-disc:
+      inset 0 2px 1px oklch(1 0 0 / 0.2), inset 0 -3px 2px oklch(0 0 0 / 0.25),
+      0 3px 6px oklch(0 0 0 / 0.5);
 
     color-scheme: dark;
   }
@@ -378,6 +440,37 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   border-radius: 9999px;
   background-color: var(--text-primary);
   box-shadow: 0 0 0 1.5px var(--bg-surface);
+}
+
+.meter[data-vertical] {
+  width: 0.75rem;
+  height: auto;
+}
+
+.meter[data-vertical] .meter-fill {
+  background-image: linear-gradient(90deg, oklch(1 0 0 / 0.24), oklch(1 0 0 / 0) 55%);
+  clip-path: inset(0 0 100% 0 round 9999px);
+}
+
+.meter[data-vertical][data-seen] .meter-fill {
+  clip-path: inset(0 0 calc(100% - var(--meter)) 0 round 9999px);
+}
+
+.step-disc {
+  opacity: 0;
+  scale: 0.7;
+  transition:
+    opacity 280ms var(--motion-ease-out) calc(var(--step, 0) * 260ms),
+    scale 420ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--step, 0) * 260ms);
+}
+
+.step-disc .lucide {
+  stroke-width: 3;
+}
+
+.stepper[data-seen] .step-disc {
+  opacity: 1;
+  scale: 1;
 }
 
 .glyph-sector {
@@ -844,6 +937,13 @@ html[data-a11y-scheme] {
   --elevation-sm: none;
   --elevation-md: none;
   --elevation-lg: none;
+  --slab-outline-dark: var(--a11y-fg);
+  --elevation-slab: none;
+  --elevation-slab-lift: none;
+  --elevation-tile: none;
+  --elevation-well: none;
+  --elevation-dark: none;
+  --elevation-disc: none;
 }
 
 html[data-a11y-scheme] a {

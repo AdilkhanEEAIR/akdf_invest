@@ -20,7 +20,7 @@ import {
   Button,
   ConfirmDialog,
   FormError,
-  insetClass,
+  tileClass,
   Menu,
   Panel,
   QueryState,
@@ -159,7 +159,7 @@ export function ContractsPanel({ projectId, canManage }: ContractsPanelProps) {
             {contractKinds.map((kind) => {
               const [contract, ...earlier] = items.filter((item) => item.kind === kind);
               return (
-                <li key={kind} className={cn(insetClass, "flex flex-col gap-4 p-5")}>
+                <li key={kind} className={cn(tileClass, "flex flex-col gap-4 p-5")}>
                   <div className="flex flex-col gap-4">
                     <div className="flex min-w-0 flex-col gap-1.5">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

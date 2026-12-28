@@ -85,6 +85,7 @@ def test_the_applicant_sees_the_stage_name_without_terms(
         "name": "Screening",
         "position": 1,
         "total": 4,
+        "steps": ["Screening", "Concept", "Appraisal", "Committee"],
         "started_at": None,
         "due_at": None,
         "is_overdue": None,

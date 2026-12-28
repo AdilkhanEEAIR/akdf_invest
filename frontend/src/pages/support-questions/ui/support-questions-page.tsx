@@ -151,7 +151,7 @@ export function SupportQuestionsPage() {
   const lead = count === 0 ? t("leadCalm") : t("lead", { count: count ?? 0 });
 
   return (
-    <div className="flex max-w-[60rem] flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title={t("title")} description={count === undefined ? undefined : lead} />
       <div className="flex flex-col gap-5">
         <Tabs

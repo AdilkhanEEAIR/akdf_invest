@@ -41,7 +41,7 @@ export function DocumentList({ documents, action }: DocumentListProps) {
       {documents.map((document) => (
         <li
           key={document.id}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-3 text-sm transition-colors duration-(--duration-fast) hover:border-line-brand-soft"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-page p-3 text-sm shadow-well transition-colors duration-(--duration-fast) hover:border-line-field"
         >
           <div className="flex min-w-0 items-center gap-3">
             <span aria-hidden="true" className="w-10 shrink-0 text-xs font-semibold text-fg-muted">

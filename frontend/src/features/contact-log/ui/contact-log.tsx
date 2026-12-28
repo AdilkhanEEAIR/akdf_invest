@@ -12,7 +12,7 @@ import {
   EmptyState,
   ErrorState,
   FormError,
-  insetClass,
+  tileClass,
   riseStyle,
   Sheet,
   Skeleton,
@@ -59,7 +59,7 @@ function NextStep({ contact, today }: { contact: Contact; today: string }) {
   const late = open && contact.next_step_due < today;
 
   return (
-    <div className={cn(insetClass, "flex flex-col gap-2")}>
+    <div className={cn(tileClass, "flex flex-col gap-2")}>
       <div className="flex flex-col gap-3 @min-[48rem]:flex-row @min-[48rem]:items-center @min-[48rem]:justify-between">
         <div className="flex min-w-0 items-start gap-2 text-sm">
           <StateGlyph

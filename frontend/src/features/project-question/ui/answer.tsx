@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { pageUrl } from "@/entities/document";
 import { viewedPages, type ProjectQuestion } from "@/entities/project-question";
 import { cn, dateTimeFormat } from "@/shared/lib";
-import { insetClass } from "@/shared/ui";
+import { tileClass } from "@/shared/ui";
 
 type Statement = ProjectQuestion["statements"][number];
 
@@ -57,7 +57,7 @@ export function Answer({ item }: { item: ProjectQuestion }) {
   const moment = dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
   return (
-    <li className={cn(insetClass, "flex flex-col gap-4")}>
+    <li className={cn(tileClass, "flex flex-col gap-4")}>
       <div className="flex flex-col gap-0.5">
         <h3 className="font-semibold break-words text-fg">{item.question}</h3>
         <p className="text-xs text-fg-muted">

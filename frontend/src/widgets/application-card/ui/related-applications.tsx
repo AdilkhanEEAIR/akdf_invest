@@ -5,7 +5,7 @@ import { useId } from "react";
 import { StatusBadge, useRelated, type RelatedItem } from "@/entities/application";
 import { Link } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
-import { ErrorState, insetClass, Panel, Skeleton } from "@/shared/ui";
+import { ErrorState, tileClass, Panel, Skeleton } from "@/shared/ui";
 import { formatters } from "./format";
 
 export const RELATED_ID = "related";
@@ -86,7 +86,7 @@ function RelatedList({ title, items, note, company = false }: RelatedListProps) 
             <li
               key={item.id}
               className={cn(
-                insetClass,
+                tileClass,
                 "flex flex-wrap items-center gap-x-6 gap-y-3 text-sm transition-colors duration-(--duration-fast) hover:border-line-brand/45",
               )}
             >

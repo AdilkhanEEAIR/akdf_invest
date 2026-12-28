@@ -157,7 +157,7 @@ function ConclusionForm({
   return (
     <Form
       own
-      className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 shadow-xs @min-[40rem]:p-6"
+      className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 shadow-slab @min-[40rem]:p-6"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
           save.mutate(values);

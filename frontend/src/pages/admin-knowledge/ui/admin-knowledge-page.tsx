@@ -21,7 +21,7 @@ export function AdminKnowledgePage() {
   const waiting = questions.data?.total;
 
   return (
-    <div className="flex max-w-[60rem] flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title={t("title")}
         description={published === undefined ? undefined : t("lead", { count: published })}

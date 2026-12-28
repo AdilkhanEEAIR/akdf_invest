@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useCompanyLinks, useRelationText } from "@/entities/company-link";
 import { AddLinkButton, MatchButtons, RemoveLinkButton } from "@/features/company-link-edit";
 import { cn } from "@/shared/lib";
-import { insetClass, Panel, QueryState } from "@/shared/ui";
+import { tileClass, Panel, QueryState } from "@/shared/ui";
 import { LinkList } from "./link-list";
 
 const applicationHref = (id: string) => `/analyst/applications/${id}`;
@@ -69,7 +69,7 @@ export function CompanyLinksPanel({ applicationId }: { applicationId: string }) 
                       <li
                         key={link.id}
                         className={cn(
-                          insetClass,
+                          tileClass,
                           "flex flex-wrap items-start justify-between gap-x-6 gap-y-2",
                         )}
                       >

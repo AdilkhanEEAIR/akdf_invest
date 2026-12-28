@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { MatchMark, useRelationText, type LinkItem } from "@/entities/company-link";
 import { Link } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
-import { insetClass } from "@/shared/ui";
+import { tileClass } from "@/shared/ui";
 
 interface LinkListProps {
   items: LinkItem[];
@@ -24,7 +24,7 @@ export function LinkList({ items, label, applicationHref, actions }: LinkListPro
       {items.map((item) => (
         <li
           key={`${item.participant.id}-${item.other.id}-${item.other.name}`}
-          className={cn(insetClass, "flex flex-col gap-4 text-sm")}
+          className={cn(tileClass, "flex flex-col gap-4 text-sm")}
         >
           <div className="grid items-center gap-3 @min-[40rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-0.5 self-stretch rounded-lg bg-surface p-3 shadow-xs">
