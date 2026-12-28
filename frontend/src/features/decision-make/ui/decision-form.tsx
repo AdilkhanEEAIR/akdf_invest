@@ -79,7 +79,7 @@ export function DecisionForm({ application }: { application: Application }) {
   return (
     <Form
       own
-      className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5"
+      className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 shadow-slab"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
           setPending(values);

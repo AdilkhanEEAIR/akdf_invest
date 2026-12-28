@@ -20,10 +20,28 @@ export async function settle(page: Page) {
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
 
+async function transitionsDone(page: Page) {
+  await page.evaluate(async () => {
+    const frame = () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(resolve);
+      });
+    const moving = () =>
+      document
+        .getAnimations()
+        .some((item) => item instanceof CSSTransition && item.playState === "running");
+    do {
+      await frame();
+      await frame();
+    } while (moving());
+  });
+}
+
 export async function expectAccessible(page: Page, screen: string) {
   await settle(page);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
+    await transitionsDone(page);
     const result = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     const findings = result.violations.map(
       (violation) =>

@@ -111,10 +111,10 @@ export function VoteForm({ application }: { application: Application }) {
             <label
               key={value}
               className={cn(
-                "flex min-h-11 cursor-pointer items-center justify-center rounded-lg border-2 px-3 text-center text-sm font-semibold transition-colors duration-(--duration-fast) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-line-brand",
+                "flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 px-3 text-center text-sm font-semibold transition-[translate,box-shadow,background-color,border-color,color] duration-(--duration-fast) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-line-brand",
                 choice === value
-                  ? "border-line-brand bg-brand-subtle text-fg-brand"
-                  : "border-line-field bg-surface text-fg hover:border-line-brand-soft",
+                  ? "border-brand bg-brand text-fg-on-brand shadow-well"
+                  : "border-line-field bg-surface text-fg shadow-tile hover:border-line-brand active:translate-y-0.5 active:shadow-none",
               )}
             >
               <input

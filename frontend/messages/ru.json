@@ -4050,7 +4050,7 @@
       "back": "Очередь на решение",
       "recommends": "Аналитик рекомендует {kind, select, approve {одобрить} approve_with_conditions {одобрить с условиями} other {отклонить}}{terms, select, yes { {amount} за {share}% в проекте} other {}}",
       "noRecommendation": "Аналитик не оставил заключения",
-      "for": "За",
+      "for": "Доводы за",
       "risks": "Риски",
       "why": "Вывод аналитика",
       "conditions": "Условия",

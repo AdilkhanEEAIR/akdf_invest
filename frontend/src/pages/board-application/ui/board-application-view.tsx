@@ -16,7 +16,15 @@ import { CompanyChecks } from "@/features/company-check";
 import { DecisionForm } from "@/features/decision-make";
 import { ProjectQuestions } from "@/features/project-question";
 import { cn, numberFormat } from "@/shared/lib";
-import { Button, ErrorState, Skeleton } from "@/shared/ui";
+import {
+  Button,
+  ErrorState,
+  Panel,
+  Skeleton,
+  StateGlyph,
+  surfaceClass,
+  wellClass,
+} from "@/shared/ui";
 import { ApplicationPassport, ApplicationSummary, CompanyPeople } from "@/widgets/application-card";
 import { LinkList } from "@/widgets/company-links";
 import { OpinionList } from "@/widgets/expert-opinions";
@@ -30,12 +38,7 @@ const DECISION_ID = "decision-panel";
 
 type Tone = "good" | "warning" | "bad" | "none";
 
-const dots: Record<Tone, string> = {
-  good: "bg-data-success",
-  warning: "bg-highlight",
-  bad: "bg-danger-strong",
-  none: "bg-line-field",
-};
+const signs = { good: "done", warning: "attention", bad: "attention", none: 0 } as const;
 
 interface GroundProps {
   title: string;
@@ -47,72 +50,70 @@ interface GroundProps {
 
 function Ground({ title, state, tone, open = false, children }: GroundProps) {
   return (
-    <details open={open} className="group/ground border-t border-line">
-      <summary className="flex cursor-pointer list-none items-center gap-3 rounded py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand [&::-webkit-details-marker]:hidden">
-        {tone ? (
-          <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", dots[tone])} />
-        ) : null}
-        <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <span className="font-semibold text-fg">{title}</span>
+    <details open={open} className={cn(surfaceClass, "group/ground")}>
+      <summary className="flex min-h-18 cursor-pointer list-none items-center gap-4 rounded-xl px-5 py-4 transition-colors duration-(--duration-fast) group-open/ground:rounded-b-none hover:bg-page focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-line-brand @min-[40rem]:px-6 [&::-webkit-details-marker]:hidden">
+        {tone ? <StateGlyph tone={tone} state={signs[tone]} className="size-7" /> : null}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="font-serif text-lg font-semibold text-fg">{title}</span>
           {state ? <span className="text-sm text-fg-muted">{state}</span> : null}
         </span>
-        <ChevronDown
-          aria-hidden="true"
-          className="size-4 shrink-0 text-fg-muted transition-transform duration-(--duration-fast) group-open/ground:rotate-180"
-        />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface shadow-tile">
+          <ChevronDown
+            aria-hidden="true"
+            className="size-5 text-fg transition-transform duration-(--duration-fast) group-open/ground:rotate-180"
+          />
+        </span>
       </summary>
-      <div className="pb-6">{children}</div>
+      <div className="border-t border-line p-5 @min-[40rem]:p-6">{children}</div>
     </details>
   );
 }
 
 function Memo({ conclusion }: { conclusion: Conclusion | null | undefined }) {
   const t = useTranslations("pages.board-application");
-  const block = "flex flex-col gap-1.5";
-  const heading = "font-semibold text-fg";
-  const text = "text-sm leading-relaxed whitespace-pre-line text-fg";
+  const text = "leading-relaxed whitespace-pre-line text-fg";
+  const side = (key: "for" | "risks", value: string | null, tone: "good" | "warning") => (
+    <Panel
+      id={`memo-${key}`}
+      heading="h3"
+      title={
+        <span className="flex items-center gap-2.5">
+          <StateGlyph tone={tone} state={signs[tone]} className="size-6" />
+          {t(key)}
+        </span>
+      }
+    >
+      <p className={value ? text : "text-fg-muted"}>{value ?? t("notGiven")}</p>
+    </Panel>
+  );
 
   if (!conclusion) {
     return (
-      <section aria-labelledby="memo-title" className="flex flex-col gap-2">
-        <h2 id="memo-title" className="text-lg font-semibold text-fg">
-          {t("conclusion")}
-        </h2>
-        <p className="text-sm text-fg-muted">{t("noConclusion")}</p>
-      </section>
+      <Panel id="memo-title" title={t("conclusion")}>
+        <p className="text-fg-muted">{t("noConclusion")}</p>
+      </Panel>
     );
   }
   return (
-    <section aria-labelledby="memo-title" className="flex flex-col gap-6">
+    <section aria-labelledby="memo-title" className="flex flex-col gap-5">
       <h2 id="memo-title" className="sr-only">
         {t("conclusion")}
       </h2>
       {conclusion.strengths || conclusion.risks ? (
-        <div className="grid gap-x-8 gap-y-6 @min-[40rem]:grid-cols-2">
-          <div className={block}>
-            <h3 className={heading}>{t("for")}</h3>
-            <p className={conclusion.strengths ? text : "text-sm text-fg-muted"}>
-              {conclusion.strengths ?? t("notGiven")}
-            </p>
-          </div>
-          <div className={block}>
-            <h3 className={heading}>{t("risks")}</h3>
-            <p className={conclusion.risks ? text : "text-sm text-fg-muted"}>
-              {conclusion.risks ?? t("notGiven")}
-            </p>
-          </div>
+        <div className="grid gap-5 @min-[48rem]:grid-cols-2">
+          {side("for", conclusion.strengths, "good")}
+          {side("risks", conclusion.risks, "warning")}
         </div>
       ) : null}
-      <div className={block}>
-        <h3 className={heading}>{t("why")}</h3>
+      <Panel id="memo-why" heading="h3" title={t("why")}>
         <p className={text}>{conclusion.summary}</p>
-      </div>
-      {conclusion.conditions ? (
-        <div className={block}>
-          <h3 className={heading}>{t("conditions")}</h3>
-          <p className={text}>{conclusion.conditions}</p>
-        </div>
-      ) : null}
+        {conclusion.conditions ? (
+          <div className={cn(wellClass, "flex flex-col gap-1.5")}>
+            <h4 className="font-semibold text-fg">{t("conditions")}</h4>
+            <p className={text}>{conclusion.conditions}</p>
+          </div>
+        ) : null}
+      </Panel>
     </section>
   );
 }
@@ -143,13 +144,13 @@ export function BoardApplicationView({ applicationId }: { applicationId: string 
 
   if (application.isPending) {
     return (
-      <div role="status" aria-busy="true" className="flex max-w-[70rem] flex-col gap-6">
+      <div role="status" aria-busy="true" className="flex flex-col gap-6">
         <div className="flex flex-col gap-3">
           <Skeleton className="h-4 w-48" />
           <Skeleton className="h-9 w-2/3" />
           <Skeleton className="h-4 w-1/2" />
         </div>
-        <div className="grid gap-7 @min-[80rem]:grid-cols-[minmax(0,1fr)_22.5rem]">
+        <div className="grid gap-7 @min-[80rem]:grid-cols-[minmax(0,1fr)_25rem]">
           <Skeleton className="h-64 w-full rounded-xl" />
           <Skeleton className="h-72 w-full rounded-xl" />
         </div>
@@ -227,7 +228,7 @@ function DecisionMemo({ application: data }: { application: Application }) {
   const riskTones = { low: "good", medium: "warning", high: "bad" } as const;
 
   return (
-    <div className="grid max-w-[70rem] gap-x-7 gap-y-8 @min-[80rem]:grid-cols-[minmax(0,1fr)_22.5rem] @min-[80rem]:grid-rows-[auto_auto_1fr]">
+    <div className="grid gap-x-7 gap-y-8 @min-[80rem]:grid-cols-[minmax(0,1fr)_25rem] @min-[80rem]:grid-rows-[auto_auto_1fr]">
       <div className="min-w-0 @min-[80rem]:col-span-2">
         <ApplicationPassport
           application={data}
@@ -255,9 +256,7 @@ function DecisionMemo({ application: data }: { application: Application }) {
           {alone ? (
             <>
               <DecisionForm application={data} />
-              <div className="border-t border-line pt-3">
-                <ReturnToAnalystButton application={data} />
-              </div>
+              <ReturnToAnalystButton application={data} />
             </>
           ) : null}
           {data.status === "committee" && voting.isPending ? (
@@ -275,9 +274,9 @@ function DecisionMemo({ application: data }: { application: Application }) {
       </div>
       <section
         aria-labelledby="grounds-title"
-        className="min-w-0 border-b border-line @min-[80rem]:col-start-1 @min-[80rem]:row-start-3 @min-[80rem]:self-start"
+        className="flex min-w-0 flex-col gap-4 @min-[80rem]:col-start-1 @min-[80rem]:row-start-3 @min-[80rem]:self-start"
       >
-        <h2 id="grounds-title" className="pb-3 text-lg font-semibold text-fg">
+        <h2 id="grounds-title" className="font-serif text-xl font-semibold text-fg">
           {t("grounds.title")}
         </h2>
         {received.length > 0 ? (

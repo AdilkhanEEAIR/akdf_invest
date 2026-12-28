@@ -4050,7 +4050,7 @@
       "back": "Decision queue",
       "recommends": "The analyst recommends to {kind, select, approve {approve} approve_with_conditions {approve with conditions} other {reject}}{terms, select, yes { {amount} for {share}% of the project} other {}}",
       "noRecommendation": "The analyst left no conclusion",
-      "for": "For",
+      "for": "Arguments for",
       "risks": "Risks",
       "why": "Analyst’s conclusion",
       "conditions": "Conditions",

@@ -4050,7 +4050,7 @@
       "back": "Чечим кезеги",
       "recommends": "Аналитик {kind, select, approve {жактырууну} approve_with_conditions {шарттар менен жактырууну} other {четке кагууну}} сунуштайт{terms, select, yes {: {amount}, долбоордун {share}%} other {}}",
       "noRecommendation": "Аналитик корутунду калтырган эмес",
-      "for": "Макул",
+      "for": "Макул болуу жүйөлөрү",
       "risks": "Тобокелдиктер",
       "why": "Аналитиктин тыянагы",
       "conditions": "Шарттар",

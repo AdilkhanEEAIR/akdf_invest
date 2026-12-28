@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { numberFormat } from "@/shared/lib";
+import { cn, numberFormat } from "@/shared/lib";
+import { wellClass } from "@/shared/ui";
 import type { VotingRound } from "../model/schema";
 
 interface ProposalViewProps {
@@ -20,14 +21,18 @@ export function ProposalView({ proposal, withRationale = true }: ProposalViewPro
   const share = numberFormat(locale, { maximumFractionDigits: 2 });
 
   return (
-    <dl className="grid grid-cols-2 gap-3 rounded-xl bg-sunken px-4 py-3 text-sm">
+    <dl className={cn(wellClass, "grid grid-cols-2 gap-4 text-sm")}>
       <div>
         <dt className="text-fg-muted">{t("amount")}</dt>
-        <dd className="text-lg font-semibold text-fg">{money.format(proposal.amount)}</dd>
+        <dd className="font-serif text-2xl leading-8 font-semibold text-fg">
+          {money.format(proposal.amount)}
+        </dd>
       </div>
       <div>
         <dt className="text-fg-muted">{t("share")}</dt>
-        <dd className="text-lg font-semibold text-fg">{share.format(proposal.share_percent)}%</dd>
+        <dd className="font-serif text-2xl leading-8 font-semibold text-fg">
+          {share.format(proposal.share_percent)}%
+        </dd>
       </div>
       {withRationale ? (
         <div className="col-span-2">

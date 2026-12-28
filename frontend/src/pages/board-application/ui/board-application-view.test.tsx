@@ -233,7 +233,7 @@ describe("BoardApplicationView", () => {
       await screen.findByText("Аналитик рекомендует одобрить 450 000 $ за 45% в проекте"),
     ).toBeTruthy();
     const memo = within(screen.getByRole("region", { name: "Заключение аналитика" }));
-    expect(memo.getByRole("heading", { name: "За" })).toBeTruthy();
+    expect(memo.getByRole("heading", { name: "Доводы за" })).toBeTruthy();
     expect(memo.getByRole("heading", { name: "Риски" })).toBeTruthy();
     const grounds = within(screen.getByRole("region", { name: "Основания" }));
     expect(grounds.getByText("Правила фонда")).toBeTruthy();

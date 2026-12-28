@@ -5,7 +5,7 @@ import { ProposalView, RoundVotes, type VotingRound } from "@/entities/voting";
 import { DissentButton } from "@/features/vote-dissent";
 import { Link } from "@/shared/i18n";
 import { dateTimeFormat } from "@/shared/lib";
-import { insetClass, Panel } from "@/shared/ui";
+import { tileClass, Panel } from "@/shared/ui";
 
 export function ClosedRounds({
   rounds,
@@ -30,7 +30,7 @@ export function ClosedRounds({
         <details
           key={round.position}
           open={round.position === rounds[0]?.position}
-          className={insetClass}
+          className={tileClass}
         >
           <summary className="cursor-pointer text-sm font-semibold text-fg">
             {t("roundSummary", {

@@ -1,17 +1,17 @@
 "use client";
 
-import { Ban, Check, CircleSlash, Hourglass, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/shared/lib";
+import { StateGlyph, tileClass, wellClass } from "@/shared/ui";
 import { useRejectionReasons } from "../api/voting-api";
 import type { VotingRound } from "../model/schema";
 
 const marks = {
-  for: { icon: Check, tone: "text-fg-success" },
-  against: { icon: X, tone: "text-fg-danger" },
-  abstain: { icon: CircleSlash, tone: "text-fg-muted" },
-  recused: { icon: Ban, tone: "text-fg-warning" },
-  none: { icon: Hourglass, tone: "text-fg-muted" },
+  for: { tone: "good", state: "done" },
+  against: { tone: "bad", state: "failed" },
+  abstain: { tone: "none", state: "failed" },
+  recused: { tone: "warning", state: "attention" },
+  none: { tone: "none", state: 0 },
 } as const;
 
 export function RoundVotes({ round }: { round: VotingRound }) {
@@ -24,18 +24,17 @@ export function RoundVotes({ round }: { round: VotingRound }) {
   }
   const votes = round.votes;
   return (
-    <ul className="flex flex-col divide-y divide-line text-sm">
+    <ul className="flex flex-col gap-2.5 text-sm">
       {round.members.map((member) => {
         const vote = votes.find((item) => item.voter_id === member.user_id);
         const choice = vote?.choice ?? "none";
-        const { icon: Icon, tone } = marks[choice];
         const reason = reasons.data?.find((item) => item.code === vote?.reason_code)?.name;
         return (
-          <li key={member.user_id} className="flex flex-col gap-1 py-2.5">
+          <li key={member.user_id} className={cn(tileClass, "flex flex-col gap-1 px-4 py-3")}>
             <div className="flex items-center justify-between gap-3">
               <span className="min-w-0 font-medium break-words text-fg">{member.full_name}</span>
-              <span className={cn("inline-flex shrink-0 items-center gap-1.5 font-medium", tone)}>
-                <Icon aria-hidden="true" className="size-4" />
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-fg">
+                <StateGlyph {...marks[choice]} />
                 {t(`choices.${choice}`)}
               </span>
             </div>
@@ -44,7 +43,7 @@ export function RoundVotes({ round }: { round: VotingRound }) {
               <p className="whitespace-pre-line text-fg-muted">{vote.comment}</p>
             ) : null}
             {vote?.dissent ? (
-              <p className="rounded-lg bg-sunken p-3 break-words whitespace-pre-line text-fg">
+              <p className={cn(wellClass, "p-3 break-words whitespace-pre-line text-fg")}>
                 <span className="block font-semibold">{t("dissent")}</span>
                 {vote.dissent}
               </p>
