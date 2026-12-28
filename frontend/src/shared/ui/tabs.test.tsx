@@ -32,17 +32,18 @@ describe("Tabs", () => {
     expect(screen.getByRole("tabpanel").textContent).toBe("risk");
   });
 
-  it("draws one decorative indicator moved by transform", () => {
+  it("draws one decorative pill cut by a clip path", () => {
     const { container } = render(<Harness />);
 
-    const indicator = container.querySelector<HTMLElement>('[data-slot="tabs-indicator"]');
+    const indicator = container.querySelector<HTMLElement>('[data-slot="sliding-pill"]');
     expect(indicator?.getAttribute("aria-hidden")).toBe("true");
-    expect(indicator?.style.transform).toContain("translate(");
+    expect(indicator?.style.clipPath).toContain("inset(");
+    expect(indicator?.textContent).toBe("");
   });
 
   it("slides the indicator after a pointer click but not after a keyboard press", () => {
     const { container } = render(<Harness />);
-    const indicator = () => container.querySelector('[data-slot="tabs-indicator"]');
+    const indicator = () => container.querySelector('[data-slot="sliding-pill"]');
 
     fireEvent.click(screen.getByRole("tab", { name: "Риск" }), { detail: 0 });
     expect(indicator()?.hasAttribute("data-animated")).toBe(false);

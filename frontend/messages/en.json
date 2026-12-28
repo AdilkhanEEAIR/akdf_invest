@@ -4838,7 +4838,8 @@
         "replyTo": "Reply to",
         "replies": "The fund's replies",
         "file": "File",
-        "author": "Entered by"
+        "author": "Entered by",
+        "title": "About the letter"
       },
       "body": "Contents",
       "noBody": "No text entered.",
@@ -4944,7 +4945,13 @@
       "next": "Next",
       "current": "Page {page} of {pages}",
       "applyTitle": "Become a partner",
-      "applyLead": "The administrator reviews each request and either accepts the partner for up to three years or explains the refusal."
+      "applyLead": "The administrator reviews each request and either accepts the partner for up to three years or explains the refusal.",
+      "all": "All",
+      "steps": {
+        "send": "Fill in the request",
+        "review": "The administrator checks it",
+        "publish": "Your card appears in the list"
+      }
     },
     "admin-partners": {
       "title": "Partners",
