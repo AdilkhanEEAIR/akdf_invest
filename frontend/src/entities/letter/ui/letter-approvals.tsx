@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { cn, dateTimeFormat } from "@/shared/lib";
+import { dateTimeFormat } from "@/shared/lib";
+import { ApprovalSteps } from "@/shared/ui";
 import type { LetterApproval } from "../model/schema";
 
 interface LetterApprovalsProps {
@@ -21,26 +22,15 @@ export function LetterApprovals({ label, approvals }: LetterApprovalsProps) {
   };
 
   return (
-    <ol aria-label={label} className="flex flex-col gap-2 text-sm">
-      {approvals.map((row, index) => (
-        <li key={`${String(index)}-${row.approver_name}`} className="flex flex-col gap-0.5">
-          <span className="flex flex-wrap gap-x-2">
-            <span className="text-fg">{`${String(row.position)}. ${row.approver_name}`}</span>
-            <span
-              className={cn(
-                row.decision === "approved" && "text-fg-success",
-                row.decision === "returned" && "font-semibold text-fg-danger",
-                row.decision === "pending" && "text-fg-muted",
-              )}
-            >
-              {words(row)}
-            </span>
-          </span>
-          {row.note ? (
-            <span className="break-words whitespace-pre-line text-fg">{row.note}</span>
-          ) : null}
-        </li>
-      ))}
-    </ol>
+    <ApprovalSteps
+      label={label}
+      rows={approvals.map((row, index) => ({
+        key: `${String(index)}-${row.approver_name}`,
+        name: row.approver_name,
+        decision: row.decision,
+        words: words(row),
+        note: row.note,
+      }))}
+    />
   );
 }

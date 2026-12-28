@@ -14,9 +14,19 @@ const tones: Record<LetterStatus, MarkTone> = {
   cancelled: "none",
 };
 
-export function LetterMark({ status }: { status: LetterStatus }) {
+export function LetterMark({
+  status,
+  inverse = false,
+}: {
+  status: LetterStatus;
+  inverse?: boolean;
+}) {
   const t = useTranslations("entities.letter.statuses");
-  return <Mark tone={tones[status]}>{t(status)}</Mark>;
+  return (
+    <Mark tone={tones[status]} inverse={inverse}>
+      {t(status)}
+    </Mark>
+  );
 }
 
 export function LetterBoundary() {

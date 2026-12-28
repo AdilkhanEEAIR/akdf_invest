@@ -72,7 +72,6 @@ export { CountMark, Panel } from "./panel";
 export {
   coverLinkClass,
   darkSlabClass,
-  insetClass,
   liftClass,
   noticeClass,
   surfaceClass,

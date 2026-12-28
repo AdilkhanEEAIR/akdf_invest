@@ -4921,7 +4921,8 @@
         "sent": "The letter has been sent and cannot be changed.",
         "cancelled": "The letter was cancelled."
       },
-      "word": "Download Word"
+      "word": "Download Word",
+      "nextTitle": "What happens next"
     },
     "admin-integrations": {
       "title": "External systems",

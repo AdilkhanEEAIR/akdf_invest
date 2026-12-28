@@ -14,5 +14,3 @@ export const noticeClass = "rounded-lg border border-highlight/80 bg-surface tex
 
 export const coverLinkClass =
   "after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-line-brand";
-
-export const insetClass = "rounded-lg border border-line bg-page p-4";
