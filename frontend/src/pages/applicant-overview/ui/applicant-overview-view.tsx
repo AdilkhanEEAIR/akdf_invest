@@ -72,13 +72,16 @@ export function ApplicantOverviewView() {
       />
       {needAnswer.length > 0 ? <AnswerRequests items={needAnswer} /> : null}
       {active.length > 0 ? (
-        <section aria-label={t("active")}>
+        <section aria-labelledby="active-title" className="flex flex-col gap-4">
+          <h2 id="active-title" className="font-serif text-xl font-semibold text-fg">
+            {t("active")}
+          </h2>
           <ApplicationList items={active} />
         </section>
       ) : null}
       {finished.length > 0 ? (
-        <section aria-labelledby="finished-title" className="flex flex-col gap-3">
-          <h2 id="finished-title" className="text-lg font-semibold text-fg">
+        <section aria-labelledby="finished-title" className="flex flex-col gap-4">
+          <h2 id="finished-title" className="font-serif text-xl font-semibold text-fg">
             {t("finished")}
           </h2>
           <ApplicationList items={finished} />

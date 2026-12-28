@@ -1,13 +1,12 @@
 "use client";
 
-import { BellRing } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ApplicationListItem } from "@/entities/application";
 import { useInfoRequests } from "@/entities/info-request";
 import { INFO_RESPONSE_ID } from "@/features/info-request";
 import { Link } from "@/shared/i18n";
-import { dateTimeFormat } from "@/shared/lib";
-import { Button } from "@/shared/ui";
+import { cn, dateTimeFormat } from "@/shared/lib";
+import { Button, darkSlabClass, StateGlyph } from "@/shared/ui";
 
 export function AnswerRequests({ items }: { items: ApplicationListItem[] }) {
   const t = useTranslations("pages.applicant-overview");
@@ -15,25 +14,25 @@ export function AnswerRequests({ items }: { items: ApplicationListItem[] }) {
   return (
     <section
       aria-labelledby="need-answer-title"
-      className="flex flex-col gap-4 rounded-2xl bg-warning-soft p-5"
+      className={cn(darkSlabClass, "flex flex-col gap-5 p-5 @min-[40rem]:p-7")}
     >
       <h2
         id="need-answer-title"
-        className="flex items-center gap-2.5 text-lg font-semibold text-fg-warning"
+        className="flex items-center gap-3 font-serif text-2xl leading-8 font-semibold"
       >
-        <BellRing aria-hidden="true" className="size-5" />
+        <StateGlyph tone="warning" state="attention" className="size-7" />
         {t("needAnswer")}
       </h2>
-      <ul className="flex flex-col gap-5">
-        {items.map((item, index) => (
-          <AnswerRequest key={item.id} item={item} primary={index === 0} />
+      <ul data-row="2" className="card-grid grid gap-4">
+        {items.map((item) => (
+          <AnswerRequest key={item.id} item={item} />
         ))}
       </ul>
     </section>
   );
 }
 
-function AnswerRequest({ item, primary }: { item: ApplicationListItem; primary: boolean }) {
+function AnswerRequest({ item }: { item: ApplicationListItem }) {
   const t = useTranslations("pages.applicant-overview");
   const locale = useLocale();
   const requests = useInfoRequests(item.id);
@@ -42,32 +41,35 @@ function AnswerRequest({ item, primary }: { item: ApplicationListItem; primary: 
   const title = item.title ?? item.number ?? "";
 
   return (
-    <li className="flex flex-col gap-3 @min-[48rem]:flex-row @min-[48rem]:items-end @min-[48rem]:justify-between @min-[48rem]:gap-6">
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="font-semibold text-fg">
-          {title}
+    <li className="flex flex-col justify-between gap-5 rounded-lg border border-fg-on-inverse/20 bg-fg-on-inverse/8 p-5">
+      <div className="flex min-w-0 flex-col gap-2">
+        <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <span className="font-semibold break-words">{title}</span>
           {item.number ? (
-            <span className="font-normal text-fg-muted">
-              {" "}
-              · <span className="whitespace-nowrap">{item.number}</span>
+            <span className="text-sm whitespace-nowrap text-fg-on-inverse-muted">
+              {item.number}
             </span>
           ) : null}
         </p>
-        {open ? <p className="line-clamp-3 break-words text-fg">{open.message}</p> : null}
-        {open?.due_at ? (
-          <p className="text-sm font-medium text-fg-warning">
-            {t("answerDue", { date: date.format(new Date(open.due_at)) })}
-          </p>
-        ) : null}
+        {open ? <p className="line-clamp-3 text-lg break-words">{open.message}</p> : null}
       </div>
-      <Button asChild variant={primary ? "default" : "outline"} className="shrink-0">
-        <Link
-          href={`/applicant/applications/${item.id}#${INFO_RESPONSE_ID}`}
-          aria-label={t("answerTo", { title })}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-semibold text-highlight">
+          {open?.due_at ? t("answerDue", { date: date.format(new Date(open.due_at)) }) : null}
+        </p>
+        <Button
+          asChild
+          size="lg"
+          className="bg-highlight text-fg-on-highlight hover:bg-highlight/85 active:bg-highlight/75"
         >
-          {t("answer")}
-        </Link>
-      </Button>
+          <Link
+            href={`/applicant/applications/${item.id}#${INFO_RESPONSE_ID}`}
+            aria-label={t("answerTo", { title })}
+          >
+            {t("answer")}
+          </Link>
+        </Button>
+      </div>
     </li>
   );
 }
