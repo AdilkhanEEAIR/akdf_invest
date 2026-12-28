@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Download } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { applicationKeys, type Application } from "@/entities/application";
@@ -9,6 +8,7 @@ import {
   acceptDocumentItem,
   documentKeys,
   downloadUrl,
+  FileBadge,
   formatSize,
   isFileOpen,
   ItemStatusBadge,
@@ -25,17 +25,20 @@ import { cn, dateTimeFormat } from "@/shared/lib";
 import {
   Button,
   ConfirmButton,
+  coverLinkClass,
   EmptyState,
   ErrorState,
   fieldA11yProps,
   FormError,
   FormField,
+  liftClass,
   LoadingState,
   Meter,
   noticeClass,
   riseStyle,
   surfaceClass,
   Textarea,
+  tileClass,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
@@ -51,31 +54,30 @@ function VersionLink({
 }) {
   const locale = useLocale();
   const date = dateTimeFormat(locale, { dateStyle: "medium" });
-  const content = (
-    <>
-      <span className="min-w-0 break-all">{version.original_filename}</span>
-      <span className="shrink-0 text-xs text-fg-muted">
-        {label} · {date.format(new Date(version.created_at))} ·{" "}
-        {formatSize(version.size_bytes, locale)}
-      </span>
-    </>
-  );
-  if (!isFileOpen(version)) {
-    return (
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg">{content}</p>
-        <ScanMark document={version} />
-      </div>
-    );
-  }
+  const open = isFileOpen(version);
   return (
-    <a
-      href={downloadUrl(version.id)}
-      className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-current"
-    >
-      <Download aria-hidden="true" className="size-4 shrink-0" />
-      {content}
-    </a>
+    <div className={cn(tileClass, open && liftClass, "relative flex flex-col gap-2.5 p-3.5")}>
+      <div className="flex min-w-0 items-center gap-3.5">
+        <FileBadge filename={version.original_filename} />
+        <div className="flex min-w-0 flex-col gap-0.5 text-sm">
+          {open ? (
+            <a
+              href={downloadUrl(version.id)}
+              className={cn(coverLinkClass, "font-semibold break-all text-fg-brand")}
+            >
+              {version.original_filename}
+            </a>
+          ) : (
+            <span className="font-semibold break-all text-fg">{version.original_filename}</span>
+          )}
+          <span className="text-xs text-fg-muted">
+            {label} · {date.format(new Date(version.created_at))} ·{" "}
+            {formatSize(version.size_bytes, locale)}
+          </span>
+        </div>
+      </div>
+      {open ? null : <ScanMark document={version} />}
+    </div>
   );
 }
 
@@ -185,10 +187,10 @@ export function DocumentReview({ application }: { application: Application }) {
         }
         return (
           <section key={group} aria-labelledby={`group-${group}`} className="flex flex-col gap-3">
-            <h3 id={`group-${group}`} className="pt-2 text-lg font-semibold text-fg">
+            <h3 id={`group-${group}`} className="pt-2 font-serif text-xl font-semibold text-fg">
               {tDocument(`groups.${group}`)}
             </h3>
-            <ul data-row="2" className="card-grid grid gap-3">
+            <ul className="grid gap-4 @min-[52rem]:grid-cols-2 @min-[52rem]:[&>:last-child:nth-child(odd)]:col-span-2">
               {items.map((item, position) => {
                 const [latest, ...older] = item.versions;
                 const marked = item.id in notes;

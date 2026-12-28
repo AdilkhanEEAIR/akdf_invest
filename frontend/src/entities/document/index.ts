@@ -1,3 +1,4 @@
+export { FileBadge } from "./ui/file-badge";
 export {
   acceptDocumentItem,
   deleteDocument,

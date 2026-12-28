@@ -65,6 +65,11 @@ interface RuleResultsProps {
   dense?: boolean;
 }
 
+function isQuiet(result: RuleResult): boolean {
+  const tone = ruleTone(result);
+  return tone === "pass" || tone === "not_applicable";
+}
+
 export function RuleResults({ evaluation, brief = false, dense = false }: RuleResultsProps) {
   const t = useTranslations("widgets.rule-results");
   const locale = useLocale();
@@ -75,6 +80,8 @@ export function RuleResults({ evaluation, brief = false, dense = false }: RuleRe
     brief && !expanded
       ? evaluation.results.filter((result) => result.status === "fail")
       : evaluation.results;
+  const quiet = visible.filter(isQuiet);
+  const lone = quiet.length % 2 === 1 ? quiet.at(-1) : undefined;
   const sectorNames = new Map(
     (sectors.data ?? []).map((sector) => [sector.code, localizedName(sector, locale)]),
   );
@@ -135,20 +142,24 @@ export function RuleResults({ evaluation, brief = false, dense = false }: RuleRe
         id="rule-results-list"
         className={cn(
           "empty:hidden",
-          dense ? "grid gap-3 @min-[40rem]:grid-cols-2" : "flex flex-col",
+          dense ? "grid grid-flow-row-dense gap-3 @min-[40rem]:grid-cols-2" : "flex flex-col",
           brief && "gap-3",
         )}
       >
         {visible.map((result, index) => {
           const tone = ruleTone(result);
           const ratio = ratioOf(result);
-          if (dense && (tone === "pass" || tone === "not_applicable")) {
+          if (dense && isQuiet(result)) {
             return (
               <li
                 key={result.code}
                 data-status={tone}
                 style={riseStyle(index)}
-                className={cn(tileClass, "rise flex flex-col gap-2 text-sm")}
+                className={cn(
+                  tileClass,
+                  "rise flex flex-col gap-2 text-sm",
+                  result === lone && "@min-[40rem]:col-span-2",
+                )}
               >
                 <span className="flex min-w-0 items-start gap-2 font-semibold text-fg">
                   <StateGlyph tone={statusTones[tone]} state={tone === "pass" ? "done" : 0} />

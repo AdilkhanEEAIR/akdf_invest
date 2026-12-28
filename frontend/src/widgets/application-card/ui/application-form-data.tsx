@@ -69,14 +69,14 @@ export function ApplicationFormData({ application }: { application: Application 
   ];
 
   return (
-    <div className="grid items-start gap-4 @min-[80rem]:grid-cols-2">
+    <div className="flex flex-col gap-5">
       {sections.map((section) => (
         <Panel key={section.key} id={`form-${section.key}`} title={section.title}>
-          <dl className="flex flex-col text-sm">
+          <dl className="grid gap-x-10 text-sm @min-[56rem]:grid-cols-2">
             {section.rows.map(([label, value]) => (
               <div
                 key={label}
-                className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 border-t border-line py-2.5 first:border-t-0 first:pt-0"
+                className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 border-b border-line py-3 last:border-b-0 @min-[56rem]:nth-last-2:odd:border-b-0"
               >
                 <dt className="text-fg-muted">{label}</dt>
                 <dd className="font-medium break-words text-fg">{value}</dd>
@@ -85,7 +85,9 @@ export function ApplicationFormData({ application }: { application: Application 
           </dl>
         </Panel>
       ))}
-      <CompanyPeople snapshot={company} />
+      <div data-row="3" className="card-grid grid gap-5 empty:hidden">
+        <CompanyPeople snapshot={company} />
+      </div>
     </div>
   );
 }

@@ -45,7 +45,7 @@ export function Sheet({
               {...(description ? {} : { "aria-describedby": undefined })}
             >
               <motion.div
-                className="fixed inset-y-2 right-2 z-[1201] flex w-[min(34rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-xl border border-(--slab-outline-dark) bg-page shadow-slab-lift outline-none sm:inset-y-4 sm:right-4"
+                className="fixed inset-y-2 right-2 z-[1201] flex w-[min(38rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-xl border border-(--slab-outline-dark) bg-page shadow-slab-lift outline-none sm:inset-y-4 sm:right-4"
                 initial={{ x: "105%" }}
                 animate={{ x: 0 }}
                 exit={{ x: "105%", transition: { duration: exitDuration(duration.medium) } }}
@@ -76,7 +76,7 @@ export function Sheet({
                   tabIndex={0}
                   role="group"
                   aria-label={title}
-                  className="flex-1 overflow-y-auto p-5 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-line-brand sm:p-6"
+                  className="@container flex flex-1 scroll-pb-28 flex-col overflow-y-auto *:shrink-0 p-5 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-line-brand sm:p-6"
                 >
                   {children}
                 </div>

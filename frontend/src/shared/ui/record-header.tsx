@@ -55,12 +55,12 @@ export function RecordHeader({
               <div
                 key={key}
                 className={cn(
-                  "flex min-w-0 flex-col-reverse justify-end gap-0.5 bg-inverse px-5 py-4 @min-[48rem]:first:pl-7",
+                  "flex min-w-0 flex-col-reverse justify-end gap-0.5 bg-inverse px-4 py-4 @min-[30rem]:px-5 @min-[48rem]:first:pl-7",
                   index === 0 && figures.length % 2 === 1 && "col-span-2 @min-[48rem]:col-span-1",
                 )}
               >
                 <dt className="text-sm text-fg-on-inverse-muted">{label}</dt>
-                <dd className="font-serif text-lg font-semibold break-words @min-[30rem]:text-xl">
+                <dd className="font-serif text-base font-semibold break-words @min-[24rem]:text-lg @min-[30rem]:text-xl">
                   {value}
                 </dd>
               </div>
