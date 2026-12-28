@@ -63,7 +63,7 @@ export function PortfolioMap({
 
   return (
     <section aria-labelledby="portfolio-map-title" className="flex flex-col gap-2">
-      <Heading id="portfolio-map-title" className="text-lg font-semibold text-fg">
+      <Heading id="portfolio-map-title" className="font-serif text-xl font-semibold text-fg">
         {t("title")}
       </Heading>
       {showTable ? (

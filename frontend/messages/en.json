@@ -1230,7 +1230,8 @@
         "sector": "Sector",
         "invested": "Approved and share",
         "status": "Status",
-        "plan": "Against plan"
+        "plan": "Against plan",
+        "released": "Released"
       },
       "bySector": "By sector",
       "byRegion": "By region",
