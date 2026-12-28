@@ -13,6 +13,13 @@ vi.mock("@/shared/api", async (importOriginal) => ({
   apiUpload: upload,
 }));
 
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePathname: () => "/ru/applicant/projects/p1",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+}));
+
 const obligation = {
   id: "o1",
   project_id: "p1",

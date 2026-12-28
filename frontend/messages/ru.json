@@ -385,7 +385,8 @@
         "conditions": "Условия правления",
         "special_terms": "Особые условия",
         "planned_exit_on": "Плановый выход"
-      }
+      },
+      "ownTerms": "{amount}, доля фонда {share}%"
     },
     "project-report": {
       "overdue": "Просрочен",
@@ -399,9 +400,12 @@
       "submitted": "отправлен {date}",
       "comment": "Комментарий компании: {text}",
       "note": "Замечание фонда: {text}",
-      "revenue": "выручка {value}",
-      "profit": "чистая прибыль {value}",
-      "jobs": "рабочих мест: {value}"
+      "figures": {
+        "revenue": "выручка",
+        "profit": "чистая прибыль",
+        "jobs": "рабочих мест",
+        "none": "нет данных"
+      }
     },
     "assignment": {
       "statuses": {
@@ -4689,7 +4693,15 @@
       "invested": "одобрено фондом",
       "share": "доля фонда",
       "investedAt": "дата решения",
-      "exitPlanned": "плановый выход фонда"
+      "exitPlanned": "плановый выход фонда",
+      "terms": "Доля фонда {share}%, выход {date}",
+      "tabs": {
+        "label": "Разделы проекта",
+        "reports": "Отчёты",
+        "obligations": "Обязательства",
+        "tranches": "Транши",
+        "contracts": "Договоры"
+      }
     },
     "contracts-to-approve": {
       "title": "Договоры",

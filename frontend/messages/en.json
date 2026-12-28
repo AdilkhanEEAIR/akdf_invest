@@ -385,7 +385,8 @@
         "conditions": "Board conditions",
         "special_terms": "Special terms",
         "planned_exit_on": "Planned exit"
-      }
+      },
+      "ownTerms": "{amount}, fund share {share}%"
     },
     "project-report": {
       "overdue": "Overdue",
@@ -399,9 +400,12 @@
       "submitted": "sent {date}",
       "comment": "Company comment: {text}",
       "note": "Fund remark: {text}",
-      "revenue": "revenue {value}",
-      "profit": "net profit {value}",
-      "jobs": "jobs: {value}"
+      "figures": {
+        "revenue": "revenue",
+        "profit": "net profit",
+        "jobs": "jobs",
+        "none": "no data"
+      }
     },
     "assignment": {
       "statuses": {
@@ -4689,7 +4693,15 @@
       "invested": "approved by the fund",
       "share": "fund share",
       "investedAt": "decision date",
-      "exitPlanned": "planned fund exit"
+      "exitPlanned": "planned fund exit",
+      "terms": "Fund share {share}%, exit {date}",
+      "tabs": {
+        "label": "Project sections",
+        "reports": "Reports",
+        "obligations": "Obligations",
+        "tranches": "Tranches",
+        "contracts": "Contracts"
+      }
     },
     "contracts-to-approve": {
       "title": "Contracts",

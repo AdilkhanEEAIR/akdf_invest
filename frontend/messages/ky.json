@@ -385,7 +385,8 @@
         "conditions": "Башкарманын шарттары",
         "special_terms": "Өзгөчө шарттар",
         "planned_exit_on": "Пландалган чыгуу"
-      }
+      },
+      "ownTerms": "{amount}, фонддун үлүшү {share}%"
     },
     "project-report": {
       "overdue": "Мөөнөтү өттү",
@@ -399,9 +400,12 @@
       "submitted": "{date} жөнөтүлдү",
       "comment": "Компаниянын комментарийи: {text}",
       "note": "Фонддун эскертүүсү: {text}",
-      "revenue": "киреше {value}",
-      "profit": "таза пайда {value}",
-      "jobs": "жумуш орундары: {value}"
+      "figures": {
+        "revenue": "киреше",
+        "profit": "таза пайда",
+        "jobs": "жумуш орду",
+        "none": "маалымат жок"
+      }
     },
     "assignment": {
       "statuses": {
@@ -4689,7 +4693,15 @@
       "invested": "фонд жактырган",
       "share": "фонддун үлүшү",
       "investedAt": "чечим күнү",
-      "exitPlanned": "фонддун пландалган чыгышы"
+      "exitPlanned": "фонддун пландалган чыгышы",
+      "terms": "Фонддун үлүшү {share}%, чыгуу {date}",
+      "tabs": {
+        "label": "Долбоордун бөлүмдөрү",
+        "reports": "Отчёттор",
+        "obligations": "Милдеттенмелер",
+        "tranches": "Транштар",
+        "contracts": "Келишимдер"
+      }
     },
     "contracts-to-approve": {
       "title": "Келишимдер",

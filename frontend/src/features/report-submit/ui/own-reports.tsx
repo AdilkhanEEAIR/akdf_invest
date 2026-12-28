@@ -29,7 +29,7 @@ export function OwnReports({ projectId, active }: { projectId: string; active: b
           return items.length === 0 ? (
             <p className="text-fg-muted">{t("empty")}</p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-4">
               {[...waiting, ...sent].map((item) => (
                 <ReportRow
                   key={item.id}

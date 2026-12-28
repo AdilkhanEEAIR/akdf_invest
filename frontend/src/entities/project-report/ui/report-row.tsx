@@ -4,7 +4,7 @@ import { Paperclip } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn, dayFormat, numberFormat } from "@/shared/lib";
-import { insetClass, Mark, type MarkTone } from "@/shared/ui";
+import { Mark, noticeClass, tileClass, wellClass, type MarkTone } from "@/shared/ui";
 import { reportFileUrl } from "../api/report-api";
 import type { ProjectReport, ProjectReportStatus } from "../model/schema";
 
@@ -34,52 +34,68 @@ export function ReportRow({ item, title, hideFigures = false, actions, children 
     maximumFractionDigits: 0,
   });
   const figures = [
-    item.revenue === null ? null : t("revenue", { value: money.format(item.revenue) }),
-    item.net_profit === null ? null : t("profit", { value: money.format(item.net_profit) }),
-    item.jobs === null ? null : t("jobs", { value: count.format(item.jobs) }),
-  ].filter((text) => text !== null);
+    { key: "revenue", value: item.revenue === null ? null : money.format(item.revenue) },
+    { key: "profit", value: item.net_profit === null ? null : money.format(item.net_profit) },
+    { key: "jobs", value: item.jobs === null ? null : count.format(item.jobs) },
+  ] as const;
+  const filled = figures.some((figure) => figure.value !== null);
 
   return (
-    <li className={cn(insetClass, "flex flex-col gap-4")}>
-      <div className="flex flex-col gap-3 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h3 className="font-semibold text-fg">{title}</h3>
-            <Mark tone={item.overdue ? "bad" : tones[item.status]}>
-              {t(item.overdue ? "overdue" : `statuses.${item.status}`)}
-            </Mark>
-          </div>
+    <li className={cn(tileClass, "flex flex-col gap-4 p-5")}>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h3 className="font-serif text-xl leading-7 font-semibold text-fg">{title}</h3>
           <p className="text-sm text-fg-muted">
             {item.submitted_on && item.status !== "returned"
               ? t("submitted", { date: day(item.submitted_on) })
               : t("due", { date: day(item.due_on) })}
           </p>
-          {figures.length > 0 && !hideFigures ? (
-            <p className="text-sm text-fg">{figures.join(" · ")}</p>
-          ) : null}
-          {item.comment ? (
-            <p className="max-w-[44rem] text-sm break-words text-fg">
-              {t("comment", { text: item.comment })}
-            </p>
-          ) : null}
-          {item.note ? (
-            <p className="max-w-[44rem] text-sm break-words text-fg">
-              {t("note", { text: item.note })}
-            </p>
-          ) : null}
-          {item.file ? (
-            <a
-              href={reportFileUrl(item.file.id)}
-              download
-              className="inline-flex w-fit items-center gap-1.5 text-sm break-all text-fg-brand underline-offset-4 hover:underline"
-            >
-              <Paperclip aria-hidden="true" className="size-4 shrink-0" />
-              {item.file.filename}
-            </a>
-          ) : null}
         </div>
-        {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Mark tone={item.overdue ? "bad" : tones[item.status]}>
+            {t(item.overdue ? "overdue" : `statuses.${item.status}`)}
+          </Mark>
+          {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+        </div>
       </div>
+      {filled && !hideFigures ? (
+        <dl className="grid gap-3 @min-[36rem]:grid-cols-3">
+          {figures.map(({ key, value }) => (
+            <div
+              key={key}
+              className={cn(
+                wellClass,
+                "flex min-w-0 flex-col-reverse justify-end gap-0.5 px-4 py-3",
+              )}
+            >
+              <dt className="text-sm text-fg-muted">{t(`figures.${key}`)}</dt>
+              <dd className="font-serif text-xl leading-7 font-semibold break-words text-fg">
+                {value ?? t("figures.none")}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {item.comment ? (
+        <p className="max-w-[60rem] text-sm break-words text-fg">
+          {t("comment", { text: item.comment })}
+        </p>
+      ) : null}
+      {item.note ? (
+        <p className={cn(noticeClass, "max-w-[60rem] px-3 py-2.5 text-sm break-words")}>
+          {t("note", { text: item.note })}
+        </p>
+      ) : null}
+      {item.file ? (
+        <a
+          href={reportFileUrl(item.file.id)}
+          download
+          className="inline-flex w-fit items-center gap-1.5 text-sm break-all text-fg-brand underline-offset-4 hover:underline"
+        >
+          <Paperclip aria-hidden="true" className="size-4 shrink-0" />
+          {item.file.filename}
+        </a>
+      ) : null}
       {children}
     </li>
   );

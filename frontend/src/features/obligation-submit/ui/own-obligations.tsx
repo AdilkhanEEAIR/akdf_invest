@@ -21,7 +21,7 @@ export function OwnObligations({ projectId, active }: { projectId: string; activ
           items.length === 0 ? (
             <p className="text-fg-muted">{t("empty")}</p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-4">
               {items.map((item) => (
                 <ObligationRow key={item.id} item={item} forCompany>
                   {active && waiting.includes(item.status) ? (

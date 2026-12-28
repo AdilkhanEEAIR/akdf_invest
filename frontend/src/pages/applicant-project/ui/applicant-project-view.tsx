@@ -1,18 +1,32 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { OwnContracts } from "@/entities/contract";
 import { ProjectStatus, useOwnProjects } from "@/entities/portfolio-project";
 import { OwnObligations } from "@/features/obligation-submit";
 import { OwnReports } from "@/features/report-submit";
 import { TranchesPanel } from "@/features/tranche-manage";
-import { Link } from "@/shared/i18n";
-import { dateTimeFormat, numberFormat } from "@/shared/lib";
-import { Breadcrumbs, EmptyState, PageHeader, QueryState } from "@/shared/ui";
+import { Link, usePathname, useRouter } from "@/shared/i18n";
+import { cn, dayFormat, numberFormat } from "@/shared/lib";
+import {
+  Breadcrumbs,
+  buttonVariants,
+  EmptyState,
+  QueryState,
+  RecordHeader,
+  TabPanel,
+  Tabs,
+} from "@/shared/ui";
+
+const tabs = ["reports", "obligations", "tranches", "contracts"] as const;
 
 export function ApplicantProjectView({ projectId }: { projectId: string }) {
   const t = useTranslations("pages.applicant-project");
   const locale = useLocale();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const projects = useOwnProjects();
   const money = numberFormat(locale, {
     style: "currency",
@@ -20,8 +34,8 @@ export function ApplicantProjectView({ projectId }: { projectId: string }) {
     maximumFractionDigits: 0,
   });
   const share = numberFormat(locale, { maximumFractionDigits: 1 });
-  const date = dateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
-  const day = (value: string) => date.format(new Date(`${value}T00:00:00Z`));
+  const day = dayFormat(locale);
+  const wanted = searchParams?.get("tab");
 
   return (
     <QueryState query={projects} rows={6}>
@@ -30,6 +44,20 @@ export function ApplicantProjectView({ projectId }: { projectId: string }) {
         if (!project) {
           return <EmptyState illustration={null} title={t("notFound")} />;
         }
+        const waiting = {
+          reports: project.waiting_reports,
+          obligations: project.open_obligations,
+          tranches: 0,
+          contracts: 0,
+        };
+        const open = project.waiting_reports + project.open_obligations;
+        const overdue = project.overdue_reports + project.overdue_obligations;
+        const urgent =
+          project.overdue_reports === 0 && project.overdue_obligations > 0
+            ? "obligations"
+            : "reports";
+        const tab = tabs.find((item) => item === wanted) ?? urgent;
+        const active = project.status === "active";
         const figures = [
           ["invested", money.format(project.invested_amount)],
           ["share", `${share.format(project.fund_share_percent)}%`],
@@ -37,8 +65,8 @@ export function ApplicantProjectView({ projectId }: { projectId: string }) {
           ["exitPlanned", day(project.planned_exit_date)],
         ] as const;
         return (
-          <div className="flex max-w-[60rem] flex-col gap-5">
-            <PageHeader
+          <div className="flex flex-col gap-6">
+            <RecordHeader
               breadcrumbs={
                 <Breadcrumbs
                   items={[{ label: t("title"), href: "/applicant/projects" }]}
@@ -46,45 +74,56 @@ export function ApplicantProjectView({ projectId }: { projectId: string }) {
                 />
               }
               title={project.title}
-              description={
-                project.open_obligations + project.waiting_reports > 0
-                  ? t("lead", {
-                      open: project.open_obligations + project.waiting_reports,
-                      overdue: project.overdue_obligations + project.overdue_reports,
-                    })
-                  : t("leadNone")
-              }
               meta={
                 <>
-                  <ProjectStatus status={project.status} />
-                  <Link
-                    href={`/applicant/applications/${project.application_id}`}
-                    className="rounded-sm text-fg-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+                  <ProjectStatus status={project.status} inverse />
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      overdue > 0 ? "text-fg-on-inverse-danger" : "text-fg-on-inverse",
+                    )}
                   >
-                    {t("application")}
-                  </Link>
+                    {open > 0 ? t("lead", { open, overdue }) : t("leadNone")}
+                  </span>
                 </>
               }
+              actions={
+                <Link
+                  href={`/applicant/applications/${project.application_id}`}
+                  className={buttonVariants({
+                    variant: "outline",
+                    className:
+                      "border-fg-on-inverse/40 bg-transparent text-fg-on-inverse hover:bg-fg-on-inverse/10 hover:text-fg-on-inverse",
+                  })}
+                >
+                  {t("application")}
+                </Link>
+              }
+              figuresLabel={t("figures")}
+              figures={figures.map(([key, value]) => ({ key, label: t(key), value }))}
             />
-            <dl
-              aria-label={t("figures")}
-              className="grid grid-cols-2 gap-x-4 gap-y-3 @min-[48rem]:flex @min-[48rem]:gap-10"
-            >
-              {figures.map(([key, value]) => (
-                <div key={key} className="flex min-w-0 flex-col-reverse justify-end">
-                  <dt className="text-sm text-fg-muted">{t(key)}</dt>
-                  <dd className="text-xl font-semibold text-fg">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <OwnReports projectId={project.id} active={project.status === "active"} />
-            <OwnObligations projectId={project.id} active={project.status === "active"} />
-            <TranchesPanel
-              projectId={project.id}
-              area="applicant"
-              active={project.status === "active"}
+            <Tabs
+              label={t("tabs.label")}
+              tabs={tabs.map((id) => ({
+                id,
+                label:
+                  waiting[id] > 0 ? `${t(`tabs.${id}`)} (${String(waiting[id])})` : t(`tabs.${id}`),
+              }))}
+              value={tab}
+              onChange={(next) => {
+                router.replace(`${pathname}?tab=${next}`);
+              }}
             />
-            <OwnContracts projectId={project.id} />
+            <TabPanel id={tab}>
+              {tab === "reports" ? <OwnReports projectId={project.id} active={active} /> : null}
+              {tab === "obligations" ? (
+                <OwnObligations projectId={project.id} active={active} />
+              ) : null}
+              {tab === "tranches" ? (
+                <TranchesPanel projectId={project.id} area="applicant" active={active} />
+              ) : null}
+              {tab === "contracts" ? <OwnContracts projectId={project.id} /> : null}
+            </TabPanel>
           </div>
         );
       }}

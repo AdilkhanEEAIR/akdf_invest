@@ -4,7 +4,7 @@ import { Paperclip } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn, dateTimeFormat } from "@/shared/lib";
-import { DayLeaf, insetClass, Mark, type MarkTone } from "@/shared/ui";
+import { DayLeaf, tileClass, Mark, type MarkTone } from "@/shared/ui";
 import { projectFileUrl } from "../api/obligation-api";
 import type { Obligation, ObligationStatus } from "../model/schema";
 
@@ -34,8 +34,8 @@ export function ObligationRow({ item, forCompany = false, children }: Obligation
   return (
     <li
       className={cn(
-        insetClass,
-        "flex flex-col gap-4 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between",
+        tileClass,
+        "p-5 flex flex-col gap-4 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between",
       )}
     >
       <div className="flex min-w-0 items-start gap-4">
@@ -54,7 +54,7 @@ export function ObligationRow({ item, forCompany = false, children }: Obligation
         ) : null}
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p className="font-semibold break-words text-fg">{item.title}</p>
+            <p className="text-lg leading-7 font-semibold break-words text-fg">{item.title}</p>
             <Mark tone={item.overdue ? "bad" : tones[item.status]}>
               {item.overdue
                 ? t("overdue")

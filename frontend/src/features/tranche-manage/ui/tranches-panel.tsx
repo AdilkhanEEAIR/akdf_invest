@@ -22,7 +22,7 @@ import {
   EmptyState,
   FormError,
   InputField,
-  insetClass,
+  tileClass,
   Mark,
   type MarkTone,
   Menu,
@@ -34,6 +34,7 @@ import {
   TextareaField,
   useErrorMessage,
   useToast,
+  wellClass,
 } from "@/shared/ui";
 import { TrancheForm } from "./tranche-form";
 
@@ -148,8 +149,8 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
           const share = approved > 0 ? Math.min(paid / approved, 1) : 0;
           return (
             <>
-              <div className={cn(insetClass, "flex flex-col gap-3 p-5")}>
-                <p className="font-serif text-xl font-semibold text-fg">
+              <div className={cn(wellClass, "flex flex-col gap-4 p-5")}>
+                <p className="font-serif text-2xl leading-8 font-semibold text-fg">
                   {t("released", { paid: money.format(paid), approved: money.format(approved) })}
                 </p>
                 <Meter value={share} />
@@ -162,7 +163,7 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
               {items.length === 0 ? (
                 <EmptyState illustration={null} title={t("empty")} />
               ) : (
-                <ol className="flex flex-col gap-3">
+                <ol className="flex flex-col gap-4">
                   {items.map((item, index) => {
                     const previousOpen = items
                       .slice(0, index)
@@ -173,8 +174,8 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
                         key={item.id}
                         style={riseStyle(index)}
                         className={cn(
-                          insetClass,
-                          "rise flex flex-col gap-4 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between",
+                          tileClass,
+                          "rise flex flex-col gap-4 p-5 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between",
                         )}
                       >
                         <div className="flex min-w-0 items-start gap-4">
@@ -185,7 +186,7 @@ export function TranchesPanel({ projectId, area, active }: TranchesPanelProps) {
                           />
                           <div className="flex min-w-0 flex-col gap-1.5">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                              <p className="text-lg font-semibold text-fg">
+                              <p className="font-serif text-xl leading-7 font-semibold text-fg">
                                 {`${String(item.position)}. ${money.format(item.amount)}`}
                               </p>
                               <Mark tone={tones[item.status]}>{t(`statuses.${item.status}`)}</Mark>
