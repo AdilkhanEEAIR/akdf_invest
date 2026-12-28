@@ -3900,8 +3900,7 @@
       "decisionDue": "Чечим {date} чейин",
       "decisionOverdue": "Чечимдин мөөнөтү {date} өттү",
       "documentsDraft": "Файлдар долбоорду толтургандан кийин пайда болот.",
-      "project": "Долбоорду ачуу",
-      "about": "Долбоор жөнүндө"
+      "project": "Долбоорду ачуу"
     },
     "analyst-applications": {
       "title": "Арыздар тизмеси",

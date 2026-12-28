@@ -11,6 +11,7 @@ import {
   fieldA11yProps,
   FormError,
   FormField,
+  Panel,
   Textarea,
   useErrorMessage,
   useToast,
@@ -99,7 +100,7 @@ export function ApplicantInfoResponse({ applicationId }: { applicationId: string
         <FormError message={response.error ? errorMessage(response.error) : undefined} />
         <Button
           type="submit"
-          className="@min-[40rem]:self-start @min-[78rem]:self-stretch"
+          className="@min-[40rem]:self-start @min-[72rem]:self-stretch"
           disabled={response.isPending || !answer.trim()}
         >
           {t("sendAnswer")}
@@ -128,11 +129,8 @@ export function ClosedInfoRequests({ applicationId }: { applicationId: string })
     return null;
   }
   return (
-    <section aria-labelledby="closed-requests-title" className="flex flex-col gap-3">
-      <h2 id="closed-requests-title" className="text-lg font-semibold text-fg">
-        {t("closedTitle")}
-      </h2>
+    <Panel id="closed-requests-title" title={t("closedTitle")}>
       <InfoRequestList requests={closed} />
-    </section>
+    </Panel>
   );
 }

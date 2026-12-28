@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, CircleCheck, MessageSquareWarning, Upload } from "lucide-react";
+import { ChevronDown, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -23,6 +23,9 @@ import {
   FormError,
   LoadingState,
   Meter,
+  noticeClass,
+  StateGlyph,
+  tileClass,
   useErrorMessage,
 } from "@/shared/ui";
 
@@ -77,7 +80,7 @@ function Checklist({ applicationId, items, editable }: ChecklistProps) {
   );
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="@container flex flex-col gap-8">
       {requiredFor.map((stage) => {
         const group = ordered.filter((item) => item.requirement.required_for === stage);
         if (group.length === 0) {
@@ -87,10 +90,10 @@ function Checklist({ applicationId, items, editable }: ChecklistProps) {
           <section
             key={stage}
             aria-labelledby={`documents-${stage}`}
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-4"
           >
             <div className="flex flex-col gap-1">
-              <h3 id={`documents-${stage}`} className="text-base font-semibold text-fg">
+              <h3 id={`documents-${stage}`} className="font-serif text-lg font-semibold text-fg">
                 {t(`stages.${stage}.title`)}
               </h3>
               {editable ? (
@@ -100,21 +103,25 @@ function Checklist({ applicationId, items, editable }: ChecklistProps) {
                 <p className="text-sm text-fg-muted">{t("committeeLocked")}</p>
               ) : null}
             </div>
-            <div className="flex flex-col">{group.map(slot)}</div>
+            <div data-row="2" className="card-grid grid gap-4">
+              {group.map(slot)}
+            </div>
           </section>
         );
       })}
       {accepted.length > 0 ? (
-        <details className="group/accepted">
+        <details open={!editable} className="group/accepted">
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg py-1 font-semibold text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand [&::-webkit-details-marker]:hidden">
-            <CircleCheck aria-hidden="true" className="size-5 text-fg-success" />
+            <StateGlyph tone="good" state="done" className="size-6" />
             {t("accepted", { count: accepted.length })}
             <ChevronDown
               aria-hidden="true"
               className="size-4 text-fg-muted transition-transform duration-(--duration-fast) group-open/accepted:rotate-180"
             />
           </summary>
-          <div className="mt-3 flex flex-col">{accepted.map(slot)}</div>
+          <div data-row="2" className="card-grid mt-4 grid gap-4">
+            {accepted.map(slot)}
+          </div>
         </details>
       ) : null}
     </div>
@@ -151,7 +158,7 @@ function ItemSlot({ applicationId, item, editable }: ItemSlotProps) {
 
   return (
     <article
-      className="flex flex-col gap-3 border-t border-line py-4 last:pb-0"
+      className={cn(tileClass, "flex min-w-0 flex-col gap-4 p-5")}
       aria-labelledby={`${inputId}-title`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -172,11 +179,8 @@ function ItemSlot({ applicationId, item, editable }: ItemSlotProps) {
         <ItemStatusBadge status={item.status} />
       </div>
       {item.status === "returned" && item.note ? (
-        <p className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-fg">
-          <MessageSquareWarning
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-fg-warning"
-          />
+        <p className={cn(noticeClass, "flex items-start gap-2.5 px-3 py-2.5 text-sm")}>
+          <StateGlyph tone="warning" state="attention" />
           {t("note", { note: item.note })}
         </p>
       ) : null}
@@ -234,7 +238,7 @@ function ItemSlot({ applicationId, item, editable }: ItemSlotProps) {
             }
           }}
           className={cn(
-            "rounded-xl border-2 border-dashed transition-colors duration-(--duration-fast) ease-out",
+            "mt-auto rounded-xl border-2 border-dashed transition-colors duration-(--duration-fast) ease-out",
             dragging
               ? "border-line-brand bg-brand-subtle"
               : "border-line-field bg-page hover:border-line-brand-soft",

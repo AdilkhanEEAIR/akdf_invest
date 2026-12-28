@@ -3900,8 +3900,7 @@
       "decisionDue": "Решение до {date}",
       "decisionOverdue": "Срок решения прошёл {date}",
       "documentsDraft": "Файлы появятся после заполнения черновика.",
-      "project": "Открыть проект",
-      "about": "О проекте"
+      "project": "Открыть проект"
     },
     "analyst-applications": {
       "title": "Список заявок",
