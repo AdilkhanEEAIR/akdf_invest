@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { isWeekend, localDay, monthWeeks, readMonth, shiftMonth } from "./month";
+import {
+  daysBetween,
+  daysOf,
+  isWeekend,
+  localDay,
+  monthEnd,
+  monthWeeks,
+  readMonth,
+  shiftMonth,
+} from "./month";
 
 describe("month", () => {
   it("starts weeks on Monday and covers the whole month", () => {
@@ -24,5 +33,13 @@ describe("month", () => {
     expect(isWeekend("2026-12-26")).toBe(true);
     expect(isWeekend("2026-12-28")).toBe(false);
     expect(localDay(new Date(2026, 11, 26, 23, 30))).toBe("2026-12-26");
+  });
+
+  it("counts the days of a period", () => {
+    expect(monthEnd("2027-02")).toBe("2027-02-28");
+    expect(monthEnd("2026-12")).toBe("2026-12-31");
+    expect(daysBetween("2026-12-28", "2027-01-02")).toBe(5);
+    expect(daysBetween("2026-12-28", "2026-12-21")).toBe(-7);
+    expect(daysOf("2026-12-30", "2027-01-02")).toHaveLength(4);
   });
 });

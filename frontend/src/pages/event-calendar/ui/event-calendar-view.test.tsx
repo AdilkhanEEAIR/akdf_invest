@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EventCalendarView } from "./event-calendar-view";
 
 const push = vi.fn();
+const scrolled = vi.fn();
 const fetchMock = vi.fn<typeof fetch>();
 let search = "";
 let active = false;
@@ -39,6 +40,7 @@ function urlOf(input: string | URL | Request): string {
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
+  Element.prototype.scrollIntoView = scrolled;
   search = "month=2020-01";
   active = false;
   items = [
@@ -68,6 +70,7 @@ beforeEach(() => {
 afterEach(() => {
   fetchMock.mockReset();
   push.mockReset();
+  scrolled.mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -82,71 +85,129 @@ function renderView(role: "analyst" | "board" = "analyst") {
 }
 
 describe("EventCalendarView", () => {
-  it("puts events on their days and links them to the right place", async () => {
+  it("lists the days with their events and the start of the next month", async () => {
     renderView();
 
-    const table = within(await screen.findByRole("table", { name: "Январь 2020" }));
-    expect(table.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual([
-      "Пн",
-      "Вт",
-      "Ср",
-      "Чт",
-      "Пт",
-      "Сб",
-      "Вс",
-    ]);
-    const late = table.getByRole("link", { name: /^Этап APP-000001 ?просрочено: Малая ГЭС$/ });
-    expect(late.closest("td")?.getAttribute("data-day")).toBe("2020-01-14");
-    expect(table.getByRole("link", { name: /^Шаг/ }).getAttribute("href")).toBe(
+    const late = within(await screen.findByRole("region", { name: "14 января, вторник" }));
+    expect(late.getByText("просрочено")).toBeTruthy();
+    expect(late.getByText("Срок этапа")).toBeTruthy();
+    expect(late.getByRole("link", { name: "Малая ГЭС" }).getAttribute("href")).toBe(
+      "/ru/analyst/applications/a-stage",
+    );
+    const contact = within(screen.getByRole("region", { name: "15 января, среда" }));
+    expect(contact.getByText("APP-000001 · Получить договор")).toBeTruthy();
+    expect(contact.getByRole("link", { name: "Малая ГЭС" }).getAttribute("href")).toBe(
       "/ru/analyst/applications/a-contact?tab=contacts",
     );
-    expect(table.getByRole("link", { name: /^Выход/ }).getAttribute("href")).toBe(
+    const exit = within(screen.getByRole("region", { name: "20 января, понедельник" }));
+    expect(exit.getByRole("link", { name: "Малая ГЭС" }).getAttribute("href")).toBe(
       "/ru/analyst/portfolio/p1",
     );
+    expect(screen.getByRole("heading", { name: "Февраль 2020" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "1 февраля, суббота" })).toBeTruthy();
     expect(screen.getByText("За месяц 3 события, просрочено 1")).toBeTruthy();
     expect(urlOf(fetchMock.mock.calls[0]?.[0] ?? "")).toBe(
-      "/api/v1/calendar?from=2019-12-30&to=2020-02-02",
+      "/api/v1/calendar?from=2020-01-01&to=2020-02-29",
     );
   });
 
-  it("folds a busy day into a link to the list", async () => {
-    items = Array.from({ length: 5 }, (_, index) =>
-      event("stage", "2020-01-14", { application_id: `a${String(index)}` }),
-    );
+  it("scrolls to the chosen day and adds a free one to the list", async () => {
     renderView();
+    const table = within(await screen.findByRole("grid", { name: "Январь 2020" }));
+    expect(table.getAllByRole("columnheader")).toHaveLength(7);
 
-    const table = within(await screen.findByRole("table"));
-    expect(table.getAllByRole("link", { name: /^Этап/ })).toHaveLength(3);
-    expect(table.getByRole("link", { name: "ещё 2" }).getAttribute("href")).toBe(
-      "/ru/analyst/calendar?month=2020-01&view=list#day-2020-01-14",
+    fireEvent.click(table.getByRole("button", { name: "среда, 15 января, 1 событие" }));
+    expect(scrolled.mock.contexts[0]).toBe(
+      screen.getByRole("region", { name: "15 января, среда" }),
     );
+    fireEvent.click(table.getByRole("button", { name: "четверг, 16 января, событий нет" }));
+
+    const day = within(screen.getByRole("region", { name: "16 января, четверг" }));
+    expect(day.getByText("На этот день ничего не назначено.")).toBeTruthy();
+    expect(scrolled).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps the month and the filters in the address", async () => {
+  it("moves between the days with the arrow keys", async () => {
     renderView();
-    await screen.findByRole("table");
+    const table = within(await screen.findByRole("grid"));
+    const start = table.getByRole("button", { name: /^вторник, 14 января/ });
+    expect(start.tabIndex).toBe(0);
+
+    fireEvent.keyDown(start, { key: "ArrowDown" });
+
+    expect(document.activeElement?.closest("[data-day]")?.getAttribute("data-day")).toBe(
+      "2020-01-21",
+    );
+    expect(scrolled).not.toHaveBeenCalled();
+  });
+
+  it("always has today in the current month", async () => {
+    search = "";
+    items = [];
+    renderView();
+
+    expect(await screen.findByText("сегодня")).toBeTruthy();
+    expect(screen.getByText("На этот день ничего не назначено.")).toBeTruthy();
+  });
+
+  it("answers at once and keeps every choice in the address", async () => {
+    renderView();
+    await screen.findByRole("grid");
 
     fireEvent.click(screen.getByRole("button", { name: "Предыдущий месяц" }));
     expect(push).toHaveBeenLastCalledWith("/ru/analyst/calendar?month=2019-12", { scroll: false });
+    fireEvent.click(await screen.findByRole("button", { name: "Предыдущий месяц" }));
+    expect(push).toHaveBeenLastCalledWith("/ru/analyst/calendar?month=2019-11", { scroll: false });
     fireEvent.click(screen.getByRole("button", { name: "Только мои" }));
-    expect(push).toHaveBeenLastCalledWith("/ru/analyst/calendar?month=2020-01&mine=1", {
+    fireEvent.change(screen.getByRole("combobox", { name: "Вид события" }), {
+      target: { value: "exit" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "По заявкам" }));
+    expect(push).toHaveBeenLastCalledWith(
+      "/ru/analyst/calendar?month=2019-11&view=scale&kind=exit&mine=1",
+      { scroll: false },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "К сегодняшнему дню" }));
+    expect(push).toHaveBeenLastCalledWith("/ru/analyst/calendar?view=scale&kind=exit&mine=1", {
       scroll: false,
     });
-    fireEvent.click(screen.getByRole("button", { name: "К сегодняшнему дню" }));
-    expect(push).toHaveBeenLastCalledWith("/ru/analyst/calendar", { scroll: false });
   });
 
-  it("shows the list with the step and sends the board to its own card", async () => {
-    search = "month=2020-01&view=list&mine=1";
+  it("opens the next month from the list", async () => {
+    renderView();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Открыть месяц" }));
+    expect(push).toHaveBeenLastCalledWith("/ru/analyst/calendar?month=2020-02", { scroll: false });
+  });
+
+  it("shows only the chosen kind", async () => {
+    search = "month=2020-01&kind=exit";
+    renderView();
+
+    expect(await screen.findByRole("region", { name: "20 января, понедельник" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "14 января, вторник" })).toBeNull();
+    expect(screen.getByText("За месяц 1 событие")).toBeTruthy();
+  });
+
+  it("puts the terms of one application in one row and sends the board to its own card", async () => {
+    items = [
+      event("stage", "2020-01-14", { application_id: "a1", is_overdue: true }),
+      event("exit", "2020-01-20", { application_id: "a2", title: "Теплицы" }),
+      event("decision", "2020-02-01", { application_id: "a1" }),
+    ];
+    search = "month=2020-01&view=scale&mine=1";
     renderView("board");
 
-    const day = within(await screen.findByRole("region", { name: "15 января, среда" }));
-    expect(screen.queryByRole("table")).toBeNull();
-    expect(day.getByText("APP-000001 · Получить договор")).toBeTruthy();
-    expect(day.getByRole("link", { name: "Малая ГЭС" }).getAttribute("href")).toBe(
-      "/ru/board/applications/a-contact",
-    );
+    const links = await screen.findAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/ru/board/applications/a1",
+      "/ru/board/applications/a2",
+    ]);
+    expect(screen.queryByRole("grid")).toBeNull();
+    expect(screen.getByText(/^Срок этапа, 14 янв/)).toBeTruthy();
+    expect(screen.getByText(/^Срок решения, 1 февр/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Только мои" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "Следующий шаг" })).toBeNull();
     expect(urlOf(fetchMock.mock.calls[0]?.[0] ?? "")).not.toContain("mine");
   });
 
@@ -155,7 +216,8 @@ describe("EventCalendarView", () => {
     renderView();
 
     expect(await screen.findByText("В этом месяце событий нет")).toBeTruthy();
-    expect(screen.getByRole("table")).toBeTruthy();
+    expect(screen.getByText("В этом и следующем месяце таких событий нет.")).toBeTruthy();
+    expect(screen.getByRole("grid")).toBeTruthy();
   });
 
   it("creates the link once and switches it off", async () => {

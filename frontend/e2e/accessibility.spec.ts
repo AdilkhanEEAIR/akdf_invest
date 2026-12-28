@@ -295,9 +295,12 @@ test("key screens meet WCAG 2.2 AA and work from the keyboard", async ({ browser
     await page.goto("/ru/analyst/tasks");
     await expect(page.getByText("Получить договор поставки")).toBeVisible();
     await page.goto("/ru/analyst/calendar");
-    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.getByRole("grid")).toBeVisible();
     await expectAccessible(page, "calendar month");
-    await page.goto("/ru/analyst/calendar?month=2099-01&view=list");
+    await page.goto("/ru/analyst/calendar?month=2099-01&view=scale");
+    await expect(page.getByText(/^Следующий шаг, 13 янв/)).toBeVisible();
+    await expectAccessible(page, "calendar scale");
+    await page.getByRole("button", { name: "Лента" }).click();
     await expect(page.getByText(/Получить договор поставки/)).toBeVisible();
     await page.getByRole("button", { name: "Подписаться" }).click();
     await page.getByRole("button", { name: "Создать ссылку" }).click();

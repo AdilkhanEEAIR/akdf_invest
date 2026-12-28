@@ -2,12 +2,12 @@ import type { CalendarEvent, EventKind } from "@/entities/calendar-event";
 
 export type CalendarRole = "analyst" | "board";
 
-export const dots: Record<EventKind, string> = {
-  stage: "bg-brand",
-  decision: "bg-highlight",
-  answer: "bg-data-info",
-  contact: "bg-data-success",
-  exit: "bg-data-graphite",
+export const kindBorders: Record<EventKind, string> = {
+  stage: "border-brand",
+  decision: "border-highlight",
+  answer: "border-data-info",
+  contact: "border-data-success",
+  exit: "border-data-graphite",
 };
 
 export function eventHref(event: CalendarEvent, role: CalendarRole): string {

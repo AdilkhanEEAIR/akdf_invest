@@ -367,6 +367,45 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   }
 }
 
+.month-enter {
+  animation: month-enter var(--duration-medium) var(--motion-ease-out) both;
+}
+
+@keyframes month-enter {
+  from {
+    opacity: 0;
+    translate: var(--month-from, 0) 0;
+  }
+}
+
+.time-rail-fill {
+  scale: 1 0;
+  transform-origin: top;
+  transition: scale 160ms linear calc(var(--rise-step, 0) * 160ms + 160ms);
+}
+
+.time-rail[data-seen] .time-rail-fill {
+  scale: 1 1;
+}
+
+.term-scale-run {
+  clip-path: inset(0 100% 0 0 round 9999px);
+  transition: clip-path 900ms var(--motion-ease-out) calc(var(--rise-step, 0) * 80ms);
+}
+
+.term-scale-mark {
+  opacity: 0;
+  transition: opacity 320ms var(--motion-ease-out) calc(var(--rise-step, 0) * 80ms + 400ms);
+}
+
+.term-scale[data-seen] .term-scale-run {
+  clip-path: inset(0 0 0 0 round 9999px);
+}
+
+.term-scale[data-seen] .term-scale-mark {
+  opacity: 1;
+}
+
 .contact-wipe {
   clip-path: inset(0 100% 0 0);
   transition: clip-path 420ms var(--motion-ease-out);

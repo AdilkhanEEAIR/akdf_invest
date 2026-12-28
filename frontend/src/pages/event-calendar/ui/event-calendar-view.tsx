@@ -1,18 +1,36 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useReducedMotionConfig } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { useCalendar } from "@/entities/calendar-event";
+import { useEffect, useState } from "react";
+import { eventKinds, useCalendar, type EventKind } from "@/entities/calendar-event";
 import { SubscribeButton } from "@/features/calendar-subscribe";
 import { usePathname, useRouter } from "@/shared/i18n";
-import { cn, dateTimeFormat } from "@/shared/lib";
-import { Button, ErrorState, PageHeader, Skeleton, surfaceClass, ToggleChip } from "@/shared/ui";
-import { dayDate, localDay, monthWeeks, readMonth, shiftMonth } from "../lib/month";
-import { EventList } from "./event-list";
+import {
+  Button,
+  ErrorState,
+  NativeSelect,
+  PageHeader,
+  Segmented,
+  Skeleton,
+  ToggleChip,
+} from "@/shared/ui";
+import { localDay, monthEnd, readMonth, shiftMonth } from "../lib/month";
+import { monthTitle } from "../lib/title";
+import { Agenda } from "./agenda";
 import type { CalendarRole } from "./event-link";
-import { MonthGrid } from "./month-grid";
+import { MonthPanel } from "./month-panel";
+import { TermScale } from "./term-scale";
+
+const boardKinds: readonly EventKind[] = ["stage", "decision", "exit"];
+
+interface Filters {
+  month: string;
+  scale: boolean;
+  kind: EventKind | null;
+  mine: boolean;
+}
 
 export function EventCalendarView({ role }: { role: CalendarRole }) {
   const t = useTranslations("pages.event-calendar");
@@ -20,97 +38,105 @@ export function EventCalendarView({ role }: { role: CalendarRole }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const still = useReducedMotionConfig() === true;
   const [today] = useState(() => localDay(new Date()));
-  const month = readMonth(searchParams?.get("month"), today);
-  const list = searchParams?.get("view") === "list";
-  const mine = role === "analyst" && searchParams?.get("mine") === "1";
-  const weeks = monthWeeks(month);
-  const calendar = useCalendar({
-    from: weeks[0]?.[0] ?? `${month}-01`,
-    to: weeks.at(-1)?.at(-1) ?? `${month}-28`,
-    mine,
-  });
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [direction, setDirection] = useState(0);
+  const kinds = role === "board" ? boardKinds : eventKinds;
+  const address = searchParams?.toString() ?? "";
+  const [asked, setAsked] = useState<{ from: string; filters: Filters } | null>(null);
+  if (asked && asked.from !== address) {
+    setAsked(null);
+  }
+  const filters: Filters =
+    asked?.from === address
+      ? asked.filters
+      : {
+          month: readMonth(searchParams?.get("month"), today),
+          scale: searchParams?.get("view") === "scale",
+          kind: kinds.find((item) => item === searchParams?.get("kind")) ?? null,
+          mine: role === "analyst" && searchParams?.get("mine") === "1",
+        };
+  const { month, scale, kind, mine } = filters;
+  const nextMonth = shiftMonth(month, 1);
+  const range = { from: `${month}-01`, to: monthEnd(nextMonth) };
+  const calendar = useCalendar({ ...range, mine });
+  const selected = chosen?.startsWith(month) ? chosen : null;
 
-  const name = dateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
-    dayDate(`${month}-01`),
-  );
-  const title = `${name.charAt(0).toUpperCase()}${name.slice(1)} ${month.slice(0, 4)}`;
-  const inside = calendar.data?.filter((event) => event.day.startsWith(month));
+  useEffect(() => {
+    if (chosen) {
+      document
+        .getElementById(`day-${chosen}`)
+        ?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+    }
+  }, [chosen, still]);
+
+  const title = monthTitle(month, locale);
+  const events = calendar.data?.filter((event) => !kind || event.kind === kind);
+  const inside = events?.filter((event) => event.day.startsWith(month));
   const late = inside?.filter((event) => event.is_overdue).length ?? 0;
-  const lead = inside
-    ? inside.length === 0
-      ? t("empty")
-      : [t("lead", { count: inside.length }), late > 0 ? t("leadOverdue", { count: late }) : null]
-          .filter(Boolean)
-          .join(", ")
-    : undefined;
+  let lead: string | undefined;
+  if (inside) {
+    lead =
+      inside.length === 0
+        ? t("empty")
+        : [t("lead", { count: inside.length }), late > 0 ? t("leadOverdue", { count: late }) : null]
+            .filter(Boolean)
+            .join(", ");
+  }
 
-  const address = (changes: { month?: string; list?: boolean; mine?: boolean }) => {
-    const next = { month, list, mine, ...changes };
+  const go = (changes: Partial<Filters>) => {
+    const next: Filters = { ...filters, ...changes };
     const params = new URLSearchParams();
     if (next.month !== today.slice(0, 7)) {
       params.set("month", next.month);
     }
-    if (next.list) {
-      params.set("view", "list");
+    if (next.scale) {
+      params.set("view", "scale");
+    }
+    if (next.kind) {
+      params.set("kind", next.kind);
     }
     if (next.mine) {
       params.set("mine", "1");
     }
     const query = params.toString();
-    return query ? `${pathname}?${query}` : pathname;
+    if (query !== address) {
+      setAsked({ from: address, filters: next });
+    }
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };
-  const go = (changes: Parameters<typeof address>[0]) => {
-    router.push(address(changes), { scroll: false });
+  const toToday = () => {
+    setDirection(month < today ? 1 : -1);
+    setChosen(null);
+    go({ month: today.slice(0, 7) });
+  };
+  const turn = (step: number) => {
+    setDirection(step);
+    go({ month: shiftMonth(month, step) });
   };
 
   return (
     <>
       <PageHeader title={t("title")} description={lead} actions={<SubscribeButton role={role} />} />
-      <div className={cn(surfaceClass, "flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3")}>
-        <div className="flex w-full items-center gap-1 @min-[30rem]:w-72">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            aria-label={t("previous")}
-            onClick={() => {
-              go({ month: shiftMonth(month, -1) });
-            }}
-          >
-            <ChevronLeft aria-hidden="true" className="size-5" />
-          </Button>
-          <p
-            aria-live="polite"
-            className="min-w-0 flex-1 text-center font-serif text-lg font-semibold text-fg"
-          >
-            {title}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            aria-label={t("next")}
-            onClick={() => {
-              go({ month: shiftMonth(month, 1) });
-            }}
-          >
-            <ChevronRight aria-hidden="true" className="size-5" />
-          </Button>
-        </div>
-        {month === today.slice(0, 7) ? null : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              go({ month: today.slice(0, 7) });
-            }}
-          >
-            {t("toToday")}
-          </Button>
-        )}
-        <div className="flex flex-wrap items-center gap-2 @min-[48rem]:ml-auto">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <Segmented
+          label={t("view")}
+          value={scale ? "scale" : "agenda"}
+          options={[
+            { id: "agenda", label: t("agenda") },
+            { id: "scale", label: t("scale") },
+          ]}
+          onChange={(view) => {
+            go({ scale: view === "scale" });
+          }}
+        />
+        <div className="flex w-full flex-wrap items-center gap-3 @min-[40rem]:w-auto">
+          {scale && !today.startsWith(month) ? (
+            <Button type="button" variant="link" size="sm" onClick={toToday}>
+              {t("toToday")}
+            </Button>
+          ) : null}
           {role === "analyst" ? (
             <ToggleChip
               pressed={mine}
@@ -121,21 +147,27 @@ export function EventCalendarView({ role }: { role: CalendarRole }) {
               {t("mine")}
             </ToggleChip>
           ) : null}
-          <ToggleChip
-            pressed={list}
-            className="hidden @min-[48rem]:inline-flex"
-            onPressedChange={(pressed) => {
-              go({ list: pressed });
+          <NativeSelect
+            aria-label={t("kind")}
+            className="min-w-0 flex-1 basis-40 @min-[40rem]:w-56 @min-[40rem]:flex-none"
+            value={kind ?? ""}
+            onChange={(event) => {
+              go({ kind: kinds.find((item) => item === event.target.value) ?? null });
             }}
           >
-            {t("list")}
-          </ToggleChip>
+            <option value="">{t("allKinds")}</option>
+            {kinds.map((item) => (
+              <option key={item} value={item}>
+                {t(`kinds.${item}`)}
+              </option>
+            ))}
+          </NativeSelect>
         </div>
       </div>
       {calendar.isPending ? (
-        <div role="status" aria-busy="true" className="flex flex-col gap-3">
+        <div role="status" aria-busy="true">
           <span className="sr-only">{t("loading")}</span>
-          <Skeleton className="h-96 w-full rounded-xl" />
+          <Skeleton className="h-[30rem] w-full rounded-xl" />
         </div>
       ) : null}
       {calendar.isError ? (
@@ -146,21 +178,44 @@ export function EventCalendarView({ role }: { role: CalendarRole }) {
           }}
         />
       ) : null}
-      {calendar.data && !list ? (
-        <div className="hidden @min-[48rem]:block">
-          <MonthGrid
-            month={month}
-            title={title}
-            today={today}
-            events={calendar.data}
-            role={role}
-            dayHref={(day) => `${address({ month: day.slice(0, 7), list: true })}#day-${day}`}
-          />
-        </div>
+      {events && scale ? (
+        <TermScale
+          title={title}
+          {...range}
+          nextMonth={nextMonth}
+          today={today}
+          events={events}
+          role={role}
+          onTurn={turn}
+        />
       ) : null}
-      {inside ? (
-        <div className={cn(!list && "@min-[48rem]:hidden")}>
-          <EventList events={inside} today={today} role={role} />
+      {events && inside && !scale ? (
+        <div className="grid items-start gap-x-8 gap-y-6 @min-[64rem]:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="@min-[64rem]:sticky @min-[64rem]:top-24 @min-[64rem]:order-last">
+            <MonthPanel
+              month={month}
+              title={title}
+              today={today}
+              selected={selected}
+              direction={direction}
+              events={inside}
+              onSelect={setChosen}
+              onTurn={turn}
+              onToday={toToday}
+            />
+          </div>
+          <Agenda
+            key={month}
+            month={month}
+            nextMonth={nextMonth}
+            today={today}
+            selected={selected}
+            events={events}
+            role={role}
+            onNext={() => {
+              turn(1);
+            }}
+          />
         </div>
       ) : null}
     </>

@@ -45,3 +45,17 @@ export function isWeekend(day: string): boolean {
 export function dayDate(day: string): Date {
   return utc(day);
 }
+
+export function monthEnd(month: string): string {
+  return iso(new Date(utc(`${shiftMonth(month, 1)}-01`).getTime() - DAY_MS));
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round((utc(to).getTime() - utc(from).getTime()) / DAY_MS);
+}
+
+export function daysOf(from: string, to: string): string[] {
+  return Array.from({ length: daysBetween(from, to) + 1 }, (_, index) =>
+    iso(new Date(utc(from).getTime() + index * DAY_MS)),
+  );
+}

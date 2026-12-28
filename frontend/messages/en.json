@@ -4544,13 +4544,10 @@
       "lead": "{count, plural, one {# event} other {# events}} this month",
       "leadOverdue": "{count} overdue",
       "overdue": "overdue",
-      "today": "today",
       "toToday": "Go to today",
       "previous": "Previous month",
       "next": "Next month",
       "mine": "Only mine",
-      "list": "As a list",
-      "more": "{count} more",
       "weekdays": {
         "mon": "Mon",
         "tue": "Tue",
@@ -4567,13 +4564,17 @@
         "contact": "Next step",
         "exit": "Planned exit"
       },
-      "short": {
-        "stage": "Stage",
-        "decision": "Decision",
-        "answer": "Response",
-        "contact": "Step",
-        "exit": "Exit"
-      }
+      "view": "Calendar view",
+      "dayEmpty": "Nothing is planned for this day.",
+      "dayLabel": "{date}, {count, plural, =0 {no events} one {# event} other {# events}}",
+      "agenda": "By day",
+      "scale": "By application",
+      "kind": "Event kind",
+      "allKinds": "All events",
+      "ahead": "{count, plural, =0 {today} =1 {tomorrow} other {in # days}}",
+      "ago": "{count, plural, =1 {yesterday} other {# days ago}}",
+      "openNext": "Open the month",
+      "nothing": "No such events this month or next."
     },
     "expert-queue": {
       "title": "Opinion requests",
