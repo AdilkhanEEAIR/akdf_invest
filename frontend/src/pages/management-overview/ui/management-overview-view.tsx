@@ -6,7 +6,16 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { overviewExportUrl, useOverview } from "@/entities/overview";
 import { usePathname, useRouter } from "@/shared/i18n";
-import { buttonVariants, ErrorState, LoadingState, PageHeader, TabPanel, Tabs } from "@/shared/ui";
+import { cn } from "@/shared/lib";
+import {
+  buttonVariants,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+  surfaceClass,
+  TabPanel,
+  Tabs,
+} from "@/shared/ui";
 import {
   ManagementOverview,
   ManagementReports,
@@ -47,7 +56,12 @@ export function ManagementOverviewView({ role }: { role: "board" | "admin" }) {
   return (
     <section className="flex flex-col gap-6">
       <PageHeader title={t("title")} description={lead ?? t("description")} />
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div
+        className={cn(
+          surfaceClass,
+          "flex flex-wrap items-center justify-between gap-3 px-5 py-4 @min-[40rem]:px-6",
+        )}
+      >
         <PeriodPicker
           choice={choice}
           today={today}

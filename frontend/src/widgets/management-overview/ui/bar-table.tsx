@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useId, type ReactNode } from "react";
 import { cn } from "@/shared/lib";
-import { Meter } from "@/shared/ui";
+import { Meter, Panel } from "@/shared/ui";
 
 export interface BarRow {
   key: string;
@@ -17,32 +19,33 @@ interface BarTableProps {
   headers: string[];
   rows: BarRow[];
   note?: ReactNode;
-  className?: string;
 }
 
-export function BarTable({ title, labelHeader, headers, rows, note, className }: BarTableProps) {
+export function BarTable({ title, labelHeader, headers, rows, note }: BarTableProps) {
+  const id = useId();
   const top = Math.max(...rows.flatMap((row) => [row.value, row.mark ?? 0]), 1);
 
   return (
-    <section
-      aria-label={title}
-      className={cn("flex min-w-0 flex-col gap-3 border-t border-line pt-5", className)}
+    <Panel
+      id={id}
+      title={title}
+      description={note}
+      className="h-full"
+      bodyClassName="gap-0 p-0 @min-[40rem]:p-0"
     >
-      <h2 className="text-lg font-semibold text-fg">{title}</h2>
-      {note ? <p className="text-sm text-fg-muted">{note}</p> : null}
-      <div className="relative overflow-x-auto">
+      <div className="relative overflow-x-auto rounded-b-xl pb-3">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{title}</caption>
-          <thead className="text-xs text-fg-muted">
+          <thead className="text-fg-muted">
             <tr>
-              <th scope="col" className="py-2 pr-3 font-medium">
+              <th scope="col" className="pt-4 pr-3 pb-1 pl-5 font-medium @min-[40rem]:pl-6">
                 {labelHeader}
               </th>
               {headers.map((header) => (
                 <th
                   key={header}
                   scope="col"
-                  className="py-2 pl-2 text-right font-medium whitespace-nowrap @min-[40rem]:pl-4"
+                  className="pt-4 pr-3 pb-1 text-right font-medium whitespace-nowrap last:pr-5 @min-[40rem]:last:pr-6"
                 >
                   {header}
                 </th>
@@ -51,10 +54,13 @@ export function BarTable({ title, labelHeader, headers, rows, note, className }:
           </thead>
           <tbody>
             {rows.map((row, index) => (
-              <tr key={row.key} className="border-t border-line align-top">
+              <tr
+                key={row.key}
+                className="transition-colors duration-(--duration-fast) hover:bg-page"
+              >
                 <th
                   scope="row"
-                  className="w-full min-w-24 py-3 pr-2 wrap-break-word font-normal text-fg"
+                  className="w-full min-w-28 py-3 pr-3 pl-5 wrap-break-word font-medium text-fg @min-[40rem]:pl-6"
                 >
                   {row.label}
                   <Meter
@@ -68,7 +74,10 @@ export function BarTable({ title, labelHeader, headers, rows, note, className }:
                 {row.cells.map((cell, column) => (
                   <td
                     key={headers[column]}
-                    className="py-3 pl-2 text-right whitespace-nowrap text-fg @min-[40rem]:pl-4"
+                    className={cn(
+                      "py-3 pr-3 text-right align-middle whitespace-nowrap text-fg last:pr-5 @min-[40rem]:last:pr-6",
+                      column === 0 && "font-serif text-lg font-semibold",
+                    )}
                   >
                     {cell}
                   </td>
@@ -78,6 +87,6 @@ export function BarTable({ title, labelHeader, headers, rows, note, className }:
           </tbody>
         </table>
       </div>
-    </section>
+    </Panel>
   );
 }

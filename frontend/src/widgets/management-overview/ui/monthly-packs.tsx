@@ -4,12 +4,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { makePack, packsKey, packUrl, usePacks, type PackList } from "@/entities/overview";
+import { cn } from "@/shared/lib";
 import {
   Button,
   buttonVariants,
   FormError,
   QueryState,
   SelectField,
+  tileClass,
   useErrorMessage,
 } from "@/shared/ui";
 
@@ -79,7 +81,7 @@ function PackForm({ packs }: { packs: PackList }) {
       {packs.items.length === 0 ? (
         <p className="text-sm text-fg-muted">{t("empty")}</p>
       ) : (
-        <ul className="flex flex-col border-t border-line">
+        <ul data-row="2" className="card-grid grid gap-3">
           {packs.items.map((pack) => {
             const title = t("title", {
               month: name.format(new Date(`${pack.month}-01T00:00:00Z`)),
@@ -88,7 +90,7 @@ function PackForm({ packs }: { packs: PackList }) {
             return (
               <li
                 key={pack.id}
-                className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-3"
+                className={cn(tileClass, "flex flex-wrap items-center justify-between gap-3 py-3")}
               >
                 <span className="font-medium text-fg">{title}</span>
                 <span className="flex gap-2">

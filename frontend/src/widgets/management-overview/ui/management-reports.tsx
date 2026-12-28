@@ -1,36 +1,17 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 import {
   useManagementReports,
   type ManagementReports as Reports,
   type OverviewPeriod,
 } from "@/entities/overview";
 import { Link } from "@/shared/i18n";
-import { numberFormat } from "@/shared/lib";
-import { FactTable, Mark, QueryState } from "@/shared/ui";
+import { cn, numberFormat } from "@/shared/lib";
+import { FactTable, Mark, Meter, Panel, QueryState, surfaceClass, tileClass } from "@/shared/ui";
 import { MonthlyPacks } from "./monthly-packs";
 
 const FEW_STAGES = 5;
-
-interface SectionProps {
-  title: string;
-  hint?: string;
-  children: ReactNode;
-}
-
-function Section({ title, hint, children }: SectionProps) {
-  return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold text-fg">{title}</h2>
-        {hint ? <p className="max-w-[44rem] text-sm text-fg-muted">{hint}</p> : null}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 interface ContentProps {
   data: Reports;
@@ -49,11 +30,14 @@ function Content({ data, applicationHref }: ContentProps) {
   const none = <p className="text-sm text-fg-muted">{t("empty")}</p>;
 
   return (
-    <>
-      <p className="text-lg text-fg">
-        {finished === 0 ? t("leadNone") : t("lead", { onTime, finished })}
-      </p>
-      <Section title={t("regions.title")}>
+    <div className="flex flex-col gap-6">
+      <div className={cn(surfaceClass, "flex flex-col gap-4 p-5 @min-[40rem]:p-6")}>
+        <p className="font-serif text-2xl leading-8 font-semibold text-fg">
+          {finished === 0 ? t("leadNone") : t("lead", { onTime, finished })}
+        </p>
+        {finished === 0 ? null : <Meter value={onTime / finished} tone="good" />}
+      </div>
+      <Panel id="reports-regions" title={t("regions.title")}>
         {data.regions.length === 0 ? (
           none
         ) : (
@@ -80,8 +64,8 @@ function Content({ data, applicationHref }: ContentProps) {
             }))}
           />
         )}
-      </Section>
-      <Section title={t("stages.title")} hint={t("stages.hint")}>
+      </Panel>
+      <Panel id="reports-stages" title={t("stages.title")} description={t("stages.hint")}>
         {data.stages.length === 0 ? (
           none
         ) : (
@@ -99,8 +83,8 @@ function Content({ data, applicationHref }: ContentProps) {
             }))}
           />
         )}
-      </Section>
-      <Section title={t("analysts.title")} hint={t("analysts.hint")}>
+      </Panel>
+      <Panel id="reports-analysts" title={t("analysts.title")} description={t("analysts.hint")}>
         {data.analysts.length === 0 ? (
           none
         ) : (
@@ -128,16 +112,19 @@ function Content({ data, applicationHref }: ContentProps) {
             }))}
           />
         )}
-      </Section>
-      <Section title={t("pauses.title")} hint={t("pauses.hint")}>
+      </Panel>
+      <Panel id="reports-pauses" title={t("pauses.title")} description={t("pauses.hint")}>
         {data.pauses.length === 0 ? (
           <p className="text-sm text-fg-muted">{t("pauses.empty")}</p>
         ) : (
-          <ul className="flex flex-col border-t border-line">
+          <ul data-row="2" className="card-grid grid gap-3">
             {data.pauses.map((pause) => (
               <li
                 key={pause.application_id}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line py-3"
+                className={cn(
+                  tileClass,
+                  "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1",
+                )}
               >
                 <Link
                   href={applicationHref(pause.application_id)}
@@ -145,15 +132,15 @@ function Content({ data, applicationHref }: ContentProps) {
                 >
                   {[pause.number, pause.title].filter(Boolean).join(" · ")}
                 </Link>
-                <span className="text-sm text-fg-muted">
+                <span className="font-serif text-lg font-semibold text-fg">
                   {t("pauses.days", { count: pause.days })}
                 </span>
               </li>
             ))}
           </ul>
         )}
-      </Section>
-    </>
+      </Panel>
+    </div>
   );
 }
 
@@ -167,13 +154,13 @@ export function ManagementReports({ period, applicationHref }: ManagementReports
   const reports = useManagementReports(period);
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <QueryState query={reports} rows={8}>
         {(data) => <Content data={data} applicationHref={applicationHref} />}
       </QueryState>
-      <Section title={t("heading")} hint={t("hint")}>
+      <Panel id="reports-packs" title={t("heading")} description={t("hint")}>
         <MonthlyPacks />
-      </Section>
+      </Panel>
     </div>
   );
 }

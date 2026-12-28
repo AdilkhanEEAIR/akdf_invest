@@ -1,13 +1,22 @@
 "use client";
 
-import { CircleCheck, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { Overview, OverviewGroup } from "@/entities/overview";
 import { Link } from "@/shared/i18n";
 import { cn, numberFormat } from "@/shared/lib";
-import { Button, EmptyState } from "@/shared/ui";
+import {
+  Button,
+  darkSlabClass,
+  EmptyState,
+  Meter,
+  Panel,
+  riseStyle,
+  StateGlyph,
+  surfaceClass,
+} from "@/shared/ui";
 import { BarTable } from "./bar-table";
+import { FunnelColumns } from "./funnel-columns";
 
 const SMALL_SAMPLE = 5;
 
@@ -47,6 +56,7 @@ export function ManagementOverview({ data, listHref, onShowYear }: ManagementOve
   const overdue = data.overdue.reduce((sum, item) => sum + item.count, 0);
   const { approved, rejected } = data.decisions;
   const decisions = approved + rejected;
+  const empty = data.submitted === 0 && decisions === 0;
   const share =
     decisions < SMALL_SAMPLE
       ? t("decisions.small", { approved, total: decisions })
@@ -72,38 +82,96 @@ export function ManagementOverview({ data, listHref, onShowYear }: ManagementOve
     />
   );
 
-  return (
-    <div className="flex flex-col gap-8">
-      <section
-        aria-label={t("overdue.title")}
-        className="flex flex-wrap items-center gap-x-8 gap-y-2"
-      >
-        <h2
-          className={cn(
-            "flex items-center gap-2 font-semibold",
-            overdue > 0 ? "text-fg-danger" : "text-fg-success",
-          )}
-        >
-          {overdue > 0 ? (
-            <TriangleAlert aria-hidden="true" className="size-5" />
-          ) : (
-            <CircleCheck aria-hidden="true" className="size-5" />
-          )}
-          {overdue > 0 ? t("overdue.some", { count: overdue }) : t("overdue.none")}
-        </h2>
-        {overdue > 0 ? (
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg">
-            {data.overdue.map((item) => (
-              <li key={item.code}>
-                {item.title}:{" "}
-                {count(item.count, { stage: item.code, stage_overdue: "1" }, item.title)}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
+  const inWork = data.workload.reduce((sum, item) => sum + item.in_work, 0);
+  const key = "flex flex-col gap-3 p-5 @min-[40rem]:p-6";
+  const keyLabel = "text-sm font-medium text-fg-muted";
+  const keyValue = "font-serif text-[min(2rem,10vw)] leading-10 font-semibold text-fg";
 
-      {data.submitted === 0 && decisions === 0 ? (
+  return (
+    <div className="flex flex-col gap-6">
+      <div
+        role="group"
+        aria-label={t("key.title")}
+        className="grid gap-4 @min-[36rem]:grid-cols-2 @min-[72rem]:grid-cols-4"
+      >
+        <section aria-label={t("key.submitted")} className={cn(darkSlabClass, "rise", key)}>
+          <h2 className="text-sm font-medium text-fg-on-inverse-muted">{t("key.submitted")}</h2>
+          <p className="font-serif text-[min(2rem,10vw)] leading-10 font-semibold">
+            {numbers.format(data.submitted)}
+          </p>
+          <p className="mt-auto text-sm text-fg-on-inverse-muted">
+            {t("key.requested", { amount: money.format(data.requested_amount) })}
+          </p>
+        </section>
+        <section
+          aria-label={t("decisions.title")}
+          className={cn(surfaceClass, "rise", key)}
+          style={riseStyle(1)}
+        >
+          <h2 className={keyLabel}>{t("decisions.title")}</h2>
+          {decisions === 0 ? (
+            <p className="text-fg">{t("decisions.none")}</p>
+          ) : (
+            <>
+              <p className="font-serif text-2xl leading-10 font-semibold text-fg">{share}</p>
+              <Meter value={approved / decisions} tone="good" />
+              <dl className="mt-auto flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                {(
+                  [
+                    ["approved", approved],
+                    ["rejected", rejected],
+                  ] as const
+                ).map(([status, value]) => (
+                  <div key={status} className="flex items-baseline gap-1.5">
+                    <dt className="text-fg-muted">{t(`decisions.${status}`)}</dt>
+                    <dd>{count(value, { ...decided, status }, t(`decisions.${status}`))}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+        </section>
+        <section
+          aria-label={t("overdue.title")}
+          className={cn(surfaceClass, "rise", key, overdue > 0 && "border-line-danger")}
+          style={riseStyle(2)}
+        >
+          <StateGlyph
+            tone={overdue > 0 ? "bad" : "good"}
+            state={overdue > 0 ? "attention" : "done"}
+            className="size-7"
+          />
+          <h2
+            className={cn(
+              "font-serif text-xl leading-7 font-semibold",
+              overdue > 0 ? "text-fg-danger" : "text-fg",
+            )}
+          >
+            {overdue > 0 ? t("overdue.some", { count: overdue }) : t("overdue.none")}
+          </h2>
+          {overdue > 0 ? (
+            <ul className="mt-auto flex flex-col gap-1 text-sm text-fg">
+              {data.overdue.map((item) => (
+                <li key={item.code} className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 break-words">{item.title}</span>
+                  {count(item.count, { stage: item.code, stage_overdue: "1" }, item.title)}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+        <section
+          aria-label={t("key.inWork")}
+          className={cn(surfaceClass, "rise", key)}
+          style={riseStyle(3)}
+        >
+          <h2 className={keyLabel}>{t("key.inWork")}</h2>
+          <p className={keyValue}>{numbers.format(inWork)}</p>
+          <p className="mt-auto text-sm text-fg-muted">{t("key.inWorkNote")}</p>
+        </section>
+      </div>
+
+      {empty ? (
         <EmptyState
           title={t("empty")}
           illustration={null}
@@ -116,152 +184,117 @@ export function ManagementOverview({ data, listHref, onShowYear }: ManagementOve
           }
         />
       ) : (
-        <>
-          <div className="grid gap-x-10 gap-y-8 @min-[64rem]:grid-cols-2">
-            <BarTable
-              title={t("funnel.title")}
-              note={t("funnel.note", { amount: money.format(data.requested_amount) })}
-              labelHeader={t("columns.stage")}
-              headers={[t("columns.applications")]}
-              rows={[
-                {
-                  key: "submitted",
-                  label: t("funnel.submitted"),
-                  value: data.submitted,
-                  cells: [count(data.submitted, submitted, t("funnel.submitted"))],
-                },
-                ...data.funnel.map((item) => ({
-                  key: item.code,
-                  label: item.title,
-                  value: item.count,
-                  cells: [count(item.count, { ...submitted, stage: item.code }, item.title)],
-                })),
-                {
-                  key: "approved",
-                  label: t("funnel.approved"),
-                  value: data.approved_of_submitted,
-                  cells: [
-                    count(
-                      data.approved_of_submitted,
-                      { ...submitted, status: "approved" },
-                      t("funnel.approved"),
-                    ),
-                  ],
-                },
-              ]}
-            />
-            <BarTable
-              title={t("durations.title")}
-              note={t("durations.note")}
-              labelHeader={t("columns.stage")}
-              headers={[t("columns.average"), t("columns.norm"), t("columns.finished")]}
-              rows={data.durations.map((item) => {
-                const late =
-                  item.average_days !== null &&
-                  item.norm_days !== null &&
-                  item.average_days > item.norm_days;
-                return {
-                  key: item.code,
-                  label: (
-                    <>
-                      {item.title}
-                      {late ? (
-                        <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-fg-danger">
-                          <TriangleAlert aria-hidden="true" className="size-3.5" />
-                          {t("durations.late")}
-                        </span>
-                      ) : null}
-                    </>
-                  ),
-                  value: item.average_days ?? 0,
-                  mark: item.norm_days,
-                  warning: late,
-                  cells: [
-                    item.average_days === null ? "—" : numbers.format(item.average_days),
-                    item.norm_days ?? "—",
-                    item.finished,
-                  ],
-                };
-              })}
-            />
-            <section
-              aria-label={t("decisions.title")}
-              className="flex flex-col gap-4 border-t border-line pt-5"
-            >
-              <h2 className="text-lg font-semibold text-fg">{t("decisions.title")}</h2>
-              {decisions === 0 ? (
-                <p className="text-sm text-fg-muted">{t("decisions.none")}</p>
-              ) : (
-                <>
-                  <p className="text-2xl font-semibold text-fg">{share}</p>
-                  <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
-                    {(
-                      [
-                        ["approved", approved],
-                        ["rejected", rejected],
-                      ] as const
-                    ).map(([status, value]) => (
-                      <div key={status}>
-                        <dt className="text-fg-muted">{t(`decisions.${status}`)}</dt>
-                        <dd>{count(value, { ...decided, status }, t(`decisions.${status}`))}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </>
-              )}
-            </section>
-            {data.rejection_reasons.length > 0 ? (
-              <BarTable
-                title={t("reasons.title")}
-                labelHeader={t("columns.reason")}
-                headers={[t("columns.votes")]}
-                rows={data.rejection_reasons.map((item) => ({
-                  key: item.code,
-                  label: item.title,
-                  value: item.votes,
-                  cells: [
-                    count(item.votes, { ...decided, rejection_reason: item.code }, item.title),
-                  ],
-                }))}
-              />
-            ) : (
-              <section
-                aria-label={t("reasons.title")}
-                className="flex flex-col gap-3 border-t border-line pt-5"
-              >
-                <h2 className="text-lg font-semibold text-fg">{t("reasons.title")}</h2>
-                <p className="text-sm text-fg-muted">{t("reasons.none")}</p>
-              </section>
-            )}
-            {data.regions.length > 0 ? groups("regions", data.regions, "region_id") : null}
-            {data.sectors.length > 0 ? groups("sectors", data.sectors, "sector_id") : null}
-          </div>
-        </>
+        <FunnelColumns
+          title={t("funnel.title")}
+          note={t("funnel.note")}
+          steps={[
+            {
+              key: "submitted",
+              title: t("funnel.submitted"),
+              value: data.submitted,
+              count: count(data.submitted, submitted, t("funnel.submitted")),
+            },
+            ...data.funnel.map((item) => ({
+              key: item.code,
+              title: item.title,
+              value: item.count,
+              count: count(item.count, { ...submitted, stage: item.code }, item.title),
+            })),
+            {
+              key: "approved",
+              title: t("funnel.approved"),
+              value: data.approved_of_submitted,
+              count: count(
+                data.approved_of_submitted,
+                { ...submitted, status: "approved" },
+                t("funnel.approved"),
+              ),
+            },
+          ]}
+        />
       )}
 
-      {data.workload.length > 0 ? (
+      <div data-row="2" className="card-grid grid gap-5">
+        {empty ? null : (
+          <BarTable
+            title={t("durations.title")}
+            note={t("durations.note")}
+            labelHeader={t("columns.stage")}
+            headers={[t("columns.average"), t("columns.norm"), t("columns.finished")]}
+            rows={data.durations.map((item) => {
+              const late =
+                item.average_days !== null &&
+                item.norm_days !== null &&
+                item.average_days > item.norm_days;
+              return {
+                key: item.code,
+                label: (
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {item.title}
+                    {late ? (
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-fg-danger">
+                        <StateGlyph tone="bad" state="attention" />
+                        {t("durations.late")}
+                      </span>
+                    ) : null}
+                  </span>
+                ),
+                value: item.average_days ?? 0,
+                mark: item.norm_days,
+                warning: late,
+                cells: [
+                  item.average_days === null ? "—" : numbers.format(item.average_days),
+                  item.norm_days ?? "—",
+                  item.finished,
+                ],
+              };
+            })}
+          />
+        )}
+        {data.workload.length > 0 ? (
+          <BarTable
+            title={t("workload.title")}
+            note={t("workload.note")}
+            labelHeader={t("columns.analyst")}
+            headers={[t("columns.inWork"), t("columns.overdue")]}
+            rows={data.workload.map((item) => {
+              const name = item.name ?? t("workload.unassigned");
+              const who: ListQuery = item.analyst_id
+                ? { in_work: "1", assigned_analyst_id: item.analyst_id }
+                : { in_work: "1", unassigned: "1" };
+              return {
+                key: item.analyst_id ?? "none",
+                label: name,
+                value: item.in_work,
+                cells: [
+                  count(item.in_work, who, name),
+                  count(item.overdue, { ...who, stage_overdue: "1" }, name),
+                ],
+              };
+            })}
+          />
+        ) : null}
+        {!empty && data.regions.length > 0 ? groups("regions", data.regions, "region_id") : null}
+        {!empty && data.sectors.length > 0 ? groups("sectors", data.sectors, "sector_id") : null}
+      </div>
+
+      {empty ? null : data.rejection_reasons.length > 0 ? (
         <BarTable
-          title={t("workload.title")}
-          note={t("workload.note")}
-          labelHeader={t("columns.analyst")}
-          headers={[t("columns.inWork"), t("columns.overdue")]}
-          rows={data.workload.map((item) => {
-            const name = item.name ?? t("workload.unassigned");
-            const who: ListQuery = item.analyst_id
-              ? { in_work: "1", assigned_analyst_id: item.analyst_id }
-              : { in_work: "1", unassigned: "1" };
-            return {
-              key: item.analyst_id ?? "none",
-              label: name,
-              value: item.in_work,
-              cells: [
-                count(item.in_work, who, name),
-                count(item.overdue, { ...who, stage_overdue: "1" }, name),
-              ],
-            };
-          })}
+          title={t("reasons.title")}
+          labelHeader={t("columns.reason")}
+          headers={[t("columns.votes")]}
+          rows={data.rejection_reasons.map((item) => ({
+            key: item.code,
+            label: item.title,
+            value: item.votes,
+            cells: [count(item.votes, { ...decided, rejection_reason: item.code }, item.title)],
+          }))}
         />
-      ) : null}
+      ) : (
+        <Panel id="overview-reasons" title={t("reasons.title")}>
+          <p className="text-fg-muted">{t("reasons.none")}</p>
+        </Panel>
+      )}
     </div>
   );
 }

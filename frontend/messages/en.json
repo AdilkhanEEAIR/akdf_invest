@@ -1353,7 +1353,7 @@
       },
       "funnel": {
         "title": "Application path",
-        "note": "Applications submitted in the period. {amount} requested in total.",
+        "note": "Applications submitted in the period.",
         "submitted": "Submitted",
         "approved": "Approved"
       },
@@ -1441,6 +1441,13 @@
           "ky": "Kyrgyz",
           "en": "English"
         }
+      },
+      "key": {
+        "title": "Key figures",
+        "submitted": "Applications submitted",
+        "requested": "{amount} requested",
+        "inWork": "In progress now",
+        "inWorkNote": "applications with analysts, not affected by the period"
       }
     },
     "expert-opinions": {
