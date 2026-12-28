@@ -46,8 +46,8 @@ export function ApplicationTable({
     currency: "USD",
     maximumFractionDigits: 0,
   });
-  const date = dateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
-  const year = dateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  const date = dateTimeFormat(locale, { day: "numeric", month: "short" });
+  const year = dateTimeFormat(locale, { dateStyle: "medium" });
   const pages = Math.max(1, Math.ceil(total / pageSize));
 
   const stageNote = (item: ApplicationListItem) => {

@@ -8,7 +8,7 @@ export function formatters(locale: string) {
   });
   const number = numberFormat(locale, { maximumFractionDigits: 2 });
   const date = dateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
-  const short = dateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  const short = dateTimeFormat(locale, { dateStyle: "medium" });
   return {
     money: (value: number | null) => (value === null ? "—" : money.format(value)),
     number: (value: number | null) => (value === null ? "—" : number.format(value)),

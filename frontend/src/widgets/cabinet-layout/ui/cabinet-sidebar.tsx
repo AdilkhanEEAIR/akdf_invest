@@ -71,7 +71,7 @@ interface NavItem {
   href: string;
   label: ItemLabel;
   icon: LucideIcon;
-  cards?: string;
+  cards?: readonly string[];
 }
 
 const navigation: Record<UserRole, readonly NavItem[]> = {
@@ -80,7 +80,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
       href: "/applicant",
       label: "applicantOverview",
       icon: LayoutDashboard,
-      cards: "/applicant/questions",
+      cards: ["/applicant/questions", "/applicant/applications/"],
     },
     { href: "/applicant/projects", label: "applicantProjects", icon: Briefcase },
     { href: "/applicant/company", label: "applicantCompany", icon: Building2 },
@@ -91,7 +91,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
       href: "/analyst/pipeline",
       label: "analystPipeline",
       icon: Kanban,
-      cards: "/analyst/applications/",
+      cards: ["/analyst/applications/"],
     },
     { href: "/analyst/applications", label: "analystApplications", icon: List },
     { href: "/analyst/assignments", label: "assignments", icon: ClipboardCheck },
@@ -102,7 +102,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/analyst/portfolio", label: "portfolio", icon: Briefcase },
   ],
   board: [
-    { href: "/board/queue", label: "boardQueue", icon: Scale, cards: "/board/applications/" },
+    { href: "/board/queue", label: "boardQueue", icon: Scale, cards: ["/board/applications/"] },
     { href: "/board/assignments", label: "assignments", icon: ClipboardCheck },
     { href: "/board/letters", label: "letters", icon: Mails },
     { href: "/board/calendar", label: "calendar", icon: CalendarDays },
@@ -116,7 +116,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
       href: "/expert/queue",
       label: "expertQueue",
       icon: ClipboardPenLine,
-      cards: "/expert/applications/",
+      cards: ["/expert/applications/"],
     },
     { href: "/expert/contracts", label: "contracts", icon: FileSignature },
   ],
@@ -127,7 +127,7 @@ const navigation: Record<UserRole, readonly NavItem[]> = {
     { href: "/admin/users", label: "adminUsers", icon: Users },
     { href: "/admin/references", label: "adminReferences", icon: BookOpen },
     { href: "/admin/fund-profile", label: "adminFundProfile", icon: SlidersHorizontal },
-    { href: "/admin/ai", label: "adminAi", icon: Cpu, cards: "/admin/knowledge" },
+    { href: "/admin/ai", label: "adminAi", icon: Cpu, cards: ["/admin/knowledge"] },
     { href: "/admin/audit", label: "adminAudit", icon: History },
     { href: "/admin/partners", label: "adminPartners", icon: Handshake },
     { href: "/admin/integrations", label: "adminIntegrations", icon: Plug },
@@ -139,7 +139,7 @@ function isActive(pathname: string, item: NavItem, items: readonly NavItem[]): b
   if (pathname === item.href) {
     return true;
   }
-  const owner = items.find((other) => other.cards && pathname.startsWith(other.cards));
+  const owner = items.find((other) => other.cards?.some((path) => pathname.startsWith(path)));
   if (owner) {
     return owner === item;
   }
