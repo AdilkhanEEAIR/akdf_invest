@@ -387,7 +387,7 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
 }
 
 .glyph-sign {
-  stroke-dasharray: 12;
+  stroke-dasharray: 18;
   animation: glyph-sign 420ms var(--motion-ease-out) 120ms both;
 }
 
@@ -485,7 +485,7 @@ a:is(:hover, :focus-visible) > .contact-wipe {
 
 @keyframes glyph-sign {
   from {
-    stroke-dashoffset: 12;
+    stroke-dashoffset: 18;
   }
 }
 

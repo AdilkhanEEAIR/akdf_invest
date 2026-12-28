@@ -185,7 +185,7 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
           <div className="flex flex-col gap-4">
             {troubles > 0 ? (
               <p className={cn(noticeClass, "flex items-center gap-3 px-5 py-4")}>
-                <StateGlyph tone="warning" state="attention" className="size-4" />
+                <StateGlyph tone="warning" state="attention" />
                 <Link
                   href={`${pathname}?tab=obligations`}
                   className="font-semibold text-fg-brand underline-offset-4 hover:underline"
@@ -196,7 +196,7 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
             ) : null}
             {data.overdue_reports > 0 ? (
               <p className={cn(noticeClass, "flex items-center gap-3 px-5 py-4")}>
-                <StateGlyph tone="warning" state="attention" className="size-4" />
+                <StateGlyph tone="warning" state="attention" />
                 <Link
                   href={`${pathname}?tab=monitoring`}
                   className="font-semibold text-fg-brand underline-offset-4 hover:underline"

@@ -40,7 +40,7 @@ export function SummaryView({ result }: { result: SummaryResult }) {
           <ul className="flex flex-col gap-2">
             {result.strengths.map((item) => (
               <li key={item} className="flex items-start gap-2.5">
-                <StateGlyph tone="good" state="done" className="mt-0.5" />
+                <StateGlyph tone="good" state="done" />
                 <span className="min-w-0">{item}</span>
               </li>
             ))}

@@ -177,7 +177,7 @@ export function ReviewPath({
             >
               <StepLine step={step} order={index} now={now} />
               <span className="flex items-start gap-2">
-                <StateGlyph {...looks[step.state]} className="mt-[3px]" />
+                <StateGlyph {...looks[step.state]} />
                 <span
                   aria-current={isActive(step.state) ? "step" : undefined}
                   className={cn("min-w-0 break-words", names[step.state])}
