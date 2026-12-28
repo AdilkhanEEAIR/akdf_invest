@@ -112,7 +112,7 @@ export function ApplicationPipeline({ mine, now, onShowAll }: ApplicationPipelin
       </div>
       <div className="@min-[48rem]:overflow-x-auto @min-[48rem]:pb-2">
         <div className="flex items-start gap-3">
-          {columns.map((column) => {
+          {columns.map((column, position) => {
             const empty = column.items.length === 0;
             return (
               <section
@@ -120,7 +120,7 @@ export function ApplicationPipeline({ mine, now, onShowAll }: ApplicationPipelin
                 aria-labelledby={`column-${column.key}`}
                 data-empty={empty || undefined}
                 className={cn(
-                  "min-w-0 flex-1 flex-col gap-3 rounded-2xl bg-sunken p-3 @min-[48rem]:flex",
+                  "min-w-0 flex-1 flex-col gap-3 rounded-3xl bg-sunken p-3 @min-[48rem]:flex",
                   column.key === active ? "flex" : "hidden",
                   empty
                     ? "@min-[48rem]:w-14 @min-[48rem]:flex-none @min-[48rem]:items-center @min-[48rem]:self-stretch @min-[48rem]:px-0"
@@ -130,14 +130,19 @@ export function ApplicationPipeline({ mine, now, onShowAll }: ApplicationPipelin
                 <h2
                   id={`column-${column.key}`}
                   className={cn(
-                    "sr-only items-center justify-between gap-2 px-1 pt-1 text-sm font-semibold text-fg @min-[48rem]:not-sr-only @min-[48rem]:flex",
-                    empty &&
-                      "@min-[48rem]:flex-col-reverse @min-[48rem]:justify-end @min-[48rem]:px-0",
+                    "sr-only items-center gap-2 px-1 pt-1 text-sm font-semibold text-fg @min-[48rem]:not-sr-only @min-[48rem]:flex",
+                    empty && "@min-[48rem]:flex-col @min-[48rem]:px-0",
                   )}
                 >
                   <span
+                    aria-hidden="true"
+                    className="grid size-6 shrink-0 place-items-center rounded-full bg-brand text-xs text-fg-on-brand tabular-nums"
+                  >
+                    {position + 1}
+                  </span>
+                  <span
                     className={cn(
-                      "min-w-0",
+                      "min-w-0 @min-[48rem]:flex-1",
                       empty
                         ? "@min-[48rem]:rotate-180 @min-[48rem]:whitespace-nowrap @min-[48rem]:[writing-mode:vertical-rl]"
                         : "truncate",
@@ -154,9 +159,10 @@ export function ApplicationPipeline({ mine, now, onShowAll }: ApplicationPipelin
                     {t("empty")}
                   </p>
                 ) : (
-                  column.items.map((item) => (
+                  column.items.map((item, index) => (
                     <PipelineCard
                       key={item.id}
+                      index={index}
                       item={item}
                       sectorName={sectorName(item.sector_id)}
                       now={now}

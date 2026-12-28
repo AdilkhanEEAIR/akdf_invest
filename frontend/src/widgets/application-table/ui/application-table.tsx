@@ -8,10 +8,11 @@ import {
   StatusBadge,
   type ApplicationListItem,
 } from "@/entities/application";
+import { SectorPhoto } from "@/entities/reference";
 import { OverallBadge } from "@/entities/rule-evaluation";
 import { Link, useRouter } from "@/shared/i18n";
 import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
-import { Button } from "@/shared/ui";
+import { Button, initialsOf } from "@/shared/ui";
 
 interface ApplicationTableProps {
   items: ApplicationListItem[];
@@ -24,7 +25,9 @@ interface ApplicationTableProps {
 }
 
 const headers = ["application", "status", "amount", "rules", "analyst", "deadline"] as const;
-const cell = "block @min-[64rem]:table-cell @min-[64rem]:px-3 @min-[64rem]:py-3.5";
+const divider =
+  "@min-[64rem]:border-t @min-[64rem]:border-line @min-[64rem]:group-first:border-t-0";
+const cell = "block @min-[64rem]:table-cell @min-[64rem]:px-4 @min-[64rem]:py-4";
 
 export function ApplicationTable({
   items,
@@ -75,7 +78,7 @@ export function ApplicationTable({
 
   return (
     <div className="flex flex-col gap-4">
-      <table className="block w-full text-left text-sm @min-[64rem]:table">
+      <table className="block w-full border-separate border-spacing-0 text-left text-sm @min-[64rem]:table @min-[64rem]:rounded-2xl @min-[64rem]:border @min-[64rem]:border-line @min-[64rem]:bg-surface @min-[64rem]:shadow-sm">
         <thead className="hidden @min-[64rem]:table-header-group">
           <tr>
             {headers.map((header) => (
@@ -83,7 +86,7 @@ export function ApplicationTable({
                 key={header}
                 scope="col"
                 className={cn(
-                  "sticky top-[calc(4rem+1px)] z-10 bg-page px-3 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-fg-muted uppercase shadow-[0_1px_0_var(--border-default)] first:pl-0 last:pr-0",
+                  "sticky top-[calc(4rem+1px)] z-10 border-b border-line bg-surface px-4 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-fg-muted uppercase first:rounded-tl-2xl first:pl-5 last:rounded-tr-2xl last:pr-5",
                   header === "amount" && "text-right",
                 )}
               >
@@ -92,7 +95,7 @@ export function ApplicationTable({
             ))}
           </tr>
         </thead>
-        <tbody className="block border-b border-line @min-[64rem]:table-row-group">
+        <tbody className="flex flex-col gap-3 @min-[64rem]:table-row-group">
           {items.map((item) => {
             const draft = item.status === "draft" ? "/edit" : "";
             const href = cardHref === null ? null : `${cardHref}/${item.id}${draft}`;
@@ -105,8 +108,9 @@ export function ApplicationTable({
               <tr
                 key={item.id}
                 className={cn(
-                  "group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 border-t border-line py-3.5 align-top transition-colors duration-(--duration-fast) @min-[64rem]:table-row @min-[64rem]:py-0",
-                  href !== null && "cursor-pointer hover:bg-surface",
+                  "group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface p-4 align-top shadow-sm transition-colors duration-(--duration-fast) @min-[64rem]:table-row @min-[64rem]:border-0 @min-[64rem]:bg-transparent @min-[64rem]:p-0 @min-[64rem]:shadow-none",
+                  href !== null &&
+                    "cursor-pointer hover:bg-brand-subtle @min-[64rem]:hover:bg-brand-subtle",
                 )}
                 onClick={(event) => {
                   const selecting = window.getSelection()?.toString();
@@ -119,22 +123,29 @@ export function ApplicationTable({
                   }
                 }}
               >
-                <td className={cn(cell, "col-start-1 row-start-1 min-w-0 @min-[64rem]:pl-0")}>
-                  {href === null ? (
-                    <span className="font-semibold break-words text-fg">{title}</span>
-                  ) : (
-                    <Link
-                      href={href}
-                      className="rounded font-semibold break-words text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) group-hover:text-fg-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
-                    >
-                      {title}
-                    </Link>
-                  )}
-                  <p className="mt-0.5 text-xs break-words text-fg-muted">
-                    {[item.number, item.organization_name].filter(Boolean).join(" · ") || "—"}
-                  </p>
+                <td
+                  className={cn(cell, divider, "col-start-1 row-start-1 min-w-0 @min-[64rem]:pl-5")}
+                >
+                  <div className="flex items-start gap-3.5">
+                    <SectorPhoto sectorId={item.sector_id} />
+                    <div className="min-w-0">
+                      {href === null ? (
+                        <span className="font-semibold break-words text-fg">{title}</span>
+                      ) : (
+                        <Link
+                          href={href}
+                          className="rounded font-semibold break-words text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) group-hover:text-fg-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+                        >
+                          {title}
+                        </Link>
+                      )}
+                      <p className="mt-0.5 text-xs break-words text-fg-muted">
+                        {[item.number, item.organization_name].filter(Boolean).join(" · ") || "—"}
+                      </p>
+                    </div>
+                  </div>
                 </td>
-                <td className={cn(cell, "col-span-2 row-start-2")}>
+                <td className={cn(cell, divider, "col-span-2 row-start-2")}>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 @min-[64rem]:flex-col @min-[64rem]:items-start">
                     <StatusBadge status={item.status} />
                     {item.source === "walk_in" ? (
@@ -146,22 +157,38 @@ export function ApplicationTable({
                 <td
                   className={cn(
                     cell,
+                    divider,
                     "col-start-2 row-start-1 text-right font-semibold whitespace-nowrap text-fg tabular-nums",
                   )}
                 >
                   {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
                 </td>
-                <td className={cn(cell, "hidden")}>
+                <td className={cn(cell, divider, "hidden")}>
                   <OverallBadge overall={item.rule_overall} />
                   {item.rule_overall ? null : "—"}
                 </td>
-                <td className={cn(cell, "hidden text-fg")}>
-                  {item.assigned_analyst_name ?? (open ? t("free") : "—")}
+                <td className={cn(cell, divider, "hidden text-fg")}>
+                  {item.assigned_analyst_name ? (
+                    <span className="flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-fg-brand"
+                      >
+                        {initialsOf(item.assigned_analyst_name)}
+                      </span>
+                      {item.assigned_analyst_name}
+                    </span>
+                  ) : open ? (
+                    t("free")
+                  ) : (
+                    "—"
+                  )}
                 </td>
                 <td
                   className={cn(
                     cell,
-                    "col-span-2 row-start-3 whitespace-nowrap tabular-nums @min-[64rem]:pr-0",
+                    divider,
+                    "col-span-2 row-start-3 whitespace-nowrap tabular-nums @min-[64rem]:pr-5",
                     overdue ? "font-medium text-fg-danger" : "text-fg-muted @min-[64rem]:text-fg",
                   )}
                 >

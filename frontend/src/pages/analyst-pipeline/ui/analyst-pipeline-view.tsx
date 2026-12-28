@@ -5,8 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { usePipeline } from "@/entities/application";
 import { Link, usePathname, useRouter } from "@/shared/i18n";
-import { cn } from "@/shared/lib";
-import { PageHeader } from "@/shared/ui";
+import { PageHeader, Segmented } from "@/shared/ui";
 import { ApplicationPipeline } from "@/widgets/application-pipeline";
 
 export function AnalystPipelineView() {
@@ -45,28 +44,17 @@ export function AnalystPipelineView() {
           ) : undefined
         }
         actions={
-          <div
-            role="group"
-            aria-label={t("scope")}
-            className="inline-flex rounded-full border border-line-field bg-surface p-0.5"
-          >
-            {([false, true] as const).map((own) => (
-              <button
-                key={String(own)}
-                type="button"
-                aria-pressed={mine === own}
-                onClick={() => {
-                  show(own);
-                }}
-                className={cn(
-                  "min-h-8 rounded-full px-4 text-sm font-medium transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
-                  mine === own ? "bg-brand text-fg-on-brand" : "text-fg hover:text-fg-brand",
-                )}
-              >
-                {t(own ? "mine" : "all")}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label={t("scope")}
+            value={mine ? "mine" : "all"}
+            options={[
+              { id: "all", label: t("all") },
+              { id: "mine", label: t("mine") },
+            ]}
+            onChange={(scope) => {
+              show(scope === "mine");
+            }}
+          />
         }
       />
       <ApplicationPipeline

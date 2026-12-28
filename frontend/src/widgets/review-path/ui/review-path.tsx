@@ -18,7 +18,7 @@ import {
   type Stages,
 } from "@/entities/application";
 import { cn, dateTimeFormat } from "@/shared/lib";
-import { Skeleton } from "@/shared/ui";
+import { Skeleton, surfaceClass } from "@/shared/ui";
 
 type StepState = "passed" | "current" | "overdue" | "paused" | "future" | "closed";
 
@@ -72,6 +72,15 @@ const names: Record<StepState, string> = {
   closed: "text-fg",
 };
 
+const fills: Record<StepState, string> = {
+  passed: "w-full bg-data-success",
+  current: "w-1/2 bg-brand",
+  overdue: "w-1/2 bg-data-danger",
+  paused: "w-1/2 bg-highlight",
+  future: "w-0",
+  closed: "w-0",
+};
+
 const icons: Partial<Record<StepState, LucideIcon>> = {
   passed: Check,
   current: Clock,
@@ -89,11 +98,11 @@ function Marker({ state, number }: { state: StepState; number: number }) {
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+        "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
         markers[state],
       )}
     >
-      {Icon ? <Icon className="size-3.5" /> : number}
+      {Icon ? <Icon className="size-4" /> : number}
     </span>
   );
 }
@@ -113,7 +122,7 @@ export function ReviewPath({
   const date = dateTimeFormat(locale, { day: "numeric", month: "short" });
 
   if (stages.isPending) {
-    return <Skeleton className="h-12 w-full" />;
+    return <Skeleton className="h-28 w-full rounded-2xl" />;
   }
   if (stages.isError || stages.data.route.length === 0) {
     return null;
@@ -156,7 +165,7 @@ export function ReviewPath({
   return (
     <section
       aria-labelledby={`${detailsId}-title`}
-      className="flex flex-col gap-4 border-y border-line py-4"
+      className={cn(surfaceClass, "flex flex-col gap-4 p-5")}
     >
       <h2 id={`${detailsId}-title`} className="sr-only">
         {t("title")}
@@ -165,19 +174,27 @@ export function ReviewPath({
         {stages.data.current ? (
           <StageProgress stage={stages.data.current} className="w-full @min-[48rem]:hidden" />
         ) : null}
-        <ol className="hidden flex-wrap items-center gap-y-2 @min-[48rem]:flex">
+        <ol className="hidden min-w-0 flex-1 basis-[36rem] @min-[48rem]:flex">
           {steps.map((step, index) => (
             <li
               key={step.stage.code}
-              aria-current={isActive(step.state) ? "step" : undefined}
               data-state={step.state}
-              className="flex items-center gap-2 text-sm"
+              className="flex min-w-0 flex-1 flex-col gap-2 pr-3 text-sm last:flex-none last:pr-0"
             >
-              {index > 0 ? (
-                <span aria-hidden="true" className="mx-2 h-px w-4 bg-line-field @min-[80rem]:w-8" />
-              ) : null}
-              <Marker state={step.state} number={index + 1} />
-              <span className={names[step.state]}>
+              <span aria-hidden="true" className="flex items-center gap-3">
+                <Marker state={step.state} number={index + 1} />
+                {index < steps.length - 1 ? (
+                  <span className="h-1 flex-1 overflow-hidden rounded-full bg-sunken">
+                    <span
+                      className={cn("path-fill block h-full rounded-full", fills[step.state])}
+                    />
+                  </span>
+                ) : null}
+              </span>
+              <span
+                aria-current={isActive(step.state) ? "step" : undefined}
+                className={cn("w-fit break-words", names[step.state])}
+              >
                 {step.stage.name}
                 {lineNote(step)}
                 {isActive(step.state) ? null : (

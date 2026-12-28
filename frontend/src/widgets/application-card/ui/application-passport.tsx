@@ -9,9 +9,9 @@ import {
   StatusBadge,
   type Application,
 } from "@/entities/application";
-import { localizedName, useRegions, useSectors } from "@/entities/reference";
+import { localizedName, useRegions, useSectorPhoto, useSectors } from "@/entities/reference";
 import { cn } from "@/shared/lib";
-import { Breadcrumbs, PageHeader, UpdatedMark } from "@/shared/ui";
+import { Breadcrumbs, RecordHeader, surfaceClass, UpdatedMark } from "@/shared/ui";
 import { formatters, snapshotText } from "./format";
 
 interface ApplicationPassportProps {
@@ -41,6 +41,7 @@ export function ApplicationPassport({
   const locale = useLocale();
   const sectors = useSectors();
   const regions = useRegions();
+  const photo = useSectorPhoto(application.sector_id);
   const format = formatters(locale);
   const sector = sectors.data?.find((item) => item.id === application.sector_id);
   const region = regions.data?.find((item) => item.id === application.project_region_id);
@@ -69,11 +70,12 @@ export function ApplicationPassport({
   const overdue = dueAt !== null && deadlineOf(dueAt, now).state === "overdue";
 
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeader
+    <div className="flex flex-col gap-4">
+      <RecordHeader
         breadcrumbs={<Breadcrumbs items={[parent]} current={number} />}
         title={application.title ?? t("untitled")}
         description={about.length > 0 ? about.join(" · ") : undefined}
+        photo={photo}
         meta={
           <>
             <UpdatedMark value={application.status}>
@@ -86,7 +88,12 @@ export function ApplicationPassport({
               <span>{t("submitted", { date: format.short(application.submitted_at) })}</span>
             ) : null}
             {dueAt ? (
-              <span className={cn("font-medium", overdue ? "text-fg-danger" : "text-fg")}>
+              <span
+                className={cn(
+                  "font-medium",
+                  overdue ? "text-fg-on-inverse-danger" : "text-fg-on-inverse",
+                )}
+              >
                 {t(overdue ? "decisionOverdue" : "decisionDue", { date: format.short(dueAt) })}
               </span>
             ) : null}
@@ -94,29 +101,17 @@ export function ApplicationPassport({
           </>
         }
         actions={actions}
-      />
-      {note ? <p className="max-w-2xl text-fg">{note}</p> : null}
-      {filled ? (
-        <dl
-          aria-label={t("figures")}
-          className="grid grid-cols-2 gap-x-4 gap-y-3 @min-[48rem]:flex @min-[48rem]:gap-0"
-        >
-          {figures.map(([key, value]) => (
-            <div
-              key={key}
-              className={cn(
-                "flex min-w-0 flex-col-reverse justify-end @min-[48rem]:border-l @min-[48rem]:border-line @min-[48rem]:px-4 @min-[48rem]:first:border-l-0 @min-[48rem]:first:pl-0",
-                key === "requested" && "col-span-2",
-              )}
-            >
-              <dt className="text-sm text-fg-muted">{t(key)}</dt>
-              <dd className="text-xl font-semibold text-fg tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+        figuresLabel={t("figures")}
+        figures={filled ? figures.map(([key, value]) => ({ key, label: t(key), value })) : []}
+      >
+        {note ? <p className="max-w-2xl">{note}</p> : null}
+      </RecordHeader>
       {path ??
-        (application.current_stage ? <StageProgress stage={application.current_stage} /> : null)}
+        (application.current_stage ? (
+          <div className={cn(surfaceClass, "p-5")}>
+            <StageProgress stage={application.current_stage} />
+          </div>
+        ) : null)}
     </div>
   );
 }

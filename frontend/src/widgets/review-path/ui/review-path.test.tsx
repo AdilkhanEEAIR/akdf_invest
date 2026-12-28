@@ -126,7 +126,7 @@ describe("ReviewPath", () => {
       "future",
       "future",
     ]);
-    expect(steps[1]?.getAttribute("aria-current")).toBe("step");
+    expect(steps[1]?.querySelector("[aria-current=step]")?.textContent).toContain("Концепция");
     expect(steps[1]?.textContent).toBe("Концепция, на паузе");
     expect(steps[3]?.textContent).toContain("Впереди");
   });
