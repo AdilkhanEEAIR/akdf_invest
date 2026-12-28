@@ -10,18 +10,21 @@ import {
   switchSystem,
   type SystemState,
 } from "@/entities/integration";
-import { dateTimeFormat } from "@/shared/lib";
+import { cn, dateTimeFormat } from "@/shared/lib";
 import {
   Button,
   ConfirmDialog,
   FormError,
   Mark,
+  riseStyle,
+  surfaceClass,
   Switch,
   useErrorMessage,
   useToast,
+  wellClass,
 } from "@/shared/ui";
 
-export function SystemRow({ state }: { state: SystemState }) {
+export function SystemCard({ state, index }: { state: SystemState; index: number }) {
   const t = useTranslations("pages.admin-integrations");
   const name = useTranslations("entities.integration.systems")(state.system);
   const moment = dateTimeFormat(useLocale(), { dateStyle: "medium", timeStyle: "short" });
@@ -53,30 +56,49 @@ export function SystemRow({ state }: { state: SystemState }) {
       : t("last.none");
 
   return (
-    <li className="flex flex-col gap-4 border-t border-line py-5 @min-[44rem]:flex-row @min-[44rem]:items-start @min-[44rem]:justify-between">
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-semibold text-fg">{name}</h2>
-          <Mark tone={state.is_enabled ? "good" : "none"}>
-            {t(state.is_enabled ? "on" : "off")}
-          </Mark>
-          {state.simulated ? <SimulatedMark /> : null}
+    <li className={cn(surfaceClass, "rise flex flex-col")} style={riseStyle(index)}>
+      <div className="flex flex-1 flex-col gap-4 p-5 @min-[40rem]:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-2">
+            <h2 className="font-serif text-xl leading-7 font-semibold break-words text-fg">
+              {name}
+            </h2>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <Mark
+                tone={state.is_enabled ? "good" : "none"}
+                state={state.is_enabled ? "done" : "failed"}
+              >
+                {t(state.is_enabled ? "on" : "off")}
+              </Mark>
+              {state.simulated ? <SimulatedMark /> : null}
+            </div>
+          </div>
+          <Switch
+            checked={state.is_enabled}
+            disabled={toggle.isPending}
+            label={t("switch", { name })}
+            onCheckedChange={(enabled) => {
+              toggle.reset();
+              if (enabled) {
+                toggle.mutate(true);
+              } else {
+                setAsking(true);
+              }
+            }}
+          />
         </div>
-        <p className="text-sm text-fg">{t(`about.${state.system}`)}</p>
-        <p className="text-sm text-fg-muted">{lastText}</p>
-        <details className="group text-sm">
-          <summary className="w-fit cursor-pointer rounded-sm py-1 font-semibold text-fg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand">
-            {t("needsTitle")}
-          </summary>
-          <p className="max-w-prose pt-1 text-fg">{t(`needs.${state.system}`)}</p>
-        </details>
+        <p className="text-fg">{t(`about.${state.system}`)}</p>
+        <div className={cn(wellClass, "mt-auto flex flex-col gap-1 text-sm")}>
+          <p className="font-semibold text-fg">{t("needsTitle")}</p>
+          <p className="text-fg-muted">{t(`needs.${state.system}`)}</p>
+        </div>
         <FormError message={check.error ? errorMessage(check.error) : undefined} />
       </div>
-      <div className="flex shrink-0 items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-line bg-page px-5 py-4 @min-[40rem]:px-6">
+        <p className="text-sm font-medium text-fg">{lastText}</p>
         <Button
           type="button"
           variant="outline"
-          size="sm"
           disabled={!state.is_enabled}
           loading={check.isPending}
           aria-label={t("checkFor", { name })}
@@ -86,19 +108,6 @@ export function SystemRow({ state }: { state: SystemState }) {
         >
           {t("check")}
         </Button>
-        <Switch
-          checked={state.is_enabled}
-          disabled={toggle.isPending}
-          label={t("switch", { name })}
-          onCheckedChange={(enabled) => {
-            toggle.reset();
-            if (enabled) {
-              toggle.mutate(true);
-            } else {
-              setAsking(true);
-            }
-          }}
-        />
       </div>
       <ConfirmDialog
         open={asking}

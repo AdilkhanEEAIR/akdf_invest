@@ -3341,6 +3341,10 @@
         "description": "Макаладагы өзгөртүүлөр жоголот.",
         "action": "Жабуу",
         "stay": "Улантуу"
+      },
+      "sections": {
+        "text": "Суроо жана жооп",
+        "source": "Булак жана текшерүү"
       }
     },
     "project-question": {
@@ -3758,7 +3762,8 @@
       "errors": {
         "name": "Ачкыч эмне үчүн керек экенин жазыңыз",
         "until": "Бүгүнкү күндөн бир жылга чейинки күн"
-      }
+      },
+      "section": "Кандай ачкыч"
     }
   },
   "pages": {
@@ -4185,7 +4190,8 @@
         "plan_sections": "Бизнес-пландын толуктугу",
         "conclusion_draft": "Корутундунун долбоору",
         "meeting_notes": "Жолугушуунун протоколу",
-        "project_question": "Долбоор боюнча суроо"
+        "project_question": "Долбоор боюнча суроо",
+        "statement_columns": "Көчүрмөнүн тилкелери"
       },
       "outcomes": {
         "success": "ийгиликтүү",
@@ -4195,6 +4201,18 @@
         "provider_error": "провайдердин катасы",
         "invalid_output": "туура эмес жооп",
         "skipped_limit": "чектен улам өткөрүлдү"
+      },
+      "figures": {
+        "label": "Бүгүнкү сандар",
+        "ready": "модель даяр",
+        "stopped": "тыныгууда же ачкычы жок",
+        "requests": "бүгүнкү суроо-талап",
+        "tokens": "бүгүнкү токен"
+      },
+      "filterLabels": {
+        "provider": "Провайдер",
+        "task": "Тапшырма",
+        "outcome": "Жыйынтык"
       }
     },
     "admin-audit": {
@@ -4796,7 +4814,14 @@
       "dismissLabel": "Суроону алып салуу: {question}",
       "previous": "Артка",
       "next": "Алдыга",
-      "current": "{pages} барактын {page}-барагы"
+      "current": "{pages} барактын {page}-барагы",
+      "figures": {
+        "label": "Билим базасынын абалы",
+        "published": "жарыяланды",
+        "drafts": "долбоор",
+        "overdue": "текшерүү керек",
+        "waiting": "жоопсуз суроо"
+      }
     },
     "staff-assignments": {
       "title": "Тапшырмалар",

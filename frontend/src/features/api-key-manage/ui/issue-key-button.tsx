@@ -4,8 +4,21 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { apiKeyKeys, EXTERNAL_OVERVIEW_PATH, issueApiKey } from "@/entities/api-key";
-import { addDays, isoDay } from "@/shared/lib";
-import { Button, Form, FormError, Input, InputField, Sheet, useErrorMessage } from "@/shared/ui";
+import { addDays, cn, isoDay } from "@/shared/lib";
+import {
+  Button,
+  Form,
+  FormError,
+  FormSection,
+  Input,
+  InputField,
+  Sheet,
+  SheetActions,
+  sheetFormClass,
+  surfaceClass,
+  useErrorMessage,
+  wellClass,
+} from "@/shared/ui";
 
 const NAME_MIN = 3;
 const NAME_MAX = 100;
@@ -27,8 +40,8 @@ function IssuedKey({ value }: { value: string }) {
 
   return (
     <div className="flex flex-col gap-6 text-sm text-fg">
-      <div className="flex flex-col gap-2.5 rounded-xl bg-sunken p-4">
-        <p role="status" className="font-semibold">
+      <div className={cn(surfaceClass, "flex flex-col gap-3 p-5")}>
+        <p role="status" className="font-serif text-lg font-semibold">
           {t("once")}
         </p>
         <Input
@@ -36,7 +49,7 @@ function IssuedKey({ value }: { value: string }) {
           readOnly
           aria-label={t("key")}
           value={value}
-          className="font-mono text-xs"
+          className="font-mono text-sm"
           onFocus={(event) => {
             event.target.select();
           }}
@@ -53,7 +66,7 @@ function IssuedKey({ value }: { value: string }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <p>{t("howTo")}</p>
-        <code className="rounded-lg bg-sunken p-3 text-xs break-all">
+        <code className={cn(wellClass, "text-sm break-all")}>
           {`GET ${EXTERNAL_OVERVIEW_PATH}`}
           <br />
           {"Authorization: Bearer akdf_…"}
@@ -85,7 +98,7 @@ function IssueForm({ onIssued }: { onIssued: (key: string) => void }) {
   return (
     <Form
       own
-      className="flex flex-col gap-5"
+      className={sheetFormClass}
       onSubmit={(event) => {
         event.preventDefault();
         setChecked(true);
@@ -94,30 +107,34 @@ function IssueForm({ onIssued }: { onIssued: (key: string) => void }) {
         }
       }}
     >
-      <InputField
-        id="api-key-name"
-        label={t("name")}
-        hint={t("nameHint")}
-        value={name}
-        maxLength={NAME_MAX}
-        error={checked ? nameError : undefined}
-        onValue={setName}
-      />
-      <InputField
-        id="api-key-until"
-        type="date"
-        label={t("until")}
-        hint={t("untilHint")}
-        value={until}
-        min={today}
-        max={last}
-        error={checked ? untilError : undefined}
-        onValue={setUntil}
-      />
-      <FormError message={issue.error ? errorMessage(issue.error) : undefined} />
-      <Button type="submit" className="self-start" loading={issue.isPending}>
-        {t("issue")}
-      </Button>
+      <FormSection title={t("section")}>
+        <InputField
+          id="api-key-name"
+          label={t("name")}
+          hint={t("nameHint")}
+          value={name}
+          maxLength={NAME_MAX}
+          error={checked ? nameError : undefined}
+          onValue={setName}
+        />
+        <InputField
+          id="api-key-until"
+          type="date"
+          label={t("until")}
+          hint={t("untilHint")}
+          value={until}
+          min={today}
+          max={last}
+          error={checked ? untilError : undefined}
+          onValue={setUntil}
+        />
+      </FormSection>
+      <SheetActions>
+        <FormError message={issue.error ? errorMessage(issue.error) : undefined} />
+        <Button type="submit" className="self-start" loading={issue.isPending}>
+          {t("issue")}
+        </Button>
+      </SheetActions>
     </Form>
   );
 }
@@ -131,7 +148,6 @@ export function IssueKeyButton() {
     <>
       <Button
         type="button"
-        variant="outline"
         onClick={() => {
           setOpen(true);
         }}

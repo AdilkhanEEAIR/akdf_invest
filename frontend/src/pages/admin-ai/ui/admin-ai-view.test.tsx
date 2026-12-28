@@ -5,6 +5,12 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminAiView } from "./admin-ai-view";
 
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePathname: () => "/ru/admin",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+}));
+
 const fetchMock = vi.fn<typeof fetch>();
 const urls: string[] = [];
 
@@ -112,7 +118,7 @@ describe("AdminAiView", () => {
     expect(call.getByText("превышен лимит")).toBeTruthy();
     expect(call.getByText("rate limited")).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("Все исходы"), { target: { value: "rate_limited" } });
+    fireEvent.change(screen.getByLabelText("Исход"), { target: { value: "rate_limited" } });
 
     await waitFor(() => {
       expect(urls.some((url) => url.includes("outcome=rate_limited"))).toBe(true);

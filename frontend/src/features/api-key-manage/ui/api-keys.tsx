@@ -4,13 +4,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { apiKeyKeys, revokeApiKey, useApiKeys, type ApiKey } from "@/entities/api-key";
-import { dateTimeFormat, dayFormat } from "@/shared/lib";
+import { cn, dateTimeFormat, dayFormat } from "@/shared/lib";
 import {
   Button,
   ConfirmDialog,
   FormError,
   Mark,
+  Panel,
   QueryState,
+  tileClass,
   useErrorMessage,
   useToast,
   type MarkTone,
@@ -45,9 +47,14 @@ function KeyRow({ item }: { item: ApiKey }) {
   });
 
   return (
-    <li className="flex flex-col gap-3 border-t border-line py-4 first:border-t-0 @min-[44rem]:flex-row @min-[44rem]:items-center @min-[44rem]:justify-between">
-      <div className="flex min-w-0 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
+    <li
+      className={cn(
+        tileClass,
+        "flex flex-col gap-4 p-5 @min-[44rem]:flex-row @min-[44rem]:items-center @min-[44rem]:justify-between",
+      )}
+    >
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <h3 className="font-semibold break-words text-fg">{item.name}</h3>
           <Mark tone={tones[item.state]}>{t(`states.${item.state}`)}</Mark>
         </div>
@@ -67,7 +74,6 @@ function KeyRow({ item }: { item: ApiKey }) {
           <Button
             type="button"
             variant="outline"
-            size="sm"
             className="self-start @min-[44rem]:self-center"
             aria-label={t("revokeFor", { name: item.name })}
             onClick={() => {
@@ -102,16 +108,7 @@ export function ApiKeys() {
   const keys = useApiKeys();
 
   return (
-    <section aria-labelledby="api-keys" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="flex max-w-prose flex-col gap-1">
-          <h2 id="api-keys" className="text-lg font-semibold text-fg">
-            {t("title")}
-          </h2>
-          <p className="text-sm text-fg-muted">{t("lead")}</p>
-        </div>
-        <IssueKeyButton />
-      </div>
+    <Panel id="api-keys" title={t("title")} description={t("lead")} actions={<IssueKeyButton />}>
       <QueryState query={keys} rows={2}>
         {(items) => {
           const active = items.filter((item) => item.state === "active");
@@ -119,20 +116,20 @@ export function ApiKeys() {
           return (
             <div className="flex flex-col gap-3">
               {active.length > 0 ? (
-                <ul className="flex flex-col border-y border-line">
+                <ul className="flex flex-col gap-3">
                   {active.map((item) => (
                     <KeyRow key={item.id} item={item} />
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-fg-muted">{t("empty")}</p>
+                <p className="text-fg-muted">{t("empty")}</p>
               )}
               {past.length > 0 ? (
                 <details className="text-sm">
                   <summary className="w-fit cursor-pointer rounded-sm py-1 font-semibold text-fg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand">
                     {t("past", { count: past.length })}
                   </summary>
-                  <ul className="flex flex-col">
+                  <ul className="flex flex-col gap-3 pt-3">
                     {past.map((item) => (
                       <KeyRow key={item.id} item={item} />
                     ))}
@@ -143,6 +140,6 @@ export function ApiKeys() {
           );
         }}
       </QueryState>
-    </section>
+    </Panel>
   );
 }

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useArticles, useOpenQuestions } from "@/entities/knowledge";
 import { ArticleEditor, type ArticleTarget } from "@/features/article-edit";
-import { PageHeader, TabPanel, Tabs } from "@/shared/ui";
+import { RecordHeader, TabPanel, Tabs } from "@/shared/ui";
 import { AiSections } from "@/widgets/ai-sections";
 import { ArticleList } from "./article-list";
 import { OpenQuestions } from "./open-questions";
@@ -20,14 +20,28 @@ export function AdminKnowledgePage() {
   const published = articles.data?.filter((item) => item.status === "published").length;
   const waiting = questions.data?.total;
 
+  const drafts = articles.data?.filter((item) => item.status === "draft").length;
+  const overdue = articles.data?.filter((item) => item.is_overdue).length;
+
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeader
+    <div className="flex flex-col gap-6">
+      <RecordHeader
         title={t("title")}
         description={published === undefined ? undefined : t("lead", { count: published })}
+        actions={<AiSections current="knowledge" />}
+        figuresLabel={t("figures.label")}
+        figures={
+          articles.data
+            ? [
+                { key: "published", label: t("figures.published"), value: published },
+                { key: "drafts", label: t("figures.drafts"), value: drafts },
+                { key: "overdue", label: t("figures.overdue"), value: overdue },
+                { key: "waiting", label: t("figures.waiting"), value: waiting ?? "—" },
+              ]
+            : []
+        }
       />
-      <AiSections current="knowledge" />
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-4">
         <Tabs
           label={t("title")}
           tabs={[

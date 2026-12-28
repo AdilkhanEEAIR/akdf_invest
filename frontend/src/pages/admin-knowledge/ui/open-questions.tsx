@@ -9,7 +9,7 @@ import {
   useOpenQuestions,
   type OpenQuestion,
 } from "@/entities/knowledge";
-import { dateTimeFormat } from "@/shared/lib";
+import { cn, dateTimeFormat } from "@/shared/lib";
 import {
   Button,
   EmptyState,
@@ -17,6 +17,7 @@ import {
   Mark,
   Pager,
   QueryState,
+  surfaceClass,
   useErrorMessage,
 } from "@/shared/ui";
 
@@ -45,14 +46,14 @@ export function OpenQuestions({ onWrite }: { onWrite: (question: OpenQuestion) =
         return total === 0 ? (
           <EmptyState title={t("noQuestions")} description={t("noQuestionsHint")} />
         ) : (
-          <div className="flex flex-col gap-4">
-            <p className="text-sm text-fg-muted">{t("questionsLead")}</p>
+          <div className="flex flex-col gap-5">
+            <p className="text-fg-muted">{t("questionsLead")}</p>
             <FormError message={dismiss.error ? errorMessage(dismiss.error) : undefined} />
-            <ul className="flex flex-col border-b border-line">
+            <ul data-row="2" className="card-grid grid gap-5">
               {items.map((item) => (
-                <li key={item.id} className="flex flex-col gap-3 border-t border-line py-4">
-                  <div className="flex min-w-0 flex-col items-start gap-1.5">
-                    <p className="font-semibold break-words whitespace-pre-line text-fg">
+                <li key={item.id} className={cn(surfaceClass, "flex flex-col")}>
+                  <div className="flex min-w-0 flex-1 flex-col items-start gap-3 p-5 @min-[40rem]:p-6">
+                    <p className="font-serif text-lg leading-7 font-semibold break-words whitespace-pre-line text-fg">
                       {item.question}
                     </p>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted">
@@ -65,7 +66,7 @@ export function OpenQuestions({ onWrite }: { onWrite: (question: OpenQuestion) =
                       <span>{t(`languages.${item.locale}`)}</span>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 rounded-b-xl border-t border-line bg-page px-5 py-3.5 @min-[40rem]:px-6">
                     <Button
                       type="button"
                       size="sm"

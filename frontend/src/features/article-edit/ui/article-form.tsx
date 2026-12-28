@@ -21,7 +21,10 @@ import {
   Button,
   ConfirmDialog,
   FormError,
+  FormSection,
   InputField,
+  SheetActions,
+  sheetFormClass,
   TabPanel,
   Tabs,
   TextareaField,
@@ -143,7 +146,7 @@ export function ArticleForm({ article, question, onChanged, onDone }: ArticleFor
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={sheetFormClass}>
       <FormError
         message={
           save.error
@@ -155,7 +158,7 @@ export function ArticleForm({ article, question, onChanged, onDone }: ArticleFor
             : undefined
         }
       />
-      <div className="flex flex-col">
+      <FormSection title={t("sections.text")}>
         <Tabs
           label={t("languages.label")}
           tabs={articleLanguages.map((id) => ({ id, label: t(`languages.${id}`) }))}
@@ -163,7 +166,7 @@ export function ArticleForm({ article, question, onChanged, onDone }: ArticleFor
           onChange={setLanguage}
         />
         {empty.length > 0 ? (
-          <p className="pt-3 text-sm text-fg-muted">
+          <p className="text-sm text-fg-muted">
             {t("languages.empty", {
               names: empty.map((item) => t(`languages.${item}`)).join(", "),
             })}
@@ -194,8 +197,8 @@ export function ArticleForm({ article, question, onChanged, onDone }: ArticleFor
             />
           </div>
         </TabPanel>
-      </div>
-      <div className="flex flex-col gap-5 border-t border-line pt-5">
+      </FormSection>
+      <FormSection title={t("sections.source")}>
         <InputField
           id="article-source"
           label={t("sourceTitle")}
@@ -219,62 +222,66 @@ export function ArticleForm({ article, question, onChanged, onDone }: ArticleFor
             change({ source_url: value });
           }}
         />
-        <InputField
-          id="article-checked"
-          label={t("checkedOn")}
-          type="date"
-          value={input.checked_on ?? ""}
-          error={problemOf("checked_on")}
-          onValue={(value) => {
-            change({ checked_on: value || null });
-          }}
-        />
-        <InputField
-          id="article-review"
-          label={t("reviewDueOn")}
-          hint={t("reviewHint")}
-          type="date"
-          value={input.review_due_on ?? ""}
-          error={problemOf("review_due_on")}
-          onValue={(value) => {
-            change({ review_due_on: value || null });
-          }}
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Button
-          type="button"
-          loading={save.isPending && save.variables === "published"}
-          disabled={save.isPending}
-          onClick={() => {
-            save.mutate("published");
-          }}
-        >
-          {t(published ? "save" : "publish")}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          loading={save.isPending && save.variables === "draft"}
-          disabled={save.isPending}
-          onClick={() => {
-            save.mutate("draft");
-          }}
-        >
-          {t(published ? "unpublish" : "saveDraft")}
-        </Button>
-        {article && !published ? (
+        <div className="grid items-start gap-5 @min-[28rem]:grid-cols-2">
+          <InputField
+            id="article-checked"
+            label={t("checkedOn")}
+            type="date"
+            value={input.checked_on ?? ""}
+            error={problemOf("checked_on")}
+            onValue={(value) => {
+              change({ checked_on: value || null });
+            }}
+          />
+          <InputField
+            id="article-review"
+            label={t("reviewDueOn")}
+            hint={t("reviewHint")}
+            type="date"
+            value={input.review_due_on ?? ""}
+            error={problemOf("review_due_on")}
+            onValue={(value) => {
+              change({ review_due_on: value || null });
+            }}
+          />
+        </div>
+      </FormSection>
+      <SheetActions>
+        <div className="flex flex-wrap gap-3">
           <Button
             type="button"
-            variant="ghost"
+            loading={save.isPending && save.variables === "published"}
+            disabled={save.isPending}
             onClick={() => {
-              setDeleting(true);
+              save.mutate("published");
             }}
           >
-            {t("delete")}
+            {t(published ? "save" : "publish")}
           </Button>
-        ) : null}
-      </div>
+          <Button
+            type="button"
+            variant="outline"
+            loading={save.isPending && save.variables === "draft"}
+            disabled={save.isPending}
+            onClick={() => {
+              save.mutate("draft");
+            }}
+          >
+            {t(published ? "unpublish" : "saveDraft")}
+          </Button>
+          {article && !published ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setDeleting(true);
+              }}
+            >
+              {t("delete")}
+            </Button>
+          ) : null}
+        </div>
+      </SheetActions>
       {article ? (
         <ConfirmDialog
           open={deleting}

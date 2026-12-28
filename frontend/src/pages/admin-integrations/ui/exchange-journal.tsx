@@ -9,7 +9,16 @@ import {
   type ExternalSystem,
 } from "@/entities/integration";
 import { dateTimeFormat } from "@/shared/lib";
-import { FactTable, Mark, NativeSelect, Pager, QueryState } from "@/shared/ui";
+import {
+  DataTable,
+  EmptyState,
+  Mark,
+  NativeSelect,
+  Pager,
+  QueryState,
+  Toolbar,
+  ToolbarField,
+} from "@/shared/ui";
 
 export function ExchangeJournal() {
   const t = useTranslations("pages.admin-integrations.journal");
@@ -21,57 +30,57 @@ export function ExchangeJournal() {
 
   return (
     <section aria-labelledby="exchange-journal" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="exchange-journal" className="text-lg font-semibold text-fg">
-          {t("title")}
-        </h2>
-        <NativeSelect
-          aria-label={t("system")}
-          className="w-full @min-[40rem]:w-64"
-          value={system}
-          onChange={(event) => {
-            setSystem(externalSystems.find((item) => item === event.target.value) ?? "");
-            setPage(1);
-          }}
-        >
-          <option value="">{t("anySystem")}</option>
-          {externalSystems.map((item) => (
-            <option key={item} value={item}>
-              {tSystem(item)}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
+      <h2 id="exchange-journal" className="font-serif text-xl font-semibold text-fg">
+        {t("title")}
+      </h2>
+      <Toolbar>
+        <ToolbarField id="exchange-system" label={t("system")} className="@min-[40rem]:w-72">
+          <NativeSelect
+            id="exchange-system"
+            value={system}
+            onChange={(event) => {
+              setSystem(externalSystems.find((item) => item === event.target.value) ?? "");
+              setPage(1);
+            }}
+          >
+            <option value="">{t("anySystem")}</option>
+            {externalSystems.map((item) => (
+              <option key={item} value={item}>
+                {tSystem(item)}
+              </option>
+            ))}
+          </NativeSelect>
+        </ToolbarField>
+      </Toolbar>
       <QueryState query={exchanges}>
         {(data) => {
           const pages = Math.max(Math.ceil(data.total / data.page_size), 1);
           return data.items.length === 0 ? (
-            <p className="text-sm text-fg-muted">{t("empty")}</p>
+            <EmptyState illustration={null} title={t("empty")} />
           ) : (
             <>
-              <FactTable
+              <DataTable
                 caption={t("title")}
-                columns={[
-                  { title: t("columns.when") },
-                  { title: t("columns.system") },
-                  { title: t("columns.what") },
-                  { title: t("columns.who") },
-                  { title: t("columns.outcome") },
-                ]}
+                columns={(["system", "what", "who", "outcome", "when"] as const).map((key) => ({
+                  key,
+                  label: t(`columns.${key}`),
+                }))}
                 rows={data.items.map((item) => ({
                   key: item.id,
                   cells: [
-                    moment.format(new Date(item.created_at)),
-                    tSystem(item.system),
+                    <span key="system" className="font-semibold text-fg">
+                      {tSystem(item.system)}
+                    </span>,
                     t(item.operation),
                     item.requested_by,
                     <span
                       key="outcome"
-                      className="flex flex-wrap justify-end gap-2 @min-[48rem]:justify-start"
+                      className="flex flex-wrap justify-end gap-x-4 gap-y-1 @min-[56rem]:justify-start"
                     >
                       <Mark tone={item.outcome === "ok" ? "good" : "bad"}>{t(item.outcome)}</Mark>
                       {item.simulated ? <SimulatedMark /> : null}
                     </span>,
+                    moment.format(new Date(item.created_at)),
                   ],
                 }))}
               />

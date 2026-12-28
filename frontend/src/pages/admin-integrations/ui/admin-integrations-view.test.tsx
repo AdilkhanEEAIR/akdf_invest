@@ -6,6 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/shared/ui";
 import { AdminIntegrationsView } from "./admin-integrations-view";
 
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePathname: () => "/ru/admin",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+}));
+
 const systems = {
   items: [
     {
@@ -32,7 +38,7 @@ const journal = {
       operation: "request",
       outcome: "ok",
       simulated: true,
-      requested_by: "Айбек Аналитиков",
+      requested_by: "Айбек Аналитик",
       duration_ms: 1,
       created_at: "2026-12-27T05:00:00Z",
     },
@@ -105,6 +111,6 @@ describe("AdminIntegrationsView", () => {
       expect(sent()).toEqual([["/api/v1/admin/integrations/company_registry/check", null]]);
     });
     expect(await screen.findByText("Запрос по заявке")).toBeTruthy();
-    expect(screen.getByText("Айбек Аналитиков")).toBeTruthy();
+    expect(screen.getByText("Айбек Аналитик")).toBeTruthy();
   });
 });

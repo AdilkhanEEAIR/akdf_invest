@@ -3341,6 +3341,10 @@
         "description": "Your changes to the article will be lost.",
         "action": "Close",
         "stay": "Keep editing"
+      },
+      "sections": {
+        "text": "Question and answer",
+        "source": "Source and check"
       }
     },
     "project-question": {
@@ -3758,7 +3762,8 @@
       "errors": {
         "name": "Write what the key is for",
         "until": "A date from today up to a year ahead"
-      }
+      },
+      "section": "About the key"
     }
   },
   "pages": {
@@ -4185,7 +4190,8 @@
         "plan_sections": "Business plan completeness",
         "conclusion_draft": "Conclusion draft",
         "meeting_notes": "Meeting notes",
-        "project_question": "Question about a project"
+        "project_question": "Question about a project",
+        "statement_columns": "Statement columns"
       },
       "outcomes": {
         "success": "success",
@@ -4195,6 +4201,18 @@
         "provider_error": "provider error",
         "invalid_output": "invalid answer",
         "skipped_limit": "skipped because of the limit"
+      },
+      "figures": {
+        "label": "Figures for today",
+        "ready": "models ready",
+        "stopped": "paused or without a key",
+        "requests": "requests today",
+        "tokens": "tokens today"
+      },
+      "filterLabels": {
+        "provider": "Provider",
+        "task": "Task",
+        "outcome": "Outcome"
       }
     },
     "admin-audit": {
@@ -4796,7 +4814,14 @@
       "dismissLabel": "Remove the question: {question}",
       "previous": "Back",
       "next": "Next",
-      "current": "Page {page} of {pages}"
+      "current": "Page {page} of {pages}",
+      "figures": {
+        "label": "State of the knowledge base",
+        "published": "published",
+        "drafts": "drafts",
+        "overdue": "due for a check",
+        "waiting": "questions without an answer"
+      }
     },
     "staff-assignments": {
       "title": "Assignments",

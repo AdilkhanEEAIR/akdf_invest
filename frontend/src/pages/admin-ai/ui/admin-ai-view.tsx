@@ -10,8 +10,9 @@ import {
   type CallFilters,
   type ProviderStatus,
 } from "@/entities/llm-provider";
-import { dateTimeFormat } from "@/shared/lib";
+import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
 import {
+  DataTable,
   EmptyState,
   ErrorState,
   LoadingState,
@@ -19,14 +20,19 @@ import {
   Meter,
   NativeSelect,
   Pager,
-  PageHeader,
+  Panel,
+  RecordHeader,
   TabPanel,
   Tabs,
+  tileClass,
+  Toolbar,
+  ToolbarField,
+  wellClass,
 } from "@/shared/ui";
 import { AiSections } from "@/widgets/ai-sections";
 
 const START: CallFilters = { provider: "", task: "", outcome: "", page: 1 };
-const callColumns = ["time", "task", "model", "outcome", "tokens", "duration"] as const;
+const callColumns = ["task", "model", "outcome", "tokens", "duration", "time"] as const;
 const tabs = ["models", "calls"] as const;
 const order = { paused: 0, nokey: 1, ready: 2, off: 3 } as const;
 
@@ -43,18 +49,14 @@ function usage(used: number, limit: number | null): string {
 }
 
 function Usage({ text, used, limit }: { text: string; used: number; limit: number | null }) {
-  const share = limit ? Math.min(used / limit, 1) : null;
+  const share = limit ? Math.min(used / limit, 1) : 0;
   return (
-    <span className="flex flex-col gap-1.5">
-      <span>{text}</span>
-      {share === null ? null : (
-        <Meter
-          value={share}
-          tone={share >= 0.9 ? "bad" : share >= 0.7 ? "warning" : "brand"}
-          className="max-w-40"
-        />
+    <div className="flex min-w-0 flex-col gap-2">
+      <p className="text-sm text-fg">{text}</p>
+      {limit === null ? null : (
+        <Meter value={share} tone={share >= 0.9 ? "bad" : share >= 0.7 ? "warning" : "brand"} />
       )}
-    </span>
+    </div>
   );
 }
 
@@ -87,6 +89,7 @@ export function AdminAiView() {
   const calls = useCalls(filters);
   const [now] = useState(() => Date.now());
   const dates = dateTimeFormat(locale, { dateStyle: "short", timeStyle: "medium" });
+  const number = numberFormat(locale);
   const items = providers.data?.items ?? [];
   const providerNames = [...new Set(items.map((item) => item.provider))];
   const pages = calls.data ? Math.max(Math.ceil(calls.data.total / calls.data.page_size), 1) : 1;
@@ -102,26 +105,27 @@ export function AdminAiView() {
     options: readonly string[],
     name: (value: string) => string,
   ) => (
-    <NativeSelect
-      aria-label={t(`filters.${key}`)}
-      className="w-full @min-[40rem]:w-56"
-      value={filters[key]}
-      onChange={(event) => {
-        setFilters({ ...filters, [key]: event.target.value, page: 1 });
-      }}
-    >
-      <option value="">{t(`filters.${key}`)}</option>
-      {options.map((option) => (
-        <option key={option} value={option}>
-          {name(option)}
-        </option>
-      ))}
-    </NativeSelect>
+    <ToolbarField id={`calls-${key}`} label={t(`filterLabels.${key}`)}>
+      <NativeSelect
+        id={`calls-${key}`}
+        value={filters[key]}
+        onChange={(event) => {
+          setFilters({ ...filters, [key]: event.target.value, page: 1 });
+        }}
+      >
+        <option value="">{t(`filters.${key}`)}</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {name(option)}
+          </option>
+        ))}
+      </NativeSelect>
+    </ToolbarField>
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader
+    <div className="flex flex-col gap-6">
+      <RecordHeader
         title={t("title")}
         description={
           providers.data
@@ -130,8 +134,29 @@ export function AdminAiView() {
               : t("lead", { ready, total: items.length })
             : undefined
         }
+        actions={<AiSections current="providers" />}
+        figuresLabel={t("figures.label")}
+        figures={
+          providers.data
+            ? [
+                { key: "ready", label: t("figures.ready"), value: ready },
+                { key: "stopped", label: t("figures.stopped"), value: items.length - ready },
+                {
+                  key: "requests",
+                  label: t("figures.requests"),
+                  value: number.format(
+                    items.reduce((sum, item) => sum + item.usage.day.requests, 0),
+                  ),
+                },
+                {
+                  key: "tokens",
+                  label: t("figures.tokens"),
+                  value: number.format(items.reduce((sum, item) => sum + item.usage.day.tokens, 0)),
+                },
+              ]
+            : []
+        }
       />
-      <AiSections current="providers" />
       <Tabs
         label={t("title")}
         tabs={tabs.map((id) => ({ id, label: t(`tabs.${id}`) }))}
@@ -151,49 +176,68 @@ export function AdminAiView() {
               />
             ) : null}
             {providerNames.map((provider) => (
-              <section key={provider} aria-label={provider} className="flex flex-col">
-                <h2 className="pb-2 text-sm font-semibold text-fg">{provider}</h2>
-                <ul className="flex flex-col border-b border-line">
+              <Panel
+                key={provider}
+                id={`provider-${provider}`}
+                title={provider}
+                count={items.filter((item) => item.provider === provider).length}
+              >
+                <ul className="grid gap-4 @min-[56rem]:grid-cols-2 @min-[56rem]:[&>:last-child:nth-child(odd)]:col-span-2">
                   {items
                     .filter((item) => item.provider === provider)
                     .sort((first, second) => rank(first) - rank(second))
                     .map((item) => {
                       const current = state(item, now);
-                      const day = item.usage.day;
+                      const { day } = item.usage;
                       const used = day.requests > 0 || day.tokens > 0;
                       return (
                         <li
                           key={item.model}
                           data-state={current}
-                          className="grid gap-x-6 gap-y-2 border-t border-line py-3 @min-[64rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"
+                          className={cn(tileClass, "flex flex-col gap-4 p-5")}
                         >
-                          <div className="flex min-w-0 flex-col gap-1">
-                            <span className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono text-sm break-all text-fg">
-                                {item.model}
-                              </span>
-                              <Mark tone={stateTones[current]}>{t(`states.${current}`)}</Mark>
-                            </span>
-                            {current === "paused" && item.cooldown_until ? (
-                              <span className="text-xs text-fg-muted">
-                                {t("until", { time: dates.format(new Date(item.cooldown_until)) })}
-                              </span>
-                            ) : null}
-                            {item.last_error ? (
-                              <span className="text-xs break-words text-fg-danger">
-                                {t("lastError", { error: item.last_error })}
-                              </span>
-                            ) : null}
+                          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                            <h3 className="min-w-0 font-semibold break-all text-fg">
+                              {item.model}
+                            </h3>
+                            <Mark tone={stateTones[current]}>{t(`states.${current}`)}</Mark>
                           </div>
-                          {used ? (
-                            <div className="grid grid-cols-2 gap-4 text-xs text-fg-muted">
-                              <Usage
-                                text={t("requestsDay", {
-                                  value: usage(day.requests, item.limits.requests_per_day),
-                                })}
-                                used={day.requests}
-                                limit={item.limits.requests_per_day}
-                              />
+                          {(current === "paused" && item.cooldown_until) || item.last_error ? (
+                            <div className={cn(wellClass, "flex flex-col gap-1 text-sm")}>
+                              {current === "paused" && item.cooldown_until ? (
+                                <p className="font-medium text-fg">
+                                  {t("until", {
+                                    time: dates.format(new Date(item.cooldown_until)),
+                                  })}
+                                </p>
+                              ) : null}
+                              {item.last_error ? (
+                                <p className="break-words text-fg-danger">
+                                  {t("lastError", { error: item.last_error })}
+                                </p>
+                              ) : null}
+                            </div>
+                          ) : null}
+                          <div
+                            className={cn(
+                              "mt-auto grid items-end gap-4",
+                              used && "@min-[30rem]:grid-cols-2",
+                            )}
+                          >
+                            <Usage
+                              text={
+                                used
+                                  ? t("requestsDay", {
+                                      value: usage(day.requests, item.limits.requests_per_day),
+                                    })
+                                  : item.limits.requests_per_day === null
+                                    ? t("unused")
+                                    : t("unusedLimit", { limit: item.limits.requests_per_day })
+                              }
+                              used={day.requests}
+                              limit={item.limits.requests_per_day}
+                            />
+                            {used ? (
                               <Usage
                                 text={t("tokensDay", {
                                   value: usage(day.tokens, item.limits.tokens_per_day),
@@ -201,28 +245,22 @@ export function AdminAiView() {
                                 used={day.tokens}
                                 limit={item.limits.tokens_per_day}
                               />
-                            </div>
-                          ) : (
-                            <p className="text-xs text-fg-muted">
-                              {item.limits.requests_per_day === null
-                                ? t("unused")
-                                : t("unusedLimit", { limit: item.limits.requests_per_day })}
-                            </p>
-                          )}
+                            ) : null}
+                          </div>
                         </li>
                       );
                     })}
                 </ul>
-              </section>
+              </Panel>
             ))}
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-3" role="search">
+          <div className="flex flex-col gap-5">
+            <Toolbar>
               {filter("provider", providerNames, (value) => value)}
               {filter("task", llmTasks, taskName)}
               {filter("outcome", callOutcomes, outcomeName)}
-            </div>
+            </Toolbar>
             {calls.isPending ? <LoadingState rows={6} /> : null}
             {calls.isError ? (
               <ErrorState
@@ -236,72 +274,47 @@ export function AdminAiView() {
               <EmptyState illustration={null} title={t("noCalls")} />
             ) : null}
             {calls.data && calls.data.items.length > 0 ? (
-              <table className="block w-full text-left text-sm @min-[64rem]:table">
-                <caption className="sr-only">{t("tabs.calls")}</caption>
-                <thead className="hidden border-b border-line text-xs text-fg-muted @min-[64rem]:table-header-group">
-                  <tr>
-                    {callColumns.map((column) => (
-                      <th key={column} scope="col" className="px-3 py-2.5 font-medium first:pl-0">
-                        {t(`callColumns.${column}`)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="block @min-[64rem]:table-row-group">
-                  {calls.data.items.map((call) => (
-                    <tr
-                      key={call.id}
-                      data-outcome={call.outcome}
-                      className="grid grid-cols-2 gap-x-3 gap-y-1 border-b border-line py-3 align-top @min-[64rem]:table-row @min-[64rem]:py-0"
+              <DataTable
+                caption={t("tabs.calls")}
+                columns={callColumns.map((key) => ({ key, label: t(`callColumns.${key}`) }))}
+                rows={calls.data.items.map((call) => ({
+                  key: call.id,
+                  cells: [
+                    <span key="task" className="font-semibold text-fg">
+                      {taskName(call.task)}
+                    </span>,
+                    <span key="model" className="flex flex-col">
+                      <span className="font-medium text-fg">{call.provider}</span>
+                      <span className="break-all text-fg-muted">{call.model}</span>
+                    </span>,
+                    <span
+                      key="outcome"
+                      className="inline-flex flex-col items-end gap-1 @min-[56rem]:items-start"
                     >
-                      <td className="order-2 text-right text-xs whitespace-nowrap text-fg-muted @min-[64rem]:py-3 @min-[64rem]:pr-3 @min-[64rem]:text-left @min-[64rem]:text-sm">
-                        {dates.format(new Date(call.created_at))}
-                      </td>
-                      <th scope="row" className="order-1 font-medium text-fg @min-[64rem]:p-3">
-                        {taskName(call.task)}
-                      </th>
-                      <td className="order-3 col-span-2 text-fg-muted @min-[64rem]:p-3 @min-[64rem]:text-fg">
-                        {call.provider}
-                        <span className="block font-mono text-xs break-all text-fg-muted">
-                          {call.model}
+                      <Mark
+                        tone={
+                          call.outcome === "success" || call.outcome === "cache_hit"
+                            ? "good"
+                            : "bad"
+                        }
+                      >
+                        {outcomeName(call.outcome)}
+                      </Mark>
+                      {call.chain_position > 1 || call.attempt > 1 ? (
+                        <span className="text-fg-muted">
+                          {t("position", { position: call.chain_position, attempt: call.attempt })}
                         </span>
-                      </td>
-                      <td className="order-4 col-span-2 @min-[64rem]:p-3">
-                        <span
-                          className={
-                            call.outcome === "success" || call.outcome === "cache_hit"
-                              ? "text-fg-success"
-                              : "text-fg-danger"
-                          }
-                        >
-                          {outcomeName(call.outcome)}
-                        </span>
-                        {call.chain_position > 1 || call.attempt > 1 ? (
-                          <span className="text-fg-muted">
-                            {" · "}
-                            {t("position", {
-                              position: call.chain_position,
-                              attempt: call.attempt,
-                            })}
-                          </span>
-                        ) : null}
-                        {call.error_message ? (
-                          <span className="block text-xs break-words text-fg-muted">
-                            {call.error_message}
-                          </span>
-                        ) : null}
-                      </td>
-                      <td className="order-5 text-xs text-fg-muted @min-[64rem]:p-3 @min-[64rem]:text-sm @min-[64rem]:text-fg">
-                        <span className="@min-[64rem]:hidden">{t("callColumns.tokens")}: </span>
-                        {call.prompt_tokens ?? "—"} / {call.completion_tokens ?? "—"}
-                      </td>
-                      <td className="order-6 text-right text-xs text-fg-muted @min-[64rem]:py-3 @min-[64rem]:pl-3 @min-[64rem]:text-left @min-[64rem]:text-sm @min-[64rem]:text-fg">
-                        {t("duration", { ms: call.duration_ms })}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      ) : null}
+                      {call.error_message ? (
+                        <span className="break-words text-fg-muted">{call.error_message}</span>
+                      ) : null}
+                    </span>,
+                    `${String(call.prompt_tokens ?? "—")} / ${String(call.completion_tokens ?? "—")}`,
+                    t("duration", { ms: call.duration_ms }),
+                    dates.format(new Date(call.created_at)),
+                  ],
+                }))}
+              />
             ) : null}
             <Pager
               page={filters.page}

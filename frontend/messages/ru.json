@@ -3341,6 +3341,10 @@
         "description": "Изменения в статье пропадут.",
         "action": "Закрыть",
         "stay": "Продолжить"
+      },
+      "sections": {
+        "text": "Вопрос и ответ",
+        "source": "Источник и проверка"
       }
     },
     "project-question": {
@@ -3758,7 +3762,8 @@
       "errors": {
         "name": "Напишите, для чего ключ",
         "until": "Дата от сегодняшнего дня до года вперёд"
-      }
+      },
+      "section": "Что за ключ"
     }
   },
   "pages": {
@@ -4185,7 +4190,8 @@
         "plan_sections": "Полнота бизнес-плана",
         "conclusion_draft": "Черновик заключения",
         "meeting_notes": "Протокол встречи",
-        "project_question": "Вопрос по проекту"
+        "project_question": "Вопрос по проекту",
+        "statement_columns": "Колонки выписки"
       },
       "outcomes": {
         "success": "успешно",
@@ -4195,6 +4201,18 @@
         "provider_error": "ошибка провайдера",
         "invalid_output": "неверный ответ",
         "skipped_limit": "пропущено из-за лимита"
+      },
+      "figures": {
+        "label": "Цифры за сегодня",
+        "ready": "моделей готово",
+        "stopped": "на паузе или без ключа",
+        "requests": "запросов сегодня",
+        "tokens": "токенов сегодня"
+      },
+      "filterLabels": {
+        "provider": "Провайдер",
+        "task": "Задача",
+        "outcome": "Исход"
       }
     },
     "admin-audit": {
@@ -4796,7 +4814,14 @@
       "dismissLabel": "Убрать вопрос: {question}",
       "previous": "Назад",
       "next": "Вперёд",
-      "current": "Страница {page} из {pages}"
+      "current": "Страница {page} из {pages}",
+      "figures": {
+        "label": "Состояние базы знаний",
+        "published": "опубликовано",
+        "drafts": "черновиков",
+        "overdue": "пора проверить",
+        "waiting": "вопросов без ответа"
+      }
     },
     "staff-assignments": {
       "title": "Поручения",
