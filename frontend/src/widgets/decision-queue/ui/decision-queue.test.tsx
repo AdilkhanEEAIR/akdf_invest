@@ -5,6 +5,12 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DecisionQueue } from "./decision-queue";
 
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/ru/board/queue",
+}));
+
 const fetchMock = vi.fn<typeof fetch>();
 
 function urlOf(input: string | URL | Request): string {

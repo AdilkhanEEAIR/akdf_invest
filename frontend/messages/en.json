@@ -857,6 +857,17 @@
         "medium": "Medium risk, {percent}%",
         "high": "High risk, {percent}%",
         "none": "Risk not scored"
+      },
+      "columns": {
+        "project": "Project",
+        "company": "Company",
+        "decision": "Decision"
+      },
+      "rules": {
+        "eligible": "Fund rules met",
+        "eligible_with_warnings": "Rules met with remarks",
+        "not_eligible": "Fund rules not met",
+        "none": "Rules not checked"
       }
     },
     "ai-analysis-panel": {

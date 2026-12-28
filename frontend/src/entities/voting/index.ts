@@ -17,3 +17,4 @@ export {
 } from "./model/schema";
 export { ProposalView } from "./ui/proposal-view";
 export { RoundVotes } from "./ui/round-votes";
+export { VoteSeats } from "./ui/vote-seats";

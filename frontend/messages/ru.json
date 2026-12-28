@@ -857,6 +857,17 @@
         "medium": "Риск средний, {percent}%",
         "high": "Риск высокий, {percent}%",
         "none": "Риск не оценён"
+      },
+      "columns": {
+        "project": "Проект",
+        "company": "Компания",
+        "decision": "Решение"
+      },
+      "rules": {
+        "eligible": "Правила фонда выполнены",
+        "eligible_with_warnings": "По правилам есть замечания",
+        "not_eligible": "Правила фонда не выполнены",
+        "none": "Правила не проверены"
       }
     },
     "ai-analysis-panel": {

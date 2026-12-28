@@ -11,18 +11,43 @@ import {
 import { useConclusion } from "@/entities/conclusion";
 import { localizedName, useSectors } from "@/entities/reference";
 import { useRiskScore } from "@/entities/risk-score";
-import { OverallBadge } from "@/entities/rule-evaluation";
+import { VoteSeats } from "@/entities/voting";
 import { Link } from "@/shared/i18n";
 import { cn, numberFormat } from "@/shared/lib";
-import { buttonVariants, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
+import {
+  buttonVariants,
+  CountMark,
+  coverLinkClass,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  liftClass,
+  Mark,
+  riseStyle,
+  Skeleton,
+  surfaceClass,
+  wellClass,
+} from "@/shared/ui";
 
-const titleLink =
-  "rounded font-semibold break-words text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-fg-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand";
+const adviceTones = {
+  approve: "good",
+  approve_with_conditions: "warning",
+  reject: "bad",
+} as const;
+
+const ruleTones = {
+  eligible: "good",
+  eligible_with_warnings: "warning",
+  not_eligible: "bad",
+} as const;
+
+const riskTones = { low: "good", medium: "warning", high: "bad" } as const;
 
 function Recommendation({ applicationId }: { applicationId: string }) {
   const t = useTranslations("widgets.decision-queue.analyst");
   const conclusion = useConclusion(applicationId);
-  return <>{t(conclusion.data ? conclusion.data.recommendation : "none")}</>;
+  const advice = conclusion.data?.recommendation;
+  return <Mark tone={advice ? adviceTones[advice] : "none"}>{t(advice ?? "none")}</Mark>;
 }
 
 function Risk({ applicationId }: { applicationId: string }) {
@@ -32,23 +57,16 @@ function Risk({ applicationId }: { applicationId: string }) {
   const percent = numberFormat(locale, { maximumFractionDigits: 0 });
 
   if (!risk.data) {
-    return <span className="text-fg-muted">{t("none")}</span>;
+    return <Mark>{t("none")}</Mark>;
   }
   return (
-    <span
-      data-band={risk.data.band}
-      className={cn(
-        risk.data.band === "high" && "font-medium text-fg-danger",
-        risk.data.band === "medium" && "text-fg-warning",
-        risk.data.band === "low" && "text-fg",
-      )}
-    >
+    <Mark tone={riskTones[risk.data.band]}>
       {t(risk.data.band, { percent: percent.format(risk.data.score * 100) })}
-    </span>
+    </Mark>
   );
 }
 
-interface QueueRowProps {
+interface QueueCardProps {
   item: ApplicationListItem;
   sector: string | null;
   now: Date;
@@ -56,7 +74,7 @@ interface QueueRowProps {
   waiting: boolean;
 }
 
-function QueueRow({ item, sector, now, primary, waiting }: QueueRowProps) {
+function QueueCard({ item, sector, now, primary, waiting }: QueueCardProps) {
   const t = useTranslations("widgets.decision-queue");
   const locale = useLocale();
   const money = numberFormat(locale, {
@@ -68,47 +86,57 @@ function QueueRow({ item, sector, now, primary, waiting }: QueueRowProps) {
   const title = item.title ?? item.number ?? "—";
 
   return (
-    <li className="grid gap-x-6 gap-y-3 border-t border-line py-4 text-sm @min-[48rem]:grid-cols-[8.5rem_minmax(0,1fr)_13rem_auto] @min-[48rem]:items-start">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 @min-[48rem]:flex-col @min-[48rem]:items-start">
-        <p className="text-lg font-semibold text-fg">
-          <span className="sr-only">{t("amount")}: </span>
-          {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
-        </p>
-        <StageDue stage={item.current_stage} decisionDueAt={item.decision_due_at} now={now} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <Link href={href} className={cn(titleLink, "self-start text-base")}>
-          {title}
-        </Link>
-        <p className="break-words text-fg-muted">
-          {[item.organization_name, sector].filter(Boolean).join(" · ") || "—"}
-        </p>
-        <p className="text-fg">
-          {item.voting
-            ? t("votes", { voted: item.voting.voted, members: item.voting.members })
-            : t("awaiting")}
-        </p>
-      </div>
-      <div className="flex flex-col items-start gap-1.5">
-        <p className="font-medium text-fg">
+    <article className={cn(surfaceClass, liftClass, "relative flex w-full flex-col")}>
+      <div className="flex flex-1 flex-col gap-5 p-5 @min-[40rem]:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="font-serif text-[1.75rem] leading-9 font-semibold text-fg">
+            <span className="sr-only">{t("amount")}: </span>
+            {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
+          </p>
+          <StageDue stage={item.current_stage} decisionDueAt={item.decision_due_at} now={now} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-1">
+          <Link
+            href={href}
+            className={cn(coverLinkClass, "self-start text-lg font-semibold break-words text-fg")}
+          >
+            {title}
+          </Link>
+          <p className="text-sm break-words text-fg-muted">
+            {[item.organization_name, sector].filter(Boolean).join(" · ") || "—"}
+          </p>
+        </div>
+        <div className={cn(wellClass, "mt-auto flex flex-col gap-2.5")}>
           <Recommendation applicationId={item.id} />
-        </p>
-        <OverallBadge overall={item.rule_overall} />
-        <p>
+          <Mark tone={item.rule_overall ? ruleTones[item.rule_overall] : "none"}>
+            {t(`rules.${item.rule_overall ?? "none"}`)}
+          </Mark>
           <Risk applicationId={item.id} />
-        </p>
+        </div>
       </div>
-      <Link
-        href={href}
-        aria-label={t(waiting ? "reviewTitle" : "openTitle", { title })}
-        className={buttonVariants({
-          variant: primary ? "default" : "outline",
-          className: "w-full @min-[48rem]:w-auto",
-        })}
-      >
-        {t(waiting ? "review" : "open")}
-      </Link>
-    </li>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-b-xl border-t border-line bg-page px-5 py-4 @min-[40rem]:px-6">
+        <div className="flex flex-col gap-2 text-sm font-medium text-fg">
+          {item.voting ? (
+            <VoteSeats voted={item.voting.voted} members={item.voting.members} />
+          ) : null}
+          <p>
+            {item.voting
+              ? t("votes", { voted: item.voting.voted, members: item.voting.members })
+              : t("awaiting")}
+          </p>
+        </div>
+        <Link
+          href={href}
+          aria-label={t(waiting ? "reviewTitle" : "openTitle", { title })}
+          className={buttonVariants({
+            variant: primary ? "default" : "outline",
+            className: "relative w-full @min-[30rem]:w-auto",
+          })}
+        >
+          {t(waiting ? "review" : "open")}
+        </Link>
+      </div>
+    </article>
   );
 }
 
@@ -128,8 +156,8 @@ export function DecisionQueue() {
     return (
       <div role="status" aria-busy="true" className="flex flex-col gap-4">
         <span className="sr-only">{t("loading")}</span>
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-72 w-full rounded-xl" />
+        <Skeleton className="h-72 w-full rounded-xl" />
       </div>
     );
   }
@@ -154,12 +182,10 @@ export function DecisionQueue() {
   const heading = (group: "waiting" | "voted" | "decided", count: number) => (
     <h2
       id={`queue-${group}`}
-      className="flex items-center gap-2 pb-3 text-lg font-semibold text-fg"
+      className="flex items-baseline gap-2.5 font-serif text-xl font-semibold text-fg"
     >
       {t(`groups.${group}`)}
-      <span className="min-w-7 rounded-full bg-sunken px-2 py-0.5 text-center text-xs font-medium text-fg-muted">
-        {count}
-      </span>
+      <CountMark value={count} />
     </h2>
   );
 
@@ -172,50 +198,66 @@ export function DecisionQueue() {
         ] as const
       ).map(([group, items]) =>
         items.length === 0 ? null : (
-          <section key={group} aria-labelledby={`queue-${group}`} data-group={group}>
+          <section
+            key={group}
+            aria-labelledby={`queue-${group}`}
+            data-group={group}
+            className="flex flex-col gap-4"
+          >
             {heading(group, items.length)}
-            <ul className="flex flex-col border-b border-line">
+            <ul data-row="2" className="card-grid grid gap-5">
               {items.map((item, index) => (
-                <QueueRow
-                  key={item.id}
-                  item={item}
-                  sector={sectorName(item.sector_id)}
-                  now={now}
-                  waiting={group === "waiting"}
-                  primary={group === "waiting" && index === 0}
-                />
+                <li key={item.id} className="rise flex" style={riseStyle(index)}>
+                  <QueueCard
+                    item={item}
+                    sector={sectorName(item.sector_id)}
+                    now={now}
+                    waiting={group === "waiting"}
+                    primary={group === "waiting" && index === 0}
+                  />
+                </li>
               ))}
             </ul>
           </section>
         ),
       )}
       {decided.length === 0 ? null : (
-        <section aria-labelledby="queue-decided" data-group="decided">
+        <section
+          aria-labelledby="queue-decided"
+          data-group="decided"
+          className="flex flex-col gap-4"
+        >
           {heading("decided", decided.length)}
-          <ul className="flex flex-col border-b border-line text-sm">
-            {decided.map((item) => (
-              <li
-                key={item.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-t border-line py-3 @min-[48rem]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_7rem_8rem]"
-              >
-                <Link
-                  href={`/board/applications/${item.id}`}
-                  className={cn(titleLink, "justify-self-start")}
-                >
-                  {item.title ?? item.number ?? "—"}
-                </Link>
-                <span className="hidden min-w-0 text-fg-muted @min-[48rem]:block">
-                  {item.organization_name ?? "—"}
-                </span>
-                <span className="hidden text-right text-fg @min-[48rem]:block">
-                  {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
-                </span>
-                <span className="justify-self-end">
-                  <StatusBadge status={item.status} />
-                </span>
-              </li>
-            ))}
-          </ul>
+          <DataTable
+            caption={t("groups.decided")}
+            columns={[
+              { key: "project", label: t("columns.project") },
+              { key: "company", label: t("columns.company") },
+              { key: "amount", label: t("amount"), end: true },
+              { key: "decision", label: t("columns.decision") },
+            ]}
+            rows={decided.map((item) => {
+              const href = `/board/applications/${item.id}`;
+              return {
+                key: item.id,
+                href,
+                cells: [
+                  <Link
+                    key="project"
+                    href={href}
+                    className="rounded text-base font-semibold break-words text-fg underline-offset-4 hover:text-fg-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+                  >
+                    {item.title ?? item.number ?? "—"}
+                  </Link>,
+                  item.organization_name ?? "—",
+                  <span key="amount" className="font-serif text-base font-semibold">
+                    {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
+                  </span>,
+                  <StatusBadge key="decision" status={item.status} />,
+                ],
+              };
+            })}
+          />
         </section>
       )}
     </div>
