@@ -1,7 +1,7 @@
 "use client";
 
+import { FileText, History, Mail, Stamp, StickyNote, UserCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 import {
   LetterApprovals,
   LetterBoundary,
@@ -12,29 +12,18 @@ import {
 } from "@/entities/letter";
 import { LetterActions } from "@/features/letter-process";
 import { useRouter } from "@/shared/i18n";
-import { Breadcrumbs, Button, PageHeader, QueryState } from "@/shared/ui";
+import { Breadcrumbs, Button, PageHeader, Panel, QueryState } from "@/shared/ui";
 import { LetterFacts } from "./letter-facts";
 import { LetterResolutions } from "./letter-resolutions";
 
 type Area = "analyst" | "board" | "admin";
-
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className="text-lg font-semibold text-fg">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 function LetterCard({ letter, area }: { letter: Letter; area: Area }) {
   const t = useTranslations("pages.letter-card");
   const router = useRouter();
 
   return (
-    <div className="grid max-w-[70rem] gap-x-8 gap-y-6 @min-[64rem]:grid-cols-[minmax(0,1fr)_18rem]">
+    <div className="grid max-w-[80rem] gap-x-6 gap-y-6 @min-[64rem]:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="flex flex-col gap-2 @min-[64rem]:col-span-2">
         <PageHeader
           breadcrumbs={
@@ -48,7 +37,7 @@ function LetterCard({ letter, area }: { letter: Letter; area: Area }) {
         />
         <LetterBoundary />
       </div>
-      <aside className="flex h-fit flex-col gap-4 rounded-2xl border border-line bg-surface p-5 @min-[64rem]:col-start-2 @min-[64rem]:row-start-2">
+      <aside className="flex h-fit flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm @min-[64rem]:col-start-2 @min-[64rem]:row-start-2">
         <p className="text-sm text-fg">{t(`next.${letter.status}`)}</p>
         <LetterActions
           letter={letter}
@@ -58,17 +47,21 @@ function LetterCard({ letter, area }: { letter: Letter; area: Area }) {
           }}
         />
       </aside>
-      <div className="flex min-w-0 flex-col gap-8 @min-[64rem]:col-start-1 @min-[64rem]:row-start-2">
-        <LetterFacts letter={letter} area={area} />
+      <div className="flex min-w-0 flex-col gap-4 @min-[64rem]:col-start-1 @min-[64rem]:row-start-2">
+        <Panel id="letter-facts" title={t("facts.title")} icon={Mail}>
+          <LetterFacts letter={letter} area={area} />
+        </Panel>
         {letter.note ? (
-          <Section id="letter-note" title={t("note")}>
+          <Panel id="letter-note" title={t("note")} icon={StickyNote}>
             <p className="break-words whitespace-pre-line text-fg">{letter.note}</p>
-          </Section>
+          </Panel>
         ) : null}
-        <Section id="letter-body" title={t("body")}>
+        <Panel id="letter-body" title={t("body")} icon={FileText}>
           {letter.body ? (
             <>
-              <p className="break-words whitespace-pre-line text-fg">{letter.body}</p>
+              <p className="leading-relaxed break-words whitespace-pre-line text-fg">
+                {letter.body}
+              </p>
               {letter.direction === "outgoing" ? (
                 <Button asChild variant="outline" size="sm" className="w-fit">
                   <a href={letterWordUrl(letter.id)}>{t("word")}</a>
@@ -78,21 +71,21 @@ function LetterCard({ letter, area }: { letter: Letter; area: Area }) {
           ) : (
             <p className="text-sm text-fg-muted">{t("noBody")}</p>
           )}
-        </Section>
+        </Panel>
         {letter.resolutions.length > 0 ? (
-          <Section id="letter-resolutions" title={t("resolutions.title")}>
+          <Panel id="letter-resolutions" title={t("resolutions.title")} icon={Stamp}>
             <LetterResolutions resolutions={letter.resolutions} />
-          </Section>
+          </Panel>
         ) : null}
         {letter.approvals.length > 0 ? (
-          <Section id="letter-approvals" title={t("approvals")}>
+          <Panel id="letter-approvals" title={t("approvals")} icon={UserCheck}>
             <LetterApprovals label={t("approvals")} approvals={letter.approvals} />
-          </Section>
+          </Panel>
         ) : null}
         {letter.past_approvals.length > 0 ? (
-          <Section id="letter-past" title={t("pastApprovals")}>
+          <Panel id="letter-past" title={t("pastApprovals")} icon={History}>
             <LetterApprovals label={t("pastApprovals")} approvals={letter.past_approvals} />
-          </Section>
+          </Panel>
         ) : null}
       </div>
     </div>

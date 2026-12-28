@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { AssignmentMark } from "@/entities/assignment";
 import type { LetterResolution } from "@/entities/letter";
-import { dayFormat } from "@/shared/lib";
+import { cn, dayFormat } from "@/shared/lib";
+import { insetClass } from "@/shared/ui";
 
 export function LetterResolutions({ resolutions }: { resolutions: readonly LetterResolution[] }) {
   const t = useTranslations("pages.letter-card.resolutions");
@@ -12,7 +13,7 @@ export function LetterResolutions({ resolutions }: { resolutions: readonly Lette
   return (
     <ul className="flex flex-col gap-4">
       {resolutions.map((item) => (
-        <li key={item.id} className="flex flex-col gap-3 rounded-xl border border-line p-4">
+        <li key={item.id} className={cn(insetClass, "flex flex-col gap-3")}>
           <div className="flex flex-col gap-1">
             <p className="text-sm text-fg-muted">
               {t("head", { name: item.author_name, date: day(item.due_on) })}

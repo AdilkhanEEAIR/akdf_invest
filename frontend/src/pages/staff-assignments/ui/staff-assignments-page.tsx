@@ -17,11 +17,16 @@ import { usePathname, useRouter } from "@/shared/i18n";
 import { cn, dayFormat } from "@/shared/lib";
 import {
   Button,
+  coverLinkClass,
+  DayLeaf,
   EmptyState,
   ErrorState,
+  liftClass,
   LoadingState,
   PageHeader,
   Pager,
+  riseStyle,
+  surfaceClass,
   TabPanel,
   Tabs,
   ToggleChip,
@@ -31,10 +36,12 @@ import { AssignmentDetails } from "./assignment-details";
 interface RowProps {
   assignment: Assignment;
   box: AssignmentBox;
+  state: AssignmentState;
+  index: number;
   onOpen: () => void;
 }
 
-function AssignmentRow({ assignment, box, onOpen }: RowProps) {
+function AssignmentRow({ assignment, box, state, index, onOpen }: RowProps) {
   const t = useTranslations("pages.staff-assignments");
   const day = dayFormat(useLocale(), { dateStyle: "medium" });
   const application = assignment.application;
@@ -49,29 +56,43 @@ function AssignmentRow({ assignment, box, onOpen }: RowProps) {
   ];
 
   return (
-    <li className="grid gap-x-6 gap-y-2 border-t border-line py-4 @min-[48rem]:grid-cols-[9rem_minmax(0,1fr)_auto] @min-[48rem]:items-start">
-      <p
-        data-overdue={assignment.is_overdue}
-        className={cn(
-          "text-sm",
-          assignment.is_overdue ? "font-semibold text-fg-danger" : "text-fg-muted",
-        )}
+    <li className="rise flex" style={riseStyle(index)}>
+      <article
+        className={cn(surfaceClass, liftClass, "group relative flex w-full items-start gap-4 p-5")}
       >
-        {assignment.is_overdue
-          ? t("overdue", { date: day(assignment.due_on) })
-          : t("until", { date: day(assignment.due_on) })}
-      </p>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <button
-          type="button"
-          onClick={onOpen}
-          className="line-clamp-2 w-fit max-w-full cursor-pointer rounded-sm text-left font-semibold break-words text-fg underline-offset-4 hover:text-fg-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
-        >
-          {assignment.text}
-        </button>
-        <p className="text-sm break-words text-fg-muted">{facts.filter(Boolean).join(" · ")}</p>
-      </div>
-      <AssignmentMark status={assignment.status} />
+        <DayLeaf
+          date={new Date(assignment.due_on)}
+          timeZone="UTC"
+          tone={assignment.is_overdue ? "late" : state === "closed" ? "calm" : "brand"}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+            <p
+              data-overdue={assignment.is_overdue}
+              className={cn(
+                "text-sm",
+                assignment.is_overdue ? "font-semibold text-fg-danger" : "text-fg-muted",
+              )}
+            >
+              {assignment.is_overdue
+                ? t("overdue", { date: day(assignment.due_on) })
+                : t("until", { date: day(assignment.due_on) })}
+            </p>
+            <AssignmentMark status={assignment.status} />
+          </div>
+          <button
+            type="button"
+            onClick={onOpen}
+            className={cn(
+              coverLinkClass,
+              "line-clamp-3 w-fit max-w-full cursor-pointer text-left font-semibold break-words text-fg transition-colors duration-(--duration-fast) group-hover:text-fg-brand",
+            )}
+          >
+            {assignment.text}
+          </button>
+          <p className="text-sm break-words text-fg-muted">{facts.filter(Boolean).join(" · ")}</p>
+        </div>
+      </article>
     </li>
   );
 }
@@ -108,12 +129,14 @@ function AssignmentRows({ box, state, onOpen }: ListProps) {
   }
   return (
     <div className="flex flex-col gap-5">
-      <ul className="flex flex-col border-b border-line">
-        {items.map((item) => (
+      <ul className="grid gap-4 @min-[64rem]:grid-cols-2">
+        {items.map((item, index) => (
           <AssignmentRow
             key={item.id}
             assignment={item}
             box={box}
+            state={state}
+            index={index}
             onOpen={() => {
               onOpen(item.id);
             }}
@@ -148,7 +171,7 @@ export function StaffAssignmentsPage() {
   const cards = role === "analyst" || role === "board" ? `/${role}/applications` : null;
 
   return (
-    <div className="flex max-w-[60rem] flex-col gap-6">
+    <div className="flex max-w-[80rem] flex-col gap-6">
       <PageHeader
         title={t("title")}
         description={waiting === undefined ? undefined : t("lead", { count: waiting })}

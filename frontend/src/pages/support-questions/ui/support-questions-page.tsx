@@ -1,16 +1,20 @@
 "use client";
 
+import { UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useStaffQuestions, type StaffQuestion } from "@/entities/support-question";
 import { QuestionReply } from "@/features/question-reply";
-import { dateTimeFormat } from "@/shared/lib";
+import { cn, dateTimeFormat } from "@/shared/lib";
 import {
   EmptyState,
   ErrorState,
+  initialsOf,
   LoadingState,
   PageHeader,
   Pager,
+  riseStyle,
+  surfaceClass,
   TabPanel,
   Tabs,
 } from "@/shared/ui";
@@ -32,7 +36,15 @@ function useMoment(): (value: string) => string {
   };
 }
 
-function QuestionRow({ question, primary }: { question: StaffQuestion; primary: boolean }) {
+function QuestionRow({
+  question,
+  primary,
+  index,
+}: {
+  question: StaffQuestion;
+  primary: boolean;
+  index: number;
+}) {
   const t = useTranslations("pages.support-questions");
   const moment = useMoment();
   const who = [question.asked_by ?? t("guest"), question.organization].filter(Boolean).join(", ");
@@ -41,26 +53,39 @@ function QuestionRow({ question, primary }: { question: StaffQuestion; primary: 
     : null;
 
   return (
-    <li className="grid gap-x-6 gap-y-2 border-t border-line py-5 first:border-t-0 first:pt-0 @min-[48rem]:grid-cols-[11rem_minmax(0,1fr)]">
-      <time dateTime={question.created_at} className="text-sm text-fg-muted">
-        {moment(question.created_at)}
-      </time>
-      <div className="flex min-w-0 flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <p className="text-sm break-words text-fg-muted">
-            {who} · {t(`languages.${question.locale}`)}
-          </p>
-          <p className="font-semibold break-words whitespace-pre-line text-fg">
+    <li
+      className={cn(surfaceClass, "rise flex flex-col gap-5 p-5 @min-[40rem]:p-6")}
+      style={riseStyle(index)}
+    >
+      <div className="flex items-start gap-3.5">
+        <span
+          aria-hidden="true"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-fg-brand"
+        >
+          {question.asked_by ? initialsOf(question.asked_by) : <UserRound className="size-5" />}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-fg-muted">
+            <p className="min-w-0 break-words">
+              {who} · {t(`languages.${question.locale}`)}
+            </p>
+            <time dateTime={question.created_at}>{moment(question.created_at)}</time>
+          </div>
+          <p className="w-fit max-w-full rounded-2xl rounded-tl-sm bg-page px-4 py-3 text-lg leading-7 font-semibold break-words whitespace-pre-line text-fg">
             {question.question}
           </p>
         </div>
+      </div>
+      <div className="@min-[40rem]:pl-13.5">
         {handled ? (
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <p className="text-sm text-fg-muted">
               {t(question.status === "answered" ? "answeredBy" : "closedBy", handled)}
             </p>
             {question.answer ? (
-              <p className="break-words whitespace-pre-line text-fg">{question.answer}</p>
+              <p className="w-fit max-w-full rounded-2xl rounded-tr-sm bg-brand-soft px-4 py-3 break-words whitespace-pre-line text-fg">
+                {question.answer}
+              </p>
             ) : null}
           </div>
         ) : (
@@ -100,9 +125,9 @@ function Questions({ tab }: { tab: Tab }) {
   }
   return (
     <div className="flex flex-col gap-5">
-      <ul className="flex flex-col border-b border-line">
+      <ul className="flex flex-col gap-4">
         {items.map((question, index) => (
-          <QuestionRow key={question.id} question={question} primary={index === 0} />
+          <QuestionRow key={question.id} question={question} primary={index === 0} index={index} />
         ))}
       </ul>
       <Pager

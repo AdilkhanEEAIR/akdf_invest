@@ -8,7 +8,7 @@ import { useCalendar } from "@/entities/calendar-event";
 import { SubscribeButton } from "@/features/calendar-subscribe";
 import { usePathname, useRouter } from "@/shared/i18n";
 import { cn, dateTimeFormat } from "@/shared/lib";
-import { Button, ErrorState, PageHeader, Skeleton, ToggleChip } from "@/shared/ui";
+import { Button, ErrorState, PageHeader, Skeleton, surfaceClass, ToggleChip } from "@/shared/ui";
 import { dayDate, localDay, monthWeeks, readMonth, shiftMonth } from "../lib/month";
 import { EventList } from "./event-list";
 import type { CalendarRole } from "./event-link";
@@ -67,8 +67,8 @@ export function EventCalendarView({ role }: { role: CalendarRole }) {
   return (
     <>
       <PageHeader title={t("title")} description={lead} actions={<SubscribeButton role={role} />} />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <div className="flex items-center gap-1">
+      <div className={cn(surfaceClass, "flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3")}>
+        <div className="flex w-full items-center gap-1 @min-[30rem]:w-72">
           <Button
             type="button"
             variant="outline"
@@ -80,7 +80,10 @@ export function EventCalendarView({ role }: { role: CalendarRole }) {
           >
             <ChevronLeft aria-hidden="true" className="size-5" />
           </Button>
-          <p aria-live="polite" className="min-w-40 text-center font-semibold text-fg">
+          <p
+            aria-live="polite"
+            className="min-w-0 flex-1 text-center font-serif text-lg font-semibold text-fg"
+          >
             {title}
           </p>
           <Button

@@ -1,6 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Download, ListOrdered } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge } from "@/entities/application";
 import {
@@ -12,8 +12,16 @@ import {
 } from "@/entities/meeting";
 import { FinishMeetingButtons, PlanMeetingButton } from "@/features/meeting-plan";
 import { Link } from "@/shared/i18n";
-import { dateTimeFormat, numberFormat } from "@/shared/lib";
-import { Breadcrumbs, buttonVariants, Mark, PageHeader, QueryState } from "@/shared/ui";
+import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
+import {
+  Breadcrumbs,
+  buttonVariants,
+  insetClass,
+  Mark,
+  Panel,
+  QueryState,
+  RecordHeader,
+} from "@/shared/ui";
 import { MeetingStatus, type MeetingRole } from "./meeting-status";
 
 const resultTones = {
@@ -43,7 +51,7 @@ function AgendaItem({
   });
   const held = meeting.status === "held";
   return (
-    <li className="flex flex-col gap-2 border-t border-line py-4 first:border-t-0">
+    <li className={cn(insetClass, "flex flex-col gap-3")}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
           <Link
@@ -96,9 +104,9 @@ export function MeetingView({ meetingId, role }: { meetingId: string; role: Meet
       {(data) => {
         const name = t("name", { number: data.number });
         return (
-          <div className="grid max-w-[70rem] gap-x-7 gap-y-8 @min-[78rem]:grid-cols-[minmax(0,1fr)_17.5rem]">
+          <div className="grid max-w-[80rem] gap-x-6 gap-y-6 @min-[78rem]:grid-cols-[minmax(0,1fr)_17.5rem]">
             <div className="min-w-0 @min-[78rem]:col-span-2">
-              <PageHeader
+              <RecordHeader
                 breadcrumbs={
                   <Breadcrumbs
                     items={[{ label: t("title"), href: `/${role}/meetings` }]}
@@ -110,20 +118,23 @@ export function MeetingView({ meetingId, role }: { meetingId: string; role: Meet
                 meta={<MeetingStatus status={data.status} />}
               />
             </div>
-            <section aria-labelledby="agenda-title" className="min-w-0">
-              <h2 id="agenda-title" className="pb-2 text-lg font-semibold text-fg">
-                {t("agenda")}
-              </h2>
-              <ol className="flex flex-col border-y border-line">
+            <Panel
+              id="agenda-title"
+              title={t("agenda")}
+              icon={ListOrdered}
+              count={data.items.length}
+              className="self-start"
+            >
+              <ol className="flex flex-col gap-3">
                 {data.items.map((item) => (
                   <AgendaItem key={item.application_id} item={item} meeting={data} role={role} />
                 ))}
               </ol>
-            </section>
+            </Panel>
             {data.status === "cancelled" ? null : (
               <aside
                 aria-label={t("files")}
-                className="flex flex-col gap-3 self-start rounded-2xl border border-line bg-surface p-5"
+                className="flex flex-col gap-3 self-start rounded-2xl border border-line bg-surface p-5 shadow-sm"
               >
                 <h2 className="text-lg font-semibold text-fg">{t("files")}</h2>
                 <a href={meetingFileUrl(data.id, "agenda", locale)} className={fileClass}>

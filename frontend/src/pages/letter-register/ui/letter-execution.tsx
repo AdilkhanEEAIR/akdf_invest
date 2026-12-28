@@ -1,10 +1,11 @@
 "use client";
 
+import { Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useLetterExecution } from "@/entities/letter";
 import { cn, isoDay } from "@/shared/lib";
-import { Button, FactTable, InputField, QueryState } from "@/shared/ui";
+import { Button, FactTable, FigureTiles, InputField, Panel, QueryState } from "@/shared/ui";
 
 const figures = [
   "received",
@@ -40,7 +41,12 @@ export function LetterExecutionReport({ onShowOverdue }: { onShowOverdue: () => 
       <QueryState query={report}>
         {(data) => (
           <>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div
+              className={cn(
+                "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl px-5 py-4",
+                data.overdue > 0 ? "bg-danger-soft" : "bg-success-soft",
+              )}
+            >
               <p
                 className={cn(
                   "text-lg font-semibold",
@@ -59,19 +65,12 @@ export function LetterExecutionReport({ onShowOverdue }: { onShowOverdue: () => 
               <h2 id="execution-figures" className="text-lg font-semibold text-fg">
                 {t("figures")}
               </h2>
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-4 @min-[40rem]:grid-cols-4">
-                {figures.map((name) => (
-                  <div key={name} className="flex flex-col-reverse justify-end gap-0.5">
-                    <dt className="text-sm text-fg-muted">{t(name)}</dt>
-                    <dd className="text-2xl font-semibold text-fg tabular-nums">{data[name]}</dd>
-                  </div>
-                ))}
-              </dl>
+              <FigureTiles
+                label={t("figures")}
+                items={figures.map((name) => ({ key: name, label: t(name), value: data[name] }))}
+              />
             </section>
-            <section aria-labelledby="execution-people" className="flex flex-col gap-3">
-              <h2 id="execution-people" className="text-lg font-semibold text-fg">
-                {t("people")}
-              </h2>
+            <Panel id="execution-people" title={t("people")} icon={Users}>
               {data.people.length > 0 ? (
                 <FactTable
                   caption={t("people")}
@@ -101,7 +100,7 @@ export function LetterExecutionReport({ onShowOverdue }: { onShowOverdue: () => 
               ) : (
                 <p className="text-sm text-fg-muted">{t("nobody")}</p>
               )}
-            </section>
+            </Panel>
           </>
         )}
       </QueryState>

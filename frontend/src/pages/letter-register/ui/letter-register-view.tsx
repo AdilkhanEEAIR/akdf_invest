@@ -23,7 +23,7 @@ export function LetterRegisterView({ area }: { area: StaffArea }) {
   const waiting = useLetters({ waiting: true }).data?.waiting;
 
   return (
-    <div className="flex max-w-[64rem] flex-col gap-6">
+    <div className="flex max-w-[80rem] flex-col gap-6">
       <div className="flex flex-col gap-2">
         <PageHeader
           title={t("title")}

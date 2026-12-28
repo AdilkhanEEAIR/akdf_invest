@@ -14,52 +14,81 @@ import {
 import { Link } from "@/shared/i18n";
 import { cn, dayFormat, isoDay } from "@/shared/lib";
 import {
+  coverLinkClass,
+  DayLeaf,
   EmptyState,
   ErrorState,
   Input,
+  liftClass,
   LoadingState,
   NativeSelect,
   Pager,
+  riseStyle,
+  surfaceClass,
   ToggleChip,
 } from "@/shared/ui";
 import type { StaffArea } from "../model/area";
 
-function LetterRow({ letter, area }: { letter: LetterItem; area: StaffArea }) {
+function LetterRow({
+  letter,
+  area,
+  index,
+}: {
+  letter: LetterItem;
+  area: StaffArea;
+  index: number;
+}) {
   const t = useTranslations("pages.letter-register");
   const day = dayFormat(useLocale(), { dateStyle: "medium" });
   const date = letter.registered_on ?? isoDay(new Date(letter.created_at));
 
   return (
-    <li className="grid gap-x-6 gap-y-2 border-t border-line py-4 @min-[48rem]:grid-cols-[9rem_minmax(0,1fr)_auto] @min-[48rem]:items-start">
-      <div className="flex flex-wrap gap-x-3 text-sm @min-[48rem]:flex-col">
-        <span className="font-semibold whitespace-nowrap text-fg tabular-nums">
-          {letter.number ?? t("noNumber")}
-        </span>
-        <span className="text-fg-muted">{day(date)}</span>
-      </div>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <Link
-          href={`/${area}/letters/${letter.id}`}
-          className="w-fit max-w-full rounded-sm font-semibold break-words text-fg underline-offset-4 hover:text-fg-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
-        >
-          {letter.subject}
-        </Link>
-        <p className="text-sm break-words text-fg-muted">
-          {t(letter.direction === "incoming" ? "from" : "to", { name: letter.counterparty })}
-        </p>
-        {letter.due_on ? (
-          <p
-            data-overdue={letter.is_overdue}
+    <li className="rise flex" style={riseStyle(index)}>
+      <article
+        className={cn(surfaceClass, liftClass, "group relative flex w-full items-start gap-4 p-5")}
+      >
+        <DayLeaf
+          date={new Date(date)}
+          timeZone="UTC"
+          tone={letter.is_overdue ? "late" : letter.number ? "brand" : "calm"}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+            <p className="flex flex-wrap items-center gap-x-2 text-sm">
+              <span className="font-semibold whitespace-nowrap text-fg tabular-nums">
+                {letter.number ?? t("noNumber")}
+              </span>
+              <span className="text-fg-muted">{day(date)}</span>
+            </p>
+            <LetterMark status={letter.status} />
+          </div>
+          <Link
+            href={`/${area}/letters/${letter.id}`}
             className={cn(
-              "text-sm",
-              letter.is_overdue ? "font-semibold text-fg-danger" : "text-fg-muted",
+              coverLinkClass,
+              "w-fit max-w-full font-semibold break-words text-fg transition-colors duration-(--duration-fast) group-hover:text-fg-brand",
             )}
           >
-            {t(letter.is_overdue ? "overdue" : "until", { date: day(letter.due_on) })}
+            {letter.subject}
+          </Link>
+          <p className="text-sm break-words text-fg-muted">
+            {t(letter.direction === "incoming" ? "from" : "to", { name: letter.counterparty })}
           </p>
-        ) : null}
-      </div>
-      <LetterMark status={letter.status} />
+          {letter.due_on ? (
+            <p
+              data-overdue={letter.is_overdue}
+              className={cn(
+                "w-fit rounded-lg px-2.5 py-1 text-sm",
+                letter.is_overdue
+                  ? "bg-danger-soft font-semibold text-fg-danger"
+                  : "bg-sunken text-fg-muted",
+              )}
+            >
+              {t(letter.is_overdue ? "overdue" : "until", { date: day(letter.due_on) })}
+            </p>
+          ) : null}
+        </div>
+      </article>
     </li>
   );
 }
@@ -159,9 +188,9 @@ export function LetterList({ area, direction, startOverdue = false }: LetterList
       ) : null}
       {letters.data && letters.data.total > 0 ? (
         <>
-          <ul className="flex flex-col border-b border-line">
-            {letters.data.items.map((letter) => (
-              <LetterRow key={letter.id} letter={letter} area={area} />
+          <ul className="grid gap-4 @min-[64rem]:grid-cols-2">
+            {letters.data.items.map((letter, index) => (
+              <LetterRow key={letter.id} letter={letter} area={area} index={index} />
             ))}
           </ul>
           <Pager

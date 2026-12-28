@@ -4,8 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { AssignmentMark, useAssignment, type Assignment } from "@/entities/assignment";
 import { AssignmentActions } from "@/features/assignment-manage";
 import { Link } from "@/shared/i18n";
-import { dateTimeFormat, dayFormat } from "@/shared/lib";
-import { ErrorState, LoadingState, Sheet } from "@/shared/ui";
+import { cn, dateTimeFormat, dayFormat } from "@/shared/lib";
+import { ErrorState, insetClass, LoadingState, Sheet } from "@/shared/ui";
 
 function Words({ title, text }: { title: string; text: string }) {
   return (
@@ -48,8 +48,10 @@ function Details({ assignment, cards }: { assignment: Assignment; cards: string 
   return (
     <div className="flex flex-col gap-6">
       <AssignmentMark status={assignment.status} />
-      <p className="text-base break-words whitespace-pre-line text-fg">{assignment.text}</p>
-      <dl className="flex flex-col gap-2 text-sm">
+      <p className="text-lg leading-7 font-semibold break-words whitespace-pre-line text-fg">
+        {assignment.text}
+      </p>
+      <dl className={cn(insetClass, "flex flex-col gap-2.5 text-sm")}>
         {facts.map((fact) => (
           <div key={fact.label} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-3">
             <dt className="text-fg-muted">{fact.label}</dt>

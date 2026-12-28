@@ -82,11 +82,11 @@ export function LetterFacts({ letter, area }: LetterFactsProps) {
   });
 
   return (
-    <dl className="flex flex-col gap-2.5 text-sm">
+    <dl className="flex flex-col text-sm">
       {rows.map((row) => (
         <div
           key={row.label}
-          className="grid gap-x-4 gap-y-0.5 @min-[36rem]:grid-cols-[10rem_minmax(0,1fr)]"
+          className="grid gap-x-4 gap-y-0.5 border-t border-line py-2.5 first:border-t-0 first:pt-0 last:pb-0 @min-[36rem]:grid-cols-[10rem_minmax(0,1fr)]"
         >
           <dt className="text-fg-muted">{row.label}</dt>
           <dd className="min-w-0 break-words text-fg">{row.value}</dd>
