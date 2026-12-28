@@ -28,7 +28,7 @@ function SignedInMenu({ session }: { session: AuthUserResponse }) {
   const caption = useUserCaption(session);
 
   return (
-    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
+    <DropdownMenu.Root modal={false} open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger asChild>
         <button
           type="button"

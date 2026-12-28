@@ -40,7 +40,11 @@ test("the header follows sign-out and a sign-in under another role", async ({ br
     await signIn(page, E2E.analystEmail, E2E.staffPassword);
     const menu = userMenu(page, "E2E analyst", "Аналитик");
     await expect(menu).toBeVisible();
+    await page.goto("/ru");
+    await page.mouse.wheel(0, 900);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
     await menu.click();
+    await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
     await page.getByRole("menuitem", { name: "Выйти" }).click();
     await expectSignedOut(page);
     await expect(page.getByText("E2E analyst")).toHaveCount(0);

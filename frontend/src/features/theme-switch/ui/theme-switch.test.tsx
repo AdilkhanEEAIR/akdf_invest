@@ -1,5 +1,5 @@
 import messages from "@messages/ru.json";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it } from "vitest";
 import { ThemeSwitch } from "./theme-switch";
@@ -26,6 +26,9 @@ describe("ThemeSwitch", () => {
     expect(document.cookie).toContain("theme=dark");
     const trigger = await screen.findByRole("button", { name: "Тема: Тёмная" });
 
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
     fireEvent.keyDown(trigger, { key: "Enter" });
     const system = await screen.findByRole("menuitemcheckbox", { name: "Как в системе" });
     expect(

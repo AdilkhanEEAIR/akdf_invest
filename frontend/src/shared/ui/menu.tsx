@@ -37,7 +37,7 @@ export function Menu({ trigger, items, align = "end" }: MenuProps) {
   const [open, setOpen] = useState(false);
 
   return (
-    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
+    <DropdownMenu.Root modal={false} open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
       <AnimatePresence>
         {open ? (

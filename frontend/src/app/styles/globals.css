@@ -286,6 +286,11 @@ html[data-theme="dark"] {
     @apply bg-page font-sans text-fg antialiased;
   }
 
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    overflow: visible !important;
+  }
+
   ::selection {
     background-color: var(--bg-accent-soft);
     color: var(--text-primary);
