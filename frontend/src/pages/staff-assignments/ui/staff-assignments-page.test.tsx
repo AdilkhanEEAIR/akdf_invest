@@ -25,7 +25,7 @@ const work = {
   status: "open",
   is_overdue: true,
   author_name: "Бакыт Председатель",
-  assignee_name: "Айбек Аналитиков",
+  assignee_name: "Айбек Аналитик",
   instead_of: null,
   done_by_name: null,
   report: null,

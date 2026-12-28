@@ -151,10 +151,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const members = ["Эркин Правленцев", "Айжан Советова", "Бакыт Кворумов"].map((name, index) => ({
-  user_id: `m${String(index + 1)}`,
-  full_name: name,
-}));
+const members = ["Эркин Член правления", "Айжан Член правления", "Бакыт Член правления"].map(
+  (name, index) => ({
+    user_id: `m${String(index + 1)}`,
+    full_name: name,
+  }),
+);
 
 function round(extra: Partial<VotingRound> = {}): VotingRound {
   return {
@@ -189,7 +191,7 @@ function voted(): Voting {
         votes: [
           {
             voter_id: "m2",
-            full_name: "Айжан Советова",
+            full_name: "Айжан Член правления",
             choice: "against",
             reason_code: "weak_market",
             comment: "Нет договоров",
@@ -197,7 +199,7 @@ function voted(): Voting {
           },
           {
             voter_id: "m1",
-            full_name: "Эркин Правленцев",
+            full_name: "Эркин Член правления",
             choice: "for",
             reason_code: null,
             comment: null,
@@ -273,7 +275,7 @@ describe("BoardApplicationView", () => {
       application_number: "APP-000001",
       application_title: "Переработка",
       assigned_to_id: "e1",
-      assigned_to_name: "Тимур Рисков",
+      assigned_to_name: "Тимур Риск-эксперт",
       requested_by_name: "Айбек",
       question: null,
       due_on: "2026-12-10",
@@ -302,7 +304,7 @@ describe("BoardApplicationView", () => {
 
     const panel = await screen.findByRole("region", { name: "Ваш голос, круг 1" });
     expect(within(panel).getByText("Проголосовали 1 из 3, кворум 2")).toBeTruthy();
-    expect(within(panel).queryByText("Айжан Советова")).toBeNull();
+    expect(within(panel).queryByText("Айжан Член правления")).toBeNull();
     expect(screen.queryByRole("button", { name: "Принять решение" })).toBeNull();
     fireEvent.click(within(panel).getByLabelText("За"));
     fireEvent.click(within(panel).getByRole("button", { name: "Проголосовать" }));
@@ -311,7 +313,7 @@ describe("BoardApplicationView", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Проголосовать" }));
 
     expect(await screen.findByText("Ваш голос принят. Ждём остальных.")).toBeTruthy();
-    expect(screen.getByText("Айжан Советова")).toBeTruthy();
+    expect(screen.getByText("Айжан Член правления")).toBeTruthy();
     expect(await screen.findByText("Слабое обоснование рынка")).toBeTruthy();
     expect(posted).toEqual([
       {

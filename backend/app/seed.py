@@ -135,10 +135,10 @@ class DemoCompany:
 
 
 BOARD = (
-    ("board@example.test", "Эркин Правленцев", "board"),
-    ("board2@example.test", "Айжан Советова", "board"),
-    ("board3@example.test", "Бакыт Кворумов", "board"),
-    ("board4@example.test", "Гүлнара Решетова", "board"),
+    ("board@example.test", "Эркин Член правления", "board"),
+    ("board2@example.test", "Айжан Член правления", "board"),
+    ("board3@example.test", "Бакыт Член правления", "board"),
+    ("board4@example.test", "Гүлнара Член правления", "board"),
     ("board5@example.test", "Данияр Голосов", "board"),
 )
 DEMO_QUORUM = 3
@@ -151,9 +151,9 @@ REJECTING: tuple[DemoVote | None, ...] = (
 )
 
 EXPERTS = {
-    "legal": ("expert.legal@example.test", "Жаныл Юристова"),
-    "risk": ("expert.risk@example.test", "Тимур Рисков"),
-    "valuation": ("expert.valuation@example.test", "Салтанат Оценщикова"),
+    "legal": ("expert.legal@example.test", "Жаныл Юрист"),
+    "risk": ("expert.risk@example.test", "Тимур Риск-эксперт"),
+    "valuation": ("expert.valuation@example.test", "Салтанат Оценщик"),
 }
 FRUIT_OPINIONS = (
     DemoOpinion(
@@ -195,8 +195,8 @@ RESORT_OPINIONS = (
 
 STAFF = (
     ("admin@example.test", "Администратор Демо", "admin"),
-    ("analyst1@example.test", "Айбек Аналитиков", "analyst"),
-    ("analyst2@example.test", "Нургуль Аналитикова", "analyst"),
+    ("analyst1@example.test", "Айбек Аналитик", "analyst"),
+    ("analyst2@example.test", "Нургуль Аналитик", "analyst"),
     *BOARD,
 )
 
@@ -205,7 +205,7 @@ OWNERS: dict[str, tuple[DemoOwner, ...]] = {
     "agro@example.test": (
         ("Токтогулова Асель", 60, True),
         ("Осмонов Нурбек", 25, True),
-        ("Сатыбалдиев Улан", 15, True),
+        ("Бекмуратов Эрнис", 15, True),
     ),
     "energy@example.test": (
         ("Абдыкадыров Марат", 51, True),
@@ -223,7 +223,7 @@ OWNERS: dict[str, tuple[DemoOwner, ...]] = {
         ("Мамытова Гульмира", 55.5, True),
         ("Мамытов Эрлан", 44.5, True),
     ),
-    "pack@example.test": (("Сатыбалдиев Улан", 100, True),),
+    "pack@example.test": (("Бекмуратов Эрнис", 100, True),),
 }
 
 COMPANIES = (
@@ -361,7 +361,7 @@ COMPANIES = (
     ),
     DemoCompany(
         "pack@example.test",
-        "Сатыбалдиев Улан",
+        "Бекмуратов Эрнис",
         "ОсОО «Талас Пром»",
         "20000000000006",
         "talas",

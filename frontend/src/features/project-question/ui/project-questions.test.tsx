@@ -15,7 +15,7 @@ function answer(id: string, changes: Record<string, unknown> = {}) {
   return {
     id,
     question: `Вопрос ${id}`,
-    author_name: "Айбек Аналитиков",
+    author_name: "Айбек Аналитик",
     created_at: "2026-12-27T05:00:00Z",
     statements: [
       { ...page, text: "Мощность 1 200 комплектов.", quote: "1 200 комплектов", is_current: true },

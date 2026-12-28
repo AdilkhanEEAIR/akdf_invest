@@ -19,7 +19,7 @@ const answered = {
     answer: { status: "liquidation" },
     simulated: true,
     created_at: "2026-12-27T05:00:00Z",
-    requested_by: "Айбек Аналитиков",
+    requested_by: "Айбек Аналитик",
   },
 };
 const fetchMock = vi.fn<typeof fetch>();

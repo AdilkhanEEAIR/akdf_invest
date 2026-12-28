@@ -29,7 +29,7 @@ const report = {
   done_late: 0,
   overdue: 1,
   sent: 1,
-  people: [{ name: "Нургуль Аналитикова", total: 2, on_time: 1, late: 0, overdue: 1 }],
+  people: [{ name: "Нургуль Аналитик", total: 2, on_time: 1, late: 0, overdue: 1 }],
 };
 const fetchMock = vi.fn<typeof fetch>();
 const push = vi.hoisted(() => vi.fn());
@@ -139,7 +139,7 @@ describe("LetterRegisterView", () => {
     fireEvent.click(await screen.findByRole("tab", { name: "Исполнение" }));
 
     expect(await screen.findByText("Просрочено сейчас: 1 письмо")).toBeTruthy();
-    expect(screen.getByRole("rowheader", { name: "Нургуль Аналитикова" })).toBeTruthy();
+    expect(screen.getByRole("rowheader", { name: "Нургуль Аналитик" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Показать в журнале" }));
 
     await waitFor(() => {

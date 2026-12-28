@@ -455,7 +455,7 @@ def test_the_demo_shows_company_links_and_partners(db_session: Session, settings
         return list_links(db_session, analyst, application.one().id)
 
     [shared] = links("Переработка плодов и ягод").items
-    assert shared.participant.name == "Сатыбалдиев Улан"
+    assert shared.participant.name == "Бекмуратов Эрнис"
     assert [item.relation for item in shared.other.relations] == ["founder", "manager"]
     [member] = links("Оптовый склад").members
     assert member.member_name == "Данияр Голосов"

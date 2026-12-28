@@ -19,7 +19,7 @@ const analyst: AuthUserResponse = {
   user: {
     id: "u2",
     email: "analyst1@example.test",
-    full_name: "Айбек Аналитиков",
+    full_name: "Айбек Аналитик",
     role: "analyst",
     organization_id: null,
     locale: "ru",
@@ -87,11 +87,11 @@ describe("UserMenu", () => {
     queryClient.setQueryData(["applications", "list"], { items: ["чужая заявка"] });
 
     expect(screen.getByText("Аналитик")).toBeTruthy();
-    openMenu(/^Айбек Аналитиков/);
+    openMenu(/^Айбек Аналитик/);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Выйти" }));
 
     expect(await screen.findByRole("link", { name: "Войти" })).toBeTruthy();
-    expect(screen.queryByText("Айбек Аналитиков")).toBeNull();
+    expect(screen.queryByText("Айбек Аналитик")).toBeNull();
     expect(queryClient.getQueryData(["applications", "list"])).toBeUndefined();
   });
 
@@ -104,6 +104,6 @@ describe("UserMenu", () => {
 
     expect(await screen.findByText("Асель")).toBeTruthy();
     expect(screen.getByText("Член правления")).toBeTruthy();
-    expect(screen.queryByText("Айбек Аналитиков")).toBeNull();
+    expect(screen.queryByText("Айбек Аналитик")).toBeNull();
   });
 });

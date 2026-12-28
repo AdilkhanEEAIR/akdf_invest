@@ -33,7 +33,7 @@ describe("MobileNav", () => {
       user: {
         id: "u2",
         email: "analyst1@example.test",
-        full_name: "Айбек Аналитиков",
+        full_name: "Айбек Аналитик",
         role: "analyst",
         organization_id: null,
         locale: "ru",
@@ -50,7 +50,7 @@ describe("MobileNav", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Открыть меню" }));
 
-    expect(await screen.findByText("Айбек Аналитиков")).toBeTruthy();
+    expect(await screen.findByText("Айбек Аналитик")).toBeTruthy();
     expect(screen.getByText("Аналитик")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Мой кабинет" }).getAttribute("href")).toBe(
       "/ru/analyst/tasks",

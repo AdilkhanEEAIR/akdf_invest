@@ -29,7 +29,7 @@ const manual = {
   inn: null,
   relation: "relative",
   detail: "Сестра учредителя",
-  added_by: "Айбек Аналитиков",
+  added_by: "Айбек Аналитик",
 };
 const base = { can_edit: true, items: [item], manual: [manual], members: [] };
 const fetchMock = vi.fn<typeof fetch>();
@@ -68,7 +68,7 @@ describe("CompanyLinksPanel", () => {
   it("asks about a possible match and hides a rejected one", async () => {
     show(base, {
       ...base,
-      items: [{ ...item, match: "rejected", decided_by: "Айбек Аналитиков" }],
+      items: [{ ...item, match: "rejected", decided_by: "Айбек Аналитик" }],
     });
 
     expect(await screen.findByText("Возможно, тот же человек")).toBeTruthy();

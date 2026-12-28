@@ -22,7 +22,7 @@ function contact(id: string, changes: Record<string, unknown> = {}) {
     step_done_at: null,
     step_done_by_name: null,
     author_id: "u1",
-    author_name: "Айбек Аналитиков",
+    author_name: "Айбек Аналитик",
     created_at: "2026-12-23T08:40:00Z",
     is_edited: false,
     can_edit: false,
@@ -93,7 +93,7 @@ describe("ContactLog", () => {
     expect(recent.getAllByText("Звонок · Директор")).toHaveLength(2);
     expect(recent.getByText("до 13 января")).toBeTruthy();
     expect(recent.getByText("срок был 13 января")).toBeTruthy();
-    expect(recent.getByText("Айбек Аналитиков · изменено")).toBeTruthy();
+    expect(recent.getByText("Айбек Аналитик · изменено")).toBeTruthy();
     const early = within(screen.getByRole("region", { name: /^18 декабря 2026/ }));
     expect(early.getByText("сделано 19 декабря")).toBeTruthy();
     expect(early.queryByRole("button")).toBeNull();

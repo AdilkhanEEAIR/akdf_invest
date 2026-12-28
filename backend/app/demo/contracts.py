@@ -12,7 +12,7 @@ from app.modules.contracts import public as contracts
 from app.modules.users.public import UserRead
 
 TEMPLATES = Path(__file__).parents[2] / "templates"
-SIGNATORY = "Эркин Правленцев"
+SIGNATORY = "Эркин Член правления"
 REMARK = "Добавьте срок возврата денег, если проект не начнётся в течение года."
 FIXED = "Если проект не начнётся в течение года, Компания возвращает полученную сумму за 60 дней."
 
