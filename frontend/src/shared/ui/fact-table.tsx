@@ -53,7 +53,7 @@ export function FactTable({ caption, columns, rows }: FactTableProps) {
                 <td
                   key={column?.title}
                   data-label={column?.title}
-                  className={`flex items-baseline justify-between gap-4 py-0.5 text-fg before:text-fg-muted before:content-[attr(data-label)] @min-[48rem]:table-cell @min-[48rem]:px-4 @min-[48rem]:py-3 @min-[48rem]:before:hidden ${column?.number ? "tabular-nums @min-[48rem]:text-right" : ""}`}
+                  className={`flex items-baseline justify-between gap-4 py-0.5 text-fg before:text-fg-muted before:content-[attr(data-label)] @min-[48rem]:table-cell @min-[48rem]:px-4 @min-[48rem]:py-3 @min-[48rem]:before:hidden ${column?.number ? " @min-[48rem]:text-right" : ""}`}
                 >
                   {cell}
                 </td>

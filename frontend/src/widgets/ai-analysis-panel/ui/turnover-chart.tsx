@@ -37,7 +37,7 @@ export function TurnoverChart({ months }: { months: BankStatementResult["months"
           <span className="size-2.5 rounded-sm bg-data-info" />
           {t("debit")}
         </span>
-        <span className="min-h-4 text-fg tabular-nums">
+        <span className="min-h-4 text-fg">
           {shown
             ? t("month", {
                 month: long.format(monthDate(shown.month)),

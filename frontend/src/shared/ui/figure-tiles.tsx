@@ -18,13 +18,7 @@ interface FigureTilesProps {
 
 export function FigureTiles({ label, items, className }: FigureTilesProps) {
   return (
-    <dl
-      aria-label={label}
-      className={cn(
-        "grid grid-cols-2 gap-3 @min-[64rem]:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]",
-        className,
-      )}
-    >
+    <dl aria-label={label} data-row="4" className={cn("card-grid grid gap-3", className)}>
       {items.map(({ key, label: name, value, extra }, index) => (
         <div
           key={key}
@@ -33,7 +27,7 @@ export function FigureTiles({ label, items, className }: FigureTilesProps) {
         >
           <dt className="text-sm text-fg-muted first-letter:uppercase">{name}</dt>
           <dd className="flex flex-col gap-3">
-            <span className="font-serif text-xl leading-7 @min-[40rem]:text-2xl @min-[40rem]:leading-8 font-semibold break-words text-fg tabular-nums">
+            <span className="font-serif text-xl leading-7 @min-[40rem]:text-2xl @min-[40rem]:leading-8 font-semibold break-words text-fg">
               {value}
             </span>
             {extra}

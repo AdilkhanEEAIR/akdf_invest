@@ -35,9 +35,7 @@ export function ApplicationSummary({ application, heading = "h2" }: ApplicationS
         <p className="border-t border-line pt-4 text-sm text-fg">
           <span>
             {t("jobs")}:{" "}
-            <span className="font-semibold tabular-nums">
-              {format.number(application.new_jobs_count)}
-            </span>
+            <span className="font-semibold">{format.number(application.new_jobs_count)}</span>
           </span>
         </p>
       </Panel>

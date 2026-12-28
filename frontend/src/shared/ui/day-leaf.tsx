@@ -31,7 +31,7 @@ export function DayLeaf({ date, tone = "brand", timeZone, className }: DayLeafPr
       data-tone={tone}
       className={cn("flex w-11 shrink-0 flex-col self-start", tones[tone], className)}
     >
-      <span className="font-serif text-3xl leading-8 font-semibold tabular-nums">{day}</span>
+      <span className="font-serif text-3xl leading-8 font-semibold">{day}</span>
       <span className="text-sm leading-5 text-fg-muted">{month.replace(".", "")}</span>
     </span>
   );

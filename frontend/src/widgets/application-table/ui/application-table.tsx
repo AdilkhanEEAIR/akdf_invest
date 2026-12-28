@@ -167,7 +167,7 @@ export function ApplicationTable({
                   className={cn(
                     cell,
                     divider,
-                    "col-start-2 row-start-1 text-right font-semibold whitespace-nowrap text-fg tabular-nums",
+                    "col-start-2 row-start-1 text-right font-semibold whitespace-nowrap text-fg",
                   )}
                 >
                   {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
@@ -183,7 +183,7 @@ export function ApplicationTable({
                   className={cn(
                     cell,
                     divider,
-                    "col-span-2 row-start-3 whitespace-nowrap tabular-nums @min-[64rem]:pr-5",
+                    "col-span-2 row-start-3 whitespace-nowrap @min-[64rem]:pr-5",
                     overdue ? "font-medium text-fg-danger" : "text-fg-muted @min-[64rem]:text-fg",
                   )}
                 >
@@ -204,7 +204,7 @@ export function ApplicationTable({
         </tbody>
       </table>
       <nav aria-label={t("pagination")} className="flex items-center justify-between gap-2 text-sm">
-        <span className="text-fg-muted tabular-nums">{t("pageOf", { page, pages, total })}</span>
+        <span className="text-fg-muted">{t("pageOf", { page, pages, total })}</span>
         <div className="flex gap-2">
           <Button
             type="button"

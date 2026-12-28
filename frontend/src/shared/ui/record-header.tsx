@@ -59,9 +59,7 @@ export function RecordHeader({
                 )}
               >
                 <dt className="text-sm text-fg-on-inverse-muted">{label}</dt>
-                <dd className="font-semibold break-words tabular-nums @min-[30rem]:text-lg">
-                  {value}
-                </dd>
+                <dd className="font-semibold break-words @min-[30rem]:text-lg">{value}</dd>
               </div>
             ))}
           </dl>

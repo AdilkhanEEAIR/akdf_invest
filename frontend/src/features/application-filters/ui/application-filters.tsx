@@ -119,7 +119,7 @@ export function ApplicationFilters({ values, onChange }: ApplicationFiltersProps
           {count > 0 ? (
             <span
               aria-hidden="true"
-              className="grid min-w-5 place-items-center rounded-full bg-brand px-1.5 text-xs font-semibold text-fg-on-brand tabular-nums"
+              className="grid min-w-5 place-items-center rounded-full bg-brand px-1.5 text-xs font-semibold text-fg-on-brand"
             >
               {count}
             </span>

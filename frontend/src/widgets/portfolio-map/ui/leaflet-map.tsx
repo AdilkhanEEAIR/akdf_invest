@@ -61,7 +61,7 @@ export default function LeafletMap({ points, onTilesFailed }: LeafletMapProps) {
               {t("tooltipProjects", { count: point.projects })}
             </span>
             {point.invested === null ? null : (
-              <span className="block font-semibold text-fg-highlight tabular-nums">
+              <span className="block font-semibold text-fg-highlight">
                 {numbers.format(point.invested)} USD
               </span>
             )}

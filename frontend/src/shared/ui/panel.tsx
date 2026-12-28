@@ -69,5 +69,5 @@ export function Panel({
 }
 
 export function CountMark({ value }: { value: number }) {
-  return <span className="text-sm font-medium text-fg-muted tabular-nums">{value}</span>;
+  return <span className="text-sm font-medium text-fg-muted">{value}</span>;
 }

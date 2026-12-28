@@ -108,7 +108,7 @@ export function CompanyChecks({ applicationId, canAsk, heading = "h2" }: Company
     <Panel id="company-checks" title={t("title")} description={t("boundary")} heading={heading}>
       <QueryState query={checks} rows={3}>
         {({ items }) => (
-          <ul className="grid gap-3 @min-[40rem]:grid-cols-2">
+          <ul data-row="2" className="card-grid grid gap-3">
             {items
               .filter((check) => canAsk || check.last)
               .map((check) => (

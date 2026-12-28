@@ -74,7 +74,7 @@ function Calendar({
         return (
           <div key={index} className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-fg first-letter:uppercase">{name}</span>
-            <div className="grid grid-cols-7 gap-0.5 text-center text-[0.6875rem] tabular-nums">
+            <div className="grid grid-cols-7 gap-0.5 text-center text-[0.6875rem]">
               {weekdays.map((weekday, position) => (
                 <span key={position} className="pb-1 text-fg-muted">
                   {weekday}

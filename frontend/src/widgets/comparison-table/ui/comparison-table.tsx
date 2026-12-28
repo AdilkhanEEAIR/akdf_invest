@@ -100,13 +100,13 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
               <th scope="row" className={cn(cell, "col-start-1 row-start-1 font-semibold text-fg")}>
                 {isField(row.field) ? t(`fields.${row.field}`) : row.field}
               </th>
-              <td className={cn(cell, "row-start-2 text-fg tabular-nums")}>
+              <td className={cn(cell, "row-start-2 text-fg")}>
                 <span className="block text-xs text-fg-muted @min-[64rem]:hidden">
                   {t("columns.form")}
                 </span>
                 {format(row, row.form_value, true)}
               </td>
-              <td className={cn(cell, "row-start-2 text-fg tabular-nums")}>
+              <td className={cn(cell, "row-start-2 text-fg")}>
                 <span className="block text-xs text-fg-muted @min-[64rem]:hidden">
                   {t("columns.document")}
                 </span>
@@ -121,7 +121,7 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
               >
                 {t(`statuses.${row.status}`)}
                 {row.deviation_percent !== null ? (
-                  <span className="block text-xs tabular-nums">
+                  <span className="block text-xs">
                     {t("deviation", {
                       value: `${row.deviation_percent > 0 ? "+" : ""}${numbers.format(row.deviation_percent)}`,
                     })}

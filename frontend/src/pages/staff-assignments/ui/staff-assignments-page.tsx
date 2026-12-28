@@ -129,7 +129,7 @@ function AssignmentRows({ box, state, onOpen }: ListProps) {
   }
   return (
     <div className="flex flex-col gap-5">
-      <ul className="grid gap-4 @min-[64rem]:grid-cols-2">
+      <ul data-row="2" className="card-grid grid gap-4">
         {items.map((item, index) => (
           <AssignmentRow
             key={item.id}

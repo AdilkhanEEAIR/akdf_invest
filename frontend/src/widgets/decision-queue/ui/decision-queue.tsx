@@ -70,7 +70,7 @@ function QueueRow({ item, sector, now, primary, waiting }: QueueRowProps) {
   return (
     <li className="grid gap-x-6 gap-y-3 border-t border-line py-4 text-sm @min-[48rem]:grid-cols-[8.5rem_minmax(0,1fr)_13rem_auto] @min-[48rem]:items-start">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 @min-[48rem]:flex-col @min-[48rem]:items-start">
-        <p className="text-lg font-semibold text-fg tabular-nums">
+        <p className="text-lg font-semibold text-fg">
           <span className="sr-only">{t("amount")}: </span>
           {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
         </p>
@@ -157,7 +157,7 @@ export function DecisionQueue() {
       className="flex items-center gap-2 pb-3 text-lg font-semibold text-fg"
     >
       {t(`groups.${group}`)}
-      <span className="min-w-7 rounded-full bg-sunken px-2 py-0.5 text-center text-xs font-medium text-fg-muted tabular-nums">
+      <span className="min-w-7 rounded-full bg-sunken px-2 py-0.5 text-center text-xs font-medium text-fg-muted">
         {count}
       </span>
     </h2>
@@ -207,7 +207,7 @@ export function DecisionQueue() {
                 <span className="hidden min-w-0 text-fg-muted @min-[48rem]:block">
                   {item.organization_name ?? "—"}
                 </span>
-                <span className="hidden text-right text-fg tabular-nums @min-[48rem]:block">
+                <span className="hidden text-right text-fg @min-[48rem]:block">
                   {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
                 </span>
                 <span className="justify-self-end">

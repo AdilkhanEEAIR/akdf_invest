@@ -98,7 +98,7 @@ export function SummaryLines({ applicationId, evaluation }: SummaryLinesProps) {
   ] as const;
 
   return (
-    <ul aria-label={t("label")} className="grid gap-4 @min-[40rem]:grid-cols-2">
+    <ul aria-label={t("label")} data-row="2" className="card-grid grid gap-4">
       {lines.map((line, index) => {
         return (
           <li key={line.key} className="rise flex" style={riseStyle(index)}>
@@ -110,7 +110,7 @@ export function SummaryLines({ applicationId, evaluation }: SummaryLinesProps) {
                 "group flex w-full items-start gap-3 p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
               )}
             >
-              <StateGlyph tone={line.tone} state={states[line.tone]} className="mt-1" />
+              <StateGlyph tone={line.tone} state={states[line.tone]} className="mt-0.5" />
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="font-semibold text-fg">{t(`names.${line.key}`)}</span>
                 <span className="text-sm text-fg-muted">{line.text}</span>

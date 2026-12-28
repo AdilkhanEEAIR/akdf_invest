@@ -104,7 +104,7 @@ export function BankStatementView({ result }: { result: BankStatementResult }) {
           <div key={fact.term} className="flex min-w-0 flex-col gap-1">
             <dt className="text-fg-muted">{fact.term}</dt>
             <dd className="flex flex-col items-start gap-1.5">
-              <span className="text-xl font-semibold text-fg tabular-nums">{fact.value}</span>
+              <span className="text-xl font-semibold text-fg">{fact.value}</span>
               {fact.mark ? <Mark tone={fact.mark.tone}>{fact.mark.text}</Mark> : null}
               {fact.note ? <span className="break-words text-fg-muted">{fact.note}</span> : null}
             </dd>
@@ -125,10 +125,10 @@ export function BankStatementView({ result }: { result: BankStatementResult }) {
                   <th scope="row" className={headStyle}>
                     {month.format(monthDate(item.month))}
                   </th>
-                  <td data-label={t("credit")} className={cn(cellStyle, "tabular-nums")}>
+                  <td data-label={t("credit")} className={cn(cellStyle, "")}>
                     {whole.format(item.credit)}
                   </td>
-                  <td data-label={t("debit")} className={cn(cellStyle, "tabular-nums")}>
+                  <td data-label={t("debit")} className={cn(cellStyle, "")}>
                     {whole.format(item.debit)}
                   </td>
                 </tr>

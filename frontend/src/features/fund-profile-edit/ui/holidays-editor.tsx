@@ -46,7 +46,7 @@ export function HolidaysEditor({ holidays, onChange, errorOf }: HolidaysEditorPr
                   const label = date.format(new Date(`${day}T00:00:00Z`));
                   return (
                     <li key={day} className="flex flex-col gap-1">
-                      <span className="inline-flex h-9 items-center gap-1 rounded-full border border-line-field bg-surface pr-1 pl-3 text-sm text-fg tabular-nums">
+                      <span className="inline-flex h-9 items-center gap-1 rounded-full border border-line-field bg-surface pr-1 pl-3 text-sm text-fg">
                         <time dateTime={day}>{Number(day.slice(8))}</time>
                         <button
                           type="button"

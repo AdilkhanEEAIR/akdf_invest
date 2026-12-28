@@ -27,7 +27,7 @@ export function Pager({ page, pages, labels, onChange }: PagerProps) {
         <ChevronLeft aria-hidden="true" />
         {labels.previous}
       </Button>
-      <span className="text-sm text-fg-muted tabular-nums">{labels.current}</span>
+      <span className="text-sm text-fg-muted">{labels.current}</span>
       <Button
         type="button"
         variant="outline"

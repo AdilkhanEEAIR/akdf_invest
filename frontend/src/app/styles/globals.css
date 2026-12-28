@@ -1014,3 +1014,68 @@ html[data-a11y-size="200"] main :is(.sticky, [data-bottom-bar]) {
     white-space: normal;
   }
 }
+
+.card-grid > * {
+  min-width: 0;
+}
+
+@container (18rem < width < 44rem) {
+  .card-grid[data-row="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card-grid[data-row="4"] > :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+}
+
+@container (min-width: 44rem) {
+  .card-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .card-grid > * {
+    grid-column: span 6;
+  }
+}
+
+@container (44rem <= width < 76rem) {
+  .card-grid > :last-child:nth-child(odd) {
+    grid-column: span 12;
+  }
+}
+
+@container (min-width: 76rem) {
+  .card-grid[data-row="3"] > * {
+    grid-column: span 4;
+  }
+
+  .card-grid[data-row="3"]:has(> :first-child:nth-last-child(3n + 4)) > :nth-last-child(-n + 4),
+  .card-grid[data-row="3"]:has(> :first-child:nth-last-child(3n + 2)) > :nth-last-child(-n + 2) {
+    grid-column: span 6;
+  }
+
+  .card-grid[data-row="2"]:has(> :first-child:nth-last-child(2n + 3)) > :nth-child(-n + 3) {
+    grid-column: span 4;
+  }
+
+  .card-grid[data-row="4"] > * {
+    grid-column: span 3;
+  }
+
+  .card-grid[data-row="4"]:has(> :first-child:nth-last-child(4n + 3)) > :nth-last-child(-n + 3),
+  .card-grid[data-row="4"]:has(> :first-child:nth-last-child(4n + 6)) > :nth-last-child(-n + 6),
+  .card-grid[data-row="4"]:has(> :first-child:nth-last-child(4n + 5)) > :nth-last-child(-n + 5) {
+    grid-column: span 4;
+  }
+
+  .card-grid[data-row="4"]:has(> :first-child:nth-last-child(4n + 5)) > :nth-last-child(-n + 2),
+  .card-grid[data-row="4"] > :first-child:nth-last-child(2),
+  .card-grid[data-row="4"] > :first-child:nth-last-child(2) ~ * {
+    grid-column: span 6;
+  }
+
+  .card-grid > :only-child {
+    grid-column: span 12;
+  }
+}

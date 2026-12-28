@@ -55,7 +55,7 @@ function LetterRow({
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
             <p className="flex flex-wrap items-center gap-x-2 text-sm">
-              <span className="font-semibold whitespace-nowrap text-fg tabular-nums">
+              <span className="font-semibold whitespace-nowrap text-fg">
                 {letter.number ?? t("noNumber")}
               </span>
               <span className="text-fg-muted">{day(date)}</span>
@@ -186,7 +186,7 @@ export function LetterList({ area, direction, startOverdue = false }: LetterList
       ) : null}
       {letters.data && letters.data.total > 0 ? (
         <>
-          <ul className="grid gap-4 @min-[64rem]:grid-cols-2">
+          <ul data-row="2" className="card-grid grid gap-4">
             {letters.data.items.map((letter, index) => (
               <LetterRow key={letter.id} letter={letter} area={area} index={index} />
             ))}

@@ -216,7 +216,7 @@ export function MetricsEditor({ project, canEdit }: MetricsEditorProps) {
                         key={field}
                         className={cn(
                           cell,
-                          "order-3 text-fg tabular-nums @min-[48rem]:text-right",
+                          "order-3 text-fg @min-[48rem]:text-right",
                           field === "fact" && "text-right",
                         )}
                       >
@@ -243,7 +243,7 @@ export function MetricsEditor({ project, canEdit }: MetricsEditorProps) {
                                 metric: tProject(`metrics.${metric}`),
                                 period: quarter(period),
                               })}
-                              className="h-10 text-right tabular-nums @min-[48rem]:ml-auto @min-[48rem]:max-w-40"
+                              className="h-10 text-right @min-[48rem]:ml-auto @min-[48rem]:max-w-40"
                               value={grid[period]?.[metric][field] ?? ""}
                               onChange={(event) => {
                                 update(period, metric, field, event.target.value);
@@ -256,7 +256,7 @@ export function MetricsEditor({ project, canEdit }: MetricsEditorProps) {
                     <td
                       className={cn(
                         cell,
-                        "order-2 text-right tabular-nums @min-[48rem]:order-none",
+                        "order-2 text-right @min-[48rem]:order-none",
                         behind ? "font-semibold text-fg-warning" : "text-fg-muted",
                       )}
                     >

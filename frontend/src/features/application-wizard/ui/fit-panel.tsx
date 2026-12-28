@@ -97,7 +97,7 @@ export function FitPanel({ hints }: { hints: RuleHint[] }) {
                       <span className="sr-only">{t(hint.passed ? "met" : "unmet")}: </span>
                       {t(`rules.${hint.code}`)}
                     </span>
-                    <span className="tabular-nums">{value(hint)}</span>
+                    <span>{value(hint)}</span>
                   </p>
                   <p className={cn("text-xs", hint.passed ? "text-fg-muted" : "text-fg-danger")}>
                     {note(hint)}

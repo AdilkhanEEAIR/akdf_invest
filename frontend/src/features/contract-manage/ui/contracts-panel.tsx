@@ -155,7 +155,7 @@ export function ContractsPanel({ projectId, canManage }: ContractsPanelProps) {
     <Panel id="contracts-title" title={tEntity("heading")} description={t("sample")}>
       <QueryState query={contracts}>
         {({ items }) => (
-          <ul className="grid gap-3 @min-[64rem]:grid-cols-2">
+          <ul data-row="2" className="card-grid grid gap-3">
             {contractKinds.map((kind) => {
               const [contract, ...earlier] = items.filter((item) => item.kind === kind);
               return (

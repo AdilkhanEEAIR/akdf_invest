@@ -73,7 +73,8 @@ function Tasks({ data }: { data: TaskList }) {
       <ul
         key={active}
         aria-label={t("title")}
-        className="grid auto-rows-fr gap-4 @min-[44rem]:grid-cols-2 @min-[76rem]:grid-cols-3"
+        data-row="3"
+        className="card-grid grid auto-rows-fr gap-4"
       >
         {shown.map((task, index) => (
           <TaskCard key={task.application_id} task={task} now={now} index={index} />
@@ -103,11 +104,7 @@ export function MyTasksView() {
         </p>
       ) : null}
       {tasks.isPending ? (
-        <div
-          role="status"
-          aria-busy="true"
-          className="grid gap-4 @min-[44rem]:grid-cols-2 @min-[76rem]:grid-cols-3"
-        >
+        <div role="status" aria-busy="true" data-row="3" className="card-grid grid gap-4">
           <span className="sr-only">{t("loading")}</span>
           {[0, 1, 2].map((row) => (
             <Skeleton key={row} className="h-72 w-full rounded-xl" />

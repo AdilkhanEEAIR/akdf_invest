@@ -165,7 +165,7 @@ export function RiskScorePanel({ applicationId, canRecalculate }: RiskScorePanel
                 </span>
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 font-medium tabular-nums",
+                    "inline-flex items-center gap-1 font-medium",
                     item.contribution > 0 ? "text-fg-danger" : "text-fg-success",
                   )}
                 >

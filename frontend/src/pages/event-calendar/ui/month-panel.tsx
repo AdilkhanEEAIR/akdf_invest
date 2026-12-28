@@ -132,7 +132,7 @@ export function MonthPanel({
                       onSelect(day);
                     }}
                     className={cn(
-                      "relative flex h-11 w-full max-w-14 cursor-pointer items-center justify-center rounded-lg text-xs tabular-nums transition @min-[18rem]:text-sm-[background-color,color,scale] duration-(--duration-base) ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg-on-inverse active:scale-[0.94] motion-reduce:active:scale-100",
+                      "relative flex h-11 w-full max-w-14 cursor-pointer items-center justify-center rounded-lg text-xs transition @min-[18rem]:text-sm-[background-color,color,scale] duration-(--duration-base) ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg-on-inverse active:scale-[0.94] motion-reduce:active:scale-100",
                       !active && "hover:bg-fg-on-inverse/12",
                       !active && own.length > 0 && "bg-fg-on-inverse/10",
                       day === today && "ring-[1.5px] ring-highlight ring-inset",

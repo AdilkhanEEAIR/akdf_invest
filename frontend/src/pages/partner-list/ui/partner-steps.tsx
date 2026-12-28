@@ -47,7 +47,7 @@ export function PartnerSteps({ sent }: { sent: boolean }) {
             ) : null}
             <span
               aria-hidden="true"
-              className="relative grid size-12 place-items-center rounded-full border border-fg-on-inverse/30 font-serif text-lg font-semibold tabular-nums"
+              className="relative grid size-12 place-items-center rounded-full border border-fg-on-inverse/30 font-serif text-lg font-semibold"
             >
               {index + 1}
               <span className="partner-step-disc absolute -inset-px grid place-items-center rounded-full bg-highlight text-fg-on-highlight">

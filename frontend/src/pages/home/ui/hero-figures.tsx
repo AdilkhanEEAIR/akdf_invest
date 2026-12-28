@@ -63,7 +63,7 @@ export function HeroFigures() {
                 className="hidden size-4 shrink-0 text-fg-highlight @min-[24rem]:block transition-transform duration-(--duration-base) ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
               />
             </span>
-            <span className="font-serif text-2xl font-semibold text-fg-on-inverse tabular-nums @min-[24rem]:text-3xl @min-[30rem]:text-4xl">
+            <span className="font-serif text-2xl font-semibold text-fg-on-inverse @min-[24rem]:text-3xl @min-[30rem]:text-4xl">
               {figure.value?.replaceAll(NO_BREAK_SPACES, " ") ?? "–"}
             </span>
           </Link>

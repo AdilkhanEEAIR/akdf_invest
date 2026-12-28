@@ -37,7 +37,7 @@ export function RiskGauge({ value, band, percent }: RiskGaugeProps) {
           transition={{ duration: 0.9, ease: ease.out }}
         />
       </svg>
-      <span className="absolute inset-0 grid place-items-center text-3xl font-semibold text-fg tabular-nums">
+      <span className="absolute inset-0 grid place-items-center text-3xl font-semibold text-fg">
         {percent}
       </span>
     </div>

@@ -54,10 +54,7 @@ export function StatusTimeline({ applicationId }: { applicationId: string }) {
                 <div className={cn(insetClass, "flex min-w-0 flex-1 flex-col gap-1.5")}>
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={entry.to_status} />
-                    <time
-                      dateTime={entry.created_at}
-                      className="text-xs text-fg-muted tabular-nums"
-                    >
+                    <time dateTime={entry.created_at} className="text-xs text-fg-muted">
                       {time.format(new Date(entry.created_at))}
                     </time>
                   </div>

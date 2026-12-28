@@ -40,7 +40,7 @@ function MailRow({ message }: { message: MailMessage }) {
       </div>
       <div className="flex flex-col gap-1 @min-[48rem]:items-end">
         <div className="flex flex-wrap items-center gap-2">
-          <time dateTime={message.created_at} className="text-sm text-fg-muted tabular-nums">
+          <time dateTime={message.created_at} className="text-sm text-fg-muted">
             {time.format(new Date(message.created_at))}
           </time>
           <Mark tone={tones[message.status]}>{t(`statuses.${message.status}`)}</Mark>

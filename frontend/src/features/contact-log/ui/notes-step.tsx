@@ -80,7 +80,7 @@ export function NotesStep({ applicationId, happenedOn, hasText, onBack, onApply 
         error={short ? t("short", { min: NOTES_MIN }) : undefined}
         onValue={setText}
       />
-      <p className="-mt-3 text-xs text-fg-muted tabular-nums">
+      <p className="-mt-3 text-xs text-fg-muted">
         {t("count", { count: text.length, max: NOTES_MAX })}
       </p>
       <div className="flex flex-col gap-2">

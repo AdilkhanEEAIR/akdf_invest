@@ -120,7 +120,7 @@ export function MeetingsView({ role }: { role: MeetingRole }) {
                     <h2 id={`meetings-${key}`} className="pb-3 text-lg font-semibold text-fg">
                       {t(key)}
                     </h2>
-                    <ul className="grid gap-4 @min-[64rem]:grid-cols-2">
+                    <ul data-row="2" className="card-grid grid gap-4">
                       {rows.map((meeting, index) => (
                         <MeetingRow key={meeting.id} meeting={meeting} role={role} index={index} />
                       ))}

@@ -55,7 +55,7 @@ function Entry({
   return (
     <li className="border-t border-line">
       <div className="grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-start gap-x-3 py-2.5">
-        <time dateTime={entry.created_at} className="pt-0.5 text-sm text-fg-muted tabular-nums">
+        <time dateTime={entry.created_at} className="pt-0.5 text-sm text-fg-muted">
           {time.format(new Date(entry.created_at))}
         </time>
         <p className="min-w-0 text-sm break-words text-fg">

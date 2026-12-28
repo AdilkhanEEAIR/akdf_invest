@@ -55,7 +55,7 @@ export function AgendaDay({ day, today, selected, last, order, events, role }: A
           <span
             aria-hidden="true"
             className={cn(
-              "font-serif text-4xl leading-10 font-semibold tabular-nums",
+              "font-serif text-4xl leading-10 font-semibold",
               late ? "text-fg-danger" : distance < 0 ? "text-fg-muted" : "text-fg",
             )}
           >

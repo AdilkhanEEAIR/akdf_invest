@@ -65,7 +65,6 @@ function NextStep({ contact, today }: { contact: Contact; today: string }) {
           <StateGlyph
             tone={open ? (late ? "bad" : "info") : "good"}
             state={open ? (late ? "attention" : 0) : "done"}
-            className="mt-[3px]"
           />
           <p className="min-w-0 break-words">
             <span className={open ? "font-semibold text-fg" : "text-fg-muted"}>
@@ -121,7 +120,7 @@ function ContactRow({
           <p className="min-w-0 font-semibold break-words text-fg">
             {t(`kinds.${contact.kind}`)} · {contact.participants}
           </p>
-          <time dateTime={contact.happened_at} className="text-sm text-fg-muted tabular-nums">
+          <time dateTime={contact.happened_at} className="text-sm text-fg-muted">
             {time.format(new Date(contact.happened_at))}
           </time>
         </div>

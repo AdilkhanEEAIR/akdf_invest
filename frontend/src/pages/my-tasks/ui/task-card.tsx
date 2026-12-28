@@ -60,7 +60,7 @@ export function TaskCard({ task, now, index }: TaskCardProps) {
       >
         <div className="flex flex-1 flex-col gap-4 p-5">
           <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-            <span className="text-fg-muted tabular-nums">{task.number}</span>
+            <span className="text-fg-muted">{task.number}</span>
             <span data-due={task.group} className={cn("font-semibold", tones[task.group])}>
               {due}
             </span>

@@ -169,7 +169,6 @@ export function DocumentReview({ application }: { application: Application }) {
             tone="good"
             labelledBy="documents-ready"
             bounds={{ now: accepted, max: required }}
-            className="h-1.5"
           />
           {editable ? null : (
             <p className="text-sm text-fg-muted">
@@ -189,7 +188,7 @@ export function DocumentReview({ application }: { application: Application }) {
             <h3 id={`group-${group}`} className="pt-2 text-lg font-semibold text-fg">
               {tDocument(`groups.${group}`)}
             </h3>
-            <ul className="grid gap-3 @min-[64rem]:grid-cols-2">
+            <ul data-row="2" className="card-grid grid gap-3">
               {items.map((item, position) => {
                 const [latest, ...older] = item.versions;
                 const marked = item.id in notes;

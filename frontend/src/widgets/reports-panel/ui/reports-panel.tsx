@@ -102,7 +102,7 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
         {canGenerate ? <p className="max-w-2xl text-sm text-fg-muted">{t("hint")}</p> : null}
       </div>
       {shown.length === 0 ? <p className="text-sm text-fg-muted">{t("empty")}</p> : null}
-      <ul aria-label={t("listLabel")} className="grid gap-4 empty:hidden @min-[56rem]:grid-cols-2">
+      <ul aria-label={t("listLabel")} data-row="2" className="card-grid grid gap-4 empty:hidden">
         {shown.map((kind, index) => {
           const report = latest.get(kind);
           const first = !report;

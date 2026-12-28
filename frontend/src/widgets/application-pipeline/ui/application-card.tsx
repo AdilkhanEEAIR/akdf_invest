@@ -35,7 +35,7 @@ export function PipelineCard({ item, sectorName, now, index }: PipelineCardProps
       style={riseStyle(index)}
     >
       <div className="flex min-h-6 items-center justify-between gap-2 text-fg-muted">
-        <span className="tabular-nums">{item.number ?? "—"}</span>
+        <span>{item.number ?? "—"}</span>
         {analyst ? (
           <span title={analyst} className="relative z-10 text-xs font-semibold text-fg">
             <span aria-hidden="true">{initialsOf(analyst)}</span>
@@ -63,7 +63,7 @@ export function PipelineCard({ item, sectorName, now, index }: PipelineCardProps
         <p className="truncate text-fg-muted">{item.organization_name ?? "—"}</p>
       </div>
       <div className="flex min-w-0 flex-col">
-        <p className="font-serif text-xl font-semibold text-fg tabular-nums">
+        <p className="font-serif text-xl font-semibold text-fg">
           <span className="sr-only">{t("amount")}: </span>
           {item.requested_amount === null ? "—" : money.format(item.requested_amount)}
         </p>

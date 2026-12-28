@@ -173,7 +173,7 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
       ) : (
         <>
           <nav aria-label={t("kindsLabel")}>
-            <ul className="grid gap-3 @min-[40rem]:grid-cols-2 @min-[90rem]:grid-cols-3">
+            <ul data-row="3" className="card-grid grid gap-3">
               {overview.map((item, index) => (
                 <li key={item.kind} className="rise flex" style={riseStyle(index)}>
                   <a
@@ -184,7 +184,7 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
                       "group flex w-full items-start gap-3 p-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
                     )}
                   >
-                    <StateGlyph {...item.look} className="mt-1" />
+                    <StateGlyph {...item.look} className="mt-0.5" />
                     <span className="flex min-w-0 flex-col">
                       <span className="font-semibold text-fg group-hover:text-fg-brand">
                         {t(`kinds.${item.kind}`)}

@@ -82,7 +82,7 @@ export function TermCard({
             </span>
             <span
               className={cn(
-                "text-xs tabular-nums",
+                "text-xs",
                 hovered === index ? "font-semibold text-fg-brand" : "text-fg-muted",
               )}
             >

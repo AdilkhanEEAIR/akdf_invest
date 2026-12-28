@@ -27,7 +27,7 @@ export function ErrorState({ error, onRetry, className }: ErrorStateProps) {
         className,
       )}
     >
-      <p className="mb-2 font-serif text-7xl leading-none font-semibold text-fg-error-code tabular-nums">
+      <p className="mb-2 font-serif text-7xl leading-none font-semibold text-fg-error-code">
         {status === null ? (
           <span aria-hidden="true">!</span>
         ) : (

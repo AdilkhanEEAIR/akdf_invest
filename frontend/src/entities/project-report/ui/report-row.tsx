@@ -55,7 +55,7 @@ export function ReportRow({ item, title, hideFigures = false, actions, children 
               : t("due", { date: day(item.due_on) })}
           </p>
           {figures.length > 0 && !hideFigures ? (
-            <p className="text-sm text-fg tabular-nums">{figures.join(" · ")}</p>
+            <p className="text-sm text-fg">{figures.join(" · ")}</p>
           ) : null}
           {item.comment ? (
             <p className="max-w-[44rem] text-sm break-words text-fg">

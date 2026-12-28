@@ -132,7 +132,7 @@ function PartyLabel({
       <span className="text-sm">
         {name} <span className="text-fg-on-inverse-muted">{share}</span>
       </span>
-      <span className="font-serif text-xl font-semibold tabular-nums">
+      <span className="font-serif text-xl font-semibold">
         <CountUp value={value} format={format} play={play} still={still} />
       </span>
     </div>
@@ -204,9 +204,7 @@ export function DealPanel({
         <h3 className="font-serif text-2xl font-semibold">{t("heading")}</h3>
         <div className="flex flex-col gap-3">
           <p className="text-sm text-fg-on-inverse-muted">{t("cost")}</p>
-          <p className="font-serif text-4xl font-semibold tabular-nums @min-[40rem]:text-5xl">
-            {money(cost)}
-          </p>
+          <p className="font-serif text-4xl font-semibold @min-[40rem]:text-5xl">{money(cost)}</p>
           <Slider.Root
             min={range.min}
             max={range.max}
@@ -220,7 +218,7 @@ export function DealPanel({
             }}
             className="relative mt-2 flex h-8 w-full touch-none items-center select-none"
           >
-            <Slider.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-fg-on-inverse/15">
+            <Slider.Track className="relative h-3 grow overflow-hidden rounded-full border border-fg-on-inverse/45 bg-fg-on-inverse/15">
               <Slider.Range className="absolute h-full rounded-full bg-highlight" />
             </Slider.Track>
             <Slider.Thumb
@@ -229,7 +227,7 @@ export function DealPanel({
               className="block size-6 cursor-grab rounded-full bg-highlight shadow-[0_0_0_6px_color-mix(in_oklab,var(--bg-highlight)_25%,transparent)] transition-[scale,box-shadow] duration-(--duration-fast) ease-(--ease-out) hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg-on-inverse active:scale-95 active:cursor-grabbing"
             />
           </Slider.Root>
-          <div className="flex justify-between text-xs text-fg-on-inverse-muted tabular-nums">
+          <div className="flex justify-between text-xs text-fg-on-inverse-muted">
             <span>{compact.format(range.min)}</span>
             <span>{compact.format(range.max)}</span>
           </div>
@@ -331,7 +329,7 @@ export function DealPanel({
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 flex aspect-square flex-col items-center justify-center gap-1 text-center"
           >
-            <span className="font-serif text-2xl font-semibold tabular-nums @min-[40rem]:text-3xl">
+            <span className="font-serif text-2xl font-semibold @min-[40rem]:text-3xl">
               <CountUp
                 value={shown === "company" ? company : fund}
                 format={money}

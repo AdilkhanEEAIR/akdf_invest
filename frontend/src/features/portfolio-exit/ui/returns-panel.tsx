@@ -82,9 +82,7 @@ export function ReturnsPanel({ project, isAnalyst, onExit }: ReturnsPanelProps) 
                     className={cn(insetClass, "flex min-w-0 flex-col-reverse justify-end gap-1")}
                   >
                     <dt className="text-sm text-fg-muted">{t(`figures.${key}`)}</dt>
-                    <dd className="font-serif text-2xl font-semibold text-fg tabular-nums">
-                      {value}
-                    </dd>
+                    <dd className="font-serif text-2xl font-semibold text-fg">{value}</dd>
                   </div>
                 ))}
               </dl>

@@ -86,7 +86,8 @@ export function PartnerListPage() {
                   </p>
                   <ul
                     key={`${filters.kind ?? ""}-${filters.regionId ?? ""}-${String(page)}`}
-                    className="grid gap-5 @min-[44rem]:grid-cols-2 @min-[72rem]:grid-cols-3"
+                    data-row="3"
+                    className="card-grid grid gap-5"
                   >
                     {items.map((partner, index) => (
                       <PartnerCard

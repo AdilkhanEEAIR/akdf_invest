@@ -106,7 +106,7 @@ export function ApplicationPipeline({ mine, now, onShowAll }: ApplicationPipelin
                 : "border-line-field bg-surface text-fg",
             )}
           >
-            {column.title} <span className="tabular-nums opacity-80">{column.total}</span>
+            {column.title} <span className="opacity-80">{column.total}</span>
           </button>
         ))}
       </div>

@@ -10,7 +10,7 @@ export function NotFoundPage() {
     <main className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 px-4 py-20 text-center">
       <p
         aria-hidden="true"
-        className="flex items-center font-serif text-[9rem] leading-none font-semibold text-fg-error-code tabular-nums @min-[40rem]:text-[12rem]"
+        className="flex items-center font-serif text-[9rem] leading-none font-semibold text-fg-error-code @min-[40rem]:text-[12rem]"
       >
         <span>4</span>
         <span className="not-found-zero not-found-float mx-[0.06em] inline-flex">

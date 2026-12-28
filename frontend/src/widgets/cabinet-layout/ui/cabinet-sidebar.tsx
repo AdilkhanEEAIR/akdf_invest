@@ -234,12 +234,7 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
                   <Icon aria-hidden="true" className="size-[18px] shrink-0" />
                   <span className={labelClass[mode]}>{label}</span>
                   {badge && badge.count > 0 ? (
-                    <span
-                      className={cn(
-                        "text-xs leading-4 font-semibold tabular-nums",
-                        badgeClass[mode],
-                      )}
-                    >
+                    <span className={cn("text-xs leading-4 font-semibold", badgeClass[mode])}>
                       <span aria-hidden="true">{badge.count}</span>
                       <span className="sr-only">{badge.label}</span>
                     </span>

@@ -183,7 +183,7 @@ export function CommitteePanel({
             {title}
           </h2>
           {!loading && conditions.length > 0 ? (
-            <span className="text-sm text-fg-muted tabular-nums">
+            <span className="text-sm text-fg-muted">
               {met}/{conditions.length}
             </span>
           ) : null}
@@ -223,7 +223,6 @@ export function CommitteePanel({
                     <StateGlyph
                       tone={condition.met ? "good" : "none"}
                       state={condition.met ? "done" : 0}
-                      className="mt-[3px]"
                     />
                     {condition.href && !condition.met ? (
                       <Link

@@ -23,15 +23,11 @@ export function ProposalView({ proposal, withRationale = true }: ProposalViewPro
     <dl className="grid grid-cols-2 gap-3 rounded-xl bg-sunken px-4 py-3 text-sm">
       <div>
         <dt className="text-fg-muted">{t("amount")}</dt>
-        <dd className="text-lg font-semibold text-fg tabular-nums">
-          {money.format(proposal.amount)}
-        </dd>
+        <dd className="text-lg font-semibold text-fg">{money.format(proposal.amount)}</dd>
       </div>
       <div>
         <dt className="text-fg-muted">{t("share")}</dt>
-        <dd className="text-lg font-semibold text-fg tabular-nums">
-          {share.format(proposal.share_percent)}%
-        </dd>
+        <dd className="text-lg font-semibold text-fg">{share.format(proposal.share_percent)}%</dd>
       </div>
       {withRationale ? (
         <div className="col-span-2">

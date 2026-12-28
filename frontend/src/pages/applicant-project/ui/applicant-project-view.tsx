@@ -73,7 +73,7 @@ export function ApplicantProjectView({ projectId }: { projectId: string }) {
               {figures.map(([key, value]) => (
                 <div key={key} className="flex min-w-0 flex-col-reverse justify-end">
                   <dt className="text-sm text-fg-muted">{t(key)}</dt>
-                  <dd className="text-xl font-semibold text-fg tabular-nums">{value}</dd>
+                  <dd className="text-xl font-semibold text-fg">{value}</dd>
                 </div>
               ))}
             </dl>

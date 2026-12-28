@@ -39,7 +39,7 @@ function KeyFigures({ result, base }: { result: FinancialModelResult; base: Flow
       <div className="flex flex-col gap-1">
         <dt className="text-fg-muted">{t("irr")}</dt>
         <dd className="flex flex-col items-start gap-1.5">
-          <span className="text-2xl font-semibold text-fg tabular-nums">{irr(base)}</span>
+          <span className="text-2xl font-semibold text-fg">{irr(base)}</span>
           {result.below_minimum === null ? null : (
             <Mark tone={result.below_minimum ? "warning" : "good"}>
               {t(result.below_minimum ? "below" : "above", { value: threshold })}
@@ -52,11 +52,11 @@ function KeyFigures({ result, base }: { result: FinancialModelResult; base: Flow
       </div>
       <div className="flex flex-col gap-1">
         <dt className="text-fg-muted">{t("payback")}</dt>
-        <dd className="text-2xl font-semibold text-fg tabular-nums">{payback(base)}</dd>
+        <dd className="text-2xl font-semibold text-fg">{payback(base)}</dd>
       </div>
       <div className="flex flex-col gap-1">
         <dt className="text-fg-muted">{t("total")}</dt>
-        <dd className="text-2xl font-semibold text-fg tabular-nums">{whole(base.total)}</dd>
+        <dd className="text-2xl font-semibold text-fg">{whole(base.total)}</dd>
       </div>
     </dl>
   );
@@ -79,13 +79,13 @@ function Scenarios({ result, base }: { result: FinancialModelResult; base: FlowI
             </th>
             {line.result ? (
               <>
-                <td data-label={t("irr")} className={cn(cellStyle, "tabular-nums")}>
+                <td data-label={t("irr")} className={cn(cellStyle, "")}>
                   {irr(line.result)}
                 </td>
-                <td data-label={t("payback")} className={cn(cellStyle, "tabular-nums")}>
+                <td data-label={t("payback")} className={cn(cellStyle, "")}>
                   {payback(line.result)}
                 </td>
-                <td data-label={t("total")} className={cn(cellStyle, "tabular-nums")}>
+                <td data-label={t("total")} className={cn(cellStyle, "")}>
                   {whole(line.result.total)}
                 </td>
               </>
@@ -151,16 +151,16 @@ function FormComparison({ checks }: { checks: FormCheck[] }) {
             <th scope="row" className={headStyle}>
               {t(`form.fields.${check.field}`)}
             </th>
-            <td data-label={t("form.form")} className={cn(cellStyle, "tabular-nums")}>
+            <td data-label={t("form.form")} className={cn(cellStyle, "")}>
               {check.form_value === null ? "—" : whole(check.form_value)}
             </td>
-            <td data-label={t("form.model")} className={cn(cellStyle, "tabular-nums")}>
+            <td data-label={t("form.model")} className={cn(cellStyle, "")}>
               {check.model_value === null ? "—" : whole(check.model_value)}
             </td>
             <td data-label={t("form.state")} className={cellStyle}>
               <Mark tone={formTones[check.status]}>{t(`form.statuses.${check.status}`)}</Mark>
               {check.deviation_percent === null ? null : (
-                <span className="mt-1 block text-xs text-fg-muted tabular-nums">
+                <span className="mt-1 block text-xs text-fg-muted">
                   {t("form.deviation", {
                     value: `${check.deviation_percent > 0 ? "+" : ""}${precise(check.deviation_percent)}`,
                   })}
@@ -186,7 +186,7 @@ export function FinancialModelView({ result }: { result: FinancialModelResult })
     <div className="flex flex-col gap-6 text-sm">
       {result.problem ? (
         <p className={cn(noticeClass, "flex items-start gap-2 p-3")}>
-          <StateGlyph tone="warning" state="attention" className="mt-0.5" />
+          <StateGlyph tone="warning" state="attention" />
           {t(`problems.${result.problem}`)}
         </p>
       ) : null}

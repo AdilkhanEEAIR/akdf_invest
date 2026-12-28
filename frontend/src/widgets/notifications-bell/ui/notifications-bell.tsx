@@ -129,7 +129,7 @@ export function NotificationsBell() {
           {unread > 0 ? (
             <span
               aria-hidden="true"
-              className="absolute top-1.5 right-1 min-w-5 rounded-full bg-highlight px-1 text-[0.6875rem] leading-5 font-semibold text-fg-on-highlight tabular-nums"
+              className="absolute top-1.5 right-1 min-w-5 rounded-full bg-highlight px-1 text-[0.6875rem] leading-5 font-semibold text-fg-on-highlight"
             >
               {unread}
             </span>

@@ -19,7 +19,7 @@ export function ForbiddenState({ action, className }: ForbiddenStateProps) {
     >
       <p
         aria-hidden="true"
-        className="mb-2 font-serif text-8xl leading-none font-semibold text-fg-error-code tabular-nums"
+        className="mb-2 font-serif text-8xl leading-none font-semibold text-fg-error-code"
       >
         403
       </p>

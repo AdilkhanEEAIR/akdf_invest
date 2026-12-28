@@ -145,7 +145,7 @@ function Content({ data, applicationHref }: ContentProps) {
                 >
                   {[pause.number, pause.title].filter(Boolean).join(" · ")}
                 </Link>
-                <span className="text-sm text-fg-muted tabular-nums">
+                <span className="text-sm text-fg-muted">
                   {t("pauses.days", { count: pause.days })}
                 </span>
               </li>

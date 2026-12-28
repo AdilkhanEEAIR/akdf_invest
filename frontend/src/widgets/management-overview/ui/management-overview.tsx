@@ -193,7 +193,7 @@ export function ManagementOverview({ data, listHref, onShowYear }: ManagementOve
                 <p className="text-sm text-fg-muted">{t("decisions.none")}</p>
               ) : (
                 <>
-                  <p className="text-2xl font-semibold text-fg tabular-nums">{share}</p>
+                  <p className="text-2xl font-semibold text-fg">{share}</p>
                   <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
                     {(
                       [

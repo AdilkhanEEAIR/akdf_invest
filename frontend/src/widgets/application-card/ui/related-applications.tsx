@@ -106,11 +106,9 @@ function RelatedList({ title, items, note, company = false }: RelatedListProps) 
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <StatusBadge status={item.status} />
-                <span className="font-semibold text-fg tabular-nums">
-                  {format.money(item.requested_amount)}
-                </span>
+                <span className="font-semibold text-fg">{format.money(item.requested_amount)}</span>
                 {item.submitted_at ? (
-                  <span className="text-fg-muted tabular-nums">
+                  <span className="text-fg-muted">
                     {t("submitted", { date: format.short(item.submitted_at) })}
                   </span>
                 ) : null}

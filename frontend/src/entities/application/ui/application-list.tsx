@@ -52,9 +52,7 @@ export function ApplicationList({ items }: { items: ApplicationListItem[] }) {
             </Link>
             <div className="text-right @min-[48rem]:row-span-3">
               {item.requested_amount === null ? null : (
-                <p className="font-semibold text-fg tabular-nums">
-                  {money.format(item.requested_amount)}
-                </p>
+                <p className="font-semibold text-fg">{money.format(item.requested_amount)}</p>
               )}
               {due ? (
                 <p className="mt-1 hidden text-sm text-fg-muted @min-[48rem]:block">{due}</p>
