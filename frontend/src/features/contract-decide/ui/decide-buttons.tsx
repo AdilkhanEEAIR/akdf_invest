@@ -39,10 +39,9 @@ export function DecideButtons({ contract }: { contract: ContractToApprove }) {
   };
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-3">
       <Button
         type="button"
-        size="sm"
         onClick={() => {
           ask("approved");
         }}
@@ -51,7 +50,6 @@ export function DecideButtons({ contract }: { contract: ContractToApprove }) {
       </Button>
       <Button
         type="button"
-        size="sm"
         variant="outline"
         onClick={() => {
           ask("returned");
