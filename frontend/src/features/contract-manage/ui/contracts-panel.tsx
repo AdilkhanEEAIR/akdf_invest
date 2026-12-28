@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Ellipsis } from "lucide-react";
+import { ChevronDown, Ellipsis, FileSignature } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -15,12 +15,14 @@ import {
   type Contract,
   type ContractKind,
 } from "@/entities/contract";
-import { dateTimeFormat } from "@/shared/lib";
+import { cn, dateTimeFormat } from "@/shared/lib";
 import {
   Button,
   ConfirmDialog,
   FormError,
+  insetClass,
   Menu,
+  Panel,
   QueryState,
   Sheet,
   useErrorMessage,
@@ -150,19 +152,20 @@ export function ContractsPanel({ projectId, canManage }: ContractsPanelProps) {
   };
 
   return (
-    <section aria-labelledby="contracts-title" className="flex flex-col gap-3">
-      <h2 id="contracts-title" className="text-lg font-semibold text-fg">
-        {tEntity("heading")}
-      </h2>
-      <p className="max-w-[44rem] text-sm text-fg-muted">{t("sample")}</p>
+    <Panel
+      id="contracts-title"
+      title={tEntity("heading")}
+      icon={FileSignature}
+      description={t("sample")}
+    >
       <QueryState query={contracts}>
         {({ items }) => (
-          <ul className="flex flex-col border-t border-line">
+          <ul className="grid gap-3 @min-[64rem]:grid-cols-2">
             {contractKinds.map((kind) => {
               const [contract, ...earlier] = items.filter((item) => item.kind === kind);
               return (
-                <li key={kind} className="flex flex-col gap-3 border-b border-line py-4">
-                  <div className="flex flex-col gap-3 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between">
+                <li key={kind} className={cn(insetClass, "flex flex-col gap-4 p-5")}>
+                  <div className="flex flex-col gap-4">
                     <div className="flex min-w-0 flex-col gap-1.5">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <h3 className="font-semibold text-fg">{tEntity(`kinds.${kind}`)}</h3>
@@ -266,6 +269,6 @@ export function ContractsPanel({ projectId, canManage }: ContractsPanelProps) {
       >
         <FormError message={cancel.error ? errorMessage(cancel.error) : undefined} />
       </ConfirmDialog>
-    </section>
+    </Panel>
   );
 }

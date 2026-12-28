@@ -37,7 +37,7 @@ export function ApplicantProjectView({ projectId }: { projectId: string }) {
           ["exitPlanned", day(project.planned_exit_date)],
         ] as const;
         return (
-          <div className="flex max-w-[60rem] flex-col gap-8">
+          <div className="flex max-w-[60rem] flex-col gap-5">
             <PageHeader
               breadcrumbs={
                 <Breadcrumbs

@@ -1,9 +1,10 @@
 "use client";
 
+import { ListChecks } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ObligationRow, useObligations, type Obligation } from "@/entities/obligation";
-import { Button, QueryState, Sheet, useToast } from "@/shared/ui";
+import { Button, Panel, QueryState, Sheet, useToast } from "@/shared/ui";
 import { ProofForm } from "./proof-form";
 
 const waiting: readonly Obligation["status"][] = ["open", "breached"];
@@ -15,16 +16,13 @@ export function OwnObligations({ projectId, active }: { projectId: string; activ
   const [opened, setOpened] = useState<Obligation | null>(null);
 
   return (
-    <section aria-labelledby="own-obligations" className="flex flex-col gap-3">
-      <h2 id="own-obligations" className="text-lg font-semibold text-fg">
-        {t("heading")}
-      </h2>
+    <Panel id="own-obligations" title={t("heading")} icon={ListChecks}>
       <QueryState query={list}>
         {({ items }) =>
           items.length === 0 ? (
             <p className="text-fg-muted">{t("empty")}</p>
           ) : (
-            <ul className="flex flex-col border-t border-line">
+            <ul className="flex flex-col gap-3">
               {items.map((item) => (
                 <ObligationRow key={item.id} item={item} forCompany>
                   {active && waiting.includes(item.status) ? (
@@ -66,6 +64,6 @@ export function OwnObligations({ projectId, active }: { projectId: string; activ
           />
         ) : null}
       </Sheet>
-    </section>
+    </Panel>
   );
 }

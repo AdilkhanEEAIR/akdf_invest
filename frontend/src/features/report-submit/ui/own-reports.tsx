@@ -1,10 +1,11 @@
 "use client";
 
+import { FileChartColumn } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuarterName } from "@/entities/portfolio-project";
 import { ReportRow, useProjectReports, type ProjectReport } from "@/entities/project-report";
-import { Button, QueryState, Sheet, useToast } from "@/shared/ui";
+import { Button, Panel, QueryState, Sheet, useToast } from "@/shared/ui";
 import { ReportForm } from "./report-form";
 
 function isWaiting(item: ProjectReport): boolean {
@@ -19,10 +20,7 @@ export function OwnReports({ projectId, active }: { projectId: string; active: b
   const [opened, setOpened] = useState<ProjectReport | null>(null);
 
   return (
-    <section aria-labelledby="own-reports" className="flex flex-col gap-3">
-      <h2 id="own-reports" className="text-lg font-semibold text-fg">
-        {t("heading")}
-      </h2>
+    <Panel id="own-reports" title={t("heading")} icon={FileChartColumn}>
       <QueryState query={reports}>
         {({ items }) => {
           const waiting = items
@@ -32,7 +30,7 @@ export function OwnReports({ projectId, active }: { projectId: string; active: b
           return items.length === 0 ? (
             <p className="text-fg-muted">{t("empty")}</p>
           ) : (
-            <ul className="flex flex-col border-t border-line">
+            <ul className="flex flex-col gap-3">
               {[...waiting, ...sent].map((item) => (
                 <ReportRow
                   key={item.id}
@@ -81,6 +79,6 @@ export function OwnReports({ projectId, active }: { projectId: string; active: b
           />
         ) : null}
       </Sheet>
-    </section>
+    </Panel>
   );
 }

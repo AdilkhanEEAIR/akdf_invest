@@ -1,10 +1,11 @@
 "use client";
 
+import { TrendingUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePortfolioReturns } from "@/entities/project-return";
 import { Link } from "@/shared/i18n";
 import { numberFormat } from "@/shared/lib";
-import { FactTable, QueryState } from "@/shared/ui";
+import { FactTable, Panel, QueryState } from "@/shared/ui";
 
 export function ReturnsTable({ cardHref }: { cardHref: string | undefined }) {
   const t = useTranslations("widgets.portfolio-dashboard.returns");
@@ -19,10 +20,7 @@ export function ReturnsTable({ cardHref }: { cardHref: string | undefined }) {
   const percent = numberFormat(locale, { maximumFractionDigits: 2 });
 
   return (
-    <section aria-labelledby="portfolio-returns" className="flex flex-col gap-2">
-      <h2 id="portfolio-returns" className="text-lg font-semibold text-fg">
-        {t("title")}
-      </h2>
+    <Panel id="portfolio-returns" title={t("title")} icon={TrendingUp}>
       <QueryState query={returns}>
         {({ items }) => (
           <FactTable
@@ -61,6 +59,6 @@ export function ReturnsTable({ cardHref }: { cardHref: string | undefined }) {
           />
         )}
       </QueryState>
-    </section>
+    </Panel>
   );
 }

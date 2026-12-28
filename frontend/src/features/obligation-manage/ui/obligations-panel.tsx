@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, ListChecks, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ObligationRow, useObligations, type Obligation } from "@/entities/obligation";
-import { Button, EmptyState, QueryState, Sheet, useToast } from "@/shared/ui";
+import { Button, EmptyState, Panel, QueryState, Sheet, useToast } from "@/shared/ui";
 import { ObligationForm } from "./obligation-form";
 import { ReviewForm } from "./review-form";
 
@@ -52,12 +52,12 @@ export function ObligationsPanel({ projectId, canManage }: ObligationsPanelProps
     ) : null;
 
   return (
-    <section aria-labelledby="obligations-title" className="flex flex-col gap-3">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
-        <h2 id="obligations-title" className="text-lg font-semibold text-fg">
-          {t("heading")}
-        </h2>
-        {canManage ? (
+    <Panel
+      id="obligations-title"
+      title={t("heading")}
+      icon={ListChecks}
+      actions={
+        canManage ? (
           <Button
             type="button"
             variant="outline"
@@ -68,8 +68,9 @@ export function ObligationsPanel({ projectId, canManage }: ObligationsPanelProps
             <Plus aria-hidden="true" />
             {t("create")}
           </Button>
-        ) : null}
-      </div>
+        ) : undefined
+      }
+    >
       <QueryState query={list}>
         {({ items }) => {
           const closed = items.filter(
@@ -83,7 +84,7 @@ export function ObligationsPanel({ projectId, canManage }: ObligationsPanelProps
               {active.length === 0 ? (
                 <p className="text-fg-muted">{t("allClosed")}</p>
               ) : (
-                <ul className="flex flex-col border-t border-line">
+                <ul className="flex flex-col gap-3">
                   {active.map((item) => (
                     <ObligationRow key={item.id} item={item}>
                       {actionsFor(item)}
@@ -100,7 +101,7 @@ export function ObligationsPanel({ projectId, canManage }: ObligationsPanelProps
                       className="size-4 transition-transform duration-(--duration-fast) group-open:rotate-180"
                     />
                   </summary>
-                  <ul className="flex flex-col">
+                  <ul className="flex flex-col gap-3 pt-2">
                     {closed.map((item) => (
                       <ObligationRow key={item.id} item={item} />
                     ))}
@@ -128,6 +129,6 @@ export function ObligationsPanel({ projectId, canManage }: ObligationsPanelProps
         ) : null}
         {opened?.mode === "review" ? <ReviewForm item={opened.item} onSaved={saved} /> : null}
       </Sheet>
-    </section>
+    </Panel>
   );
 }

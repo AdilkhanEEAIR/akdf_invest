@@ -1,5 +1,6 @@
 "use client";
 
+import { FileChartColumn } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -23,6 +24,7 @@ import {
   EmptyState,
   FactTable,
   FormError,
+  Panel,
   QueryState,
   TextareaField,
   useErrorMessage,
@@ -105,10 +107,7 @@ export function ReportsPanel({ project, canManage }: ReportsPanelProps) {
   };
 
   return (
-    <section aria-labelledby="reports-title" className="flex flex-col gap-3">
-      <h2 id="reports-title" className="text-lg font-semibold text-fg">
-        {t("heading")}
-      </h2>
+    <Panel id="reports-title" title={t("heading")} icon={FileChartColumn}>
       <QueryState query={reports}>
         {({ items }) => {
           const submitted = items.filter((item) => item.status === "submitted");
@@ -116,7 +115,7 @@ export function ReportsPanel({ project, canManage }: ReportsPanelProps) {
           return items.length === 0 ? (
             <EmptyState illustration={null} title={t("empty")} />
           ) : (
-            <ul className="flex flex-col border-t border-line">
+            <ul className="flex flex-col gap-3">
               {[...submitted, ...others].map((item) => (
                 <ReportRow
                   key={item.id}
@@ -187,6 +186,6 @@ export function ReportsPanel({ project, canManage }: ReportsPanelProps) {
           <FormError message={review.error ? errorMessage(review.error) : undefined} />
         </ConfirmDialog>
       ) : null}
-    </section>
+    </Panel>
   );
 }

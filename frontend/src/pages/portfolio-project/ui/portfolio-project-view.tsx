@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { LagText, ProjectStatus, useProject } from "@/entities/portfolio-project";
-import { localizedName, useRegions, useSectors } from "@/entities/reference";
+import { localizedName, useRegions, useSectorPhoto, useSectors } from "@/entities/reference";
 import { ContractsPanel } from "@/features/contract-manage";
 import { ObligationsPanel } from "@/features/obligation-manage";
 import { ExitDialog, ReturnsPanel } from "@/features/portfolio-exit";
@@ -21,7 +21,8 @@ import {
   ErrorState,
   LoadingState,
   Menu,
-  PageHeader,
+  Panel,
+  RecordHeader,
   TabPanel,
   Tabs,
 } from "@/shared/ui";
@@ -45,6 +46,7 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
   const project = useProject(projectId);
   const sectors = useSectors();
   const regions = useRegions();
+  const photo = useSectorPhoto(project.data?.sector_id);
   const [exiting, setExiting] = useState(false);
   const numbers = numberFormat(locale, { maximumFractionDigits: 1 });
   const money = numberFormat(locale, {
@@ -88,76 +90,64 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
   ] as const;
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-5">
-        <PageHeader
-          breadcrumbs={
-            <Breadcrumbs
-              items={[{ label: t("back"), href: `/${area}/portfolio` }]}
-              current={data.title}
-            />
-          }
-          title={data.title}
-          description={about.join(" · ")}
-          meta={
-            <>
-              <ProjectStatus status={data.status} />
-              <Link
-                href={`/${area}/applications/${data.application_id}`}
-                className="rounded-sm text-fg-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
-              >
-                {data.application_number
-                  ? t("application", { number: data.application_number })
-                  : t("applicationUnnumbered")}
-              </Link>
-            </>
-          }
-          actions={
-            canManage ? (
-              <Menu
-                trigger={
-                  <Button variant="outline">
-                    {t("more")}
-                    <ChevronDown aria-hidden="true" />
-                  </Button>
-                }
-                items={[
-                  {
-                    id: "exit",
-                    label: t("exit"),
-                    icon: <LogOut />,
-                    onSelect: () => {
-                      setExiting(true);
-                    },
+    <div className="flex max-w-[80rem] flex-col gap-6">
+      <RecordHeader
+        photo={photo}
+        figuresLabel={t("figures")}
+        figures={figures.map(([key, value]) => ({ key, label: t(key), value }))}
+        breadcrumbs={
+          <Breadcrumbs
+            items={[{ label: t("back"), href: `/${area}/portfolio` }]}
+            current={data.title}
+          />
+        }
+        title={data.title}
+        description={about.join(" · ")}
+        meta={
+          <>
+            <ProjectStatus status={data.status} />
+            <Link
+              href={`/${area}/applications/${data.application_id}`}
+              className="rounded-sm text-fg-on-inverse underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-on-inverse"
+            >
+              {data.application_number
+                ? t("application", { number: data.application_number })
+                : t("applicationUnnumbered")}
+            </Link>
+          </>
+        }
+        actions={
+          canManage ? (
+            <Menu
+              trigger={
+                <Button variant="outline">
+                  {t("more")}
+                  <ChevronDown aria-hidden="true" />
+                </Button>
+              }
+              items={[
+                {
+                  id: "exit",
+                  label: t("exit"),
+                  icon: <LogOut />,
+                  onSelect: () => {
+                    setExiting(true);
                   },
-                ]}
-              />
-            ) : undefined
-          }
-        />
+                },
+              ]}
+            />
+          ) : undefined
+        }
+      >
         {data.status === "exited" ? (
-          <p className="max-w-2xl break-words text-fg">
+          <p className="max-w-2xl break-words">
             {t("exited", {
               date: data.exited_at ? day(data.exited_at) : "—",
               note: data.exit_note ?? "—",
             })}
           </p>
         ) : null}
-        <dl
-          aria-label={t("figures")}
-          className="grid grid-cols-2 gap-x-4 gap-y-3 @min-[48rem]:flex @min-[48rem]:gap-0"
-        >
-          {figures.map(([key, value]) => (
-            <div
-              key={key}
-              className="flex min-w-0 flex-col-reverse justify-end first:col-span-2 @min-[48rem]:border-l @min-[48rem]:border-line @min-[48rem]:px-4 @min-[48rem]:first:border-l-0 @min-[48rem]:first:pl-0"
-            >
-              <dt className="text-sm text-fg-muted">{t(key)}</dt>
-              <dd className="text-xl font-semibold text-fg tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      </RecordHeader>
       <Tabs
         label={t("tabs.label")}
         tabs={tabs.map((id) => ({ id, label: t(`tabs.${id}`) }))}
@@ -186,15 +176,15 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
           />
         ) : null}
         {tab === "monitoring" ? (
-          <div className="flex flex-col gap-10">
+          <div className="flex flex-col gap-4">
             <ReportsPanel project={data} canManage={canManage} />
             <VisitsPanel projectId={projectId} canManage={canManage} />
           </div>
         ) : null}
         {tab === "overview" ? (
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-4">
             {troubles > 0 ? (
-              <p className="flex items-center gap-2 text-fg">
+              <p className="flex items-center gap-3 rounded-2xl bg-warning-soft px-5 py-4 text-fg">
                 <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-fg-warning" />
                 <Link
                   href={`${pathname}?tab=obligations`}
@@ -205,7 +195,7 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
               </p>
             ) : null}
             {data.overdue_reports > 0 ? (
-              <p className="flex items-center gap-2 text-fg">
+              <p className="flex items-center gap-3 rounded-2xl bg-warning-soft px-5 py-4 text-fg">
                 <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-fg-warning" />
                 <Link
                   href={`${pathname}?tab=monitoring`}
@@ -216,14 +206,7 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
               </p>
             ) : null}
             {data.signals.length > 0 ? (
-              <section aria-labelledby="project-lagging" className="flex flex-col gap-2">
-                <h2
-                  id="project-lagging"
-                  className="flex items-center gap-2 text-lg font-semibold text-fg"
-                >
-                  <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-fg-warning" />
-                  {t("lagging")}
-                </h2>
+              <Panel id="project-lagging" title={t("lagging")} icon={TriangleAlert}>
                 <ul className="flex flex-col gap-1 text-fg">
                   {data.signals.map((signal) => (
                     <li
@@ -237,7 +220,7 @@ export function PortfolioProjectView({ projectId, area }: PortfolioProjectViewPr
                 <p className="text-sm text-fg-muted">
                   {t("threshold", { threshold: numbers.format(data.signal_threshold_percent) })}
                 </p>
-              </section>
+              </Panel>
             ) : null}
             <MetricsEditor project={data} canEdit={canManage} />
           </div>

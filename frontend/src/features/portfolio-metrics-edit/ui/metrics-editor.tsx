@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, TriangleAlert } from "lucide-react";
+import { ChartColumn, Pencil, Plus, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -24,6 +24,7 @@ import {
   FormError,
   Input,
   NativeSelect,
+  Panel,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
@@ -137,18 +138,19 @@ export function MetricsEditor({ project, canEdit }: MetricsEditorProps) {
   };
 
   return (
-    <section aria-labelledby="metrics-title" className="flex flex-col gap-3">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
-        <h2 id="metrics-title" className="text-lg font-semibold text-fg">
-          {t("title")}
-        </h2>
-        {canEdit && draft === null && periods.length > 0 ? (
+    <Panel
+      id="metrics-title"
+      title={t("title")}
+      icon={ChartColumn}
+      actions={
+        canEdit && draft === null && periods.length > 0 ? (
           <Button type="button" variant="outline" onClick={start}>
             <Pencil aria-hidden="true" />
             {t("edit")}
           </Button>
-        ) : null}
-      </div>
+        ) : undefined
+      }
+    >
       {periods.length === 0 ? (
         <EmptyState
           illustration={null}
@@ -164,14 +166,14 @@ export function MetricsEditor({ project, canEdit }: MetricsEditorProps) {
       ) : (
         <table className="block w-full text-left text-sm @min-[48rem]:table">
           <caption className="sr-only">{t("title")}</caption>
-          <thead className="hidden border-b border-line text-xs text-fg-muted @min-[48rem]:table-header-group">
+          <thead className="hidden bg-sunken text-xs text-fg-muted @min-[48rem]:table-header-group">
             <tr>
               {columns.map((column) => (
                 <th
                   key={column}
                   scope="col"
                   className={cn(
-                    "px-3 py-2.5 font-medium first:pl-0",
+                    "px-3 py-2.5 font-semibold first:rounded-l-xl last:rounded-r-xl",
                     column !== "period" && column !== "metric" && "text-right",
                   )}
                 >
@@ -201,7 +203,7 @@ export function MetricsEditor({ project, canEdit }: MetricsEditorProps) {
                         rowSpan={metricKinds.length}
                         className={cn(
                           cell,
-                          "col-span-2 font-semibold text-fg @min-[48rem]:pl-0 @min-[48rem]:align-top",
+                          "col-span-2 font-semibold text-fg @min-[48rem]:align-top",
                         )}
                       >
                         {quarter(period)}
@@ -336,6 +338,6 @@ export function MetricsEditor({ project, canEdit }: MetricsEditorProps) {
           </div>
         </div>
       )}
-    </section>
+    </Panel>
   );
 }

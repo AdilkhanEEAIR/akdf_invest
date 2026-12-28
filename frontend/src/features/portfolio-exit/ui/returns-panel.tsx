@@ -1,18 +1,20 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, X } from "lucide-react";
+import { ArrowLeftRight, LogOut, Pencil, Plus, TrendingUp, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { portfolioKeys, type ProjectDetail } from "@/entities/portfolio-project";
 import { deleteCashflow, useProjectReturns, type Cashflow } from "@/entities/project-return";
-import { dayFormat, numberFormat } from "@/shared/lib";
+import { cn, dayFormat, numberFormat } from "@/shared/lib";
 import {
   Button,
   ConfirmDialog,
   FactTable,
   FormError,
+  insetClass,
   Mark,
+  Panel,
   QueryState,
   Sheet,
   useErrorMessage,
@@ -65,32 +67,38 @@ export function ReturnsPanel({ project, isAnalyst, onExit }: ReturnsPanelProps) 
           ["irr", data.irr_percent === null ? "—" : `${percent.format(data.irr_percent)}%`],
         ] as const;
         return (
-          <div className="flex flex-col gap-10">
-            <section aria-labelledby="returns-title" className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <h2 id="returns-title" className="text-lg font-semibold text-fg">
-                  {t("title")}
-                </h2>
-                {data.basis === "estimate" ? <Mark tone="info">{t("estimate")}</Mark> : null}
-              </div>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 @min-[48rem]:flex @min-[48rem]:gap-10">
+          <div className="flex flex-col gap-4">
+            <Panel
+              id="returns-title"
+              title={t("title")}
+              icon={TrendingUp}
+              actions={
+                data.basis === "estimate" ? <Mark tone="info">{t("estimate")}</Mark> : undefined
+              }
+            >
+              <dl className="grid grid-cols-2 gap-3 @min-[64rem]:grid-cols-4">
                 {figures.map(([key, value]) => (
-                  <div key={key} className="flex min-w-0 flex-col-reverse justify-end">
+                  <div
+                    key={key}
+                    className={cn(insetClass, "flex min-w-0 flex-col-reverse justify-end gap-1")}
+                  >
                     <dt className="text-sm text-fg-muted">{t(`figures.${key}`)}</dt>
-                    <dd className="text-xl font-semibold text-fg tabular-nums">{value}</dd>
+                    <dd className="font-serif text-2xl font-semibold text-fg tabular-nums">
+                      {value}
+                    </dd>
                   </div>
                 ))}
               </dl>
               <p className="max-w-[44rem] text-sm text-fg-muted">
                 {t(`basis.${data.basis}`, { expected: money.format(data.expected) })}
               </p>
-            </section>
-            <section aria-labelledby="flows-title" className="flex flex-col gap-3">
-              <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
-                <h2 id="flows-title" className="text-lg font-semibold text-fg">
-                  {t("flows")}
-                </h2>
-                {isAnalyst ? (
+            </Panel>
+            <Panel
+              id="flows-title"
+              title={t("flows")}
+              icon={ArrowLeftRight}
+              actions={
+                isAnalyst ? (
                   <Button
                     type="button"
                     variant="outline"
@@ -101,8 +109,9 @@ export function ReturnsPanel({ project, isAnalyst, onExit }: ReturnsPanelProps) 
                     <Plus aria-hidden="true" />
                     {t("addFlow")}
                   </Button>
-                ) : null}
-              </div>
+                ) : undefined
+              }
+            >
               {data.cashflows.length === 0 ? (
                 <p className="text-fg-muted">{t("noFlows")}</p>
               ) : (
@@ -146,13 +155,13 @@ export function ReturnsPanel({ project, isAnalyst, onExit }: ReturnsPanelProps) 
                   }))}
                 />
               )}
-            </section>
-            <section aria-labelledby="plan-title" className="flex flex-col gap-3">
-              <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
-                <h2 id="plan-title" className="text-lg font-semibold text-fg">
-                  {t("plan.title")}
-                </h2>
-                {canPlan ? (
+            </Panel>
+            <Panel
+              id="plan-title"
+              title={t("plan.title")}
+              icon={LogOut}
+              actions={
+                canPlan ? (
                   <Button
                     type="button"
                     variant="outline"
@@ -163,8 +172,9 @@ export function ReturnsPanel({ project, isAnalyst, onExit }: ReturnsPanelProps) 
                     <Pencil aria-hidden="true" />
                     {t(data.plan ? "plan.edit" : "plan.create")}
                   </Button>
-                ) : null}
-              </div>
+                ) : undefined
+              }
+            >
               {data.plan ? (
                 <>
                   <p className="text-fg">
@@ -197,7 +207,7 @@ export function ReturnsPanel({ project, isAnalyst, onExit }: ReturnsPanelProps) 
               ) : (
                 <p className="text-fg-muted">{t("plan.empty")}</p>
               )}
-            </section>
+            </Panel>
             {canPlan ? (
               <Button type="button" variant="outline" className="w-fit" onClick={onExit}>
                 {t("exitProject")}

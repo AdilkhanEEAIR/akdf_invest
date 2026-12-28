@@ -3,8 +3,8 @@
 import { Paperclip } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { dayFormat, numberFormat } from "@/shared/lib";
-import { Mark, type MarkTone } from "@/shared/ui";
+import { cn, dayFormat, numberFormat } from "@/shared/lib";
+import { insetClass, Mark, type MarkTone } from "@/shared/ui";
 import { reportFileUrl } from "../api/report-api";
 import type { ProjectReport, ProjectReportStatus } from "../model/schema";
 
@@ -40,7 +40,7 @@ export function ReportRow({ item, title, hideFigures = false, actions, children 
   ].filter((text) => text !== null);
 
   return (
-    <li className="flex flex-col gap-3 border-b border-line py-4">
+    <li className={cn(insetClass, "flex flex-col gap-4")}>
       <div className="flex flex-col gap-3 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between">
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

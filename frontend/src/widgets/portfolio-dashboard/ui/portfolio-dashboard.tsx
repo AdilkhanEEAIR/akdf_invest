@@ -1,6 +1,16 @@
 "use client";
 
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import {
+  Banknote,
+  BriefcaseBusiness,
+  CircleCheck,
+  Coins,
+  type LucideIcon,
+  MapPin,
+  Tags,
+  TriangleAlert,
+  Users,
+} from "lucide-react";
 import { motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -12,10 +22,18 @@ import {
   type Breakdown,
   type PortfolioProject,
 } from "@/entities/portfolio-project";
-import { localizedName, useRegions, useSectors } from "@/entities/reference";
+import { localizedName, SectorPhoto, useRegions, useSectors } from "@/entities/reference";
 import { Link, useRouter } from "@/shared/i18n";
 import { cn, duration, ease, numberFormat } from "@/shared/lib";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
+import {
+  EmptyState,
+  ErrorState,
+  FigureTiles,
+  LoadingState,
+  Panel,
+  riseStyle,
+  surfaceClass,
+} from "@/shared/ui";
 import { ReturnsTable } from "./returns-table";
 
 interface PortfolioDashboardProps {
@@ -23,18 +41,30 @@ interface PortfolioDashboardProps {
   map?: ReactNode;
 }
 
+const figureIcons = {
+  invested: Coins,
+  released: Banknote,
+  active: BriefcaseBusiness,
+  jobs: Users,
+} as const;
+
 let barsGrown = false;
 
 const heading = "text-lg font-semibold text-fg";
 const columns = ["project", "sector", "invested", "status", "plan"] as const;
-const cell = "block @min-[64rem]:table-cell @min-[64rem]:px-3 @min-[64rem]:py-3.5";
+const cell =
+  "block @min-[64rem]:table-cell @min-[64rem]:border-t @min-[64rem]:border-line @min-[64rem]:px-4 @min-[64rem]:py-4 @min-[64rem]:align-top @min-[64rem]:group-first:border-t-0";
 
 function Distribution({
+  id,
+  icon,
   title,
   items,
   name,
   money,
 }: {
+  id: string;
+  icon: LucideIcon;
   title: string;
   items: Breakdown[];
   name: (id: string) => string;
@@ -43,8 +73,7 @@ function Distribution({
   const t = useTranslations("widgets.portfolio-dashboard");
   const top = Math.max(...items.map((item) => item.invested_amount), 1);
   return (
-    <section className="flex min-w-0 flex-col gap-4 border-t border-line pt-5">
-      <h2 className={heading}>{title}</h2>
+    <Panel id={id} title={title} icon={icon}>
       <ul className="flex flex-col gap-4">
         {items.map((item) => (
           <li key={item.id} className="flex flex-col gap-1.5 text-sm">
@@ -68,7 +97,7 @@ function Distribution({
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }
 
@@ -146,14 +175,23 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
           <h2 id="portfolio-lagging" className={heading}>
             {t("lagging")}
           </h2>
-          <ul className="flex flex-col border-b border-line">
-            {lagging.map((project) => (
-              <li key={project.id} className="flex items-start gap-3 border-t border-line py-3">
-                <TriangleAlert
-                  aria-hidden="true"
-                  className="mt-0.5 size-5 shrink-0 text-fg-warning"
-                />
-                <div className="flex min-w-0 flex-col gap-1">
+          <ul className="grid gap-4 @min-[64rem]:grid-cols-2">
+            {lagging.map((project, index) => (
+              <li
+                key={project.id}
+                className={cn(surfaceClass, "rise flex items-start gap-4 p-5")}
+                style={riseStyle(index)}
+              >
+                <span className="relative">
+                  <SectorPhoto sectorId={project.sector_id} className="size-14" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-2 -bottom-2 grid size-7 place-items-center rounded-full bg-warning-soft text-fg-warning ring-2 ring-surface"
+                  >
+                    <TriangleAlert className="size-4" />
+                  </span>
+                </span>
+                <div className="flex min-w-0 flex-col gap-1.5">
                   {titleOf(project)}
                   <ul className="flex flex-col gap-0.5 text-sm text-fg">
                     {project.signals.map((signal) => (
@@ -177,48 +215,48 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
           </ul>
         </section>
       ) : (
-        <p className="flex items-center gap-2 text-fg">
+        <p className="flex items-center gap-3 rounded-2xl bg-success-soft px-5 py-4 font-medium text-fg">
           <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-fg-success" />
           {t("onPlan")}
         </p>
       )}
-      <dl
-        aria-label={t("figures")}
-        className="grid gap-x-4 gap-y-3 @min-[48rem]:flex @min-[48rem]:gap-0"
-      >
-        {figures.map(([key, value]) => (
-          <div
-            key={key}
-            className="flex min-w-0 flex-col-reverse justify-end @min-[48rem]:border-l @min-[48rem]:border-line @min-[48rem]:px-5 @min-[48rem]:first:border-l-0 @min-[48rem]:first:pl-0"
-          >
-            <dt className="text-sm text-fg-muted">{t(key)}</dt>
-            <dd className="text-xl font-semibold text-fg tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <section aria-labelledby="portfolio-projects" className="flex flex-col gap-2">
+      <FigureTiles
+        label={t("figures")}
+        items={figures.map(([key, value]) => ({
+          key,
+          label: t(key),
+          value,
+          icon: figureIcons[key],
+        }))}
+      />
+      <section aria-labelledby="portfolio-projects" className="flex flex-col gap-3">
         <h2 id="portfolio-projects" className={heading}>
           {t("list")}
         </h2>
-        <table className="block w-full text-left text-sm @min-[64rem]:table">
+        <table className="block w-full border-separate border-spacing-0 text-left text-sm @min-[64rem]:table @min-[64rem]:rounded-2xl @min-[64rem]:border @min-[64rem]:border-line @min-[64rem]:bg-surface @min-[64rem]:shadow-sm">
           <caption className="sr-only">{t("list")}</caption>
-          <thead className="hidden border-b border-line text-xs text-fg-muted @min-[64rem]:table-header-group">
+          <thead className="hidden text-xs text-fg-muted @min-[64rem]:table-header-group">
             <tr>
               {columns.map((column) => (
-                <th key={column} scope="col" className="px-3 py-2.5 font-medium first:pl-0">
+                <th
+                  key={column}
+                  scope="col"
+                  className="border-b border-line px-4 py-3 font-semibold first:pl-5"
+                >
                   {t(`columns.${column}`)}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="block border-t border-line @min-[64rem]:table-row-group">
+          <tbody className="flex flex-col gap-3 @min-[64rem]:table-row-group">
             {projects.data.items.map((project) => (
               <tr
                 key={project.id}
                 data-signals={project.signals.length > 0 || undefined}
                 className={cn(
-                  "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 border-b border-line py-3 @min-[64rem]:table-row @min-[64rem]:py-0",
-                  cardHref && "cursor-pointer hover:bg-surface",
+                  "group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 rounded-2xl border border-line bg-surface p-4 shadow-sm transition-colors duration-(--duration-fast) @min-[64rem]:table-row @min-[64rem]:border-0 @min-[64rem]:bg-transparent @min-[64rem]:p-0 @min-[64rem]:shadow-none",
+                  cardHref &&
+                    "cursor-pointer hover:bg-brand-subtle @min-[64rem]:hover:bg-brand-subtle",
                 )}
                 onClick={(event) => {
                   if (
@@ -230,10 +268,15 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
                   }
                 }}
               >
-                <th scope="row" className={cn(cell, "min-w-0 font-normal @min-[64rem]:pl-0")}>
-                  {titleOf(project)}
-                  <span className="block text-xs text-fg-muted">
-                    {project.organization_name ?? "—"}
+                <th scope="row" className={cn(cell, "min-w-0 font-normal @min-[64rem]:pl-5")}>
+                  <span className="flex items-start gap-3.5">
+                    <SectorPhoto sectorId={project.sector_id} />
+                    <span className="min-w-0">
+                      {titleOf(project)}
+                      <span className="block text-xs text-fg-muted">
+                        {project.organization_name ?? "—"}
+                      </span>
+                    </span>
                   </span>
                 </th>
                 <td className={cn(cell, "order-3 text-fg-muted @min-[64rem]:text-fg")}>
@@ -267,21 +310,25 @@ export function PortfolioDashboard({ cardHref, map }: PortfolioDashboardProps) {
         </table>
       </section>
       <ReturnsTable cardHref={cardHref} />
-      <div className="grid gap-x-8 gap-y-6 @min-[64rem]:grid-cols-2">
+      <div className="grid gap-4 @min-[64rem]:grid-cols-2">
         <Distribution
+          id="portfolio-sectors"
+          icon={Tags}
           title={t("bySector")}
           items={data.by_sector}
           name={sectorName}
           money={money}
         />
         <Distribution
+          id="portfolio-regions"
+          icon={MapPin}
           title={t("byRegion")}
           items={data.by_region}
           name={regionName}
           money={money}
         />
       </div>
-      {map ? <div className="border-t border-line pt-5">{map}</div> : null}
+      {map ? <div className={cn(surfaceClass, "p-5 @min-[40rem]:p-6")}>{map}</div> : null}
     </div>
   );
 }
