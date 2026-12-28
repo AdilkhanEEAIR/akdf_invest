@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 170 | 162 | 8 |
+| [План расширения](08-extension-plan.md) | 170 | 169 | 1 |
 
 ## 1. Основной план
 
@@ -420,6 +420,13 @@
 | E29-C41 | `feat(staff-assignments): rework assignment sheet` | `b62be21` | 2026-12-28 | готово |
 | E29-C42 | `feat(letter-card): rework letter page` | `bdd31d6` | 2026-12-28 | готово |
 | E29-C43 | `feat(portfolio-dashboard): rework portfolio page` | `3a8ce35` | 2026-12-28 | готово |
+| E29-C44 | `feat(ui): raise document files and rework side panels` | `c97dc41` | 2026-12-28 | готово |
+| E29-C33 | `feat(expert-cabinet): rework queue and application` | `3ab2bc5` | 2026-12-28 | готово |
+| E29-C34 | `feat(admin-users): rework people and partners` | `808c33e` | 2026-12-28 | готово |
+| E29-C35 | `feat(admin-settings): rework references and profile` | `216db36` | 2026-12-28 | готово |
+| E29-C36 | `feat(admin-ai): rework providers and integrations` | `83ea1d0` | 2026-12-28 | готово |
+| E29-C37 | `feat(admin-audit): group log and mail by day` | `6187874` | 2026-12-28 | готово |
+| E29-C45 | `feat(demo): name demo staff after their roles` | `77cbcda` | 2026-12-28 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -427,6 +434,7 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `133d9c6` | 2026-12-28 | `docs: refresh cabinet screenshots` |
 | `73f78b4` | 2026-12-28 | `docs: refresh cabinet screenshots` |
 | `552a92e` | 2026-12-28 | `docs: refresh cabinet screenshots` |
 | `936f069` | 2026-12-28 | `docs: refresh cabinet screenshots` |
