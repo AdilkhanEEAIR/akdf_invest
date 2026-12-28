@@ -37,6 +37,7 @@ function current(code: string, extra: Partial<NonNullable<Stages["current"]>> = 
     name: route[position - 1]?.name ?? code,
     position,
     total: route.length,
+    started_at: null,
     due_at: "2026-12-08T17:59:59Z",
     is_overdue: false,
     is_paused: false,

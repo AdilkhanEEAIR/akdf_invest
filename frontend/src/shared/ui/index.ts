@@ -44,6 +44,8 @@ export {
   type MenuItem,
 } from "./menu";
 export { Mark, type MarkTone } from "./mark";
+export { Meter, type MeterTone } from "./meter";
+export { StateGlyph, type GlyphState, type GlyphTone } from "./state-glyph";
 export { NativeSelect } from "./native-select";
 export { OrderedPicker } from "./ordered-picker";
 export { Pager } from "./pager";
@@ -63,7 +65,7 @@ export { Switch } from "./switch";
 export { Sheet } from "./sheet";
 export { Avatar, initialsOf } from "./avatar";
 export { CountMark, Panel } from "./panel";
-export { coverLinkClass, insetClass, liftClass, surfaceClass } from "./surface";
+export { coverLinkClass, insetClass, liftClass, noticeClass, surfaceClass } from "./surface";
 export { riseStyle } from "./rise";
 export { Segmented, type SegmentedOption } from "./segmented";
 export { DayLeaf, type DayLeafTone } from "./day-leaf";

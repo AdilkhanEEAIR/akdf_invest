@@ -1,24 +1,25 @@
 "use client";
 
-import {
-  Check,
-  ChevronDown,
-  CirclePause,
-  Clock,
-  TriangleAlert,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 import {
   StageProgress,
+  TermLine,
   useStages,
   type RouteStage,
   type StageRecord,
   type Stages,
 } from "@/entities/application";
 import { cn, dateTimeFormat } from "@/shared/lib";
-import { Skeleton, surfaceClass } from "@/shared/ui";
+import {
+  Meter,
+  Skeleton,
+  StateGlyph,
+  surfaceClass,
+  type GlyphState,
+  type GlyphTone,
+} from "@/shared/ui";
 
 type StepState = "passed" | "current" | "overdue" | "paused" | "future" | "closed";
 
@@ -54,56 +55,48 @@ export function stepsOf(stages: Stages): Step[] {
   });
 }
 
-const markers: Record<StepState, string> = {
-  passed: "bg-success-soft text-fg-success",
-  current: "bg-brand text-fg-on-brand",
-  overdue: "bg-danger-soft text-fg-danger",
-  paused: "bg-warning-soft text-fg-warning",
-  future: "border border-line text-fg-muted",
-  closed: "bg-sunken text-fg-muted",
-};
-
 const names: Record<StepState, string> = {
   passed: "text-fg",
-  current: "font-semibold text-fg-brand",
+  current: "font-semibold text-fg",
   overdue: "font-semibold text-fg-danger",
   paused: "font-semibold text-fg-warning",
   future: "text-fg-muted",
   closed: "text-fg",
 };
 
-const fills: Record<StepState, string> = {
-  passed: "w-full bg-data-success",
-  current: "w-1/2 bg-brand",
-  overdue: "w-1/2 bg-data-danger",
-  paused: "w-1/2 bg-highlight",
-  future: "w-0",
-  closed: "w-0",
-};
-
-const icons: Partial<Record<StepState, LucideIcon>> = {
-  passed: Check,
-  current: Clock,
-  overdue: TriangleAlert,
-  paused: CirclePause,
+const looks: Record<StepState, { tone: GlyphTone; state: GlyphState }> = {
+  passed: { tone: "good", state: "done" },
+  current: { tone: "info", state: 0.5 },
+  overdue: { tone: "bad", state: "attention" },
+  paused: { tone: "warning", state: "attention" },
+  future: { tone: "none", state: 0 },
+  closed: { tone: "none", state: "failed" },
 };
 
 function isActive(state: StepState): boolean {
   return state === "current" || state === "overdue" || state === "paused";
 }
 
-function Marker({ state, number }: { state: StepState; number: number }) {
-  const Icon = icons[state];
+function StepLine({ step, order, now }: { step: Step; order: number; now: Date }) {
+  const { record, state } = step;
+  if (record && isActive(state)) {
+    return (
+      <TermLine
+        startedAt={record.started_at}
+        dueAt={record.due_at}
+        now={now}
+        overdue={state === "overdue"}
+        paused={state === "paused"}
+        order={order}
+      />
+    );
+  }
   return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-        markers[state],
-      )}
-    >
-      {Icon ? <Icon className="size-4" /> : number}
-    </span>
+    <Meter
+      value={state === "future" ? 0 : 1}
+      tone={state === "closed" ? "muted" : "good"}
+      order={order}
+    />
   );
 }
 
@@ -119,10 +112,11 @@ export function ReviewPath({
   const stages = useStages(applicationId);
   const detailsId = useId();
   const [open, setOpen] = useState(false);
+  const [now] = useState(() => new Date());
   const date = dateTimeFormat(locale, { day: "numeric", month: "short" });
 
   if (stages.isPending) {
-    return <Skeleton className="h-28 w-full rounded-2xl" />;
+    return <Skeleton className="h-28 w-full rounded-xl" />;
   }
   if (stages.isError || stages.data.route.length === 0) {
     return null;
@@ -174,32 +168,26 @@ export function ReviewPath({
         {stages.data.current ? (
           <StageProgress stage={stages.data.current} className="w-full @min-[48rem]:hidden" />
         ) : null}
-        <ol className="hidden min-w-0 flex-1 basis-[36rem] @min-[48rem]:flex">
+        <ol className="hidden min-w-0 flex-1 basis-[36rem] gap-3 @min-[48rem]:flex">
           {steps.map((step, index) => (
             <li
               key={step.stage.code}
               data-state={step.state}
-              className="flex min-w-0 flex-1 flex-col gap-2 pr-3 text-sm last:flex-none last:pr-0"
+              className="flex min-w-0 flex-1 flex-col gap-3 text-sm"
             >
-              <span aria-hidden="true" className="flex items-center gap-3">
-                <Marker state={step.state} number={index + 1} />
-                {index < steps.length - 1 ? (
-                  <span className="h-1 flex-1 overflow-hidden rounded-full bg-sunken">
-                    <span
-                      className={cn("path-fill block h-full rounded-full", fills[step.state])}
-                    />
-                  </span>
-                ) : null}
-              </span>
-              <span
-                aria-current={isActive(step.state) ? "step" : undefined}
-                className={cn("w-fit break-words", names[step.state])}
-              >
-                {step.stage.name}
-                {lineNote(step)}
-                {isActive(step.state) ? null : (
-                  <span className="sr-only">, {t(`states.${step.state}`)}</span>
-                )}
+              <StepLine step={step} order={index} now={now} />
+              <span className="flex items-start gap-2">
+                <StateGlyph {...looks[step.state]} className="mt-[3px]" />
+                <span
+                  aria-current={isActive(step.state) ? "step" : undefined}
+                  className={cn("min-w-0 break-words", names[step.state])}
+                >
+                  {step.stage.name}
+                  {lineNote(step)}
+                  {isActive(step.state) ? null : (
+                    <span className="sr-only">, {t(`states.${step.state}`)}</span>
+                  )}
+                </span>
               </span>
             </li>
           ))}

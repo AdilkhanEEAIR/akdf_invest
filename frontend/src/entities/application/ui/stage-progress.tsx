@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { cn, dateTimeFormat } from "@/shared/lib";
+import { Meter } from "@/shared/ui";
 import type { CurrentStage } from "../model/schema";
 
 export function StageProgress({ stage, className }: { stage: CurrentStage; className?: string }) {
@@ -28,16 +29,15 @@ export function StageProgress({ stage, className }: { stage: CurrentStage; class
       >
         {text}
       </p>
-      <div aria-hidden="true" className="flex gap-1.5">
+      <div aria-hidden="true" className="flex gap-1">
         {Array.from({ length: stage.total }, (_, index) => (
           <span
             key={index}
             data-segment={index < stage.position ? "reached" : "ahead"}
-            className={cn(
-              "h-1.5 flex-1 rounded-full",
-              index < stage.position ? "bg-brand" : "bg-line",
-            )}
-          />
+            className="flex-1"
+          >
+            <Meter value={index < stage.position ? 1 : 0} order={index} />
+          </span>
         ))}
       </div>
     </div>

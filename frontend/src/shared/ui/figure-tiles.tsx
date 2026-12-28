@@ -9,6 +9,7 @@ export interface FigureTile {
   label: string;
   value: ReactNode;
   icon?: LucideIcon;
+  extra?: ReactNode;
 }
 
 interface FigureTilesProps {
@@ -26,21 +27,18 @@ export function FigureTiles({ label, items, className }: FigureTilesProps) {
         className,
       )}
     >
-      {items.map(({ key, label: name, value, icon: Icon }, index) => (
+      {items.map(({ key, label: name, value, extra }, index) => (
         <div
           key={key}
-          className={cn(
-            surfaceClass,
-            "rise flex min-w-0 flex-col-reverse justify-end gap-1 p-4 @min-[40rem]:p-5",
-          )}
+          className={cn(surfaceClass, "rise flex min-w-0 flex-col gap-2 p-4 @min-[40rem]:p-5")}
           style={riseStyle(index)}
         >
-          <dt className="flex items-center gap-1.5 text-sm text-fg-muted">
-            {Icon ? <Icon aria-hidden="true" className="size-4 shrink-0" /> : null}
-            {name}
-          </dt>
-          <dd className="font-serif text-2xl leading-8 font-semibold break-words text-fg tabular-nums">
-            {value}
+          <dt className="text-sm text-fg-muted first-letter:uppercase">{name}</dt>
+          <dd className="flex flex-col gap-3">
+            <span className="font-serif text-xl leading-7 @min-[40rem]:text-2xl @min-[40rem]:leading-8 font-semibold break-words text-fg tabular-nums">
+              {value}
+            </span>
+            {extra}
           </dd>
         </div>
       ))}

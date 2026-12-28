@@ -1,25 +1,45 @@
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib";
+import { StateGlyph, type GlyphState, type GlyphTone } from "./state-glyph";
 
-const tones = {
-  good: "bg-success-soft text-fg-success",
-  warning: "bg-warning-soft text-fg-warning",
-  bad: "bg-danger-soft text-fg-danger",
-  info: "bg-info-soft text-fg-info",
-  none: "bg-sunken text-fg-muted",
-} as const;
+export type MarkTone = GlyphTone;
 
-export type MarkTone = keyof typeof tones;
+const states: Record<MarkTone, GlyphState> = {
+  good: "done",
+  warning: "attention",
+  bad: "failed",
+  info: 0.5,
+  none: 0,
+};
 
-export function Mark({ tone = "none", children }: { tone?: MarkTone; children: ReactNode }) {
+interface MarkProps {
+  tone?: MarkTone;
+  state?: GlyphState | undefined;
+  inverse?: boolean;
+  status?: string;
+  className?: string;
+  children: ReactNode;
+}
+
+export function Mark({
+  tone = "none",
+  state,
+  inverse = false,
+  status,
+  className,
+  children,
+}: MarkProps) {
   return (
     <span
       data-tone={tone}
+      data-status={status}
       className={cn(
-        "inline-flex w-fit shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-        tones[tone],
+        "inline-flex w-fit items-center gap-1.5 text-sm leading-5 font-medium",
+        inverse ? "text-fg-on-inverse" : "text-fg",
+        className,
       )}
     >
+      <StateGlyph tone={tone} state={state ?? states[tone]} inverse={inverse} />
       {children}
     </span>
   );

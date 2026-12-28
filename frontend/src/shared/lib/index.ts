@@ -27,3 +27,4 @@ export {
   type A11yGroup,
   type A11ySettings,
 } from "./a11y";
+export { useSeen } from "./use-seen";

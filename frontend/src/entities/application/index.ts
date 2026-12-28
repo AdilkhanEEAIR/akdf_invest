@@ -10,6 +10,8 @@ export { ApplicationList, applicationHref } from "./ui/application-list";
 export { DeadlineBadge } from "./ui/deadline-badge";
 export { StageDue } from "./ui/stage-due";
 export { StageProgress } from "./ui/stage-progress";
+export { termShare } from "./lib/term";
+export { TermLine } from "./ui/term-line";
 export { StatusBadge } from "./ui/status-badge";
 export {
   advanceStage,

@@ -4,9 +4,9 @@ import { useLocale } from "next-intl";
 import { cn, dateTimeFormat } from "@/shared/lib";
 
 const tones = {
-  brand: "bg-brand text-fg-on-brand",
-  late: "bg-danger-strong text-fg-on-brand",
-  calm: "bg-sunken text-fg-muted",
+  brand: "text-fg",
+  late: "text-fg-danger",
+  calm: "text-fg-muted",
 } as const;
 
 export type DayLeafTone = keyof typeof tones;
@@ -29,20 +29,10 @@ export function DayLeaf({ date, tone = "brand", timeZone, className }: DayLeafPr
       aria-hidden="true"
       data-slot="day-leaf"
       data-tone={tone}
-      className={cn(
-        "flex w-13 shrink-0 flex-col self-start overflow-hidden rounded-xl border border-line bg-surface text-center shadow-xs",
-        className,
-      )}
+      className={cn("flex w-11 shrink-0 flex-col self-start", tones[tone], className)}
     >
-      <span
-        className={cn(
-          "px-1 py-0.5 text-[0.6875rem] leading-4 font-semibold uppercase",
-          tones[tone],
-        )}
-      >
-        {month.replace(".", "")}
-      </span>
-      <span className="py-1.5 text-xl leading-6 font-semibold text-fg tabular-nums">{day}</span>
+      <span className="font-serif text-3xl leading-8 font-semibold tabular-nums">{day}</span>
+      <span className="text-sm leading-5 text-fg-muted">{month.replace(".", "")}</span>
     </span>
   );
 }

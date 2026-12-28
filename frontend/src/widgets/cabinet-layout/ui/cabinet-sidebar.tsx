@@ -149,10 +149,16 @@ function isActive(pathname: string, item: NavItem, items: readonly NavItem[]): b
   return !longer && pathname.startsWith(`${item.href}/`);
 }
 
+const badgeSmall =
+  "absolute top-1 right-1 min-w-4 rounded-full bg-highlight px-1 text-center text-fg-on-highlight";
+
 const badgeClass: Record<NavMode, string> = {
-  auto: "absolute top-0.5 right-0.5 px-1.5 @min-[80rem]:static @min-[80rem]:ml-auto @min-[80rem]:px-2",
-  wide: "ml-auto px-2",
-  narrow: "absolute top-0.5 right-0.5 px-1.5",
+  auto: cn(
+    badgeSmall,
+    "@min-[80rem]:static @min-[80rem]:ml-auto @min-[80rem]:bg-transparent @min-[80rem]:text-current",
+  ),
+  wide: "ml-auto px-1",
+  narrow: badgeSmall,
 };
 
 interface CabinetSidebarProps {
@@ -225,12 +231,12 @@ export function CabinetSidebar({ role, mode = "wide", onNavigate }: CabinetSideb
                   onClick={onNavigate}
                   className={navItemClass(active)}
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0" />
+                  <Icon aria-hidden="true" className="size-[18px] shrink-0" />
                   <span className={labelClass[mode]}>{label}</span>
                   {badge && badge.count > 0 ? (
                     <span
                       className={cn(
-                        "min-w-5 rounded-full bg-brand-soft py-0.5 text-center text-xs font-semibold text-fg-brand tabular-nums",
+                        "text-xs leading-4 font-semibold tabular-nums",
                         badgeClass[mode],
                       )}
                     >

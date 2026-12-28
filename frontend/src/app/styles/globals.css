@@ -145,6 +145,7 @@
   --duration-fast: 120ms;
   --duration-base: 180ms;
   --duration-medium: 240ms;
+  --duration-lift: 320ms;
   --duration-slow: 450ms;
 
   --radius: 0.625rem;
@@ -332,13 +333,24 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   animation: tab-enter var(--duration-medium) var(--motion-ease-out) both;
 }
 
-.path-fill {
-  transform-origin: left;
-  animation: path-fill var(--duration-slow) var(--motion-ease-out) both;
+.meter-fill {
+  clip-path: inset(0 100% 0 0 round 9999px);
+  transition: clip-path 900ms var(--motion-ease-out) var(--meter-delay, 0ms);
 }
 
-.record-photo {
-  animation: record-photo 900ms var(--motion-ease-out) both;
+.meter[data-seen] .meter-fill {
+  clip-path: inset(0 calc(100% - var(--meter)) 0 0 round 9999px);
+}
+
+.glyph-sector {
+  transform: rotate(-90deg);
+  transform-origin: center;
+  animation: glyph-sector 600ms var(--motion-ease-out) both;
+}
+
+.glyph-sign {
+  stroke-dasharray: 12;
+  animation: glyph-sign 420ms var(--motion-ease-out) 120ms both;
 }
 
 @keyframes rise-in {
@@ -355,20 +367,20 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   }
 }
 
-@keyframes path-fill {
+@keyframes glyph-sector {
   from {
-    transform: scaleX(0);
+    stroke-dasharray: 0 100;
   }
 }
 
-@keyframes record-photo {
+@keyframes glyph-sign {
   from {
-    scale: 1.06;
+    stroke-dashoffset: 12;
   }
 }
 
-html[data-a11y-scheme] [data-record-photo] {
-  display: none;
+.lucide {
+  stroke-width: 1.5;
 }
 
 .assistant-dot {
@@ -675,6 +687,7 @@ html[data-a11y-motion="off"] .toast-track {
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -833,6 +846,7 @@ html[data-a11y-motion="off"] *::after {
   animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
   scroll-behavior: auto !important;
 }
 

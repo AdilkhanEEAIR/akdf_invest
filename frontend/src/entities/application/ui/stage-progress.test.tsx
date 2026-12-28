@@ -10,6 +10,7 @@ const stage = {
   name: "Концепция",
   position: 2,
   total: 4,
+  started_at: null,
   due_at: null,
   is_overdue: null,
   is_paused: null,
