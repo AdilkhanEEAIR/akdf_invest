@@ -4458,8 +4458,6 @@
       "empty": "Сейчас от вас ничего не ждут",
       "emptyHint": "Все заявки по этапам остаются на доске.",
       "openBoard": "Открыть доску",
-      "open": "Открыть",
-      "openTitle": "Открыть: {title}",
       "more": "Показаны первые {shown} из {total}. Остальные есть на доске.",
       "lead": {
         "own": "{count, plural, one {Ждёт вас # заявка} few {Ждут вас # заявки} many {Ждут вас # заявок} other {Ждут вас # заявки}}",
@@ -4485,10 +4483,13 @@
         "documents": "{count, plural, one {# документ ждёт проверки} few {# документа ждут проверки} many {# документов ждут проверки} other {# документа ждут проверки}}",
         "stage": "Скоро срок этапа",
         "stageOverdue": "Срок этапа прошёл",
-        "contact": "{others, plural, =0 {{step}} one {{step} и ещё # шаг} few {{step} и ещё # шага} many {{step} и ещё # шагов} other {{step} и ещё # шага}}"
+        "contact": "{others, plural, =0 {{step}} one {{step} и ещё # шаг} few {{step} и ещё # шага} many {{step} и ещё # шагов} other {{step} и ещё # шага}}",
+        "unassigned": "Нужен аналитик"
       },
       "instead": "за {name}",
-      "replacing": "Вы замещаете: {names}. Задачи этих сотрудников отмечены."
+      "replacing": "Вы замещаете: {names}. Задачи этих сотрудников отмечены.",
+      "all": "Все",
+      "filter": "Какие задачи показать"
     },
     "question-answer": {
       "title": "Ваш вопрос",

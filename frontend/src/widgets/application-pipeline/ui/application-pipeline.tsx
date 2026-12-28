@@ -5,7 +5,7 @@ import { useState } from "react";
 import { usePipeline, type Pipeline } from "@/entities/application";
 import { localizedName, useSectors } from "@/entities/reference";
 import { cn } from "@/shared/lib";
-import { Button, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
+import { Button, CountMark, EmptyState, ErrorState, Skeleton } from "@/shared/ui";
 import { PipelineCard } from "./application-card";
 
 interface ApplicationPipelineProps {
@@ -39,13 +39,13 @@ export function ApplicationPipeline({ mine, now, onShowAll }: ApplicationPipelin
           <div
             key={column}
             className={cn(
-              "min-w-52 flex-1 basis-0 flex-col gap-3 rounded-2xl bg-sunken p-3",
+              "min-w-44 flex-1 basis-0 flex-col gap-3",
               column === 0 ? "flex" : "hidden @min-[48rem]:flex",
             )}
           >
             <Skeleton className="h-5 w-2/3" />
-            <Skeleton className="h-36 w-full rounded-xl" />
-            <Skeleton className="h-36 w-full rounded-xl" />
+            <Skeleton className="h-64 w-full rounded-xl" />
+            <Skeleton className="h-64 w-full rounded-xl" />
           </div>
         ))}
       </div>
@@ -110,9 +110,9 @@ export function ApplicationPipeline({ mine, now, onShowAll }: ApplicationPipelin
           </button>
         ))}
       </div>
-      <div className="@min-[48rem]:overflow-x-auto @min-[48rem]:pb-2">
-        <div className="flex items-start gap-3">
-          {columns.map((column, position) => {
+      <div className="@min-[48rem]:-m-2 @min-[48rem]:overflow-x-auto @min-[48rem]:p-2">
+        <div className="flex items-start gap-4">
+          {columns.map((column) => {
             const empty = column.items.length === 0;
             return (
               <section
@@ -120,42 +120,19 @@ export function ApplicationPipeline({ mine, now, onShowAll }: ApplicationPipelin
                 aria-labelledby={`column-${column.key}`}
                 data-empty={empty || undefined}
                 className={cn(
-                  "min-w-0 flex-1 flex-col gap-3 rounded-3xl bg-sunken p-3 @min-[48rem]:flex",
+                  "min-w-0 flex-1 flex-col gap-3 @min-[48rem]:flex @min-[48rem]:min-w-44 @min-[48rem]:basis-0",
                   column.key === active ? "flex" : "hidden",
-                  empty
-                    ? "@min-[48rem]:w-14 @min-[48rem]:flex-none @min-[48rem]:items-center @min-[48rem]:self-stretch @min-[48rem]:px-0"
-                    : "@min-[48rem]:min-w-52 @min-[48rem]:basis-0",
                 )}
               >
                 <h2
                   id={`column-${column.key}`}
-                  className={cn(
-                    "sr-only items-center gap-2 px-1 pt-1 text-sm font-semibold text-fg @min-[48rem]:not-sr-only @min-[48rem]:flex",
-                    empty && "@min-[48rem]:flex-col @min-[48rem]:px-0",
-                  )}
+                  className="sr-only items-baseline justify-between gap-2 border-b-2 border-fg px-1 pb-2.5 text-sm font-semibold text-fg @min-[48rem]:not-sr-only @min-[48rem]:flex"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="grid size-6 shrink-0 place-items-center rounded-full bg-brand text-xs text-fg-on-brand tabular-nums"
-                  >
-                    {position + 1}
-                  </span>
-                  <span
-                    className={cn(
-                      "min-w-0 @min-[48rem]:flex-1",
-                      empty
-                        ? "@min-[48rem]:rotate-180 @min-[48rem]:whitespace-nowrap @min-[48rem]:[writing-mode:vertical-rl]"
-                        : "truncate",
-                    )}
-                  >
-                    {column.title}
-                  </span>
-                  <span className="min-w-7 rounded-full bg-surface px-2 py-0.5 text-center text-xs text-fg-muted tabular-nums">
-                    {column.total}
-                  </span>
+                  <span className="min-w-0 truncate">{column.title}</span>
+                  <CountMark value={column.total} />
                 </h2>
                 {empty ? (
-                  <p className="px-3 py-6 text-center text-sm text-fg-muted @min-[48rem]:hidden">
+                  <p className="rounded-xl border border-dashed border-line-field/60 px-3 py-8 text-center text-sm text-fg-muted">
                     {t("empty")}
                   </p>
                 ) : (

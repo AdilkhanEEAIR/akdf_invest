@@ -6,13 +6,13 @@ import {
   deadlineOf,
   openStatuses,
   StatusBadge,
+  TermLine,
   type ApplicationListItem,
 } from "@/entities/application";
-import { SectorPhoto } from "@/entities/reference";
 import { OverallBadge } from "@/entities/rule-evaluation";
 import { Link, useRouter } from "@/shared/i18n";
 import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
-import { Button, initialsOf } from "@/shared/ui";
+import { Button } from "@/shared/ui";
 
 interface ApplicationTableProps {
   items: ApplicationListItem[];
@@ -78,7 +78,7 @@ export function ApplicationTable({
 
   return (
     <div className="flex flex-col gap-4">
-      <table className="block w-full border-separate border-spacing-0 text-left text-sm @min-[64rem]:table @min-[64rem]:rounded-2xl @min-[64rem]:border @min-[64rem]:border-line @min-[64rem]:bg-surface @min-[64rem]:shadow-sm">
+      <table className="block w-full border-separate border-spacing-0 text-left text-sm @min-[64rem]:table @min-[64rem]:rounded-xl @min-[64rem]:border @min-[64rem]:border-line @min-[64rem]:bg-surface @min-[64rem]:shadow-xs">
         <thead className="hidden @min-[64rem]:table-header-group">
           <tr>
             {headers.map((header) => (
@@ -86,7 +86,7 @@ export function ApplicationTable({
                 key={header}
                 scope="col"
                 className={cn(
-                  "sticky top-[calc(4rem+1px)] z-10 border-b border-line bg-surface px-4 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-fg-muted uppercase first:rounded-tl-2xl first:pl-5 last:rounded-tr-2xl last:pr-5",
+                  "sticky top-[calc(4rem+1px)] z-10 border-b border-line bg-surface px-4 py-3 text-sm font-medium whitespace-nowrap text-fg-muted first:rounded-tl-xl first:pl-5 last:rounded-tr-xl last:pr-5",
                   header === "amount" && "text-right",
                 )}
               >
@@ -96,7 +96,7 @@ export function ApplicationTable({
           </tr>
         </thead>
         <tbody className="flex flex-col gap-3 @min-[64rem]:table-row-group">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const draft = item.status === "draft" ? "/edit" : "";
             const href = cardHref === null ? null : `${cardHref}/${item.id}${draft}`;
             const open = openStatuses.includes(item.status);
@@ -108,9 +108,8 @@ export function ApplicationTable({
               <tr
                 key={item.id}
                 className={cn(
-                  "group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface p-4 align-top shadow-sm transition-colors duration-(--duration-fast) @min-[64rem]:table-row @min-[64rem]:border-0 @min-[64rem]:bg-transparent @min-[64rem]:p-0 @min-[64rem]:shadow-none",
-                  href !== null &&
-                    "cursor-pointer hover:bg-brand-subtle @min-[64rem]:hover:bg-brand-subtle",
+                  "group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-4 align-top shadow-xs transition-colors duration-(--duration-fast) @min-[64rem]:table-row @min-[64rem]:h-[5.5rem] @min-[64rem]:border-0 @min-[64rem]:bg-transparent @min-[64rem]:p-0 @min-[64rem]:shadow-none",
+                  href !== null && "cursor-pointer hover:bg-page @min-[64rem]:hover:bg-page",
                 )}
                 onClick={(event) => {
                   const selecting = window.getSelection()?.toString();
@@ -126,8 +125,7 @@ export function ApplicationTable({
                 <td
                   className={cn(cell, divider, "col-start-1 row-start-1 min-w-0 @min-[64rem]:pl-5")}
                 >
-                  <div className="flex items-start gap-3.5">
-                    <SectorPhoto sectorId={item.sector_id} />
+                  <div>
                     <div className="min-w-0">
                       {href === null ? (
                         <span className="font-semibold break-words text-fg">{title}</span>
@@ -152,6 +150,17 @@ export function ApplicationTable({
                       <span className="text-xs text-fg-muted">{t("walkIn")}</span>
                     ) : null}
                     {stageNote(item)}
+                    {item.current_stage?.due_at ? (
+                      <TermLine
+                        startedAt={item.current_stage.started_at}
+                        dueAt={item.current_stage.due_at}
+                        now={now}
+                        overdue={item.current_stage.is_overdue === true}
+                        paused={item.current_stage.is_paused === true}
+                        order={index}
+                        className="mt-1 @min-[64rem]:max-w-44"
+                      />
+                    ) : null}
                   </div>
                 </td>
                 <td
@@ -168,21 +177,7 @@ export function ApplicationTable({
                   {item.rule_overall ? null : "—"}
                 </td>
                 <td className={cn(cell, divider, "hidden text-fg")}>
-                  {item.assigned_analyst_name ? (
-                    <span className="flex items-center gap-2">
-                      <span
-                        aria-hidden="true"
-                        className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-fg-brand"
-                      >
-                        {initialsOf(item.assigned_analyst_name)}
-                      </span>
-                      {item.assigned_analyst_name}
-                    </span>
-                  ) : open ? (
-                    t("free")
-                  ) : (
-                    "—"
-                  )}
+                  {item.assigned_analyst_name ?? (open ? t("free") : "—")}
                 </td>
                 <td
                   className={cn(

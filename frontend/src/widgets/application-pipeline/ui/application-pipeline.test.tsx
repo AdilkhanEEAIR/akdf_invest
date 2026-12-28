@@ -168,7 +168,7 @@ describe("ApplicationPipeline", () => {
     expect(within(concept).getByText("Просрочен на 1 день")).toBeTruthy();
   });
 
-  it("folds an empty column and opens the overdue one on a phone", async () => {
+  it("marks an empty column and opens the overdue one on a phone", async () => {
     renderPipeline();
 
     const committee = await screen.findByRole("region", { name: /Комитет/ });

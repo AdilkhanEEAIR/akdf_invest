@@ -4458,8 +4458,6 @@
       "empty": "Nothing is waiting for you now",
       "emptyHint": "All applications by stage stay on the board.",
       "openBoard": "Open the board",
-      "open": "Open",
-      "openTitle": "Open: {title}",
       "more": "The first {shown} of {total} are shown. The rest are on the board.",
       "lead": {
         "own": "{count, plural, one {# application is waiting for you} other {# applications are waiting for you}}",
@@ -4485,10 +4483,13 @@
         "documents": "{count, plural, one {# document needs review} other {# documents need review}}",
         "stage": "The stage ends soon",
         "stageOverdue": "The stage is overdue",
-        "contact": "{others, plural, =0 {{step}} one {{step} and # more step} other {{step} and # more steps}}"
+        "contact": "{others, plural, =0 {{step}} one {{step} and # more step} other {{step} and # more steps}}",
+        "unassigned": "Needs an analyst"
       },
       "instead": "for {name}",
-      "replacing": "You are standing in for {names}. Their tasks are marked."
+      "replacing": "You are standing in for {names}. Their tasks are marked.",
+      "all": "All",
+      "filter": "Which tasks to show"
     },
     "question-answer": {
       "title": "Your question",

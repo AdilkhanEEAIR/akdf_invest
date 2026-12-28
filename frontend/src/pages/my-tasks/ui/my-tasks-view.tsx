@@ -5,36 +5,18 @@ import { useState } from "react";
 import { useTasks, type Task, type TaskList } from "@/entities/application";
 import { useSubstitutions } from "@/entities/substitution";
 import { Link } from "@/shared/i18n";
-import { cn } from "@/shared/lib";
 import {
   buttonVariants,
-  CountMark,
   EmptyState,
   ErrorState,
   PageHeader,
+  Segmented,
   Skeleton,
 } from "@/shared/ui";
 import { TaskCard } from "./task-card";
 
 const groups = ["overdue", "today", "free", "week", "later"] as const;
 type Group = (typeof groups)[number];
-
-const dots: Record<Group, string> = {
-  overdue: "bg-data-danger",
-  today: "bg-highlight",
-  free: "bg-brand",
-  week: "bg-line-field",
-  later: "bg-line-field",
-};
-
-const spans = [
-  { section: "min-w-0", list: "" },
-  { section: "min-w-0 @min-[44rem]:col-span-2", list: "@min-[44rem]:grid-cols-2" },
-  {
-    section: "min-w-0 @min-[44rem]:col-span-2 @min-[80rem]:col-span-3",
-    list: "@min-[44rem]:grid-cols-2 @min-[80rem]:grid-cols-3",
-  },
-] as const;
 
 function isFree(task: Task): boolean {
   return task.reasons.some((reason) => reason.kind === "unassigned");
@@ -56,50 +38,47 @@ function useLead(data: TaskList | undefined): string | undefined {
   return parts.length > 0 ? parts.join(", ") : undefined;
 }
 
-function Groups({ data }: { data: TaskList }) {
+function groupOf(task: Task): Group {
+  return isFree(task) ? "free" : task.group;
+}
+
+function Tasks({ data }: { data: TaskList }) {
   const t = useTranslations("pages.my-tasks");
   const [now] = useState(() => new Date());
-  const byGroup = (group: Group) =>
-    data.items.filter((task) =>
-      group === "free" ? isFree(task) : !isFree(task) && task.group === group,
-    );
-  const first = groups.flatMap(byGroup)[0];
+  const [chosen, setChosen] = useState<Group | "all">("all");
+  const filled = groups
+    .map((group) => ({ group, items: data.items.filter((task) => groupOf(task) === group) }))
+    .filter(({ items }) => items.length > 0);
+  const active = filled.some(({ group }) => group === chosen) ? chosen : "all";
+  const shown = filled
+    .filter(({ group }) => active === "all" || group === active)
+    .flatMap(({ items }) => items);
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="grid gap-x-5 gap-y-10 @min-[44rem]:grid-cols-2 @min-[80rem]:grid-cols-3">
-        {groups.map((group) => {
-          const items = byGroup(group);
-          return items.length === 0 ? null : (
-            <section
-              key={group}
-              aria-labelledby={`tasks-${group}`}
-              data-group={group}
-              className={spans[Math.min(items.length, 3) - 1]?.section}
-            >
-              <h2
-                id={`tasks-${group}`}
-                className="flex items-center gap-2.5 pb-4 text-lg font-semibold text-fg"
-              >
-                <span aria-hidden="true" className={cn("size-2.5 rounded-full", dots[group])} />
-                {t(`groups.${group}`)}
-                <CountMark value={items.length} />
-              </h2>
-              <ul className={cn("grid gap-5", spans[Math.min(items.length, 3) - 1]?.list)}>
-                {items.map((task, index) => (
-                  <TaskCard
-                    key={task.application_id}
-                    task={task}
-                    now={now}
-                    primary={task === first}
-                    index={index}
-                  />
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
+    <div className="flex flex-col gap-5">
+      {filled.length > 1 ? (
+        <Segmented
+          label={t("filter")}
+          value={active}
+          options={[
+            { id: "all", label: `${t("all")} ${String(data.items.length)}` },
+            ...filled.map(({ group, items }) => ({
+              id: group,
+              label: `${t(`groups.${group}`)} ${String(items.length)}`,
+            })),
+          ]}
+          onChange={setChosen}
+        />
+      ) : null}
+      <ul
+        key={active}
+        aria-label={t("title")}
+        className="grid auto-rows-fr gap-4 @min-[44rem]:grid-cols-2 @min-[76rem]:grid-cols-3"
+      >
+        {shown.map((task, index) => (
+          <TaskCard key={task.application_id} task={task} now={now} index={index} />
+        ))}
+      </ul>
       {data.total > data.items.length ? (
         <p className="text-sm text-fg-muted">
           {t("more", { shown: data.items.length, total: data.total })}
@@ -119,7 +98,7 @@ export function MyTasksView() {
     <>
       <PageHeader title={t("title")} description={lead} />
       {replaced.length > 0 ? (
-        <p className="rounded-2xl bg-info-soft px-4 py-3 text-sm text-fg-info">
+        <p className="rounded-xl border border-line bg-surface px-5 py-3.5 text-sm text-fg">
           {t("replacing", { names: replaced.map((person) => person.full_name).join(", ") })}
         </p>
       ) : null}
@@ -127,11 +106,11 @@ export function MyTasksView() {
         <div
           role="status"
           aria-busy="true"
-          className="grid gap-5 @min-[44rem]:grid-cols-2 @min-[80rem]:grid-cols-3"
+          className="grid gap-4 @min-[44rem]:grid-cols-2 @min-[76rem]:grid-cols-3"
         >
           <span className="sr-only">{t("loading")}</span>
           {[0, 1, 2].map((row) => (
-            <Skeleton key={row} className="h-72 w-full rounded-2xl" />
+            <Skeleton key={row} className="h-72 w-full rounded-xl" />
           ))}
         </div>
       ) : null}
@@ -154,7 +133,7 @@ export function MyTasksView() {
           }
         />
       ) : null}
-      {tasks.data && tasks.data.items.length > 0 ? <Groups data={tasks.data} /> : null}
+      {tasks.data && tasks.data.items.length > 0 ? <Tasks data={tasks.data} /> : null}
     </>
   );
 }

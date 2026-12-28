@@ -149,7 +149,6 @@ export const taskSchema = z.object({
   number: z.string().nullable(),
   title: z.string().nullable(),
   organization_name: z.string().nullable(),
-  sector_id: z.string().nullable().default(null),
   stage_name: z.string(),
   stage_started_at: z.string().nullable().default(null),
   due_at: z.string(),

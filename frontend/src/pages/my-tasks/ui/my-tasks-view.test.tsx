@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MyTasksView } from "./my-tasks-view";
@@ -19,6 +19,7 @@ function task(
     title: `Проект ${id}`,
     organization_name: "ОсОО «Тест»",
     stage_name: "Концепция",
+    stage_started_at: "2020-01-01T10:00:00Z",
     due_at: due,
     group,
     reasons: reasons.map((reason) => ({ text: null, ...reason })),
@@ -49,7 +50,7 @@ afterEach(() => {
 });
 
 describe("MyTasksView", () => {
-  it("groups the applications and says what to do", async () => {
+  it("says what to do and filters the cards", async () => {
     serve([
       task(
         "1",
@@ -66,35 +67,35 @@ describe("MyTasksView", () => {
     ]);
     renderView();
 
-    const late = within(await screen.findByRole("region", { name: /Просрочено/ }));
+    const list = within(await screen.findByRole("list", { name: "Мои задачи" }));
+    const cards = list.getAllByRole("article");
+    expect(cards.map((card) => card.getAttribute("data-group"))).toEqual([
+      "overdue",
+      "today",
+      "overdue",
+      "later",
+    ]);
+    const late = within(cards[0] ?? document.body);
     expect(late.getByText("Заявитель ответил")).toBeTruthy();
     expect(late.getByText("2 документа ждут проверки")).toBeTruthy();
-    expect(late.getByText("ОсОО «Тест» · Концепция")).toBeTruthy();
+    expect(late.getByText("ОсОО «Тест»")).toBeTruthy();
+    expect(late.getByText("Концепция")).toBeTruthy();
     expect(late.getByText(/^Просрочен на/)).toBeTruthy();
     expect(screen.getByText("Ждут вас 3 заявки, просрочена 1, 1 без аналитика")).toBeTruthy();
-    expect(
-      within(screen.getByRole("region", { name: /Сегодня/ })).getByText("Скоро срок этапа"),
-    ).toBeTruthy();
-    const later = within(screen.getByRole("region", { name: /Позже/ }));
-    expect(later.getByText("До 28 янв.")).toBeTruthy();
-    expect(later.getByRole("link", { name: "Открыть: Проект 4" }).getAttribute("href")).toBe(
+    expect(list.getByText("Скоро срок этапа")).toBeTruthy();
+    expect(list.getByText("Нужен аналитик")).toBeTruthy();
+    expect(list.getByText("До 28 янв.")).toBeTruthy();
+    expect(list.getByRole("link", { name: "Проект 4" }).getAttribute("href")).toBe(
       "/ru/analyst/applications/4?tab=documents",
     );
-    expect(screen.getAllByRole("heading", { level: 2 }).map((title) => title.textContent)).toEqual([
-      "Просрочено1",
-      "Сегодня1",
-      "Без аналитика1",
-      "Позже1",
-    ]);
-    const free = within(screen.getByRole("region", { name: /Без аналитика/ }));
-    expect(free.getByRole("link", { name: "Проект 2" }).getAttribute("href")).toBe(
+    expect(list.getByRole("link", { name: "Проект 2" }).getAttribute("href")).toBe(
       "/ru/analyst/applications/2",
     );
-    expect(
-      screen
-        .getAllByRole("link", { name: /^Открыть:/ })
-        .filter((link) => /(^|\s)bg-brand(\s|$)/.test(link.className)).length,
-    ).toBe(1);
+
+    const filter = within(screen.getByRole("group", { name: "Какие задачи показать" }));
+    fireEvent.click(filter.getByRole("button", { name: "Без аналитика 1" }));
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Проект 2" })).toBeTruthy();
   });
 
   it("leads to the board when nothing waits", async () => {

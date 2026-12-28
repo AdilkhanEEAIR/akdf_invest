@@ -1,28 +1,21 @@
 "use client";
 
-import {
-  CalendarClock,
-  Clock,
-  FileCheck2,
-  MessageSquareReply,
-  PhoneCall,
-  Undo2,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { deadlineOf, type Task } from "@/entities/application";
-import { SectorPhoto } from "@/entities/reference";
+import { deadlineOf, TermLine, type Task } from "@/entities/application";
 import { Link } from "@/shared/i18n";
 import { cn, dateTimeFormat } from "@/shared/lib";
-import { buttonVariants, liftClass, riseStyle, surfaceClass } from "@/shared/ui";
+import { coverLinkClass, liftClass, riseStyle, surfaceClass } from "@/shared/ui";
 
 type ReasonKind = Task["reasons"][number]["kind"];
 
+const SHOWN_REASONS = 2;
+
 const tones = {
-  overdue: "bg-danger-soft text-fg-danger",
-  today: "bg-warning-soft text-fg-warning",
-  week: "bg-surface text-fg",
-  later: "bg-surface text-fg",
+  overdue: "text-fg-danger",
+  today: "text-fg-warning",
+  week: "text-fg",
+  later: "text-fg-muted",
 } as const;
 
 const tabs: Partial<Record<ReasonKind, string>> = {
@@ -30,127 +23,90 @@ const tabs: Partial<Record<ReasonKind, string>> = {
   contact: "contacts",
 };
 
-const icons: Record<ReasonKind, LucideIcon> = {
-  rework: Undo2,
-  answer: MessageSquareReply,
-  documents: FileCheck2,
-  stage: CalendarClock,
-  contact: PhoneCall,
-  unassigned: Clock,
-};
-
-function TaskDue({ task, now }: { task: Task; now: Date }) {
-  const t = useTranslations("pages.my-tasks.due");
-  const locale = useLocale();
-  const date = dateTimeFormat(locale, { day: "numeric", month: "short" });
-
-  return (
-    <span
-      data-due={task.group}
-      className={cn(
-        "inline-flex w-fit items-center gap-1.5 rounded-lg py-1 pr-2.5 pl-2 text-xs font-semibold whitespace-nowrap shadow-sm",
-        tones[task.group],
-      )}
-    >
-      <Clock aria-hidden="true" className="size-3.5 shrink-0" />
-      {task.group === "overdue"
-        ? t("overdue", { days: Math.max(deadlineOf(task.due_at, now).days, 1) })
-        : task.group === "today"
-          ? t("today")
-          : t("until", { date: date.format(new Date(task.due_at)) })}
-    </span>
-  );
-}
-
 interface TaskCardProps {
   task: Task;
   now: Date;
-  primary: boolean;
   index: number;
 }
 
-export function TaskCard({ task, now, primary, index }: TaskCardProps) {
+export function TaskCard({ task, now, index }: TaskCardProps) {
   const t = useTranslations("pages.my-tasks");
-  const title = task.title ?? task.number ?? t("untitled");
+  const locale = useLocale();
+  const date = dateTimeFormat(locale, { day: "numeric", month: "short" });
   const lead = task.reasons[0]?.kind;
   const tab = lead ? tabs[lead] : undefined;
-  const href = `/analyst/applications/${task.application_id}${tab ? `?tab=${tab}` : ""}`;
+  const overdue = task.group === "overdue";
   const reasonText = (reason: Task["reasons"][number]) => {
     if (reason.kind === "contact") {
       return t("reasons.contact", { step: reason.text ?? "", others: reason.count - 1 });
     }
-    if (reason.kind === "stage" || reason.kind === "unassigned") {
-      return t(task.group === "overdue" ? "reasons.stageOverdue" : "reasons.stage");
+    if (reason.kind === "stage") {
+      return t(overdue ? "reasons.stageOverdue" : "reasons.stage");
     }
     return t(`reasons.${reason.kind}`, { count: reason.count });
   };
-  const reasons = task.reasons.filter((reason) => reason.kind !== "unassigned");
+  let due = t("due.until", { date: date.format(new Date(task.due_at)) });
+  if (overdue) {
+    due = t("due.overdue", { days: Math.max(deadlineOf(task.due_at, now).days, 1) });
+  } else if (task.group === "today") {
+    due = t("due.today");
+  }
 
   return (
     <li className="rise flex min-w-0" style={riseStyle(index)}>
       <article
-        className={cn(
-          surfaceClass,
-          liftClass,
-          "group relative flex w-full min-w-0 flex-col overflow-hidden",
-        )}
+        data-group={task.group}
+        className={cn(surfaceClass, liftClass, "group relative flex w-full min-w-0 flex-col")}
       >
-        <div className="relative">
-          <SectorPhoto
-            sectorId={task.sector_id}
-            sizes="(min-width: 1280px) 25vw, (min-width: 704px) 50vw, 100vw"
-            className="h-24 w-full rounded-none"
-          />
-          <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-2">
-            <TaskDue task={task} now={now} />
-            {task.number ? (
-              <span className="rounded-lg bg-surface px-2 py-1 text-xs font-medium text-fg-muted tabular-nums shadow-sm">
-                {task.number}
-              </span>
-            ) : null}
-          </div>
-        </div>
         <div className="flex flex-1 flex-col gap-4 p-5">
-          <div className="flex min-w-0 flex-col gap-1">
+          <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+            <span className="text-fg-muted tabular-nums">{task.number}</span>
+            <span data-due={task.group} className={cn("font-semibold", tones[task.group])}>
+              {due}
+            </span>
+          </p>
+          <div className="flex min-h-19 min-w-0 flex-col gap-1">
             <Link
-              href={href}
-              className="w-fit max-w-full text-lg leading-6 font-semibold break-words text-fg transition-colors duration-(--duration-fast) group-hover:text-fg-brand after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-line-brand"
+              href={`/analyst/applications/${task.application_id}${tab ? `?tab=${tab}` : ""}`}
+              className={cn(
+                coverLinkClass,
+                "line-clamp-2 text-lg leading-7 font-semibold break-words text-fg",
+              )}
             >
-              {title}
+              {task.title ?? task.number ?? t("untitled")}
             </Link>
-            <p className="text-sm text-fg-muted">
+            <p className="truncate text-sm text-fg-muted">
               {[
                 task.organization_name,
-                task.stage_name,
                 task.instead_of ? t("instead", { name: task.instead_of }) : null,
               ]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
           </div>
-          {reasons.length > 0 ? (
-            <ul className="flex flex-col gap-2">
-              {reasons.map((reason) => {
-                const Icon = icons[reason.kind];
-                return (
-                  <li key={reason.kind} className="flex items-start gap-2.5 text-sm text-fg">
-                    <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-fg-brand" />
-                    <span className="min-w-0 break-words">{reasonText(reason)}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-          <Link
-            href={href}
-            aria-label={t("openTitle", { title })}
-            className={buttonVariants({
-              variant: primary ? "default" : "outline",
-              className: "relative z-10 mt-auto w-full",
-            })}
-          >
-            {t("open")}
-          </Link>
+          <div className="mt-auto flex flex-col gap-2">
+            <p className="text-sm text-fg">{task.stage_name}</p>
+            <TermLine
+              startedAt={task.stage_started_at}
+              dueAt={task.due_at}
+              now={now}
+              overdue={overdue}
+              order={index}
+            />
+          </div>
+        </div>
+        <div className="flex min-h-18 items-center justify-between gap-4 border-t border-line px-5 py-3">
+          <ul className="flex min-w-0 flex-col text-sm leading-6 font-medium text-fg">
+            {task.reasons.slice(0, SHOWN_REASONS).map((reason) => (
+              <li key={reason.kind} className="line-clamp-1 break-words">
+                {reasonText(reason)}
+              </li>
+            ))}
+          </ul>
+          <ArrowRight
+            aria-hidden="true"
+            className="size-5 shrink-0 text-fg-muted transition-[translate,color] duration-(--duration-lift) ease-out group-hover:translate-x-1 group-hover:text-fg-brand motion-reduce:group-hover:translate-x-0"
+          />
         </div>
       </article>
     </li>
