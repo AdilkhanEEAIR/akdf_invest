@@ -64,6 +64,7 @@ class TaskItem(BaseModel):
     number: str | None
     title: str | None
     organization_name: str | None
+    sector_id: UUID | None
     stage_name: str
     due_at: datetime
     group: TaskGroup
@@ -219,6 +220,7 @@ class _Collector:
             number=application.number,
             title=application.title,
             organization_name=legal_name if isinstance(legal_name, str) else None,
+            sector_id=application.sector_id,
             stage_name=names.get(code, code),
             due_at=due_at,
             group=self._group(due_at),

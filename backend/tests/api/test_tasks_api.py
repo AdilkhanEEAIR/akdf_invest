@@ -72,6 +72,7 @@ def test_received_documents_wait_until_they_are_reviewed(analyst: TestClient, ta
     assert item["reasons"] == [{"kind": "documents", "count": 5, "text": None}]
     assert (item["group"], item["stage_name"]) == ("later", "Первичный отбор")
     assert item["organization_name"] is not None
+    assert item["sector_id"] is not None
     assert tasks(analyst, "en")["items"][0]["stage_name"] != "Первичный отбор"
 
     accept_all(analyst, taken)

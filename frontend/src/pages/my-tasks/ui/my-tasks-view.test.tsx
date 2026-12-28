@@ -67,7 +67,8 @@ describe("MyTasksView", () => {
     renderView();
 
     const late = within(await screen.findByRole("region", { name: /Просрочено/ }));
-    expect(late.getByText("Заявитель ответил · 2 документа ждут проверки")).toBeTruthy();
+    expect(late.getByText("Заявитель ответил")).toBeTruthy();
+    expect(late.getByText("2 документа ждут проверки")).toBeTruthy();
     expect(late.getByText("ОсОО «Тест» · Концепция")).toBeTruthy();
     expect(late.getByText(/^Просрочен на/)).toBeTruthy();
     expect(screen.getByText("Ждут вас 3 заявки, просрочена 1, 1 без аналитика")).toBeTruthy();
