@@ -2271,12 +2271,12 @@
       "edit": "Edit",
       "editLabel": "Edit: {name}",
       "close": "Close panel",
-      "codeOf": "Code:",
       "disabledHint": "A value that is off is not offered in new applications but stays in old ones.",
       "editTitle": {
         "sectors": "Sector",
         "regions": "Region"
-      }
+      },
+      "codeOf": "Code:"
     },
     "fund-profile-edit": {
       "name": "Profile name",
@@ -4627,7 +4627,15 @@
       "overdue": "was due {date}",
       "closed": "The review is over",
       "empty": "No requests",
-      "emptyHint": "When an analyst asks for an opinion, the application appears here."
+      "emptyHint": "When an analyst asks for an opinion, the application appears here.",
+      "late": "Overdue",
+      "asks": "{name} asks",
+      "question": "Question from the analyst",
+      "sent": "Sent {date}",
+      "answer": "Give an opinion",
+      "answerTitle": "Give an opinion: {title}",
+      "open": "Open",
+      "openTitle": "Open: {title}"
     },
     "expert-application": {
       "back": "Opinion requests",

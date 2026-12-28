@@ -59,7 +59,7 @@ export function OpinionForm({ opinion }: { opinion: ExpertOpinion }) {
       onSubmit={submit}
       className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 shadow-slab"
     >
-      <h2 className="text-lg font-semibold text-fg">{t("title")}</h2>
+      <h2 className="font-serif text-xl leading-7 font-semibold text-fg">{t("title")}</h2>
       <ChoiceGroup
         legend={t("verdict")}
         options={verdicts.map((value) => ({ value, label: tVerdict(value) }))}

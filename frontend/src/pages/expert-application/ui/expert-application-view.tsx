@@ -7,12 +7,10 @@ import { DocumentList, useDocumentItems } from "@/entities/document";
 import { useOwnOpinions, VerdictMark, type ExpertOpinion } from "@/entities/expert-opinion";
 import { useLatestEvaluation } from "@/entities/rule-evaluation";
 import { OpinionForm } from "@/features/opinion-submit";
-import { dayFormat } from "@/shared/lib";
-import { QueryState } from "@/shared/ui";
+import { cn, dayFormat } from "@/shared/lib";
+import { Panel, QueryState, surfaceClass, wellClass } from "@/shared/ui";
 import { ApplicationFormData, ApplicationPassport } from "@/widgets/application-card";
 import { RuleResults } from "@/widgets/rule-results";
-
-const heading = "text-lg font-semibold text-fg";
 
 function Documents({ applicationId }: { applicationId: string }) {
   const t = useTranslations("pages.expert-application");
@@ -24,10 +22,10 @@ function Documents({ applicationId }: { applicationId: string }) {
         return filled.length === 0 ? (
           <p className="text-sm text-fg-muted">{t("noDocuments")}</p>
         ) : (
-          <ul className="flex flex-col gap-5">
+          <ul className="grid gap-5 @min-[56rem]:grid-cols-2 @min-[56rem]:[&>:last-child:nth-child(odd)]:col-span-2">
             {filled.map((item) => (
               <li key={item.id} className="flex flex-col gap-2">
-                <p className="font-medium text-fg">{item.requirement.name}</p>
+                <h3 className="font-semibold text-fg">{item.requirement.name}</h3>
                 <DocumentList documents={item.versions.slice(0, 1)} />
               </li>
             ))}
@@ -45,14 +43,23 @@ function OwnOpinion({ opinion }: { opinion: ExpertOpinion }) {
   const day = dayFormat(locale);
   if (opinion.can_submit) {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1 text-sm">
-          <p className="font-semibold text-fg">{tExpertise(opinion.expertise)}</p>
-          <p className={opinion.is_overdue ? "text-fg-danger" : "text-fg-muted"}>
-            {t(opinion.is_overdue ? "overdue" : "due", { date: day(opinion.due_on) })}
-          </p>
+      <div className="flex flex-col gap-5">
+        <div className={cn(surfaceClass, "flex flex-col gap-3 p-5")}>
+          <div className="flex flex-col gap-0.5">
+            <p className="font-serif text-lg font-semibold text-fg">
+              {tExpertise(opinion.expertise)}
+            </p>
+            <p
+              className={cn(
+                "text-sm font-medium",
+                opinion.is_overdue ? "text-fg-danger" : "text-fg-muted",
+              )}
+            >
+              {t(opinion.is_overdue ? "overdue" : "due", { date: day(opinion.due_on) })}
+            </p>
+          </div>
           {opinion.question ? (
-            <p className="pt-1 break-words whitespace-pre-line text-fg">
+            <p className={cn(wellClass, "text-sm break-words whitespace-pre-line text-fg")}>
               {opinion.requested_by_name
                 ? t("asks", { name: opinion.requested_by_name, question: opinion.question })
                 : opinion.question}
@@ -64,18 +71,22 @@ function OwnOpinion({ opinion }: { opinion: ExpertOpinion }) {
     );
   }
   return (
-    <article className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 shadow-slab">
-      <h2 className={heading}>{t("yourOpinion")}</h2>
-      <p className="text-sm text-fg-muted">{tExpertise(opinion.expertise)}</p>
+    <Panel
+      id={`opinion-${opinion.id}`}
+      title={t("yourOpinion")}
+      description={tExpertise(opinion.expertise)}
+    >
       {opinion.verdict ? (
         <>
           <VerdictMark verdict={opinion.verdict} />
-          <p className="text-sm break-words whitespace-pre-line text-fg">{opinion.body}</p>
+          <p className={cn(wellClass, "text-sm break-words whitespace-pre-line text-fg")}>
+            {opinion.body}
+          </p>
         </>
       ) : (
         <p className="text-sm text-fg">{t("closed")}</p>
       )}
-    </article>
+    </Panel>
   );
 }
 
@@ -97,29 +108,21 @@ export function ExpertApplicationView({ applicationId }: { applicationId: string
               now={now}
             />
           </div>
-          <div className="flex min-w-0 flex-col gap-6 @min-[80rem]:col-start-2 @min-[80rem]:row-start-2">
+          <div className="flex min-w-0 flex-col gap-6 self-start @min-[80rem]:sticky @min-[80rem]:top-24 @min-[80rem]:col-start-2 @min-[80rem]:row-start-2">
             {opinions.data?.items
               .filter((item) => item.application_id === applicationId)
               .map((item) => (
                 <OwnOpinion key={item.id} opinion={item} />
               ))}
           </div>
-          <div className="flex min-w-0 flex-col gap-10 @min-[80rem]:col-start-1 @min-[80rem]:row-start-2">
-            <section aria-labelledby="expert-form" className="flex flex-col gap-4">
-              <h2 id="expert-form" className={heading}>
-                {t("form")}
-              </h2>
-              <ApplicationFormData application={data} />
-            </section>
-            <section aria-labelledby="expert-documents" className="flex flex-col gap-4">
-              <h2 id="expert-documents" className={heading}>
-                {t("documents")}
-              </h2>
+          <div className="flex min-w-0 flex-col gap-6 @min-[80rem]:col-start-1 @min-[80rem]:row-start-2">
+            <ApplicationFormData application={data} />
+            <Panel id="expert-documents" title={t("documents")}>
               <Documents applicationId={applicationId} />
-            </section>
+            </Panel>
             {evaluation.data ? (
               <section aria-labelledby="expert-rules" className="flex flex-col gap-4">
-                <h2 id="expert-rules" className={heading}>
+                <h2 id="expert-rules" className="font-serif text-xl font-semibold text-fg">
                   {t("rules")}
                 </h2>
                 <RuleResults evaluation={evaluation.data} dense />
