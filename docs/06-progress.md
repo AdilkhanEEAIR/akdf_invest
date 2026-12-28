@@ -2,7 +2,7 @@
 
 Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md), [05-redesign-plan.md](05-redesign-plan.md) и [07-process-plan.md](07-process-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
 
-Обновлено: 2026-12-28.
+Обновлено: 2026-12-29.
 
 ## Сводка
 
@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 172 | 169 | 3 |
+| [План расширения](08-extension-plan.md) | 172 | 171 | 1 |
 
 ## 1. Основной план
 
@@ -427,6 +427,8 @@
 | E29-C36 | `feat(admin-ai): rework providers and integrations` | `83ea1d0` | 2026-12-28 | готово |
 | E29-C37 | `feat(admin-audit): group log and mail by day` | `6187874` | 2026-12-28 | готово |
 | E29-C45 | `feat(demo): name demo staff after their roles` | `77cbcda` | 2026-12-28 | готово |
+| E29-C46 | `feat(questions): ask a person on the page` | `301f9ee` | 2026-12-29 | готово |
+| E29-C47 | `feat(auth): rework broken link screens` | `17c70bd` | 2026-12-29 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
