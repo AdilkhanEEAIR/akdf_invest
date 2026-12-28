@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 133 | 133 | 0 |
+| [План расширения](08-extension-plan.md) | 140 | 140 | 0 |
 
 ## 1. Основной план
 
@@ -391,6 +391,13 @@
 | E29-C6 | `feat(analyst-application): redesign application tabs` | `6f2df3c` | 2026-12-28 | готово |
 | E29-C7 | `feat(portfolio): redesign portfolio and project` | `bf0c028` | 2026-12-28 | готово |
 | E29-C8 | `feat(staff-work): redesign daily work pages` | `87f6b05` | 2026-12-28 | готово |
+| E29-C9 | `docs: record second round of redesign notes` | `ef04e91` | 2026-12-28 | готово |
+| E29-C10 | `feat(applications): return stage start for progress` | `1a841d3` | 2026-12-28 | готово |
+| E29-C11 | `feat(ui): replace pills and photos with progress` | `c0004e8` | 2026-12-28 | готово |
+| E29-C12 | `feat(partner-list): rework card and steps` | `fd39102` | 2026-12-28 | готово |
+| E29-C13 | `feat(applications): use even cards without photos` | `984aed4` | 2026-12-28 | готово |
+| E29-C14 | `feat(calendar): show an agenda and a deadline scale` | `f105619` | 2026-12-28 | готово |
+| E29-C15 | `feat(staff-work): clean up panels and records` | `057a3e6` | 2026-12-28 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
