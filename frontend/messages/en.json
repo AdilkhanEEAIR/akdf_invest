@@ -4415,8 +4415,41 @@
           "added": "company link added",
           "removed": "company link removed",
           "match_decided": "name match decided"
+        },
+        "assignment": {
+          "given": "new assignment",
+          "done": "assignment done",
+          "accepted": "assignment accepted",
+          "returned": "assignment sent back for rework",
+          "cancelled": "assignment cancelled"
+        },
+        "integration": {
+          "enabled": "external system turned on",
+          "disabled": "external system turned off",
+          "requested": "request to an external system"
+        },
+        "letter": {
+          "registered": "letter registered",
+          "drafted": "letter drafted",
+          "sent_for_approval": "letter sent for approval",
+          "approved": "letter approved",
+          "returned": "letter returned with a comment",
+          "resolved": "resolution on a letter",
+          "sent": "letter sent",
+          "filed": "letter closed",
+          "updated": "letter edited",
+          "cancelled": "letter cancelled",
+          "file_added": "file added to a letter"
+        },
+        "substitution": {
+          "created": "substitution set",
+          "cancelled": "substitution cancelled"
         }
-      }
+      },
+      "runCount": "{count} entries in a row",
+      "runTime": "{from}–{to}",
+      "runOpen": "Show entries: {action}, {count}",
+      "visits": "sign-ins and sign-outs"
     },
     "portfolio": {
       "title": "Fund portfolio"

@@ -10,8 +10,9 @@ import {
   type AuditEntry,
   type AuditFilters,
 } from "@/entities/audit-entry";
-import { cn, dateTimeFormat } from "@/shared/lib";
+import { cn, dateTimeFormat, groupBy } from "@/shared/lib";
 import {
+  Avatar,
   Button,
   EmptyState,
   ErrorState,
@@ -20,6 +21,12 @@ import {
   NativeSelect,
   PageHeader,
   Pager,
+  Panel,
+  StateGlyph,
+  tileClass,
+  Toolbar,
+  ToolbarField,
+  wellClass,
 } from "@/shared/ui";
 
 const START: AuditFilters = {
@@ -36,48 +43,94 @@ function shown(value: unknown): string {
   return typeof value === "string" ? value : JSON.stringify(value);
 }
 
-function Entry({
-  entry,
-  onPerson,
-}: {
-  entry: AuditEntry;
-  onPerson: (id: string, name: string) => void;
-}) {
+const MIN_RUN = 3;
+const troubles = /failed|infected|disabled|breached/;
+const visits: ReadonlySet<string> = new Set(["auth.login", "auth.logout"]);
+const timeStyle = { hour: "2-digit", minute: "2-digit" } as const;
+
+type OnPerson = (id: string, name: string) => void;
+
+function kindOf(entry: AuditEntry): string {
+  return visits.has(entry.action) ? "visit" : entry.action;
+}
+
+function runsOf(entries: AuditEntry[]): AuditEntry[][] {
+  const runs: AuditEntry[][] = [];
+  for (const entry of entries) {
+    const last = runs.at(-1);
+    if (last?.[0] && kindOf(last[0]) === kindOf(entry)) {
+      last.push(entry);
+    } else {
+      runs.push([entry]);
+    }
+  }
+  return runs.flatMap((run) => (run.length < MIN_RUN ? run.map((entry) => [entry]) : [run]));
+}
+
+function useEntryNames() {
   const t = useTranslations("pages.admin-audit");
-  const locale = useLocale();
+  return {
+    nameOf: (entry: AuditEntry) =>
+      entry.actor_name ?? t(`roles.${entry.actor_role === "system" ? "system" : "guest"}`),
+    actionOf: (entry: AuditEntry) =>
+      isAuditAction(entry.action) ? t(`actions.${entry.action}`) : entry.action,
+  };
+}
+
+function Entry({ entry, onPerson }: { entry: AuditEntry; onPerson: OnPerson }) {
+  const t = useTranslations("pages.admin-audit");
+  const time = dateTimeFormat(useLocale(), timeStyle);
+  const { nameOf, actionOf } = useEntryNames();
   const [open, setOpen] = useState(false);
-  const time = dateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
-  const name = entry.actor_name ?? t(`roles.${entry.actor_role === "system" ? "system" : "guest"}`);
-  const action = isAuditAction(entry.action) ? t(`actions.${entry.action}`) : entry.action;
-  const details = Object.entries(entry.details);
+  const name = nameOf(entry);
+  const action = actionOf(entry);
   const actorId = entry.actor_id;
+  const facts: [string, string][] = [
+    [t("details.code"), entry.action],
+    [t("details.entity"), [entry.entity_type, entry.entity_id].filter(Boolean).join(" ")],
+    [t("details.role"), entry.actor_role],
+    ...(entry.request_id
+      ? [[t("details.request"), entry.request_id] satisfies [string, string]]
+      : []),
+    ...(entry.ip_address
+      ? [[t("details.address"), entry.ip_address] satisfies [string, string]]
+      : []),
+    ...Object.entries(entry.details).map(([key, value]): [string, string] => [key, shown(value)]),
+  ];
 
   return (
-    <li className="border-t border-line">
-      <div className="grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-start gap-x-3 py-2.5">
-        <time dateTime={entry.created_at} className="pt-0.5 text-sm text-fg-muted">
-          {time.format(new Date(entry.created_at))}
-        </time>
-        <p className="min-w-0 text-sm break-words text-fg">
-          {actorId && entry.actor_name ? (
-            <button
-              type="button"
-              title={t("onlyPerson", { name })}
-              className="rounded-sm font-semibold text-fg underline-offset-4 hover:text-fg-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
-              onClick={() => {
-                onPerson(actorId, name);
-              }}
-            >
-              {name}
-            </button>
-          ) : (
-            <span className="font-semibold">{name}</span>
-          )}
-          {t("phraseJoin")}
-          {action}
-        </p>
+    <li className={cn(tileClass, "flex flex-col gap-4 px-4 py-3")}>
+      <div className="flex items-center gap-3.5">
+        <Avatar
+          name={name}
+          className="size-10 shrink-0 bg-inverse text-fg-on-inverse shadow-disc"
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="min-w-0 break-words text-fg">
+            {actorId && entry.actor_name ? (
+              <button
+                type="button"
+                title={t("onlyPerson", { name })}
+                className="block cursor-pointer rounded-sm text-left font-semibold text-fg underline-offset-4 hover:text-fg-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+                onClick={() => {
+                  onPerson(actorId, name);
+                }}
+              >
+                {name}
+              </button>
+            ) : (
+              <span className="block font-semibold">{name}</span>
+            )}
+            <span className="sr-only">{t("phraseJoin")}</span>
+            <span className="block text-fg">{action}</span>
+          </p>
+          <time dateTime={entry.created_at} className="text-sm text-fg-muted">
+            {time.format(new Date(entry.created_at))}
+          </time>
+        </div>
+        {troubles.test(entry.action) ? <StateGlyph tone="bad" state="attention" /> : null}
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon-sm"
           aria-expanded={open}
           aria-label={t("detailsOf", { name, action })}
@@ -92,35 +145,83 @@ function Entry({
         </Button>
       </div>
       {open ? (
-        <dl className="mb-3 ml-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-xl bg-sunken p-3 text-xs @min-[48rem]:ml-16">
-          <dt className="text-fg-muted">{t("details.code")}</dt>
-          <dd className="font-mono break-all text-fg">{entry.action}</dd>
-          <dt className="text-fg-muted">{t("details.entity")}</dt>
-          <dd className="font-mono break-all text-fg">
-            {entry.entity_type}
-            {entry.entity_id ? ` ${entry.entity_id}` : ""}
-          </dd>
-          <dt className="text-fg-muted">{t("details.role")}</dt>
-          <dd className="text-fg">{entry.actor_role}</dd>
-          {entry.request_id ? (
-            <>
-              <dt className="text-fg-muted">{t("details.request")}</dt>
-              <dd className="font-mono break-all text-fg">{entry.request_id}</dd>
-            </>
-          ) : null}
-          {entry.ip_address ? (
-            <>
-              <dt className="text-fg-muted">{t("details.address")}</dt>
-              <dd className="font-mono break-all text-fg">{entry.ip_address}</dd>
-            </>
-          ) : null}
-          {details.map(([key, value]) => (
-            <div key={key} className="contents">
-              <dt className="font-mono text-fg-muted">{key}</dt>
-              <dd className="font-mono break-all text-fg">{shown(value)}</dd>
+        <dl
+          className={cn(
+            wellClass,
+            "grid gap-x-8 gap-y-3 text-sm @min-[40rem]:grid-cols-2 @min-[72rem]:grid-cols-3",
+          )}
+        >
+          {facts.map(([key, value]) => (
+            <div key={key} className="flex min-w-0 flex-col gap-0.5">
+              <dt className="break-words text-fg-muted">{key}</dt>
+              <dd className="font-mono break-all text-fg">{value}</dd>
             </div>
           ))}
         </dl>
+      ) : null}
+    </li>
+  );
+}
+
+function Run({ entries, onPerson }: { entries: AuditEntry[]; onPerson: OnPerson }) {
+  const t = useTranslations("pages.admin-audit");
+  const time = dateTimeFormat(useLocale(), timeStyle);
+  const { nameOf, actionOf } = useEntryNames();
+  const [open, setOpen] = useState(false);
+  const [newest] = entries;
+  const oldest = entries.at(-1);
+  if (!newest || !oldest) {
+    return null;
+  }
+  const action = entries.every((entry) => entry.action === newest.action)
+    ? actionOf(newest)
+    : t("visits");
+  const names = [...new Set(entries.map(nameOf))];
+  const from = time.format(new Date(oldest.created_at));
+  const to = time.format(new Date(newest.created_at));
+
+  return (
+    <li className={cn(tileClass, "flex flex-col gap-4 px-4 py-3")}>
+      <div className="flex items-center gap-3.5">
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-fg-on-brand shadow-disc"
+        >
+          {entries.length}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="min-w-0 break-words text-fg">
+            <span className="block font-semibold first-letter:uppercase">{action}</span>
+            {t("runCount", { count: entries.length })}
+          </p>
+          <p className="line-clamp-2 text-sm break-words text-fg-muted">
+            {from === to ? to : t("runTime", { from, to })}
+            {t("phraseJoin")}
+            {names.join(", ")}
+          </p>
+        </div>
+        {troubles.test(newest.action) ? <StateGlyph tone="bad" state="attention" /> : null}
+        <Button
+          variant="outline"
+          size="icon-sm"
+          aria-expanded={open}
+          aria-label={t("runOpen", { action, count: entries.length })}
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
+          <ChevronDown
+            aria-hidden="true"
+            className={cn("transition-transform duration-(--duration-fast)", open && "rotate-180")}
+          />
+        </Button>
+      </div>
+      {open ? (
+        <ul className="flex flex-col gap-3 rounded-lg bg-page p-3">
+          {entries.map((entry) => (
+            <Entry key={entry.id} entry={entry} onPerson={onPerson} />
+          ))}
+        </ul>
       ) : null}
     </li>
   );
@@ -139,60 +240,69 @@ export function AdminAuditView() {
     filters.action !== "" ||
     filters.date_from !== "" ||
     filters.date_to !== "";
-  const days = new Map<string, AuditEntry[]>();
-  for (const entry of audit.data?.items ?? []) {
-    const key = day.format(new Date(entry.created_at));
-    days.set(key, [...(days.get(key) ?? []), entry]);
-  }
+  const days = groupBy(audit.data?.items ?? [], (entry) => day.format(new Date(entry.created_at)));
+  const onPerson: OnPerson = (id, name) => {
+    setPerson(name);
+    setFilters({ ...filters, actor_id: id, page: 1 });
+  };
   const actions = auditActions
     .map((action) => ({ action, name: t(`actions.${action}`) }))
     .sort((first, second) => first.name.localeCompare(second.name, locale));
 
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-6">
       <PageHeader title={t("title")} />
-      <div role="search" className="flex flex-wrap items-center gap-3">
-        <NativeSelect
-          aria-label={t("filters.action")}
-          className="w-full @min-[40rem]:w-72"
-          value={filters.action}
-          onChange={(event) => {
-            setFilters({ ...filters, action: event.target.value, page: 1 });
-          }}
-        >
-          <option value="">{t("filters.anyAction")}</option>
-          {actions.map(({ action, name }) => (
-            <option key={action} value={action} className="first-letter:uppercase">
-              {name}
-            </option>
-          ))}
-        </NativeSelect>
-        {dateFilters.map((key) => (
-          <Input
-            key={key}
-            type="date"
-            aria-label={t(`filters.${key}`)}
-            className="min-w-0 flex-1 @min-[40rem]:w-44 @min-[40rem]:flex-none"
-            value={filters[key]}
+      <Toolbar
+        action={
+          filters.actor_id ? (
+            <Button
+              type="button"
+              variant="outline"
+              aria-label={t("clearPerson", { name: person })}
+              onClick={() => {
+                setFilters({ ...filters, actor_id: "", page: 1 });
+              }}
+            >
+              {person}
+              <X aria-hidden="true" />
+            </Button>
+          ) : null
+        }
+      >
+        <ToolbarField id="audit-action" label={t("filters.action")} className="@min-[40rem]:w-80">
+          <NativeSelect
+            id="audit-action"
+            value={filters.action}
             onChange={(event) => {
-              setFilters({ ...filters, [key]: event.target.value, page: 1 });
-            }}
-          />
-        ))}
-        {filters.actor_id ? (
-          <button
-            type="button"
-            aria-label={t("clearPerson", { name: person })}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line-brand bg-brand-soft px-3 text-sm font-medium text-fg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
-            onClick={() => {
-              setFilters({ ...filters, actor_id: "", page: 1 });
+              setFilters({ ...filters, action: event.target.value, page: 1 });
             }}
           >
-            {person}
-            <X aria-hidden="true" className="size-4" />
-          </button>
-        ) : null}
-      </div>
+            <option value="">{t("filters.anyAction")}</option>
+            {actions.map(({ action, name }) => (
+              <option key={action} value={action} className="first-letter:uppercase">
+                {name}
+              </option>
+            ))}
+          </NativeSelect>
+        </ToolbarField>
+        {dateFilters.map((key) => (
+          <ToolbarField
+            key={key}
+            id={`audit-${key}`}
+            label={t(`filters.${key}`)}
+            className="@min-[40rem]:w-44"
+          >
+            <Input
+              id={`audit-${key}`}
+              type="date"
+              value={filters[key]}
+              onChange={(event) => {
+                setFilters({ ...filters, [key]: event.target.value, page: 1 });
+              }}
+            />
+          </ToolbarField>
+        ))}
+      </Toolbar>
       {audit.isPending ? <LoadingState rows={8} /> : null}
       {audit.isError ? (
         <ErrorState
@@ -221,22 +331,22 @@ export function AdminAuditView() {
           }
         />
       ) : null}
-      {[...days.entries()].map(([title, entries]) => (
-        <section key={title} aria-label={title} className="flex flex-col">
-          <h2 className="pb-2 text-sm font-semibold text-fg">{title}</h2>
-          <ul className="flex flex-col border-b border-line">
-            {entries.map((entry) => (
-              <Entry
-                key={entry.id}
-                entry={entry}
-                onPerson={(id, name) => {
-                  setPerson(name);
-                  setFilters({ ...filters, actor_id: id, page: 1 });
-                }}
-              />
-            ))}
+      {days.map(([title, entries], index) => (
+        <Panel key={title} id={`audit-day-${String(index)}`} title={title} count={entries.length}>
+          <ul className="flex flex-col gap-3">
+            {runsOf(entries).map((run) => {
+              const [entry] = run;
+              if (!entry) {
+                return null;
+              }
+              return run.length === 1 ? (
+                <Entry key={entry.id} entry={entry} onPerson={onPerson} />
+              ) : (
+                <Run key={entry.id} entries={run} onPerson={onPerson} />
+              );
+            })}
           </ul>
-        </section>
+        </Panel>
       ))}
       <Pager
         page={filters.page}

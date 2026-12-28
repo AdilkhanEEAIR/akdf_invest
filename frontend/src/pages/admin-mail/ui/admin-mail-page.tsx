@@ -9,14 +9,19 @@ import {
   type MailMessage,
   type MailStatus,
 } from "@/entities/mail-message";
-import { dateTimeFormat } from "@/shared/lib";
+import { cn, dateTimeFormat, groupBy } from "@/shared/lib";
 import {
   EmptyState,
   Mark,
   NativeSelect,
   PageHeader,
   Pager,
+  Panel,
   QueryState,
+  tileClass,
+  Toolbar,
+  ToolbarField,
+  wellClass,
   type MarkTone,
 } from "@/shared/ui";
 
@@ -27,29 +32,34 @@ const tones: Record<MailStatus, MarkTone> = {
   off: "none",
 };
 
-function MailRow({ message }: { message: MailMessage }) {
+function MailCard({ message }: { message: MailMessage }) {
   const t = useTranslations("pages.admin-mail");
   const locale = useLocale();
-  const time = dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const time = dateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <li className="flex flex-col gap-2 border-t border-line py-3.5 @min-[48rem]:flex-row @min-[48rem]:items-start @min-[48rem]:justify-between">
-      <div className="min-w-0">
-        <p className="font-semibold text-fg">{t(`templates.${message.template}`)}</p>
-        <p className="text-sm break-all text-fg-muted">{message.address}</p>
+    <li className={cn(tileClass, "flex flex-col gap-3 p-5")}>
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <p className="min-w-0 font-semibold break-words text-fg">
+          {t(`templates.${message.template}`)}
+        </p>
+        <Mark
+          tone={tones[message.status]}
+          state={message.status === "failed" ? "attention" : undefined}
+        >
+          {t(`statuses.${message.status}`)}
+        </Mark>
       </div>
-      <div className="flex flex-col gap-1 @min-[48rem]:items-end">
-        <div className="flex flex-wrap items-center gap-2">
-          <time dateTime={message.created_at} className="text-sm text-fg-muted">
-            {time.format(new Date(message.created_at))}
-          </time>
-          <Mark tone={tones[message.status]}>{t(`statuses.${message.status}`)}</Mark>
-        </div>
-        {message.error ? (
-          <p className="text-xs text-fg-muted">
-            {t("error", { attempts: message.attempts, error: message.error })}
-          </p>
-        ) : null}
+      {message.error ? (
+        <p className={cn(wellClass, "px-4 py-3 text-sm break-words text-fg-danger")}>
+          {t("error", { attempts: message.attempts, error: message.error })}
+        </p>
+      ) : null}
+      <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+        <p className="min-w-0 break-all text-fg-muted">{message.address}</p>
+        <time dateTime={message.created_at} className="font-medium text-fg">
+          {time.format(new Date(message.created_at))}
+        </time>
       </div>
     </li>
   );
@@ -59,45 +69,52 @@ export function AdminMailPage() {
   const t = useTranslations("pages.admin-mail");
   const [filters, setFilters] = useState({ status: "", template: "", page: 1 });
   const log = useMailLog(filters);
+  const day = dateTimeFormat(useLocale(), { dateStyle: "long" });
 
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-6">
       <PageHeader
         title={t("title")}
         description={log.data ? t(`modes.${log.data.mode}`) : undefined}
       />
-      <div role="search" className="flex flex-wrap gap-3">
-        <NativeSelect
-          aria-label={t("filters.status")}
-          className="w-full @min-[40rem]:w-56"
-          value={filters.status}
-          onChange={(event) => {
-            setFilters({ ...filters, status: event.target.value, page: 1 });
-          }}
+      <Toolbar>
+        <ToolbarField id="mail-status" label={t("filters.status")}>
+          <NativeSelect
+            id="mail-status"
+            value={filters.status}
+            onChange={(event) => {
+              setFilters({ ...filters, status: event.target.value, page: 1 });
+            }}
+          >
+            <option value="">{t("filters.anyStatus")}</option>
+            {mailStatuses.map((status) => (
+              <option key={status} value={status}>
+                {t(`statuses.${status}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </ToolbarField>
+        <ToolbarField
+          id="mail-template"
+          label={t("filters.template")}
+          className="@min-[40rem]:w-72"
         >
-          <option value="">{t("filters.anyStatus")}</option>
-          {mailStatuses.map((status) => (
-            <option key={status} value={status}>
-              {t(`statuses.${status}`)}
-            </option>
-          ))}
-        </NativeSelect>
-        <NativeSelect
-          aria-label={t("filters.template")}
-          className="w-full @min-[40rem]:w-64"
-          value={filters.template}
-          onChange={(event) => {
-            setFilters({ ...filters, template: event.target.value, page: 1 });
-          }}
-        >
-          <option value="">{t("filters.anyTemplate")}</option>
-          {mailTemplates.map((template) => (
-            <option key={template} value={template}>
-              {t(`templates.${template}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
+          <NativeSelect
+            id="mail-template"
+            value={filters.template}
+            onChange={(event) => {
+              setFilters({ ...filters, template: event.target.value, page: 1 });
+            }}
+          >
+            <option value="">{t("filters.anyTemplate")}</option>
+            {mailTemplates.map((template) => (
+              <option key={template} value={template}>
+                {t(`templates.${template}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </ToolbarField>
+      </Toolbar>
       <QueryState query={log} rows={8}>
         {(page) => {
           const pages = Math.max(Math.ceil(page.total / page.page_size), 1);
@@ -105,11 +122,22 @@ export function AdminMailPage() {
             <EmptyState illustration={null} title={t("empty")} />
           ) : (
             <>
-              <ul className="flex flex-col border-b border-line">
-                {page.items.map((message) => (
-                  <MailRow key={message.id} message={message} />
-                ))}
-              </ul>
+              {groupBy(page.items, (message) => day.format(new Date(message.created_at))).map(
+                ([title, messages], index) => (
+                  <Panel
+                    key={title}
+                    id={`mail-day-${String(index)}`}
+                    title={title}
+                    count={messages.length}
+                  >
+                    <ul className="grid gap-4 @min-[56rem]:grid-cols-2 @min-[56rem]:[&>:last-child:nth-child(odd)]:col-span-2">
+                      {messages.map((message) => (
+                        <MailCard key={message.id} message={message} />
+                      ))}
+                    </ul>
+                  </Panel>
+                ),
+              )}
               <Pager
                 page={filters.page}
                 pages={pages}

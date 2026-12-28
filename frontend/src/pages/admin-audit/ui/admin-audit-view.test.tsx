@@ -36,7 +36,7 @@ beforeEach(() => {
             id: "e2",
             created_at: "2026-12-13T09:01:00Z",
             actor_id: "u1",
-            actor_name: "Айбек Аналитиков",
+            actor_name: "Айбек Аналитик",
             actor_role: "analyst",
             action: "rules.reevaluated",
             entity_type: "application",
@@ -76,7 +76,7 @@ describe("AdminAuditView", () => {
     expect(screen.queryByText("rules.reevaluated")).toBeNull();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Подробности: Айбек Аналитиков, повторная проверка по правилам",
+        name: "Подробности: Айбек Аналитик, повторная проверка по правилам",
       }),
     );
     expect(screen.getByText("rules.reevaluated")).toBeTruthy();
@@ -84,11 +84,11 @@ describe("AdminAuditView", () => {
     expect(screen.getByText("9b1d")).toBeTruthy();
     expect(screen.getByText("eligible")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Айбек Аналитиков" }));
+    fireEvent.click(screen.getByRole("button", { name: "Айбек Аналитик" }));
     await waitFor(() => {
       expect(urls.some((url) => url.includes("actor_id=u1"))).toBe(true);
     });
-    fireEvent.click(screen.getByRole("button", { name: "Убрать фильтр: Айбек Аналитиков" }));
+    fireEvent.click(screen.getByRole("button", { name: "Убрать фильтр: Айбек Аналитик" }));
     fireEvent.change(screen.getByLabelText("Действие"), {
       target: { value: "decision.made" },
     });
@@ -101,5 +101,46 @@ describe("AdminAuditView", () => {
         ),
       ).toBe(true);
     });
+  });
+
+  it("folds repeated sign-ins into one row", async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        Response.json({
+          items: ["auth.logout", "auth.login", "auth.login", "decision.made"].map(
+            (action, index) => ({
+              id: `r${String(index)}`,
+              created_at: `2026-12-13T09:0${String(9 - index)}:00Z`,
+              actor_id: "u1",
+              actor_name: "Айбек Аналитик",
+              actor_role: "analyst",
+              action,
+              entity_type: "user",
+              entity_id: null,
+              request_id: null,
+              ip_address: null,
+              details: {},
+            }),
+          ),
+          page: 1,
+          page_size: 25,
+          total: 4,
+        }),
+      ),
+    );
+    render(
+      <NextIntlClientProvider locale="ru" messages={messages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <AdminAuditView />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const run = await screen.findByRole("button", {
+      name: "Показать записи: входы и выходы, 3",
+    });
+    expect(screen.getAllByRole("button", { name: /^Подробности:/ })).toHaveLength(1);
+    fireEvent.click(run);
+    expect(screen.getAllByRole("button", { name: /^Подробности:/ })).toHaveLength(4);
   });
 });
