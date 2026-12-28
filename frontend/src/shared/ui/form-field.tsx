@@ -1,6 +1,9 @@
+"use client";
+
 import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib";
+import { FieldProblem, isNativeField, useFieldCheck, type NativeField } from "./field-check";
 import { Label } from "./label";
 
 export interface FieldA11yProps {
@@ -41,8 +44,22 @@ export function FormField({
   className,
   children,
 }: FormFieldProps) {
+  const check = useFieldCheck();
+  const shown = error ?? check.message;
+  const on = (react: (field: NativeField) => void) => (event: { target: EventTarget }) => {
+    if (isNativeField(event.target)) {
+      react(event.target);
+    }
+  };
+
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div
+      className={cn("flex flex-col gap-2", className)}
+      onChange={on(check.whileTyping)}
+      onKeyUp={on(check.whileTyping)}
+      onBlur={on(check.onLeave)}
+      onInvalidCapture={on(check.onRefuse)}
+    >
       {labelAction ? (
         <div className="flex items-baseline justify-between gap-3">
           <Label htmlFor={id}>{label}</Label>
@@ -51,16 +68,20 @@ export function FormField({
       ) : (
         <Label htmlFor={id}>{label}</Label>
       )}
-      {children}
+      <FieldProblem value={check.message ? `${id}-error` : undefined}>{children}</FieldProblem>
       {hint ? (
         <p id={`${id}-hint`} className="-mt-0.5 text-xs text-fg-muted">
           {hint}
         </p>
       ) : null}
-      {error ? (
-        <p id={`${id}-error`} className="flex items-start gap-1.5 text-sm text-fg-danger">
+      {shown ? (
+        <p
+          id={`${id}-error`}
+          role={error ? undefined : "alert"}
+          className="flex items-start gap-1.5 text-sm text-fg-danger"
+        >
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {error}
+          {shown}
         </p>
       ) : null}
     </div>

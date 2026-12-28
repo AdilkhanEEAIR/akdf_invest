@@ -13,6 +13,7 @@ import {
 import {
   Button,
   fieldA11yProps,
+  Form,
   FormError,
   FormField,
   Input,
@@ -119,8 +120,8 @@ export function ContactForm({ applicationId, contact, onSaved }: ContactFormProp
   }
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -229,6 +230,6 @@ export function ContactForm({ applicationId, contact, onSaved }: ContactFormProp
       <Button type="submit" disabled={saving.isPending}>
         {t(contact ? "save" : "add")}
       </Button>
-    </form>
+    </Form>
   );
 }

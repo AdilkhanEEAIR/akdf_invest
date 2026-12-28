@@ -9,6 +9,7 @@ import { isoDay } from "@/shared/lib";
 import {
   Button,
   FileField,
+  Form,
   FormError,
   InputField,
   TextareaField,
@@ -57,8 +58,8 @@ export function VisitForm({ projectId, onSaved }: { projectId: string; onSaved: 
   const shown = checked ? errors : null;
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -109,6 +110,6 @@ export function VisitForm({ projectId, onSaved }: { projectId: string; onSaved: 
       <Button type="submit" className="w-fit" loading={save.isPending}>
         {t("save")}
       </Button>
-    </form>
+    </Form>
   );
 }

@@ -11,7 +11,15 @@ import {
 } from "@/entities/substitution";
 import { isApiError } from "@/shared/api";
 import { addDays, isoDay } from "@/shared/lib";
-import { Button, FormError, InputField, SelectField, useErrorMessage, useToast } from "@/shared/ui";
+import {
+  Button,
+  Form,
+  FormError,
+  InputField,
+  SelectField,
+  useErrorMessage,
+  useToast,
+} from "@/shared/ui";
 
 const refusals = ["invalid", "in_past", "before_start", "too_long", "overlap", "busy"] as const;
 
@@ -67,8 +75,8 @@ export function SubstitutionForm({ userId, people, onSaved }: SubstitutionFormPr
   };
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -112,6 +120,6 @@ export function SubstitutionForm({ userId, people, onSaved }: SubstitutionFormPr
       <Button type="submit" className="w-fit" loading={save.isPending}>
         {t("save")}
       </Button>
-    </form>
+    </Form>
   );
 }

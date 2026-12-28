@@ -7,7 +7,7 @@ import { useObligations } from "@/entities/obligation";
 import { portfolioKeys } from "@/entities/portfolio-project";
 import { createTranche, updateTranche, type Tranche } from "@/entities/tranche";
 import { numberFormat } from "@/shared/lib";
-import { Button, FormError, InputField, useErrorMessage } from "@/shared/ui";
+import { Button, Form, FormError, InputField, useErrorMessage } from "@/shared/ui";
 
 const MIN_PURPOSE = 3;
 
@@ -62,8 +62,8 @@ export function TrancheForm({ projectId, item, left, onSaved }: TrancheFormProps
   );
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -124,6 +124,6 @@ export function TrancheForm({ projectId, item, left, onSaved }: TrancheFormProps
       <Button type="submit" className="w-fit" loading={save.isPending}>
         {t(item ? "save" : "add")}
       </Button>
-    </form>
+    </Form>
   );
 }

@@ -9,6 +9,7 @@ import { exitWays, saveExitPlan, type ExitPlan, type ExitWay } from "@/entities/
 import { numberFormat } from "@/shared/lib";
 import {
   Button,
+  Form,
   FormError,
   Input,
   InputField,
@@ -97,8 +98,8 @@ export function ExitPlanForm({
   };
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -200,7 +201,7 @@ export function ExitPlanForm({
                   type="number"
                   min={1}
                   step={1}
-                  className="min-w-0 flex-1 text-right tabular-nums"
+                  className="min-w-0 flex-1 text-right"
                   aria-label={t("plan.rowAmount", { number: index + 1 })}
                   aria-invalid={(checked && !goodRow(row)) || undefined}
                   value={row.amount}
@@ -224,9 +225,7 @@ export function ExitPlanForm({
           </ol>
         )}
         {rows.length > 0 ? (
-          <p className="text-sm text-fg-muted tabular-nums">
-            {t("plan.sum", { value: money.format(sum) })}
-          </p>
+          <p className="text-sm text-fg-muted">{t("plan.sum", { value: money.format(sum) })}</p>
         ) : null}
         {checked && !rows.every(goodRow) ? (
           <p role="alert" className="text-sm text-fg-danger">
@@ -257,6 +256,6 @@ export function ExitPlanForm({
       <Button type="submit" className="w-fit" loading={save.isPending}>
         {t("plan.save")}
       </Button>
-    </form>
+    </Form>
   );
 }

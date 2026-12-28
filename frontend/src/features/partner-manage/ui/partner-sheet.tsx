@@ -15,6 +15,7 @@ import { addDays, dateTimeFormat, dayFormat, isoDay } from "@/shared/lib";
 import {
   Button,
   ConfirmDialog,
+  Form,
   FormError,
   InputField,
   Sheet,
@@ -68,8 +69,8 @@ function Decision({ partner, onDone }: { partner: StaffPartner; onDone: () => vo
   const untilError = until < today || until > last ? t("errors.until") : undefined;
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5 border-t border-line pt-6"
       onSubmit={(event) => {
         event.preventDefault();
@@ -137,7 +138,7 @@ function Decision({ partner, onDone }: { partner: StaffPartner; onDone: () => vo
           }}
         />
       ) : null}
-    </form>
+    </Form>
   );
 }
 

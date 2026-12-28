@@ -6,6 +6,7 @@ import { useAssignmentPeople } from "@/entities/assignment";
 import { isoDay } from "@/shared/lib";
 import {
   Button,
+  Form,
   FormError,
   InputField,
   QueryState,
@@ -41,8 +42,8 @@ export function ResolutionForm({ letterId, onSaved }: ResolutionFormProps) {
   };
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -123,6 +124,6 @@ export function ResolutionForm({ letterId, onSaved }: ResolutionFormProps) {
       <Button type="submit" className="w-fit" loading={move.isPending}>
         {t("submit")}
       </Button>
-    </form>
+    </Form>
   );
 }

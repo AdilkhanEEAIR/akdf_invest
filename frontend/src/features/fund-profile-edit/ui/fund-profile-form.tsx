@@ -21,6 +21,7 @@ import {
   Button,
   ConfirmDialog,
   fieldA11yProps,
+  Form,
   FormError,
   FormField,
   Input,
@@ -371,7 +372,7 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
   };
 
   return (
-    <form
+    <Form
       onSubmit={submit}
       className="grid items-start gap-x-8 gap-y-5 @min-[64rem]:grid-cols-[12rem_minmax(0,1fr)]"
     >
@@ -525,7 +526,7 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                           aria-label={t(`fields.${field}`)}
                           type="number"
                           step="any"
-                          className="h-10 min-w-0 flex-1 text-right tabular-nums"
+                          className="h-10 min-w-0 flex-1 text-right"
                           value={parameters[field] ?? ""}
                           onChange={(event) => {
                             setParameters({ ...parameters, [field]: event.target.value });
@@ -558,7 +559,7 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
                     {...fieldA11yProps(`profile-${field}`, errorOf(`config.parameters.${field}`))}
                     type="number"
                     step="any"
-                    className="h-10 text-right tabular-nums"
+                    className="h-10 text-right"
                     value={parameters[field] ?? ""}
                     onChange={(event) => {
                       setParameters({ ...parameters, [field]: event.target.value });
@@ -781,6 +782,6 @@ export function FundProfileForm({ profile, section, onSectionChange }: FundProfi
           </div>
         ) : null}
       </div>
-    </form>
+    </Form>
   );
 }

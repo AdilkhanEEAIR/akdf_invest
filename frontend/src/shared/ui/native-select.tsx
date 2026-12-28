@@ -12,6 +12,7 @@ import {
   type PointerEvent,
 } from "react";
 import { cn } from "@/shared/lib";
+import { useFieldProblem } from "./field-check";
 import { fieldBase } from "./field-styles";
 import { menuMotion } from "./menu";
 
@@ -38,6 +39,7 @@ function NativeSelect({
   onKeyDown,
   ...props
 }: ComponentProps<"select">) {
+  const problem = useFieldProblem(props);
   const select = useRef<HTMLSelectElement | null>(null);
   const anchor = useRef<HTMLSpanElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -159,6 +161,7 @@ function NativeSelect({
         >
           <select
             {...props}
+            {...problem}
             ref={attach}
             data-slot="native-select"
             onPointerDown={handlePointerDown}

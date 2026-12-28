@@ -23,12 +23,13 @@ import { cn } from "@/shared/lib";
 import {
   Button,
   ErrorState,
+  fieldA11yProps,
+  Form,
   FormError,
   FormField,
   Input,
   LoadingState,
   NativeSelect,
-  fieldA11yProps,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
@@ -312,8 +313,8 @@ function CompanyFields({
   );
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-8"
       onSubmit={(event) => {
         setChecked(true);
@@ -357,6 +358,6 @@ function CompanyFields({
           ) : null}
         </div>
       )}
-    </form>
+    </Form>
   );
 }

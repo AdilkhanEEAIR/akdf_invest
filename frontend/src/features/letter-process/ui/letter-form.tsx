@@ -17,6 +17,7 @@ import { isoDay } from "@/shared/lib";
 import {
   Button,
   FileField,
+  Form,
   FormError,
   InputField,
   SelectField,
@@ -122,8 +123,8 @@ function LetterForm({ direction, letter, withApplications, onSaved }: LetterForm
   }
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -207,7 +208,7 @@ function LetterForm({ direction, letter, withApplications, onSaved }: LetterForm
       <Button type="submit" className="w-fit" loading={save.isPending}>
         {t(letter ? "save" : incoming ? "register" : "draft")}
       </Button>
-    </form>
+    </Form>
   );
 }
 

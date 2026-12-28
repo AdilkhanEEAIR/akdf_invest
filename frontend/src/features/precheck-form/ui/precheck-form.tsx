@@ -13,11 +13,12 @@ import { isApiError } from "@/shared/api";
 import { countryName, numberFormat } from "@/shared/lib";
 import {
   Button,
+  fieldA11yProps,
+  Form,
   FormError,
   FormField,
   Input,
   NativeSelect,
-  fieldA11yProps,
   useErrorMessage,
 } from "@/shared/ui";
 
@@ -119,8 +120,8 @@ export function PrecheckForm({ onResult }: PrecheckFormProps) {
   const activeSectors = activeOptions(sectors.data ?? [], locale);
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
@@ -195,6 +196,6 @@ export function PrecheckForm({ onResult }: PrecheckFormProps) {
         {t("submit")}
         <ArrowRight aria-hidden="true" />
       </Button>
-    </form>
+    </Form>
   );
 }

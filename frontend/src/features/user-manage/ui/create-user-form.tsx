@@ -8,6 +8,7 @@ import { expertises, isExpertise, type Expertise } from "@/entities/expert-opini
 import { createStaffUser, staffRoles, userKeys, type StaffRole } from "@/entities/user";
 import {
   Button,
+  Form,
   FormError,
   FormField,
   Input,
@@ -52,7 +53,7 @@ export function CreateUserForm() {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <Form onSubmit={submit} className="flex flex-col gap-4">
       <FormField id="new-user-email" label={t("email")}>
         <Input
           id="new-user-email"
@@ -134,6 +135,6 @@ export function CreateUserForm() {
           {t("create")}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }

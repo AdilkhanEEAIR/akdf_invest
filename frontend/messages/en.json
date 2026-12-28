@@ -100,6 +100,22 @@
     },
     "breadcrumbs": {
       "label": "Breadcrumbs"
+    },
+    "validation": {
+      "required": "Fill in this field",
+      "date": "Enter the full date: day, month and year",
+      "time": "Enter the full time: hours and minutes, for example 10:30",
+      "datetime-local": "Enter the full date and time",
+      "number": "Enter a number in digits",
+      "notBefore": "No earlier than {limit}",
+      "notAfter": "No later than {limit}",
+      "atLeast": "At least {limit}",
+      "atMost": "At most {limit}",
+      "email": "Enter an email like name@example.com",
+      "step": "Use fewer decimal places",
+      "tooShort": "At least {count, plural, one {# character} other {# characters}}",
+      "wrong": "Check the value",
+      "enterSends": "Enter sends, Shift+Enter starts a new line."
     }
   },
   "entities": {

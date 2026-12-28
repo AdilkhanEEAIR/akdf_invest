@@ -11,12 +11,13 @@ import { isApiError } from "@/shared/api";
 import { useRouter } from "@/shared/i18n";
 import {
   Button,
+  fieldA11yProps,
+  Form,
   FormError,
   FormField,
   Input,
   NativeSelect,
   PasswordInput,
-  fieldA11yProps,
   useErrorMessage,
 } from "@/shared/ui";
 import {
@@ -201,8 +202,8 @@ export function RegisterForm() {
   };
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-6"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
@@ -328,6 +329,6 @@ export function RegisterForm() {
       <Button type="submit" loading={registration.isPending}>
         {t("submit")}
       </Button>
-    </form>
+    </Form>
   );
 }

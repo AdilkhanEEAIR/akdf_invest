@@ -14,6 +14,7 @@ import { isApiError } from "@/shared/api";
 import { isoDay } from "@/shared/lib";
 import {
   Button,
+  Form,
   FormError,
   InputField,
   SelectField,
@@ -69,8 +70,8 @@ export function AssignmentForm({ applicationId, onSaved }: AssignmentFormProps) 
   const chosen = people.data?.find((person) => person.id === assignee);
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -128,7 +129,7 @@ export function AssignmentForm({ applicationId, onSaved }: AssignmentFormProps) 
       <Button type="submit" className="w-fit" loading={save.isPending}>
         {t("give")}
       </Button>
-    </form>
+    </Form>
   );
 }
 

@@ -13,7 +13,7 @@ import {
   type ObligationPeriod,
 } from "@/entities/obligation";
 import { portfolioKeys } from "@/entities/portfolio-project";
-import { Button, FormError, InputField, SelectField, useErrorMessage } from "@/shared/ui";
+import { Button, Form, FormError, InputField, SelectField, useErrorMessage } from "@/shared/ui";
 
 const MIN_TITLE = 3;
 
@@ -53,8 +53,8 @@ export function ObligationForm({ projectId, item, onSaved }: ObligationFormProps
   const dueError = recurring && !due ? t("errors.due") : undefined;
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -108,6 +108,6 @@ export function ObligationForm({ projectId, item, onSaved }: ObligationFormProps
       <Button type="submit" className="w-fit" loading={save.isPending}>
         {t(item ? "save" : "add")}
       </Button>
-    </form>
+    </Form>
   );
 }

@@ -14,6 +14,7 @@ import {
 import { afterWorkdays, isoDay } from "@/shared/lib";
 import {
   Button,
+  Form,
   FormError,
   InputField,
   SelectField,
@@ -68,7 +69,7 @@ function RequestForm({
     sending.mutate();
   };
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
+    <Form onSubmit={submit} className="flex flex-col gap-5">
       <SelectField
         id="opinion-expertise"
         label={t("expertise")}
@@ -111,7 +112,7 @@ function RequestForm({
       <Button type="submit" loading={sending.isPending} disabled={chosen === "" || due === ""}>
         {t("send")}
       </Button>
-    </form>
+    </Form>
   );
 }
 

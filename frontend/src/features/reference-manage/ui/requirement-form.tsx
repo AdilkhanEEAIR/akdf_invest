@@ -11,6 +11,7 @@ import {
 import { isApiError } from "@/shared/api";
 import {
   Button,
+  Form,
   FormError,
   FormField,
   Input,
@@ -61,7 +62,7 @@ export function RequirementForm({
   const optional = (value: string) => (value.trim() === "" ? null : value);
 
   return (
-    <form onSubmit={submit} className="grid gap-4 @min-[48rem]:grid-cols-3">
+    <Form onSubmit={submit} className="grid gap-4 @min-[48rem]:grid-cols-3">
       {withCode ? (
         <FormField id={`${id}-code`} label={t("code")}>
           <Input
@@ -203,6 +204,6 @@ export function RequirementForm({
           ) : null}
         </div>
       </div>
-    </form>
+    </Form>
   );
 }

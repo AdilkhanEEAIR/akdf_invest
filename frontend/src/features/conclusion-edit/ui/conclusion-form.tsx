@@ -20,13 +20,14 @@ import { useVoting } from "@/entities/voting";
 import {
   Button,
   ConfirmDialog,
+  fieldA11yProps,
+  Form,
   FormError,
   FormField,
   Input,
   LoadingState,
   NativeSelect,
   Textarea,
-  fieldA11yProps,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
@@ -154,8 +155,8 @@ function ConclusionForm({
   const errorOf = (name: keyof ConclusionValues) => form.formState.errors[name]?.message;
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 shadow-xs @min-[40rem]:p-6"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
@@ -272,6 +273,6 @@ function ConclusionForm({
           </p>
         ) : null}
       </div>
-    </form>
+    </Form>
   );
 }

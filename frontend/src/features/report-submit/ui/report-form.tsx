@@ -8,6 +8,7 @@ import { submitReport, type ProjectReport } from "@/entities/project-report";
 import {
   Button,
   FileField,
+  Form,
   FormError,
   InputField,
   TextareaField,
@@ -52,8 +53,8 @@ export function ReportForm({ item, onSaved }: ReportFormProps) {
   });
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -101,6 +102,6 @@ export function ReportForm({ item, onSaved }: ReportFormProps) {
       <Button type="submit" className="w-fit" loading={send.isPending}>
         {t("send")}
       </Button>
-    </form>
+    </Form>
   );
 }

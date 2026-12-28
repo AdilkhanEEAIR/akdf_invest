@@ -8,7 +8,15 @@ import { exitStrategies, financingTypes, type Application } from "@/entities/app
 import { numberParameter, useFundConditions } from "@/entities/fund-profile";
 import { isApiError } from "@/shared/api";
 import { numberFormat } from "@/shared/lib";
-import { Button, FormField, Input, NativeSelect, Textarea, fieldA11yProps } from "@/shared/ui";
+import {
+  Button,
+  fieldA11yProps,
+  Form,
+  FormField,
+  Input,
+  NativeSelect,
+  Textarea,
+} from "@/shared/ui";
 import {
   createFinanceSchema,
   financeAutosaveChanges,
@@ -149,8 +157,8 @@ export function FinanceStep({ application, saver, onBack }: FinanceStepProps) {
 
   return (
     <StepShell step="finance" aside={<FitPanel hints={hints} />}>
-      <form
-        noValidate
+      <Form
+        own
         className="flex flex-col gap-8"
         onSubmit={(event) => {
           void form.handleSubmit(submit)(event);
@@ -222,7 +230,7 @@ export function FinanceStep({ application, saver, onBack }: FinanceStepProps) {
             {saver.isPending ? t("saving") : t("next")}
           </Button>
         </StepActions>
-      </form>
+      </Form>
     </StepShell>
   );
 }

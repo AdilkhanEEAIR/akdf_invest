@@ -11,7 +11,7 @@ import {
   type ReplyTemplate,
 } from "@/entities/letter";
 import { isApiError } from "@/shared/api";
-import { Button, ChoiceGroup, FormError, useErrorMessage, useToast } from "@/shared/ui";
+import { Button, ChoiceGroup, Form, FormError, useErrorMessage, useToast } from "@/shared/ui";
 
 const withoutApplication: readonly ReplyTemplate[] = ["received", "blank"];
 
@@ -41,7 +41,7 @@ export function ReplyForm({ letter, onReplied }: ReplyFormProps) {
   const templates = letter.application ? replyTemplates : withoutApplication;
 
   return (
-    <form
+    <Form
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -72,6 +72,6 @@ export function ReplyForm({ letter, onReplied }: ReplyFormProps) {
       <Button type="submit" className="w-fit" loading={reply.isPending}>
         {t("submit")}
       </Button>
-    </form>
+    </Form>
   );
 }

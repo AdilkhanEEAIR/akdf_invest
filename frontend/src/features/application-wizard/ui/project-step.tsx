@@ -10,12 +10,13 @@ import { isApiError } from "@/shared/api";
 import {
   Button,
   ErrorState,
+  fieldA11yProps,
+  Form,
   FormField,
   Input,
   LoadingState,
   NativeSelect,
   Textarea,
-  fieldA11yProps,
 } from "@/shared/ui";
 import {
   DESCRIPTION_MIN,
@@ -130,8 +131,8 @@ function ProjectForm({ application, saver, onBack, sectors, regions }: ProjectFo
   const legend = "mb-3 font-semibold text-fg";
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-8"
       onSubmit={(event) => {
         void form.handleSubmit(submit)(event);
@@ -249,6 +250,6 @@ function ProjectForm({ application, saver, onBack, sectors, regions }: ProjectFo
           {saver.isPending ? t("saving") : t("next")}
         </Button>
       </StepActions>
-    </form>
+    </Form>
   );
 }

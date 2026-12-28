@@ -8,6 +8,7 @@ import { meetingKeys, saveMeeting, useMeetingCandidates, type Meeting } from "@/
 import { addDays, isoDay } from "@/shared/lib";
 import {
   Button,
+  Form,
   FormError,
   InputField,
   NativeSelect,
@@ -77,7 +78,7 @@ export function MeetingForm({
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
+    <Form onSubmit={submit} className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-4">
         <InputField
           id="meeting-day"
@@ -207,6 +208,6 @@ export function MeetingForm({
       <Button type="submit" loading={saving.isPending} disabled={rows.length === 0}>
         {t(meeting ? "save" : "plan")}
       </Button>
-    </form>
+    </Form>
   );
 }

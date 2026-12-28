@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
-import { Button, Input, Label, ToggleChip } from "@/shared/ui";
+import { Button, Form, FormField, Input, ToggleChip } from "@/shared/ui";
 import { periodKinds, presetPeriod, type PeriodChoice } from "../model/period";
 
 interface PeriodPickerProps {
@@ -43,9 +43,8 @@ export function PeriodPicker({ choice, today, onChange }: PeriodPickerProps) {
         ))}
       </div>
       {open ? (
-        <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="overview-from">{t("from")}</Label>
+        <Form onSubmit={submit} className="flex flex-wrap items-start gap-3">
+          <FormField id="overview-from" label={t("from")}>
             <Input
               id="overview-from"
               type="date"
@@ -55,9 +54,8 @@ export function PeriodPicker({ choice, today, onChange }: PeriodPickerProps) {
                 setFrom(event.target.value);
               }}
             />
-          </div>
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="overview-to">{t("to")}</Label>
+          </FormField>
+          <FormField id="overview-to" label={t("to")}>
             <Input
               id="overview-to"
               type="date"
@@ -69,7 +67,7 @@ export function PeriodPicker({ choice, today, onChange }: PeriodPickerProps) {
                 setTo(event.target.value);
               }}
             />
-          </div>
+          </FormField>
           <Button type="submit" variant="outline" disabled={!from || !to || reversed}>
             {t("apply")}
           </Button>
@@ -78,7 +76,7 @@ export function PeriodPicker({ choice, today, onChange }: PeriodPickerProps) {
               {t("reversed")}
             </p>
           ) : null}
-        </form>
+        </Form>
       ) : null}
     </div>
   );

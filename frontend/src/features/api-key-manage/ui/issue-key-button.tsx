@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { apiKeyKeys, EXTERNAL_OVERVIEW_PATH, issueApiKey } from "@/entities/api-key";
 import { addDays, isoDay } from "@/shared/lib";
-import { Button, FormError, Input, InputField, Sheet, useErrorMessage } from "@/shared/ui";
+import { Button, Form, FormError, Input, InputField, Sheet, useErrorMessage } from "@/shared/ui";
 
 const NAME_MIN = 3;
 const NAME_MAX = 100;
@@ -83,8 +83,8 @@ function IssueForm({ onIssued }: { onIssued: (key: string) => void }) {
   const untilError = until < today || until > last ? t("errors.until") : undefined;
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -118,7 +118,7 @@ function IssueForm({ onIssued }: { onIssued: (key: string) => void }) {
       <Button type="submit" className="self-start" loading={issue.isPending}>
         {t("issue")}
       </Button>
-    </form>
+    </Form>
   );
 }
 

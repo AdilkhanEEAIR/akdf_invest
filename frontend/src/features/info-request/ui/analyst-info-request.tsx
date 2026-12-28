@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Application } from "@/entities/application";
@@ -14,6 +15,7 @@ import { dateTimeFormat } from "@/shared/lib";
 import {
   Button,
   ConfirmButton,
+  Form,
   FormError,
   FormField,
   Input,
@@ -46,7 +48,7 @@ export function InfoRequestSheet({ application, open, onOpenChange }: InfoReques
         ...(dueDate ? { due_at: `${dueDate}T23:59:59Z` } : {}),
       }),
     onSuccess: () => {
-      toast.show({ title: tToast("requestSent"), tone: "success" });
+      toast.show({ title: tToast("requestSent"), tone: "success", icon: Send });
       onOpenChange(false);
       setMessage("");
       setDueDate("");
@@ -62,7 +64,7 @@ export function InfoRequestSheet({ application, open, onOpenChange }: InfoReques
       description={t("askHint")}
       closeLabel={t("close")}
     >
-      <form
+      <Form
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
@@ -96,7 +98,7 @@ export function InfoRequestSheet({ application, open, onOpenChange }: InfoReques
         <Button type="submit" disabled={creation.isPending || !message.trim()}>
           {t("send")}
         </Button>
-      </form>
+      </Form>
     </Sheet>
   );
 }

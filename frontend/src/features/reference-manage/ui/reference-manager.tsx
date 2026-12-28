@@ -16,6 +16,7 @@ import { cn } from "@/shared/lib";
 import {
   Button,
   ConfirmDialog,
+  Form,
   FormError,
   FormField,
   Input,
@@ -90,7 +91,7 @@ function ReferenceForm({
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <Form onSubmit={submit} className="flex flex-col gap-4">
       {item ? (
         <p className="text-sm text-fg-muted">
           {t("codeOf")} <span className="font-mono text-fg">{item.code}</span>
@@ -137,7 +138,7 @@ function ReferenceForm({
       <Button type="submit" className="w-fit" loading={save.isPending}>
         {item ? t("save") : t("add")}
       </Button>
-    </form>
+    </Form>
   );
 }
 

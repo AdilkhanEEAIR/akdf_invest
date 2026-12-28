@@ -13,11 +13,12 @@ import { cn } from "@/shared/lib";
 import {
   Button,
   ConfirmDialog,
+  fieldA11yProps,
+  Form,
   FormError,
   FormField,
   Input,
   Textarea,
-  fieldA11yProps,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
@@ -76,8 +77,8 @@ export function DecisionForm({ application }: { application: Application }) {
   const [pending, setPending] = useState<DecisionValues | null>(null);
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5"
       onSubmit={(event) => {
         void form.handleSubmit((values) => {
@@ -128,7 +129,7 @@ export function DecisionForm({ application }: { application: Application }) {
           </FormField>
           <div className="flex items-baseline justify-between gap-2 rounded-lg bg-sunken px-3 py-2 text-sm">
             <span className="text-fg-muted">{t("share")}</span>
-            <span className="font-semibold text-fg tabular-nums">
+            <span className="font-semibold text-fg">
               {share === null ? "—" : `${String(share)}%`}
               {maxShare === null ? "" : ` ${t("limit", { limit: maxShare })}`}
             </span>
@@ -176,6 +177,6 @@ export function DecisionForm({ application }: { application: Application }) {
           }
         }}
       />
-    </form>
+    </Form>
   );
 }

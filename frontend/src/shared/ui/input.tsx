@@ -1,8 +1,12 @@
+"use client";
+
 import type * as React from "react";
 import { cn } from "@/shared/lib";
+import { useFieldProblem } from "./field-check";
 import { fieldBase } from "./field-styles";
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  const problem = useFieldProblem(props);
   return (
     <input
       type={type}
@@ -13,6 +17,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         className,
       )}
       {...props}
+      {...problem}
     />
   );
 }

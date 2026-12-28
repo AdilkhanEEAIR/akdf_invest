@@ -6,7 +6,7 @@ import { useState } from "react";
 import { portfolioKeys } from "@/entities/portfolio-project";
 import { addCashflow, cashflowKinds, type CashflowKind } from "@/entities/project-return";
 import { isoDay } from "@/shared/lib";
-import { Button, FormError, InputField, SelectField, useErrorMessage } from "@/shared/ui";
+import { Button, Form, FormError, InputField, SelectField, useErrorMessage } from "@/shared/ui";
 
 interface CashflowFormProps {
   projectId: string;
@@ -47,8 +47,8 @@ export function CashflowForm({ projectId, investedAt, hasTranches, onSaved }: Ca
   const shown = checked ? errors : null;
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -98,6 +98,6 @@ export function CashflowForm({ projectId, investedAt, hasTranches, onSaved }: Ca
       <Button type="submit" className="w-fit" loading={save.isPending}>
         {t("flow.save")}
       </Button>
-    </form>
+    </Form>
   );
 }

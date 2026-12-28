@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { contractKeys, signContract, type Contract } from "@/entities/contract";
 import { isoDay } from "@/shared/lib";
-import { Button, FileField, FormError, InputField, useErrorMessage } from "@/shared/ui";
+import { Button, FileField, Form, FormError, InputField, useErrorMessage } from "@/shared/ui";
 
 interface SignFormProps {
   contract: Contract;
@@ -30,8 +30,8 @@ export function SignForm({ contract, onSaved }: SignFormProps) {
   const dateError = !date || date > today ? t("dateRequired") : undefined;
 
   return (
-    <form
-      noValidate
+    <Form
+      own
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -67,6 +67,6 @@ export function SignForm({ contract, onSaved }: SignFormProps) {
       <Button type="submit" className="w-fit" loading={sign.isPending}>
         {t("submit")}
       </Button>
-    </form>
+    </Form>
   );
 }
