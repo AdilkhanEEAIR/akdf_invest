@@ -1682,7 +1682,7 @@ erDiagram
 
 Текущий этап в ответах (с P2-C2 плана 07):
 
-- `Application` и `ApplicationListItem` содержат `current_stage` или `null`, если этапа нет: черновик, заявка до автоматической проверки, после решения или отзыва.
+- `Application` и `ApplicationListItem` содержат `current_stage` или `null`, если этапа нет: черновик, заявка до автоматической проверки, после решения или отзыва. Поле `steps` содержит названия всех этапов маршрута по порядку, его видит и заявитель: по нему рисуется степпер.
 - Сотрудник фонда получает `{code, name, position, total, started_at, due_at, is_overdue, is_paused}`. Заявитель получает только `{name, position, total}`, остальные поля `null`: сроки и причины возврата ему не показываются.
 - `name` приходит на языке из заголовка `Accept-Language`.
 - `StageRecord`: `{position, code, name, started_at, due_at, finished_at, paused_at, paused_working_days, outcome, note, is_overdue}`. Этап на паузе не считается просроченным.
