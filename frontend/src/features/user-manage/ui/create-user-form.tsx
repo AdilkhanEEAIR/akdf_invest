@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 import { expertises, isExpertise, type Expertise } from "@/entities/expert-opinion";
@@ -11,9 +10,13 @@ import {
   Form,
   FormError,
   FormField,
+  FormSection,
   Input,
+  Mark,
   NativeSelect,
   SelectField,
+  SheetActions,
+  sheetFormClass,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
@@ -53,88 +56,88 @@ export function CreateUserForm() {
   };
 
   return (
-    <Form onSubmit={submit} className="flex flex-col gap-4">
-      <FormField id="new-user-email" label={t("email")}>
-        <Input
-          id="new-user-email"
-          type="email"
-          required
-          value={values.email}
-          onChange={(event) => {
-            setValues({ ...values, email: event.target.value });
-          }}
-        />
-      </FormField>
-      <FormField id="new-user-name" label={t("fullName")}>
-        <Input
-          id="new-user-name"
-          required
-          minLength={2}
-          value={values.full_name}
-          onChange={(event) => {
-            setValues({ ...values, full_name: event.target.value });
-          }}
-        />
-      </FormField>
-      <FormField id="new-user-role" label={t("role")}>
-        <NativeSelect
-          id="new-user-role"
-          value={values.role}
-          onChange={(event) => {
-            const role = event.target.value;
-            if (isStaffRole(role)) {
-              setValues({ ...values, role, expertise: role === "expert" ? "legal" : null });
-            }
-          }}
-        >
-          {staffRoles.map((role) => (
-            <option key={role} value={role}>
-              {t(`roles.${role}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </FormField>
-      {values.expertise ? (
-        <SelectField
-          id="new-user-expertise"
-          label={t("expertise")}
-          value={values.expertise}
-          options={expertises.map((value) => ({ value, label: tExpertise(value) }))}
-          onValue={(value) => {
-            if (isExpertise(value)) {
-              setValues({ ...values, expertise: value });
-            }
-          }}
-        />
-      ) : null}
-      <FormField id="new-user-password" label={t("password")}>
-        <Input
-          id="new-user-password"
-          type="password"
-          required
-          minLength={10}
-          autoComplete="new-password"
-          value={values.password}
-          onChange={(event) => {
-            setValues({ ...values, password: event.target.value });
-          }}
-        />
-      </FormField>
-      <div className="flex flex-col gap-3 pt-2">
+    <Form onSubmit={submit} className={sheetFormClass}>
+      <FormSection title={t("sections.person")}>
+        <FormField id="new-user-email" label={t("email")}>
+          <Input
+            id="new-user-email"
+            type="email"
+            required
+            value={values.email}
+            onChange={(event) => {
+              setValues({ ...values, email: event.target.value });
+            }}
+          />
+        </FormField>
+        <FormField id="new-user-name" label={t("fullName")}>
+          <Input
+            id="new-user-name"
+            required
+            minLength={2}
+            value={values.full_name}
+            onChange={(event) => {
+              setValues({ ...values, full_name: event.target.value });
+            }}
+          />
+        </FormField>
+      </FormSection>
+      <FormSection title={t("sections.access")}>
+        <FormField id="new-user-role" label={t("role")}>
+          <NativeSelect
+            id="new-user-role"
+            value={values.role}
+            onChange={(event) => {
+              const role = event.target.value;
+              if (isStaffRole(role)) {
+                setValues({ ...values, role, expertise: role === "expert" ? "legal" : null });
+              }
+            }}
+          >
+            {staffRoles.map((role) => (
+              <option key={role} value={role}>
+                {t(`roles.${role}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        {values.expertise ? (
+          <SelectField
+            id="new-user-expertise"
+            label={t("expertise")}
+            value={values.expertise}
+            options={expertises.map((value) => ({ value, label: tExpertise(value) }))}
+            onValue={(value) => {
+              if (isExpertise(value)) {
+                setValues({ ...values, expertise: value });
+              }
+            }}
+          />
+        ) : null}
+        <FormField id="new-user-password" label={t("password")}>
+          <Input
+            id="new-user-password"
+            type="password"
+            required
+            minLength={10}
+            autoComplete="new-password"
+            value={values.password}
+            onChange={(event) => {
+              setValues({ ...values, password: event.target.value });
+            }}
+          />
+        </FormField>
+      </FormSection>
+      <SheetActions>
         <FormError message={create.error ? errorMessage(create.error) : undefined} />
         {create.isSuccess ? (
-          <p
-            role="status"
-            className="flex items-center gap-2 rounded-lg bg-success-soft px-3 py-2 text-sm font-medium text-fg-success"
-          >
-            <CircleCheck aria-hidden="true" className="size-4" />
-            {t("created")}
+          <p role="status" className="text-sm">
+            <Mark tone="good">{t("created")}</Mark>
           </p>
         ) : null}
-        <Button type="submit" className="w-fit" loading={create.isPending}>
+        <Button type="submit" className="w-full @min-[30rem]:w-fit" loading={create.isPending}>
           {t("create")}
         </Button>
-      </div>
+      </SheetActions>
     </Form>
   );
 }

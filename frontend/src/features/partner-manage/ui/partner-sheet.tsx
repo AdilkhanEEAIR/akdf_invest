@@ -11,17 +11,22 @@ import {
   type StaffPartner,
 } from "@/entities/partner";
 import { localizedName, useRegions } from "@/entities/reference";
-import { addDays, dateTimeFormat, dayFormat, isoDay } from "@/shared/lib";
+import { addDays, cn, dateTimeFormat, dayFormat, isoDay } from "@/shared/lib";
 import {
   Button,
   ConfirmDialog,
   Form,
   FormError,
+  FormSection,
   InputField,
+  Panel,
   Sheet,
+  SheetActions,
+  sheetFormClass,
   TextareaField,
   useErrorMessage,
   useToast,
+  wellClass,
 } from "@/shared/ui";
 
 const YEAR = 365;
@@ -71,7 +76,7 @@ function Decision({ partner, onDone }: { partner: StaffPartner; onDone: () => vo
   return (
     <Form
       own
-      className="flex flex-col gap-5 border-t border-line pt-6"
+      className="flex flex-1 flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         setChecked("accredit");
@@ -80,49 +85,52 @@ function Decision({ partner, onDone }: { partner: StaffPartner; onDone: () => vo
         }
       }}
     >
-      <h3 className="font-semibold text-fg">{t("decision")}</h3>
-      <InputField
-        id="partner-until"
-        type="date"
-        label={t("until")}
-        hint={t("untilHint")}
-        value={until}
-        min={today}
-        max={last}
-        error={checked === "accredit" ? untilError : undefined}
-        onValue={setUntil}
-      />
-      <TextareaField
-        id="partner-reason"
-        label={t("reason")}
-        hint={t("reasonHint")}
-        rows={3}
-        maxLength={REASON_MAX}
-        value={reason}
-        error={checked ? reasonError : undefined}
-        onValue={setReason}
-      />
-      <FormError message={decide.error ? errorMessage(decide.error) : undefined} />
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" loading={decide.isPending && !asking} disabled={decide.isPending}>
-          {t(`actions.${accept}`)}
-        </Button>
-        {refusal ? (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={decide.isPending}
-            onClick={() => {
-              setChecked("refuse");
-              if (!reasonError) {
-                setAsking(true);
-              }
-            }}
-          >
-            {t(`actions.${refusal}`)}
+      <FormSection title={t("decision")}>
+        <InputField
+          id="partner-until"
+          type="date"
+          label={t("until")}
+          hint={t("untilHint")}
+          value={until}
+          min={today}
+          max={last}
+          error={checked === "accredit" ? untilError : undefined}
+          onValue={setUntil}
+        />
+        <TextareaField
+          id="partner-reason"
+          label={t("reason")}
+          hint={t("reasonHint")}
+          rows={3}
+          maxLength={REASON_MAX}
+          value={reason}
+          error={checked ? reasonError : undefined}
+          onValue={setReason}
+        />
+      </FormSection>
+      <SheetActions>
+        <FormError message={decide.error ? errorMessage(decide.error) : undefined} />
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" loading={decide.isPending && !asking} disabled={decide.isPending}>
+            {t(`actions.${accept}`)}
           </Button>
-        ) : null}
-      </div>
+          {refusal ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={decide.isPending}
+              onClick={() => {
+                setChecked("refuse");
+                if (!reasonError) {
+                  setAsking(true);
+                }
+              }}
+            >
+              {t(`actions.${refusal}`)}
+            </Button>
+          ) : null}
+        </div>
+      </SheetActions>
       {refusal ? (
         <ConfirmDialog
           open={asking}
@@ -151,34 +159,55 @@ function Card({ partner, onDone }: { partner: StaffPartner; onDone: () => void }
   const regions = useRegions();
   const region = regions.data?.find((item) => item.id === partner.region_id);
   const facts = [
-    [t("facts.region"), region ? localizedName(region, locale) : "—"],
+    ["region", region ? localizedName(region, locale) : "—"],
     [
-      t("facts.languages"),
+      "languages",
       partner.languages.map((language) => tPartner(`languages.${language}`)).join(", "),
     ],
-    [t("facts.contact"), partner.contact],
-    [t("facts.received"), moment.format(new Date(partner.created_at))],
-    ...(partner.accredited_until ? [[t("facts.until"), day(partner.accredited_until)]] : []),
-    ...(partner.reason ? [[t("facts.reason"), partner.reason]] : []),
-    ...(partner.decided_by ? [[t("facts.decidedBy"), partner.decided_by]] : []),
+    ["contact", partner.contact],
+    ["received", moment.format(new Date(partner.created_at))],
   ] as const;
+  const past = [
+    ["until", partner.accredited_until ? day(partner.accredited_until) : null],
+    ["decidedBy", partner.decided_by],
+    ["reason", partner.reason],
+  ] as const;
+  const decided = past.some(([, value]) => value);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-start gap-3">
-        <PartnerState partner={partner} />
+    <div className={sheetFormClass}>
+      <Panel
+        id="partner-about"
+        title={t("about")}
+        heading="h3"
+        actions={<PartnerState partner={partner} />}
+      >
         <p className="break-words whitespace-pre-line text-fg">{partner.about}</p>
-      </div>
-      <dl className="flex flex-col gap-3 text-sm">
-        {facts.map(([term, value]) => (
-          <div key={term} className="grid gap-x-4 @min-[28rem]:grid-cols-[9rem_minmax(0,1fr)]">
-            <dt className="text-fg-muted">{term}</dt>
-            <dd className="break-words text-fg">{value}</dd>
-          </div>
-        ))}
-      </dl>
+        <dl className="grid gap-3 text-sm @min-[30rem]:grid-cols-2">
+          {facts.map(([key, value]) => (
+            <div key={key} className={cn(wellClass, "flex min-w-0 flex-col gap-0.5 px-4 py-3")}>
+              <dt className="text-fg-muted">{t(`facts.${key}`)}</dt>
+              <dd className="font-semibold break-words text-fg">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Panel>
+      {decided ? (
+        <Panel id="partner-past" title={t("past")} heading="h3">
+          <dl className="flex flex-col gap-3 text-sm">
+            {past.map(([key, value]) =>
+              value ? (
+                <div key={key} className="grid gap-x-4 @min-[28rem]:grid-cols-[9rem_minmax(0,1fr)]">
+                  <dt className="text-fg-muted">{t(`facts.${key}`)}</dt>
+                  <dd className="font-medium break-words text-fg">{value}</dd>
+                </div>
+              ) : null,
+            )}
+          </dl>
+        </Panel>
+      ) : null}
       {partner.status === "rejected" ? (
-        <p className="border-t border-line pt-6 text-sm text-fg-muted">{t("final")}</p>
+        <p className={cn(wellClass, "text-sm text-fg")}>{t("final")}</p>
       ) : (
         <Decision partner={partner} onDone={onDone} />
       )}

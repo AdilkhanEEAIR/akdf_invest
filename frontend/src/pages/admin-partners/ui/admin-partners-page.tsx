@@ -10,8 +10,89 @@ import {
 } from "@/entities/partner";
 import { localizedName, useRegions } from "@/entities/reference";
 import { PartnerSheet } from "@/features/partner-manage";
-import { dateTimeFormat, dayFormat } from "@/shared/lib";
-import { EmptyState, PageHeader, Pager, QueryState, TabPanel, Tabs } from "@/shared/ui";
+import { cn, dateTimeFormat, dayFormat } from "@/shared/lib";
+import {
+  buttonVariants,
+  coverLinkClass,
+  EmptyState,
+  liftClass,
+  PageHeader,
+  Pager,
+  QueryState,
+  riseStyle,
+  surfaceClass,
+  TabPanel,
+  Tabs,
+  wellClass,
+} from "@/shared/ui";
+
+function PartnerCard({
+  partner,
+  index,
+  onOpen,
+}: {
+  partner: StaffPartner;
+  index: number;
+  onOpen: () => void;
+}) {
+  const t = useTranslations("pages.admin-partners");
+  const tPartner = useTranslations("entities.partner.kinds");
+  const locale = useLocale();
+  const day = dayFormat(locale);
+  const moment = dateTimeFormat(locale, { dateStyle: "medium" });
+  const regions = useRegions();
+  const region = regions.data?.find((item) => item.id === partner.region_id);
+
+  return (
+    <li className="rise flex" style={riseStyle(index)}>
+      <article className={cn(surfaceClass, liftClass, "relative flex w-full flex-col")}>
+        <div className="flex flex-1 flex-col gap-4 p-5 @min-[40rem]:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            <div className="flex min-w-0 flex-col gap-1">
+              <h2>
+                <button
+                  type="button"
+                  className={cn(
+                    coverLinkClass,
+                    "cursor-pointer text-left font-serif text-xl leading-7 font-semibold break-words text-fg",
+                  )}
+                  onClick={onOpen}
+                >
+                  {partner.name}
+                </button>
+              </h2>
+              <p className="text-sm text-fg-muted">
+                {[tPartner(partner.kind), region ? localizedName(region, locale) : null]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+            </div>
+            <PartnerState partner={partner} />
+          </div>
+          <p className="line-clamp-3 break-words text-fg">{partner.about}</p>
+          <p className={cn(wellClass, "mt-auto text-sm font-medium break-all text-fg")}>
+            {partner.contact}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-line bg-page px-5 py-4 @min-[40rem]:px-6">
+          <p className="text-sm font-medium text-fg">
+            {partner.accredited_until
+              ? t("until", { date: day(partner.accredited_until) })
+              : t("received", { date: moment.format(new Date(partner.created_at)) })}
+          </p>
+          <span
+            aria-hidden="true"
+            className={buttonVariants({
+              variant: partner.status === "applied" ? "default" : "outline",
+            })}
+          >
+            {t(partner.status === "applied" ? "review" : "open")}
+          </span>
+        </div>
+      </article>
+    </li>
+  );
+}
 
 function Partners({
   group,
@@ -21,11 +102,6 @@ function Partners({
   onOpen: (partner: StaffPartner) => void;
 }) {
   const t = useTranslations("pages.admin-partners");
-  const tPartner = useTranslations("entities.partner.kinds");
-  const locale = useLocale();
-  const day = dayFormat(locale);
-  const moment = dateTimeFormat(locale, { dateStyle: "medium" });
-  const regions = useRegions();
   const [page, setPage] = useState(1);
   const partners = useStaffPartners(group, page);
 
@@ -37,42 +113,17 @@ function Partners({
           <EmptyState title={t(`empty.${group}.title`)} description={t(`empty.${group}.text`)} />
         ) : (
           <div className="flex flex-col gap-5">
-            <ul className="flex flex-col border-b border-line">
-              {items.map((partner) => {
-                const region = regions.data?.find((item) => item.id === partner.region_id);
-                return (
-                  <li
-                    key={partner.id}
-                    className="grid gap-x-6 gap-y-2 border-t border-line py-4 first:border-t-0 @min-[44rem]:grid-cols-[minmax(0,1fr)_auto] @min-[44rem]:items-center"
-                  >
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <button
-                        type="button"
-                        className="w-fit max-w-full rounded text-left font-semibold break-words text-fg-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
-                        onClick={() => {
-                          onOpen(partner);
-                        }}
-                      >
-                        {partner.name}
-                      </button>
-                      <p className="text-sm text-fg-muted">
-                        {[
-                          tPartner(partner.kind),
-                          region ? localizedName(region, locale) : null,
-                          partner.accredited_until
-                            ? t("until", { date: day(partner.accredited_until) })
-                            : t("received", { date: moment.format(new Date(partner.created_at)) }),
-                        ]
-                          .filter(Boolean)
-                          .join(", ")}
-                      </p>
-                    </div>
-                    <div className="justify-self-start">
-                      <PartnerState partner={partner} />
-                    </div>
-                  </li>
-                );
-              })}
+            <ul data-row="2" className="card-grid grid gap-5">
+              {items.map((partner, index) => (
+                <PartnerCard
+                  key={partner.id}
+                  partner={partner}
+                  index={index}
+                  onOpen={() => {
+                    onOpen(partner);
+                  }}
+                />
+              ))}
             </ul>
             <Pager
               page={page}

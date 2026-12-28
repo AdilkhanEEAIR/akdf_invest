@@ -2207,7 +2207,11 @@
         "description": "All sessions will close and the password alone will be enough. Do this only if the person has lost both the phone and the backup codes.",
         "action": "Reset"
       },
-      "substitution": "Substitution"
+      "substitution": "Substitution",
+      "sections": {
+        "person": "Staff member",
+        "access": "Access"
+      }
     },
     "reference-manage": {
       "save": "Save",
@@ -3700,7 +3704,9 @@
       "errors": {
         "reason": "Write the reason",
         "until": "A date from today up to three years ahead"
-      }
+      },
+      "about": "About the partner",
+      "past": "Previous decision"
     },
     "api-key-manage": {
       "title": "Overview access keys",
@@ -5058,7 +5064,9 @@
       },
       "previous": "Back",
       "next": "Next",
-      "current": "Page {page} of {pages}"
+      "current": "Page {page} of {pages}",
+      "review": "Review",
+      "open": "Open"
     }
   }
 }

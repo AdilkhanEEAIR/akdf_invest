@@ -5,6 +5,12 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminUsersView } from "./admin-users-view";
 
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePathname: () => "/ru/admin",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+}));
+
 const fetchMock = vi.fn<typeof fetch>();
 const sent: { method: string; url: string; body: unknown }[] = [];
 
@@ -71,6 +77,7 @@ describe("AdminUsersView", () => {
     renderView();
 
     const own = (await screen.findByText("Админ Демо")).closest("tr");
+    expect(screen.getByRole("columnheader", { name: "Действия" })).toBeTruthy();
     expect(await within(own ?? document.body).findByText("это вы")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Добавить сотрудника" }));
     fireEvent.change(await screen.findByLabelText("Email"), {

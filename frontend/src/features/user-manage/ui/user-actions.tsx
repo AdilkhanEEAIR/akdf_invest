@@ -134,7 +134,7 @@ export function UserActions({ user, isSelf, onSubstitute }: UserActionsProps) {
     <>
       <Menu
         trigger={
-          <Button variant="ghost" size="icon-sm" aria-label={t("more", { name: user.full_name })}>
+          <Button variant="outline" size="icon-sm" aria-label={t("more", { name: user.full_name })}>
             <MoreHorizontal aria-hidden="true" />
           </Button>
         }
