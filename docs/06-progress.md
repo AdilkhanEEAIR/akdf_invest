@@ -2,7 +2,7 @@
 
 Документ отвечает на вопрос «что из планов уже сделано». Отметки ставятся по истории коммитов ветки `dev`: коммит считается выполненным, если в истории есть коммит с сообщением из плана. Планы и порядок работы описаны в [03-delivery-plan.md](03-delivery-plan.md), [05-redesign-plan.md](05-redesign-plan.md) и [07-process-plan.md](07-process-plan.md); таблицы прогресса в них больше не заполняются, отметки ведутся здесь.
 
-Обновлено: 2026-12-27.
+Обновлено: 2026-12-28.
 
 ## Сводка
 
@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 126 | 125 | 1 |
+| [План расширения](08-extension-plan.md) | 133 | 133 | 0 |
 
 ## 1. Основной план
 
@@ -383,6 +383,14 @@
 | E28-C2 | `feat(partners): accredit consultants` | `71400ea` | 2026-12-27 | готово |
 | E28-C3 | `feat(partner-list): show accredited partners` | `114b328` | 2026-12-27 | готово |
 | E28-C4 | `feat(partner-manage): review partner requests` | `e3a07fb` | 2026-12-27 | готово |
+| E29-C1 | `docs: record owner redesign requests` | `e4234aa` | 2026-12-28 | готово |
+| E29-C2 | `feat(ui): add panels, sliding tabs and record header` | `fc1e3f9` | 2026-12-28 | готово |
+| E29-C3 | `feat(partner-list): redesign cards and filters` | `e52a4b0` | 2026-12-28 | готово |
+| E29-C4 | `feat(my-tasks): show tasks as sector cards` | `2168984` | 2026-12-28 | готово |
+| E29-C5 | `feat(applications): redesign board, list and header` | `01772b4` | 2026-12-28 | готово |
+| E29-C6 | `feat(analyst-application): redesign application tabs` | `6f2df3c` | 2026-12-28 | готово |
+| E29-C7 | `feat(portfolio): redesign portfolio and project` | `bf0c028` | 2026-12-28 | готово |
+| E29-C8 | `feat(staff-work): redesign daily work pages` | `87f6b05` | 2026-12-28 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -390,6 +398,7 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `936f069` | 2026-12-28 | `docs: refresh cabinet screenshots` |
 | `3fc70b6` | 2026-12-27 | `fix(app-header): keep the row within tablet width` |
 | `167ffcc` | 2026-12-27 | `docs: add new blocks to the demo scenario` |
 | `d278be9` | 2026-12-27 | `feat(seed): add demo links and partners` |
