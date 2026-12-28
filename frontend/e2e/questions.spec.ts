@@ -42,11 +42,7 @@ test("a question from the chat reaches a person and the guest reads the answer",
     await expectAccessible(analyst, "visitor questions");
     await analyst.setViewportSize({ width: 360, height: 740 });
     await expectNoSideScroll(analyst, "visitor questions");
-    await row.getByRole("button", { name: "Отправить ответ" }).click();
-    await analyst
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Отправить", exact: true })
-      .click();
+    await row.getByLabel("Ответ").press("Enter");
     await expect(analyst.getByText("Ответ отправлен")).toBeVisible();
     await analyst.getByRole("tab", { name: "Разобранные" }).click();
     await expect(analyst.getByText(answer)).toBeVisible();

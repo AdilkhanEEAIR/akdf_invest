@@ -27,4 +27,5 @@ export {
   type A11yGroup,
   type A11ySettings,
 } from "./a11y";
+export { submitOnEnter } from "./submit-on-enter";
 export { useSeen } from "./use-seen";

@@ -11,6 +11,7 @@ import {
 } from "@/entities/support-question";
 import { isApiError } from "@/shared/api";
 import { getPathname, Link } from "@/shared/i18n";
+import { submitOnEnter } from "@/shared/lib";
 import { Button, buttonVariants, Input, Textarea, useErrorMessage } from "@/shared/ui";
 
 interface PersonQuestionProps {
@@ -29,6 +30,7 @@ export function PersonQuestion({
   onDecline,
 }: PersonQuestionProps) {
   const t = useTranslations("features.assistant-chat.person");
+  const tEnter = useTranslations("shared.validation");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const field = useRef<HTMLTextAreaElement>(null);
@@ -54,6 +56,9 @@ export function PersonQuestion({
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (send.isPending) {
+      return;
+    }
     const value = text.trim();
     if (value.length < QUESTION_MIN_LENGTH) {
       setShort(true);
@@ -87,13 +92,14 @@ export function PersonQuestion({
         maxLength={QUESTION_MAX_LENGTH}
         className="resize-none bg-surface"
         value={text}
+        onKeyDown={submitOnEnter}
         onChange={(event) => {
           setText(event.target.value);
           setShort(false);
         }}
       />
       <p id="person-question-privacy" className="text-xs text-fg-muted">
-        {t("privacy")}
+        {t("privacy")} {tEnter("enterSends")}
       </p>
       {error ? (
         <p role="alert" className="text-fg-danger">

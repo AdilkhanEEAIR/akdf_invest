@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 import {
@@ -11,9 +12,11 @@ import {
   questionKeys,
 } from "@/entities/support-question";
 import { isApiError } from "@/shared/api";
+import { submitOnEnter } from "@/shared/lib";
 import {
   Button,
   ConfirmDialog,
+  fieldA11yProps,
   FormError,
   FormField,
   Textarea,
@@ -33,12 +36,14 @@ interface QuestionReplyProps {
 export function QuestionReply({ questionId, primary }: QuestionReplyProps) {
   const t = useTranslations("features.question-reply");
   const tToast = useTranslations("shared.toast");
+  const tEnter = useTranslations("shared.validation");
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [writing, setWriting] = useState(false);
   const [answer, setAnswer] = useState("");
-  const [confirming, setConfirming] = useState<"answer" | "close" | null>(null);
+  const [short, setShort] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const finish = useMutation({
     mutationFn: (kind: "answer" | "close") =>
       kind === "answer" ? answerQuestion(questionId, answer.trim()) : closeQuestion(questionId),
@@ -46,6 +51,7 @@ export function QuestionReply({ questionId, primary }: QuestionReplyProps) {
       toast.show({
         title: tToast(kind === "answer" ? "questionAnswered" : "questionClosed"),
         tone: "success",
+        ...(kind === "answer" ? { icon: Send } : {}),
       });
     },
     onError: (error) => {
@@ -54,7 +60,7 @@ export function QuestionReply({ questionId, primary }: QuestionReplyProps) {
       }
     },
     onSettled: (_question, error) => {
-      setConfirming(null);
+      setConfirming(false);
       if (!error || isTaken(error)) {
         void queryClient.invalidateQueries({ queryKey: questionKeys.staff() });
       }
@@ -65,8 +71,10 @@ export function QuestionReply({ questionId, primary }: QuestionReplyProps) {
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (answer.trim().length >= ANSWER_MIN_LENGTH) {
-      setConfirming("answer");
+    const enough = answer.trim().length >= ANSWER_MIN_LENGTH;
+    setShort(!enough);
+    if (enough && !finish.isPending) {
+      finish.mutate("answer");
     }
   };
 
@@ -75,21 +83,27 @@ export function QuestionReply({ questionId, primary }: QuestionReplyProps) {
       <FormError message={failure} />
       {writing ? (
         <form onSubmit={submit} className="flex flex-col gap-3">
-          <FormField id={fieldId} label={t("field")} hint={t("hint")}>
+          <FormField
+            id={fieldId}
+            label={t("field")}
+            hint={`${t("hint")} ${tEnter("enterSends")}`}
+            error={short ? t("short", { min: ANSWER_MIN_LENGTH }) : undefined}
+          >
             <Textarea
-              id={fieldId}
-              aria-describedby={`${fieldId}-hint`}
+              {...fieldA11yProps(fieldId, short ? "short" : undefined, true)}
               autoFocus
               rows={4}
               maxLength={ANSWER_MAX_LENGTH}
               value={answer}
+              onKeyDown={submitOnEnter}
               onChange={(event) => {
                 setAnswer(event.target.value);
+                setShort(false);
               }}
             />
           </FormField>
           <div className="flex flex-col gap-2 @min-[40rem]:flex-row">
-            <Button type="submit" disabled={answer.trim().length < ANSWER_MIN_LENGTH}>
+            <Button type="submit" loading={finish.isPending}>
               {t("send")}
             </Button>
             <Button
@@ -118,7 +132,7 @@ export function QuestionReply({ questionId, primary }: QuestionReplyProps) {
             type="button"
             variant="ghost"
             onClick={() => {
-              setConfirming("close");
+              setConfirming(true);
             }}
           >
             {t("close")}
@@ -126,24 +140,8 @@ export function QuestionReply({ questionId, primary }: QuestionReplyProps) {
         </div>
       )}
       <ConfirmDialog
-        open={confirming === "answer"}
-        onOpenChange={(open) => {
-          setConfirming(open ? "answer" : null);
-        }}
-        title={t("answerConfirm.title")}
-        description={t("answerConfirm.description")}
-        confirmLabel={t("answerConfirm.action")}
-        cancelLabel={t("cancel")}
-        pending={finish.isPending}
-        onConfirm={() => {
-          finish.mutate("answer");
-        }}
-      />
-      <ConfirmDialog
-        open={confirming === "close"}
-        onOpenChange={(open) => {
-          setConfirming(open ? "close" : null);
-        }}
+        open={confirming}
+        onOpenChange={setConfirming}
         title={t("closeConfirm.title")}
         description={t("closeConfirm.description")}
         confirmLabel={t("closeConfirm.action")}

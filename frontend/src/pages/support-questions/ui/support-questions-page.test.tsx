@@ -115,19 +115,18 @@ describe("SupportQuestionsPage", () => {
     expect(done.queryByRole("button")).toBeNull();
   });
 
-  it("asks before sending and removes the answered question from the list", async () => {
+  it("sends the answer on Enter and removes the question from the list", async () => {
     renderPage();
 
     const first = await row(guest.question);
     fireEvent.click(first.getByRole("button", { name: "Ответить" }));
-    const send = first.getByRole("button", { name: "Отправить ответ" });
-    expect(send).toHaveProperty("disabled", true);
-    fireEvent.change(first.getByLabelText("Ответ"), { target: { value: "  Да, можно.  " } });
-    fireEvent.click(send);
+    const field = first.getByLabelText("Ответ");
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(first.getByText("Напишите ответ, хотя бы 3 символа.")).toBeTruthy();
+    fireEvent.change(field, { target: { value: "  Да, можно.  " } });
+    fireEvent.keyDown(field, { key: "Enter", shiftKey: true });
     expect(posts).toEqual([]);
-    fireEvent.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Отправить" }),
-    );
+    fireEvent.keyDown(field, { key: "Enter" });
 
     await waitFor(() => {
       expect(screen.queryByText(guest.question)).toBeNull();

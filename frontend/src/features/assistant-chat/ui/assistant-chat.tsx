@@ -3,18 +3,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { FileText, Paperclip, SendHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type KeyboardEvent,
-  type SyntheticEvent,
-} from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type SyntheticEvent } from "react";
 import { useFundConditions } from "@/entities/fund-profile";
 import { useCurrentSession } from "@/entities/session";
 import { Link } from "@/shared/i18n";
-import { cn, numberFormat } from "@/shared/lib";
+import { cn, numberFormat, submitOnEnter } from "@/shared/lib";
 import { Button, Textarea, useErrorMessage } from "@/shared/ui";
 import {
   askAssistant,
@@ -281,13 +274,6 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
     send(draft);
   };
 
-  const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      send(draft);
-    }
-  };
-
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ol
@@ -490,7 +476,7 @@ export function AssistantChat({ messages, onMessages, document, onDocument }: As
             rows={1}
             className="max-h-28 min-h-11 flex-1 resize-none rounded-xl"
             value={draft}
-            onKeyDown={keyDown}
+            onKeyDown={submitOnEnter}
             onChange={(event) => {
               setDraft(event.target.value);
             }}

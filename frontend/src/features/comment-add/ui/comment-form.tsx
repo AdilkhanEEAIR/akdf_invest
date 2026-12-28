@@ -5,12 +5,22 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { applicationKeys } from "@/entities/application";
 import { addComment, commentKeys } from "@/entities/comment";
-import { Button, FormError, FormField, Textarea, useErrorMessage, useToast } from "@/shared/ui";
+import { submitOnEnter } from "@/shared/lib";
+import {
+  Button,
+  fieldA11yProps,
+  FormError,
+  FormField,
+  Textarea,
+  useErrorMessage,
+  useToast,
+} from "@/shared/ui";
 
 export function CommentForm({ applicationId }: { applicationId: string }) {
   const t = useTranslations("features.comment-add");
   const toast = useToast();
   const tToast = useTranslations("shared.toast");
+  const tEnter = useTranslations("shared.validation");
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [body, setBody] = useState("");
@@ -29,17 +39,18 @@ export function CommentForm({ applicationId }: { applicationId: string }) {
       className="flex flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        if (body.trim()) {
+        if (body.trim() && !adding.isPending) {
           adding.mutate();
         }
       }}
     >
-      <FormField id="comment-body" label={t("label")}>
+      <FormField id="comment-body" label={t("label")} hint={tEnter("enterSends")}>
         <Textarea
-          id="comment-body"
+          {...fieldA11yProps("comment-body", undefined, true)}
           rows={3}
           maxLength={4000}
           value={body}
+          onKeyDown={submitOnEnter}
           onChange={(event) => {
             setBody(event.target.value);
           }}

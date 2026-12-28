@@ -2816,11 +2816,7 @@
         "action": "Close question"
       },
       "taken": "A colleague has already handled this question",
-      "answerConfirm": {
-        "title": "Send the answer?",
-        "description": "You cannot change it later.",
-        "action": "Send"
-      }
+      "short": "Write an answer of at least {min} characters."
     },
     "calendar-subscribe": {
       "open": "Subscribe",

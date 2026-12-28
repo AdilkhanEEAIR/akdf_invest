@@ -1,11 +1,20 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { InfoRequestList, respondToInfoRequest, useInfoRequests } from "@/entities/info-request";
-import { dateTimeFormat } from "@/shared/lib";
-import { Button, FormError, FormField, Textarea, useErrorMessage, useToast } from "@/shared/ui";
+import { dateTimeFormat, submitOnEnter } from "@/shared/lib";
+import {
+  Button,
+  fieldA11yProps,
+  FormError,
+  FormField,
+  Textarea,
+  useErrorMessage,
+  useToast,
+} from "@/shared/ui";
 import { refreshAfterInfoRequest } from "../model/refresh";
 
 export const INFO_RESPONSE_ID = "info-response";
@@ -14,6 +23,7 @@ export function ApplicantInfoResponse({ applicationId }: { applicationId: string
   const t = useTranslations("features.info-request");
   const toast = useToast();
   const tToast = useTranslations("shared.toast");
+  const tEnter = useTranslations("shared.validation");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
@@ -26,7 +36,7 @@ export function ApplicantInfoResponse({ applicationId }: { applicationId: string
     mutationFn: (requestId: string) =>
       respondToInfoRequest(applicationId, requestId, answer.trim()),
     onSuccess: () => {
-      toast.show({ title: tToast("answerSent"), tone: "success" });
+      toast.show({ title: tToast("answerSent"), tone: "success", icon: Send });
       setAnswer("");
       refreshAfterInfoRequest(queryClient, applicationId);
     },
@@ -62,7 +72,7 @@ export function ApplicantInfoResponse({ applicationId }: { applicationId: string
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          if (answer.trim()) {
+          if (answer.trim() && !response.isPending) {
             response.mutate(pending.id);
           }
         }}
@@ -73,13 +83,14 @@ export function ApplicantInfoResponse({ applicationId }: { applicationId: string
             {t("dueBy", { date: date.format(new Date(pending.due_at)) })}
           </p>
         ) : null}
-        <FormField id={INFO_RESPONSE_ID} label={t("answerLabel")}>
+        <FormField id={INFO_RESPONSE_ID} label={t("answerLabel")} hint={tEnter("enterSends")}>
           <Textarea
-            id={INFO_RESPONSE_ID}
+            {...fieldA11yProps(INFO_RESPONSE_ID, undefined, true)}
             rows={4}
             maxLength={4000}
             value={answer}
             className="scroll-mt-52"
+            onKeyDown={submitOnEnter}
             onChange={(event) => {
               setAnswer(event.target.value);
             }}

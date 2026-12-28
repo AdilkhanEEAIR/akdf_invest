@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Info, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { Check, Info, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -38,10 +38,18 @@ const ToastContext = createContext<ToastApi | null>(null);
 
 export const TOAST_DURATION_MS = 4000;
 
-const tones: Record<ToastTone, { icon: LucideIcon; bar: string }> = {
-  success: { icon: CircleCheck, bar: "bg-fg-on-inverse-success" },
-  info: { icon: Info, bar: "bg-highlight" },
-  danger: { icon: TriangleAlert, bar: "bg-fg-on-inverse-danger" },
+const tones: Record<ToastTone, { icon: LucideIcon; bar: string; badge: string }> = {
+  success: {
+    icon: Check,
+    bar: "bg-fg-on-inverse-success",
+    badge: "bg-fg-on-inverse-success text-inverse",
+  },
+  info: { icon: Info, bar: "bg-highlight", badge: "bg-highlight text-fg-on-highlight" },
+  danger: {
+    icon: TriangleAlert,
+    bar: "bg-fg-on-inverse-danger",
+    badge: "bg-fg-on-inverse-danger text-inverse",
+  },
 };
 
 function ToastItem({
@@ -103,9 +111,9 @@ function ToastItem({
     >
       <span
         aria-hidden="true"
-        className="row-span-2 grid size-9 place-items-center rounded-[10px] bg-fg-on-inverse/10 text-fg-on-inverse"
+        className={cn("row-span-2 grid size-11 place-items-center rounded-xl", tone.badge)}
       >
-        <Icon strokeWidth={1.75} className="size-[1.125rem]" />
+        <Icon strokeWidth={2.25} style={{ strokeWidth: 2.25 }} className="size-[1.375rem]" />
       </span>
       <div className="flex min-w-0 items-baseline justify-between gap-3 pt-0.5">
         <p className="min-w-0 font-serif text-[1.0625rem] leading-snug font-semibold">
@@ -113,7 +121,7 @@ function ToastItem({
         </p>
         <time
           dateTime={toast.shownAt.toISOString()}
-          className="shrink-0 text-xs text-fg-on-inverse-muted/80 tabular-nums"
+          className="shrink-0 text-xs text-fg-on-inverse-muted/80"
         >
           {time}
         </time>
@@ -133,7 +141,7 @@ function ToastItem({
       </p>
       <span
         aria-hidden="true"
-        className="toast-track col-span-3 mt-3 block h-[3px] overflow-hidden rounded-full bg-fg-on-inverse/12"
+        className="toast-track col-span-3 mt-3 block h-2 overflow-hidden rounded-full border border-fg-on-inverse/40 bg-fg-on-inverse/12"
       >
         <span
           style={{ animationDuration: `${String(durationMs)}ms` }}
