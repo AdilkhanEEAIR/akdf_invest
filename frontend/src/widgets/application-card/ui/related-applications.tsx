@@ -1,9 +1,12 @@
 "use client";
 
+import { Files, History } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useId } from "react";
 import { StatusBadge, useRelated, type RelatedItem } from "@/entities/application";
 import { Link } from "@/shared/i18n";
-import { ErrorState, Skeleton } from "@/shared/ui";
+import { cn } from "@/shared/lib";
+import { ErrorState, insetClass, Panel, Skeleton } from "@/shared/ui";
 import { formatters } from "./format";
 
 export const RELATED_ID = "related";
@@ -52,7 +55,7 @@ export function RelatedApplications({ applicationId }: { applicationId: string }
   };
 
   return (
-    <div id={RELATED_ID} className="flex scroll-mt-24 flex-col gap-6">
+    <div id={RELATED_ID} className="flex scroll-mt-24 flex-col gap-4">
       {earlier.length > 0 ? (
         <RelatedList title={t("sameCompany")} items={earlier} note={outcome} />
       ) : null}
@@ -73,22 +76,25 @@ interface RelatedListProps {
 function RelatedList({ title, items, note, company = false }: RelatedListProps) {
   const t = useTranslations("widgets.application-card.related");
   const format = formatters(useLocale());
+  const id = useId();
 
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-semibold text-fg">{title}</h2>
-      <ul aria-label={title} className="flex flex-col border-y border-line">
+    <Panel id={id} title={title} icon={company ? Files : History} count={items.length}>
+      <ul aria-label={title} className="flex flex-col gap-3">
         {items.map((item) => {
           const text = note(item);
           return (
             <li
               key={item.id}
-              className="flex flex-col gap-x-6 gap-y-1.5 border-t border-line py-3 text-sm first:border-t-0 @min-[48rem]:flex-row @min-[48rem]:items-start"
+              className={cn(
+                insetClass,
+                "flex flex-col gap-x-6 gap-y-3 text-sm transition-colors duration-(--duration-fast) hover:border-line-brand/45 @min-[48rem]:flex-row @min-[48rem]:items-center",
+              )}
             >
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <Link
                   href={`/analyst/applications/${item.id}`}
-                  className="w-fit max-w-full font-medium break-words text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-fg-brand hover:decoration-current"
+                  className="w-fit max-w-full text-base font-semibold break-words text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-fg-brand hover:decoration-current"
                 >
                   {item.title ?? t("untitled")}
                 </Link>
@@ -101,7 +107,9 @@ function RelatedList({ title, items, note, company = false }: RelatedListProps) 
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <StatusBadge status={item.status} />
-                <span className="text-fg tabular-nums">{format.money(item.requested_amount)}</span>
+                <span className="font-semibold text-fg tabular-nums">
+                  {format.money(item.requested_amount)}
+                </span>
                 {item.submitted_at ? (
                   <span className="text-fg-muted tabular-nums">
                     {t("submitted", { date: format.short(item.submitted_at) })}
@@ -112,6 +120,6 @@ function RelatedList({ title, items, note, company = false }: RelatedListProps) 
           );
         })}
       </ul>
-    </section>
+    </Panel>
   );
 }

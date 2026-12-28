@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { pageUrl } from "@/entities/document";
 import { viewedPages, type ProjectQuestion } from "@/entities/project-question";
-import { dateTimeFormat } from "@/shared/lib";
+import { cn, dateTimeFormat } from "@/shared/lib";
+import { insetClass } from "@/shared/ui";
 
 type Statement = ProjectQuestion["statements"][number];
 
@@ -56,7 +57,7 @@ export function Answer({ item }: { item: ProjectQuestion }) {
   const moment = dateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
   return (
-    <li className="flex flex-col gap-3 border-t border-line py-5">
+    <li className={cn(insetClass, "flex flex-col gap-4")}>
       <div className="flex flex-col gap-0.5">
         <h3 className="font-semibold break-words text-fg">{item.question}</h3>
         <p className="text-xs text-fg-muted">
@@ -74,7 +75,7 @@ export function Answer({ item }: { item: ProjectQuestion }) {
               className="flex flex-col gap-1.5"
             >
               {statement.text ? <p className="text-sm text-fg">{statement.text}</p> : null}
-              <blockquote className="rounded-lg bg-sunken px-3 py-2 text-sm break-words text-fg-muted">
+              <blockquote className="rounded-lg bg-surface px-4 py-3 text-sm break-words text-fg-muted shadow-xs">
                 «{statement.quote}»
               </blockquote>
               <Source statement={statement} />

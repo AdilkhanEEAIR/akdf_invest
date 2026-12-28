@@ -1,9 +1,11 @@
 "use client";
 
+import { Network } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCompanyLinks, useRelationText } from "@/entities/company-link";
 import { AddLinkButton, MatchButtons, RemoveLinkButton } from "@/features/company-link-edit";
-import { QueryState } from "@/shared/ui";
+import { cn } from "@/shared/lib";
+import { insetClass, Panel, QueryState } from "@/shared/ui";
 import { LinkList } from "./link-list";
 
 const applicationHref = (id: string) => `/analyst/applications/${id}`;
@@ -14,13 +16,7 @@ export function CompanyLinksPanel({ applicationId }: { applicationId: string }) 
   const links = useCompanyLinks(applicationId);
 
   return (
-    <section aria-labelledby="company-links" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 id="company-links" className="text-lg font-semibold text-fg">
-          {t("title")}
-        </h2>
-        <p className="text-sm text-fg-muted">{t("boundary")}</p>
-      </div>
+    <Panel id="company-links" title={t("title")} icon={Network} description={t("boundary")}>
       <QueryState query={links} rows={3}>
         {({ items, manual, members, can_edit: canEdit }) => {
           const shown = items.filter((item) => item.match !== "rejected");
@@ -69,11 +65,14 @@ export function CompanyLinksPanel({ applicationId }: { applicationId: string }) 
               {manual.length > 0 ? (
                 <div className="flex flex-col gap-2">
                   <h3 className="font-semibold text-fg">{t("manual")}</h3>
-                  <ul className="flex flex-col border-b border-line text-sm">
+                  <ul className="flex flex-col gap-3 text-sm">
                     {manual.map((link) => (
                       <li
                         key={link.id}
-                        className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-t border-line py-3"
+                        className={cn(
+                          insetClass,
+                          "flex flex-wrap items-start justify-between gap-x-6 gap-y-2",
+                        )}
                       >
                         <div className="flex min-w-0 flex-col gap-0.5">
                           <p className="font-medium break-words text-fg">
@@ -95,6 +94,6 @@ export function CompanyLinksPanel({ applicationId }: { applicationId: string }) 
           );
         }}
       </QueryState>
-    </section>
+    </Panel>
   );
 }

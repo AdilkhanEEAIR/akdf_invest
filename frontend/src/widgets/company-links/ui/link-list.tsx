@@ -1,9 +1,12 @@
 "use client";
 
+import { Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { MatchMark, useRelationText, type LinkItem } from "@/entities/company-link";
 import { Link } from "@/shared/i18n";
+import { cn } from "@/shared/lib";
+import { insetClass } from "@/shared/ui";
 
 interface LinkListProps {
   items: LinkItem[];
@@ -17,20 +20,26 @@ export function LinkList({ items, label, applicationHref, actions }: LinkListPro
   const describe = useRelationText();
 
   return (
-    <ul aria-label={label} className="flex flex-col border-b border-line">
+    <ul aria-label={label} className="flex flex-col gap-3">
       {items.map((item) => (
         <li
           key={`${item.participant.id}-${item.other.id}-${item.other.name}`}
-          className="flex flex-col gap-3 border-t border-line py-4 text-sm"
+          className={cn(insetClass, "flex flex-col gap-4 text-sm")}
         >
-          <div className="grid gap-x-8 gap-y-3 @min-[40rem]:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="grid items-center gap-3 @min-[40rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            <div className="flex min-w-0 flex-col gap-0.5 self-stretch rounded-lg bg-surface p-3 shadow-xs">
               <p className="font-semibold break-words text-fg">{item.participant.name}</p>
               <p className="break-words text-fg-muted">
                 {describe(item.participant.relations) || t("applicant")}
               </p>
             </div>
-            <div className="flex min-w-0 flex-col gap-0.5">
+            <span
+              aria-hidden="true"
+              className="grid size-8 place-items-center justify-self-center rounded-full bg-brand text-fg-on-brand"
+            >
+              <Link2 className="size-4" />
+            </span>
+            <div className="flex min-w-0 flex-col gap-0.5 self-stretch rounded-lg bg-surface p-3 shadow-xs">
               <p className="font-semibold break-words text-fg">{item.other.name}</p>
               <p className="break-words text-fg-muted">
                 {describe(item.other.relations) || t("alsoApplied")}

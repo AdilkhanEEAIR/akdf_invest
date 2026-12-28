@@ -135,8 +135,8 @@ function renderPanel(canRun = true) {
 }
 
 function section(name: string): HTMLElement {
-  const title = screen.getByText(name, { selector: "[data-slot=card-title]" });
-  const card = title.closest("[data-slot=card]");
+  const title = screen.getByText(name, { selector: "[data-slot=panel-title]" });
+  const card = title.closest("[data-slot=panel]");
   if (!(card instanceof HTMLElement)) {
     throw new Error(name);
   }
@@ -155,7 +155,7 @@ describe("AiAnalysisPanel", () => {
     analyses = [extraction, classification, summary, comparison];
     renderPanel();
 
-    await screen.findByText("Показатели из бизнес-плана", { selector: "[data-slot=card-title]" });
+    await screen.findByText("Показатели из бизнес-плана", { selector: "[data-slot=panel-title]" });
     const card = within(section("Показатели из бизнес-плана"));
     expect(card.getByText("520 000 USD")).toBeTruthy();
     expect(card.getByText("«Requested from the fund: 520,000 USD.» (стр. 1)")).toBeTruthy();
@@ -174,7 +174,7 @@ describe("AiAnalysisPanel", () => {
     renderPanel();
 
     await screen.findByText("Отрасль и запрещённые направления", {
-      selector: "[data-slot=card-title]",
+      selector: "[data-slot=panel-title]",
     });
     const card = within(section("Отрасль и запрещённые направления"));
     expect(await card.findByText("Предполагаемая отрасль: Туризм (уверенность 70%).")).toBeTruthy();
@@ -189,7 +189,7 @@ describe("AiAnalysisPanel", () => {
     analyses = [extraction, classification, summary, comparison];
     renderPanel();
 
-    await screen.findByText("Резюме и слабые места", { selector: "[data-slot=card-title]" });
+    await screen.findByText("Резюме и слабые места", { selector: "[data-slot=panel-title]" });
     const card = within(section("Резюме и слабые места"));
     expect(card.getByRole("alert").textContent).toContain(
       "Все провайдеры ИИ недоступны. Повторите позже.",
@@ -209,7 +209,7 @@ describe("AiAnalysisPanel", () => {
     renderPanel(false);
 
     await screen.findByText("Отрасль и запрещённые направления", {
-      selector: "[data-slot=card-title]",
+      selector: "[data-slot=panel-title]",
     });
     expect(
       within(section("Отрасль и запрещённые направления")).getByText("Не проверено"),

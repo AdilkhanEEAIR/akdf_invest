@@ -12,7 +12,7 @@ import {
 } from "@/entities/risk-score";
 import { RecalculateRiskButton } from "@/features/risk-score-recalculate";
 import { cn, numberFormat } from "@/shared/lib";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
+import { EmptyState, ErrorState, LoadingState, surfaceClass } from "@/shared/ui";
 import { ContributionChart } from "./contribution-chart";
 import { RiskGauge } from "./risk-gauge";
 
@@ -115,19 +115,22 @@ export function RiskScorePanel({ applicationId, canRecalculate }: RiskScorePanel
   return (
     <section aria-labelledby="risk-title" className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id="risk-title" className="text-2xl font-semibold tracking-tight text-fg">
+        <h2 id="risk-title" className="text-xl font-semibold text-fg">
           {t("title")}
         </h2>
         {recalculate}
       </div>
-      <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-fg-info">
+      <p className="flex items-start gap-2 rounded-2xl bg-info-soft px-4 py-3 text-sm text-fg-info">
         <ScanText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {t("disclaimer")}
       </p>
       <div className="grid gap-5 @min-[64rem]:grid-cols-[18rem_minmax(0,1fr)]">
         <div
           role="status"
-          className="flex flex-col items-center gap-4 self-start rounded-xl border-2 border-line-card bg-surface p-6 text-center shadow-xs"
+          className={cn(
+            surfaceClass,
+            "flex flex-col items-center gap-4 self-start p-6 text-center",
+          )}
         >
           <p className="text-sm text-fg-muted">{t("probability")}</p>
           <RiskGauge
@@ -139,7 +142,7 @@ export function RiskScorePanel({ applicationId, canRecalculate }: RiskScorePanel
             {t(`bands.${data.band}`)}
           </p>
         </div>
-        <div className="flex flex-col gap-2 rounded-xl border-2 border-line-card bg-surface p-6 shadow-xs">
+        <div className={cn(surfaceClass, "flex min-w-0 flex-col gap-2 p-6")}>
           <h3 className="font-semibold text-fg">{t("contributionsTitle")}</h3>
           <p className="text-sm text-fg-muted">{t("contributionsHint")}</p>
           <ContributionChart

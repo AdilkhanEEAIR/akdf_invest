@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, MessageCircleQuestion, MessagesSquare } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -29,6 +29,7 @@ import {
   Label,
   Menu,
   NativeSelect,
+  Panel,
   Skeleton,
   TabPanel,
   Tabs,
@@ -76,7 +77,7 @@ export function AnalystApplicationView({ applicationId }: { applicationId: strin
 
   if (application.isPending) {
     return (
-      <div role="status" aria-busy="true" className="flex max-w-[70rem] flex-col gap-6">
+      <div role="status" aria-busy="true" className="flex max-w-[80rem] flex-col gap-6">
         <div className="flex flex-col gap-3">
           <Skeleton className="h-4 w-48" />
           <Skeleton className="h-9 w-2/3" />
@@ -142,9 +143,11 @@ function AnalystCard({
     router.replace(next === "summary" ? pathname : `${pathname}?tab=${next}`);
   };
 
+  const count = comments.data?.length ?? 0;
+
   const panels: Record<AnalystTab, ReactNode> = {
     summary: (
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4">
         <SummaryLines applicationId={data.id} evaluation={evaluation.data ?? undefined} />
         <ApplicationSummary application={data} />
         <RelatedApplications applicationId={data.id} />
@@ -170,21 +173,18 @@ function AnalystCard({
       />
     ),
     form: (
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-4">
         <ApplicationFormData application={data} />
         <CompanyChecks applicationId={data.id} canAsk />
         <CompanyLinksPanel applicationId={data.id} />
       </div>
     ),
     documents: (
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-6">
         <DocumentReview application={data} />
-        <section aria-labelledby="project-questions-title" className="flex flex-col gap-4">
-          <h2 id="project-questions-title" className="text-lg font-semibold text-fg">
-            {t("questions")}
-          </h2>
+        <Panel id="project-questions-title" title={t("questions")} icon={MessageCircleQuestion}>
           <ProjectQuestions applicationId={data.id} />
-        </section>
+        </Panel>
       </div>
     ),
     rules: evaluation.data ? (
@@ -200,18 +200,18 @@ function AnalystCard({
     ),
     risk: <RiskScorePanel applicationId={data.id} canRecalculate />,
     comments: (
-      <div className="flex flex-col gap-4">
+      <Panel id="comments-title" title={t("tabs.comments")} icon={MessagesSquare} count={count}>
         {comments.data && comments.data.length > 0 ? (
           <CommentList comments={comments.data} />
         ) : (
           <p className="text-sm text-fg-muted">{t("noComments")}</p>
         )}
         <CommentForm applicationId={data.id} />
-      </div>
+      </Panel>
     ),
     contacts: <ContactLog applicationId={data.id} />,
     history: (
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4">
         <StatusTimeline applicationId={data.id} />
         <InfoRequestHistory applicationId={data.id} />
       </div>
@@ -224,7 +224,6 @@ function AnalystCard({
     assignment = t(analyst === userId ? "assignment.you" : "assignment.other");
   }
   const ready = documents.data?.ready;
-  const count = comments.data?.length ?? 0;
   const steps = contacts.data?.filter(hasOpenStep).length ?? 0;
   const tabLabel = (id: AnalystTab) => {
     if (id === "documents" && ready && ready.required > 0) {
@@ -290,7 +289,7 @@ function AnalystCard({
   ];
 
   return (
-    <div className="grid max-w-[70rem] gap-x-7 gap-y-6 @min-[78rem]:grid-cols-[minmax(0,1fr)_17.5rem] @min-[78rem]:grid-rows-[auto_auto_1fr]">
+    <div className="grid max-w-[80rem] gap-x-7 gap-y-6 @min-[78rem]:grid-cols-[minmax(0,1fr)_17.5rem] @min-[78rem]:grid-rows-[auto_auto_1fr]">
       <div className="min-w-0 @min-[78rem]:col-span-2">
         <ApplicationPassport
           application={data}

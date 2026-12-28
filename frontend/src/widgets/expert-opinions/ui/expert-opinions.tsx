@@ -1,11 +1,12 @@
 "use client";
 
+import { GraduationCap } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Application } from "@/entities/application";
 import { useApplicationOpinions, VerdictMark, type ExpertOpinion } from "@/entities/expert-opinion";
 import { CancelOpinionButton, RequestOpinionButton } from "@/features/opinion-request";
-import { dateTimeFormat, dayFormat } from "@/shared/lib";
-import { QueryState } from "@/shared/ui";
+import { cn, dateTimeFormat, dayFormat } from "@/shared/lib";
+import { insetClass, Panel, QueryState } from "@/shared/ui";
 
 const working = new Set(["in_review", "info_requested"]);
 
@@ -16,7 +17,7 @@ function OpinionRow({ opinion, canCancel }: { opinion: ExpertOpinion; canCancel:
   const day = dayFormat(locale);
   const moment = dateTimeFormat(locale, { dateStyle: "medium" });
   return (
-    <li className="flex flex-col gap-2 border-t border-line py-3.5 text-sm first:border-t-0">
+    <li className={cn(insetClass, "flex flex-col gap-2 text-sm")}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
         <p className="min-w-0">
           <span className="font-semibold text-fg">{tExpertise(opinion.expertise)}</span>
@@ -66,7 +67,7 @@ export function OpinionList({
 }) {
   const t = useTranslations("widgets.expert-opinions");
   return (
-    <ul aria-label={t("title")} className="flex flex-col border-y border-line">
+    <ul aria-label={t("title")} className="flex flex-col gap-3">
       {opinions.map((opinion) => (
         <OpinionRow key={opinion.id} opinion={opinion} canCancel={canCancel} />
       ))}
@@ -82,8 +83,13 @@ export function ExpertOpinions({ application }: { application: Application }) {
     return null;
   }
   return (
-    <section id="expert-opinions" className="flex scroll-mt-24 flex-col gap-3">
-      <h2 className="text-lg font-semibold text-fg">{t("title")}</h2>
+    <Panel
+      id="expert-opinions-title"
+      anchor="expert-opinions"
+      title={t("title")}
+      icon={GraduationCap}
+      count={opinions.data?.items.length}
+    >
       <QueryState query={opinions} rows={2}>
         {({ items }) => (
           <>
@@ -103,6 +109,6 @@ export function ExpertOpinions({ application }: { application: Application }) {
           </>
         )}
       </QueryState>
-    </section>
+    </Panel>
   );
 }

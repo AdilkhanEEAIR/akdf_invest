@@ -34,7 +34,8 @@ interface ComparisonTableProps {
 }
 
 const headers = ["field", "form", "document", "status", "explanation"] as const;
-const cell = "block @min-[64rem]:table-cell @min-[64rem]:px-3 @min-[64rem]:py-3.5";
+const cell =
+  "block @min-[64rem]:table-cell @min-[64rem]:border-t @min-[64rem]:border-line @min-[64rem]:px-4 @min-[64rem]:py-4 @min-[64rem]:group-first:border-t-0";
 
 export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTableProps) {
   const t = useTranslations("widgets.comparison-table");
@@ -72,7 +73,7 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
   };
 
   return (
-    <table className="block w-full text-left text-sm @min-[64rem]:table">
+    <table className="block w-full border-separate border-spacing-0 text-left text-sm @min-[64rem]:table @min-[64rem]:rounded-2xl @min-[64rem]:border @min-[64rem]:border-line @min-[64rem]:bg-surface @min-[64rem]:shadow-sm">
       <caption className="sr-only">{t("caption")}</caption>
       <thead className="hidden @min-[64rem]:table-header-group">
         <tr>
@@ -80,29 +81,23 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
             <th
               key={header}
               scope="col"
-              className="border-b border-line px-3 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-fg-muted uppercase first:pl-0 last:pr-0"
+              className="border-b border-line px-4 py-3.5 text-xs font-semibold tracking-wide whitespace-nowrap text-fg-muted uppercase"
             >
               {t(`columns.${header}`)}
             </th>
           ))}
         </tr>
       </thead>
-      <tbody className="block border-b border-line @min-[64rem]:table-row-group">
+      <tbody className="flex flex-col gap-3 @min-[64rem]:table-row-group">
         {rows.map((row) => {
           const text = explanation(row);
           return (
             <tr
               key={row.field}
               data-status={row.status}
-              className="grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-line py-3.5 align-top first:border-t-0 @min-[64rem]:table-row @min-[64rem]:border-t @min-[64rem]:py-0"
+              className="group grid grid-cols-2 gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface p-4 align-top shadow-sm @min-[64rem]:table-row @min-[64rem]:border-0 @min-[64rem]:bg-transparent @min-[64rem]:p-0 @min-[64rem]:shadow-none"
             >
-              <th
-                scope="row"
-                className={cn(
-                  cell,
-                  "col-start-1 row-start-1 font-semibold text-fg @min-[64rem]:pl-0",
-                )}
-              >
+              <th scope="row" className={cn(cell, "col-start-1 row-start-1 font-semibold text-fg")}>
                 {isField(row.field) ? t(`fields.${row.field}`) : row.field}
               </th>
               <td className={cn(cell, "row-start-2 text-fg tabular-nums")}>
@@ -133,12 +128,7 @@ export function ComparisonTable({ rows, explanationsAvailable }: ComparisonTable
                   </span>
                 ) : null}
               </td>
-              <td
-                className={cn(
-                  cell,
-                  "col-span-2 row-start-3 text-fg empty:hidden @min-[64rem]:pr-0",
-                )}
-              >
+              <td className={cn(cell, "col-span-2 row-start-3 text-fg empty:hidden")}>
                 {text ? <p>{text}</p> : null}
                 {row.quote ? (
                   <p className={cn("text-fg-muted", text && "mt-1.5")}>

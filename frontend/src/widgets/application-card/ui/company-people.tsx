@@ -1,12 +1,14 @@
 "use client";
 
+import { Briefcase, Landmark, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ownershipSchema } from "@/entities/organization";
 import { numberFormat } from "@/shared/lib";
+import { initialsOf, Panel } from "@/shared/ui";
 
 export function CompanyPeople({
   snapshot,
-  heading: Heading = "h2",
+  heading = "h2",
 }: {
   snapshot: unknown;
   heading?: "h2" | "h3";
@@ -21,6 +23,8 @@ export function CompanyPeople({
   const { founders, managers, accounts } = parsed.data;
   const groups = [
     {
+      key: "founders",
+      icon: Users,
       title: t("founders"),
       rows: founders.map((item) => [
         item.full_name,
@@ -30,10 +34,14 @@ export function CompanyPeople({
       ]),
     },
     {
+      key: "managers",
+      icon: Briefcase,
       title: t("managers"),
       rows: managers.map((item) => [item.full_name, item.position ?? t("noPosition")]),
     },
     {
+      key: "accounts",
+      icon: Landmark,
       title: t("accounts"),
       rows: accounts.map((item) => [item.bank, `${item.currency}, •••• ${item.last_digits}`]),
     },
@@ -42,21 +50,33 @@ export function CompanyPeople({
     return null;
   }
   return groups.map((group) => (
-    <section key={group.title} className="rounded-xl border border-line bg-surface p-5">
-      <Heading className="mb-3 text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
-        {group.title}
-      </Heading>
-      <dl className="flex flex-col text-sm">
+    <Panel
+      key={group.key}
+      id={`people-${group.key}`}
+      title={group.title}
+      icon={group.icon}
+      heading={heading}
+    >
+      <ul className="flex flex-col gap-3 text-sm">
         {group.rows.map(([name, value], index) => (
-          <div
-            key={`${String(index)}-${String(name)}`}
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 border-t border-line py-2.5 first:border-t-0 first:pt-0"
-          >
-            <dt className="break-words text-fg">{name}</dt>
-            <dd className="break-words text-fg-muted">{value}</dd>
-          </div>
+          <li key={`${String(index)}-${String(name)}`} className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-fg-brand"
+            >
+              {group.key === "accounts" ? (
+                <Landmark className="size-4" />
+              ) : (
+                initialsOf(String(name))
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="font-semibold break-words text-fg">{name}</p>
+              <p className="break-words text-fg-muted">{value}</p>
+            </div>
+          </li>
         ))}
-      </dl>
-    </section>
+      </ul>
+    </Panel>
   ));
 }

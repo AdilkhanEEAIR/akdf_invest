@@ -1,7 +1,9 @@
 "use client";
 
+import { Building2, Coins, Sprout } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { prohibitedFlagNames, type Application } from "@/entities/application";
+import { Panel } from "@/shared/ui";
 import { CompanyPeople } from "./company-people";
 import { formatters, snapshotText } from "./format";
 
@@ -14,6 +16,8 @@ export function ApplicationFormData({ application }: { application: Application 
   const flags = application.prohibited_flags ?? {};
   const sections = [
     {
+      key: "company",
+      icon: Building2,
       title: t("company"),
       rows: [
         [t("fields.legal_name"), snapshotText(company, "legal_name")],
@@ -30,6 +34,8 @@ export function ApplicationFormData({ application }: { application: Application 
       ],
     },
     {
+      key: "project",
+      icon: Sprout,
       title: t("project"),
       rows: [
         [t("fields.planned_start_date"), format.day(application.planned_start_date)],
@@ -41,6 +47,8 @@ export function ApplicationFormData({ application }: { application: Application 
       ],
     },
     {
+      key: "finance",
+      icon: Coins,
       title: t("finance"),
       rows: [
         [
@@ -65,12 +73,14 @@ export function ApplicationFormData({ application }: { application: Application 
   ];
 
   return (
-    <div className="grid gap-4 @min-[80rem]:grid-cols-2">
+    <div className="grid items-start gap-4 @min-[80rem]:grid-cols-2">
       {sections.map((section) => (
-        <section key={section.title} className="rounded-xl border border-line bg-surface p-5">
-          <h2 className="mb-3 text-xs font-semibold tracking-[0.08em] text-fg-brand uppercase">
-            {section.title}
-          </h2>
+        <Panel
+          key={section.key}
+          id={`form-${section.key}`}
+          title={section.title}
+          icon={section.icon}
+        >
           <dl className="flex flex-col text-sm">
             {section.rows.map(([label, value]) => (
               <div
@@ -78,11 +88,11 @@ export function ApplicationFormData({ application }: { application: Application 
                 className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 border-t border-line py-2.5 first:border-t-0 first:pt-0"
               >
                 <dt className="text-fg-muted">{label}</dt>
-                <dd className="text-fg">{value}</dd>
+                <dd className="font-medium break-words text-fg">{value}</dd>
               </div>
             ))}
           </dl>
-        </section>
+        </Panel>
       ))}
       <CompanyPeople snapshot={company} />
     </div>

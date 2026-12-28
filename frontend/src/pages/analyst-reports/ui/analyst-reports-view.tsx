@@ -12,7 +12,7 @@ export function AnalystReportsView({ applicationId }: { applicationId: string })
   const title = application.data?.title ?? "";
 
   return (
-    <div className="flex max-w-[70rem] flex-col gap-6">
+    <div className="flex max-w-[80rem] flex-col gap-6">
       <PageHeader
         breadcrumbs={
           <Breadcrumbs

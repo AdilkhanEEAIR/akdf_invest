@@ -1,5 +1,6 @@
 "use client";
 
+import { MessageCircleQuestion } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -17,6 +18,7 @@ import {
   FormError,
   FormField,
   Input,
+  Panel,
   Sheet,
   Textarea,
   useErrorMessage,
@@ -153,11 +155,13 @@ export function InfoRequestHistory({ applicationId }: { applicationId: string })
     return null;
   }
   return (
-    <section aria-labelledby="info-requests-title" className="flex flex-col gap-3">
-      <h2 id="info-requests-title" className="text-lg font-semibold text-fg">
-        {t("title")}
-      </h2>
+    <Panel
+      id="info-requests-title"
+      title={t("title")}
+      icon={MessageCircleQuestion}
+      count={requests.data.length}
+    >
       <InfoRequestList requests={requests.data} />
-    </section>
+    </Panel>
   );
 }

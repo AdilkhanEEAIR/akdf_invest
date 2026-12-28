@@ -108,7 +108,7 @@ function AskForm({ applicationId, list }: { applicationId: string; list: Project
       </form>
       {shown.length > 0 ? (
         <div>
-          <ul aria-live="polite" className="border-b border-line">
+          <ul aria-live="polite" className="flex flex-col gap-3">
             {shown.map((item) => (
               <Answer key={item.id} item={item} />
             ))}

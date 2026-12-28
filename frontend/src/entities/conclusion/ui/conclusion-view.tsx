@@ -13,7 +13,7 @@ export function ConclusionView({ conclusion }: { conclusion: Conclusion }) {
   ] as const;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 text-sm">
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-6 text-sm shadow-sm">
       <p className="font-semibold">
         {t("recommendation")}: {t(`recommendations.${conclusion.recommendation}`)}
       </p>

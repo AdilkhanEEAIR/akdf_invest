@@ -7,8 +7,7 @@ import { useComparison } from "@/entities/ai-analysis";
 import { useApplication } from "@/entities/application";
 import { RunAnalysisButton } from "@/features/ai-analysis-run";
 import { Link } from "@/shared/i18n";
-import { cn } from "@/shared/lib";
-import { Breadcrumbs, ErrorState, LoadingState, PageHeader } from "@/shared/ui";
+import { Breadcrumbs, ErrorState, LoadingState, PageHeader, Segmented } from "@/shared/ui";
 import { ComparisonTable } from "@/widgets/comparison-table";
 
 export function AnalystComparisonView({ applicationId }: { applicationId: string }) {
@@ -39,7 +38,7 @@ export function AnalystComparisonView({ applicationId }: { applicationId: string
   const tolerance = view.tolerance_percent ?? 0;
 
   return (
-    <div className="flex max-w-[70rem] flex-col gap-5">
+    <div className="flex max-w-[80rem] flex-col gap-5">
       <PageHeader
         breadcrumbs={
           <Breadcrumbs
@@ -60,30 +59,17 @@ export function AnalystComparisonView({ applicationId }: { applicationId: string
         }
         actions={
           mismatches > 0 ? (
-            <div
-              role="group"
-              aria-label={t("scope")}
-              className="inline-flex rounded-full border border-line-field bg-surface p-0.5"
-            >
-              {([false, true] as const).map((only) => (
-                <button
-                  key={String(only)}
-                  type="button"
-                  aria-pressed={onlyDifferent === only}
-                  onClick={() => {
-                    setOnlyDifferent(only);
-                  }}
-                  className={cn(
-                    "min-h-8 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
-                    onlyDifferent === only
-                      ? "bg-brand text-fg-on-brand"
-                      : "text-fg hover:text-fg-brand",
-                  )}
-                >
-                  {t(only ? "onlyDifferent" : "all")}
-                </button>
-              ))}
-            </div>
+            <Segmented
+              label={t("scope")}
+              value={onlyDifferent ? "different" : "all"}
+              options={[
+                { id: "all", label: t("all") },
+                { id: "different", label: t("onlyDifferent") },
+              ]}
+              onChange={(scope) => {
+                setOnlyDifferent(scope === "different");
+              }}
+            />
           ) : undefined
         }
       />

@@ -16,7 +16,7 @@ import { SendToCommitteeButton } from "@/features/send-to-committee";
 import { AdvanceStageButton, useStagePosition } from "@/features/stage-advance";
 import { Link } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
-import { Button, Skeleton, buttonVariants } from "@/shared/ui";
+import { Button, ProgressRing, Skeleton, buttonVariants, surfaceClass } from "@/shared/ui";
 
 export const CONCLUSION_ID = "conclusion";
 
@@ -174,11 +174,19 @@ export function CommitteePanel({
   return (
     <section
       aria-labelledby="committee-panel-title"
-      className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5"
+      className={cn(surfaceClass, "flex flex-col gap-5 p-5")}
     >
-      <h2 id="committee-panel-title" className="text-lg font-semibold text-fg">
-        {title}
-      </h2>
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="committee-panel-title" className="text-lg font-semibold text-fg">
+          {title}
+        </h2>
+        {!loading && conditions.length > 0 ? (
+          <ProgressRing
+            value={conditions.filter((condition) => condition.met).length}
+            total={conditions.length}
+          />
+        ) : null}
+      </div>
       {loading ? (
         <div role="status" aria-busy="true" className="flex flex-col gap-3">
           <span className="sr-only">{t("loading")}</span>
@@ -190,7 +198,7 @@ export function CommitteePanel({
       ) : (
         <>
           {conditions.length > 0 ? (
-            <ul aria-label={t("conditions")} className="flex flex-col gap-2.5 text-sm">
+            <ul aria-label={t("conditions")} className="flex flex-col text-sm">
               {conditions.map((condition) => {
                 const Icon = condition.met ? Check : X;
                 const text = (
@@ -203,7 +211,7 @@ export function CommitteePanel({
                   <li
                     key={condition.key}
                     data-met={condition.met}
-                    className="flex items-start gap-2.5"
+                    className="flex items-start gap-2.5 border-t border-line py-2.5 first:border-t-0 first:pt-0 last:pb-0"
                   >
                     <span
                       aria-hidden="true"

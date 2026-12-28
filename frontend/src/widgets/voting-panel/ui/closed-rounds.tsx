@@ -1,10 +1,12 @@
 "use client";
 
+import { Vote } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ProposalView, RoundVotes, type VotingRound } from "@/entities/voting";
 import { DissentButton } from "@/features/vote-dissent";
 import { Link } from "@/shared/i18n";
 import { dateTimeFormat } from "@/shared/lib";
+import { insetClass, Panel } from "@/shared/ui";
 
 export function ClosedRounds({
   rounds,
@@ -24,15 +26,12 @@ export function ClosedRounds({
     return null;
   }
   return (
-    <section aria-labelledby="rounds-title" className="flex flex-col gap-3">
-      <h2 id="rounds-title" className="text-lg font-semibold text-fg">
-        {t("closedTitle")}
-      </h2>
+    <Panel id="rounds-title" title={t("closedTitle")} icon={Vote} count={closed.length}>
       {closed.map((round) => (
         <details
           key={round.position}
           open={round.position === rounds[0]?.position}
-          className="border-t border-line py-3"
+          className={insetClass}
         >
           <summary className="cursor-pointer text-sm font-semibold text-fg">
             {t("roundSummary", {
@@ -56,6 +55,6 @@ export function ClosedRounds({
           </div>
         </details>
       ))}
-    </section>
+    </Panel>
   );
 }

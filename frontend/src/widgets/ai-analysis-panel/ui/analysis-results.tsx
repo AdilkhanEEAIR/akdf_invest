@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   indicatorNames,
@@ -9,6 +10,7 @@ import {
 } from "@/entities/ai-analysis";
 import { localizedName, useSectors } from "@/entities/reference";
 import { cn } from "@/shared/lib";
+import { insetClass } from "@/shared/ui";
 import { formatValue } from "./format";
 
 const severityStyles = {
@@ -32,20 +34,26 @@ export function SummaryView({ result }: { result: SummaryResult }) {
   const t = useTranslations("widgets.ai-analysis-panel.summary");
   return (
     <div className="flex flex-col gap-4 text-sm">
-      <p className="leading-relaxed whitespace-pre-line">{result.summary}</p>
+      <p className="text-base leading-relaxed whitespace-pre-line">{result.summary}</p>
       {result.strengths.length > 0 ? (
-        <div>
-          <h4 className="mb-1 font-medium">{t("strengths")}</h4>
-          <ul className="list-disc space-y-1 pl-5">
+        <div className={insetClass}>
+          <h4 className="mb-3 font-semibold text-fg">{t("strengths")}</h4>
+          <ul className="flex flex-col gap-2">
             {result.strengths.map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item} className="flex items-start gap-2.5">
+                <CircleCheck
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-fg-success"
+                />
+                <span className="min-w-0">{item}</span>
+              </li>
             ))}
           </ul>
         </div>
       ) : null}
       {result.weaknesses.length > 0 ? (
-        <div>
-          <h4 className="mb-1 font-medium">{t("weaknesses")}</h4>
+        <div className={insetClass}>
+          <h4 className="mb-3 font-semibold text-fg">{t("weaknesses")}</h4>
           <ul className="space-y-2">
             {result.weaknesses.map((item) => (
               <li key={item.text} className="flex flex-wrap items-start gap-2">
@@ -64,8 +72,8 @@ export function SummaryView({ result }: { result: SummaryResult }) {
         </div>
       ) : null}
       {result.questions.length > 0 ? (
-        <div>
-          <h4 className="mb-1 font-medium">{t("questions")}</h4>
+        <div className={insetClass}>
+          <h4 className="mb-3 font-semibold text-fg">{t("questions")}</h4>
           <ol className="list-decimal space-y-1 pl-5">
             {result.questions.map((item) => (
               <li key={item}>{item}</li>

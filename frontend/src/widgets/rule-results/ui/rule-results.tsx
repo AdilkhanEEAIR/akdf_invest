@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { EvaluationResult, RuleResult, RuleValue } from "@/entities/rule-evaluation";
 import { localizedName, useSectors } from "@/entities/reference";
-import { Button } from "@/shared/ui";
+import { Button, insetClass, riseStyle, surfaceClass } from "@/shared/ui";
 import { cn, countryName, isCountryCode, numberFormat } from "@/shared/lib";
 import { ThresholdBar } from "./rule-bars";
 
@@ -119,7 +119,10 @@ export function RuleResults({
   const OverallIcon = overall.icon;
 
   return (
-    <section aria-labelledby="rule-results-title" className="flex flex-col gap-5">
+    <section
+      aria-labelledby="rule-results-title"
+      className={cn("flex flex-col gap-5", dense && [surfaceClass, "p-5 @min-[40rem]:p-6"])}
+    >
       <div className="flex items-center gap-4">
         <span
           className={cn(
@@ -147,8 +150,14 @@ export function RuleResults({
           ) : null}
         </div>
       </div>
-      <ul id="rule-results-list" className="flex flex-col empty:hidden">
-        {visible.map((result) => {
+      <ul
+        id="rule-results-list"
+        className={cn(
+          "empty:hidden",
+          dense ? "grid gap-3 @min-[40rem]:grid-cols-2" : "flex flex-col",
+        )}
+      >
+        {visible.map((result, index) => {
           const tone = ruleTone(result);
           const StatusIcon = statusIcons[tone];
           const ratio = ratioOf(result);
@@ -157,13 +166,14 @@ export function RuleResults({
               <li
                 key={result.code}
                 data-status={tone}
-                className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-line py-2.5 text-sm"
+                style={riseStyle(index)}
+                className={cn(insetClass, "rise flex flex-col gap-2 text-sm")}
               >
-                <span className="flex min-w-0 flex-1 basis-48 items-center gap-2 font-medium text-fg">
+                <span className="flex min-w-0 items-start gap-2 font-semibold text-fg">
                   <StatusIcon
                     aria-hidden="true"
                     className={cn(
-                      "size-4 shrink-0",
+                      "mt-0.5 size-4 shrink-0",
                       tone === "pass" ? "text-fg-success" : "text-fg-muted",
                     )}
                   />
@@ -171,7 +181,7 @@ export function RuleResults({
                   {isOneOf(ruleNames, result.code) ? t(`rules.${result.code}`) : result.code}
                 </span>
                 {result.unit === "flags" ? null : (
-                  <span className="text-fg-muted tabular-nums">
+                  <span className="pl-6 text-fg-muted tabular-nums">
                     {t("actual")}:{" "}
                     <span className="text-fg">{format(result.actual, result.unit)}</span>
                     {" · "}
@@ -183,7 +193,15 @@ export function RuleResults({
             );
           }
           return (
-            <li key={result.code} className="flex flex-col gap-2 border-t border-line py-4">
+            <li
+              key={result.code}
+              className={cn(
+                "flex flex-col gap-2",
+                dense
+                  ? [insetClass, "border-line-brand/45 @min-[40rem]:col-span-2"]
+                  : "border-t border-line py-4",
+              )}
+            >
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span
                   data-status={tone}

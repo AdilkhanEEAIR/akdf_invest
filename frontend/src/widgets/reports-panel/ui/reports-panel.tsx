@@ -24,8 +24,15 @@ import {
 import { useVoting } from "@/entities/voting";
 import { GenerateReportButton } from "@/features/report-generate";
 import { API_PREFIX } from "@/shared/api";
-import { dateTimeFormat } from "@/shared/lib";
-import { buttonVariants, ErrorState, LoadingState, Spinner } from "@/shared/ui";
+import { cn, dateTimeFormat } from "@/shared/lib";
+import {
+  buttonVariants,
+  ErrorState,
+  LoadingState,
+  riseStyle,
+  Spinner,
+  surfaceClass,
+} from "@/shared/ui";
 
 const icons: Record<ReportKind, LucideIcon> = {
   excel_export: FileSpreadsheet,
@@ -112,8 +119,8 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
         {canGenerate ? <p className="max-w-2xl text-sm text-fg-muted">{t("hint")}</p> : null}
       </div>
       {shown.length === 0 ? <p className="text-sm text-fg-muted">{t("empty")}</p> : null}
-      <ul aria-label={t("listLabel")} className="flex flex-col border-b border-line empty:hidden">
-        {shown.map((kind) => {
+      <ul aria-label={t("listLabel")} className="grid gap-4 empty:hidden @min-[56rem]:grid-cols-2">
+        {shown.map((kind, index) => {
           const report = latest.get(kind);
           const Icon = icons[kind];
           const first = !report;
@@ -124,7 +131,8 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
             <li
               key={kind}
               data-kind={kind}
-              className="flex flex-col gap-3 border-t border-line py-4 @min-[48rem]:flex-row @min-[48rem]:items-center @min-[48rem]:justify-between"
+              style={riseStyle(index)}
+              className={cn(surfaceClass, "rise flex flex-col justify-between gap-5 p-5")}
             >
               <div className="flex min-w-0 items-start gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-fg-brand">
@@ -148,7 +156,7 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
                   </span>
                 </div>
               </div>
-              <div className="flex shrink-0 flex-wrap items-start gap-2 pl-13 @min-[48rem]:pl-0">
+              <div className="flex shrink-0 flex-wrap items-start gap-2 pl-13">
                 {report?.status === "pending" ? (
                   <p
                     role="status"
@@ -176,7 +184,12 @@ export function ReportsPanel({ applicationId, canGenerate }: ReportsPanelProps) 
         })}
       </ul>
       {status === "approved" || status === "rejected" ? (
-        <div className="flex flex-col gap-3 border-b border-line pb-4 @min-[48rem]:flex-row @min-[48rem]:items-center @min-[48rem]:justify-between">
+        <div
+          className={cn(
+            surfaceClass,
+            "flex flex-col gap-3 p-5 @min-[48rem]:flex-row @min-[48rem]:items-center @min-[48rem]:justify-between",
+          )}
+        >
           <div className="flex min-w-0 items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-fg-brand">
               <Mail aria-hidden="true" className="size-5" />

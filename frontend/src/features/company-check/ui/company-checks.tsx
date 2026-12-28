@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { SearchCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   integrationKeys,
@@ -10,7 +11,7 @@ import {
   type CompanyCheck,
 } from "@/entities/integration";
 import { cn, dateTimeFormat } from "@/shared/lib";
-import { Button, FormError, QueryState, useErrorMessage } from "@/shared/ui";
+import { Button, FormError, insetClass, Panel, QueryState, useErrorMessage } from "@/shared/ui";
 
 function Answer({ check }: { check: CompanyCheck }) {
   const t = useTranslations("features.company-check");
@@ -54,7 +55,7 @@ function CheckRow({ check, applicationId, canAsk }: CheckRowProps) {
     : t("disabled");
 
   return (
-    <li className="flex flex-col gap-3 border-t border-line py-4 @min-[40rem]:flex-row @min-[40rem]:items-start @min-[40rem]:justify-between">
+    <li className={cn(insetClass, "flex flex-col justify-between gap-4")}>
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-semibold text-fg">{name}</p>
@@ -97,11 +98,7 @@ interface CompanyChecksProps {
   heading?: "h2" | "h3";
 }
 
-export function CompanyChecks({
-  applicationId,
-  canAsk,
-  heading: Heading = "h2",
-}: CompanyChecksProps) {
+export function CompanyChecks({ applicationId, canAsk, heading = "h2" }: CompanyChecksProps) {
   const t = useTranslations("features.company-check");
   const checks = useCompanyChecks(applicationId);
   if (!canAsk && !checks.data?.items.some((check) => check.last)) {
@@ -109,19 +106,16 @@ export function CompanyChecks({
   }
 
   return (
-    <section aria-labelledby="company-checks" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <Heading
-          id="company-checks"
-          className={cn("font-semibold text-fg", Heading === "h2" && "text-lg")}
-        >
-          {t("title")}
-        </Heading>
-        <p className="text-sm text-fg-muted">{t("boundary")}</p>
-      </div>
+    <Panel
+      id="company-checks"
+      title={t("title")}
+      icon={SearchCheck}
+      description={t("boundary")}
+      heading={heading}
+    >
       <QueryState query={checks} rows={3}>
         {({ items }) => (
-          <ul className="flex flex-col border-b border-line">
+          <ul className="grid gap-3 @min-[40rem]:grid-cols-2">
             {items
               .filter((check) => canAsk || check.last)
               .map((check) => (
@@ -135,6 +129,6 @@ export function CompanyChecks({
           </ul>
         )}
       </QueryState>
-    </section>
+    </Panel>
   );
 }

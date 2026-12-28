@@ -13,11 +13,19 @@ import {
 import { useDocumentItems, WorkbookCheckView } from "@/entities/document";
 import { RunAnalysisButton } from "@/features/ai-analysis-run";
 import { cn } from "@/shared/lib";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/ui";
+import {
+  EmptyState,
+  ErrorState,
+  liftClass,
+  LoadingState,
+  riseStyle,
+  surfaceClass,
+} from "@/shared/ui";
 import { AnalysisSection } from "./analysis-section";
 import { ClassificationView, ExtractionView, SummaryView } from "./analysis-results";
 import { BankStatementView } from "./bank-statement-view";
 import { CompletenessView } from "./completeness-view";
+import { KindTile } from "./kind-tile";
 import { FinancialModelView } from "./financial-model-view";
 
 const kindOrder = [
@@ -159,23 +167,27 @@ export function AiAnalysisPanel({ applicationId, canRun, comparisonLink }: AiAna
       ) : (
         <>
           <nav aria-label={t("kindsLabel")}>
-            <ul className="grid gap-x-6 @min-[40rem]:grid-cols-2">
-              {overview.map((item) => (
-                <li key={item.kind} className="border-t border-line">
+            <ul className="grid gap-3 @min-[40rem]:grid-cols-2 @min-[90rem]:grid-cols-3">
+              {overview.map((item, index) => (
+                <li key={item.kind} className="rise flex" style={riseStyle(index)}>
                   <a
                     href={`#ai-${item.kind}-title`}
-                    className="group flex items-baseline justify-between gap-3 rounded py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand"
+                    className={cn(
+                      surfaceClass,
+                      liftClass,
+                      "group flex w-full items-center gap-3 p-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand",
+                    )}
                   >
-                    <span className="font-medium text-fg group-hover:text-fg-brand">
-                      {t(`kinds.${item.kind}`)}
-                    </span>
-                    <span
-                      className={cn(
-                        "shrink-0 text-right",
-                        item.flagged ? "font-medium text-fg-warning" : "text-fg-muted",
-                      )}
-                    >
-                      {item.state}
+                    <KindTile kind={item.kind} flagged={item.flagged} />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="font-semibold text-fg group-hover:text-fg-brand">
+                        {t(`kinds.${item.kind}`)}
+                      </span>
+                      <span
+                        className={item.flagged ? "font-medium text-fg-warning" : "text-fg-muted"}
+                      >
+                        {item.state}
+                      </span>
                     </span>
                   </a>
                 </li>
