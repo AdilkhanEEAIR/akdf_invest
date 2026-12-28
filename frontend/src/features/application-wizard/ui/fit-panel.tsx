@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn, numberFormat } from "@/shared/lib";
 import type { RuleHint } from "../model/rule-hints";
+import { Meter, StateGlyph, wellClass } from "@/shared/ui";
 import { AsideTitle } from "./step-shell";
 
 export function FitPanel({ hints }: { hints: RuleHint[] }) {
@@ -71,26 +71,29 @@ export function FitPanel({ hints }: { hints: RuleHint[] }) {
         </p>
       </div>
       {hints.length > 0 ? (
-        <ul aria-label={t("listLabel")} className="flex flex-col">
+        <Meter
+          value={passed / hints.length}
+          tone={passed === hints.length ? "good" : "brand"}
+          timeMs={600}
+        />
+      ) : null}
+      {hints.length > 0 ? (
+        <ul aria-label={t("listLabel")} className="flex flex-col gap-2.5">
           {hints.map((hint) => {
-            const Icon = hint.passed ? Check : X;
             return (
               <li
                 key={hint.code}
                 data-passed={hint.passed}
-                className="flex gap-2.5 border-t border-line py-3 first:border-t-0 first:pt-0 last:pb-0"
+                className={cn(
+                  wellClass,
+                  "flex gap-2.5 px-3 py-3",
+                  hint.passed ? null : "border-danger-strong/50",
+                )}
               >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full",
-                    hint.passed
-                      ? "bg-success-soft text-fg-success"
-                      : "bg-danger-soft text-fg-danger",
-                  )}
-                >
-                  <Icon className="size-3.5" />
-                </span>
+                <StateGlyph
+                  tone={hint.passed ? "good" : "bad"}
+                  state={hint.passed ? "done" : "failed"}
+                />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm font-medium text-fg">
                     <span>

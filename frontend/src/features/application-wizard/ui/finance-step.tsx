@@ -13,6 +13,7 @@ import {
   fieldA11yProps,
   Form,
   FormField,
+  FormSection,
   Input,
   NativeSelect,
   Textarea,
@@ -152,20 +153,18 @@ export function FinanceStep({ application, saver, onBack }: FinanceStepProps) {
     </FormField>
   );
 
-  const legend = "mb-3 font-semibold text-fg";
-  const columns = "grid gap-4 @min-[40rem]:grid-cols-2 @min-[80rem]:grid-cols-1";
+  const columns = "grid gap-5 @min-[40rem]:grid-cols-2";
 
   return (
     <StepShell step="finance" aside={<FitPanel hints={hints} />}>
       <Form
         own
-        className="flex flex-col gap-8"
+        className="flex flex-col gap-5"
         onSubmit={(event) => {
           void form.handleSubmit(submit)(event);
         }}
       >
-        <fieldset className="flex min-w-0 flex-col gap-4">
-          <legend className={legend}>{t("groups.money")}</legend>
+        <FormSection title={t("groups.money")}>
           <FormField id="financing_type" label={t("fields.financing_type")}>
             <NativeSelect id="financing_type" {...form.register("financing_type")}>
               {financingTypes.map((type) => (
@@ -176,13 +175,11 @@ export function FinanceStep({ application, saver, onBack }: FinanceStepProps) {
             </NativeSelect>
           </FormField>
           <div className={columns}>{moneyFields.map(numberInput)}</div>
-        </fieldset>
-        <fieldset className="min-w-0">
-          <legend className={legend}>{t("groups.indicators")}</legend>
+        </FormSection>
+        <FormSection title={t("groups.indicators")}>
           <div className={columns}>{indicatorFields.map(numberInput)}</div>
-        </fieldset>
-        <fieldset className="flex min-w-0 flex-col gap-4">
-          <legend className={legend}>{t("groups.exit")}</legend>
+        </FormSection>
+        <FormSection title={t("groups.exit")}>
           <FormField
             id="exit_strategy"
             label={t("fields.exit_strategy")}
@@ -213,7 +210,7 @@ export function FinanceStep({ application, saver, onBack }: FinanceStepProps) {
               />
             </FormField>
           ) : null}
-        </fieldset>
+        </FormSection>
         <StepActions
           onBack={onBack}
           disabled={saver.isPending}

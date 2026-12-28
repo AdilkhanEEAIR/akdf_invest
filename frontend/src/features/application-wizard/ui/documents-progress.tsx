@@ -1,10 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useDocumentItems } from "@/entities/document";
-import { cn } from "@/shared/lib";
-import { Skeleton } from "@/shared/ui";
+import { Meter, Skeleton, StateGlyph } from "@/shared/ui";
 import { requiredDocuments, type RequiredDocuments } from "../model/readiness";
 import { AsideTitle } from "./step-shell";
 
@@ -33,20 +31,18 @@ export function DocumentsProgress({ applicationId }: { applicationId: string }) 
         )}
       </div>
       {state ? (
-        <ul className="flex flex-col gap-2 text-sm">
+        <Meter
+          value={state.required.length === 0 ? 1 : 1 - state.missing.length / state.required.length}
+          tone={state.missing.length === 0 ? "good" : "brand"}
+        />
+      ) : null}
+      {state ? (
+        <ul className="flex flex-col gap-3 text-sm">
           {state.required.map((item) => {
             const uploaded = item.versions.length > 0;
             return (
               <li key={item.id} data-uploaded={uploaded} className="flex items-start gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full",
-                    uploaded ? "bg-success-soft text-fg-success" : "border border-line",
-                  )}
-                >
-                  {uploaded ? <Check className="size-3.5" /> : null}
-                </span>
+                <StateGlyph tone={uploaded ? "good" : "none"} state={uploaded ? "done" : 0} />
                 <span className={uploaded ? "text-fg" : "text-fg-muted"}>
                   {item.requirement.name}
                   <span className="sr-only">: {t(uploaded ? "uploaded" : "notUploaded")}</span>

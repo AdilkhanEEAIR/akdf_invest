@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useDocumentItems } from "@/entities/document";
 import { numberParameter, useFundConditions } from "@/entities/fund-profile";
-import { numberFormat } from "@/shared/lib";
+import { cn, numberFormat } from "@/shared/lib";
+import { wellClass } from "@/shared/ui";
 import { DESCRIPTION_MIN } from "../model/project-schema";
 import { requiredDocuments } from "../model/readiness";
 import { AsideTitle } from "./step-shell";
@@ -58,8 +59,8 @@ export function NextNeeds({ applicationId, step }: NextNeedsProps) {
       <AsideTitle>{t("needs.title")}</AsideTitle>
       <dl className="flex flex-col gap-3 text-sm">
         {rows.map(([name, text]) => (
-          <div key={name} className="flex flex-col gap-0.5">
-            <dt className="font-medium text-fg">{t(`steps.${name}`)}</dt>
+          <div key={name} className={cn(wellClass, "flex flex-col gap-1")}>
+            <dt className="font-semibold text-fg">{t(`steps.${name}`)}</dt>
             <dd className="text-fg-muted">{text}</dd>
           </div>
         ))}

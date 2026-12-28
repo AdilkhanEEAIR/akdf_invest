@@ -14,12 +14,21 @@ import { useCompany } from "@/entities/organization";
 import { localizedName, useRegions, useSectors } from "@/entities/reference";
 import { precheckRequest, type EvaluationResult } from "@/entities/rule-evaluation";
 import { isApiError } from "@/shared/api";
-import { Button, FormError, LoadingState, useErrorMessage } from "@/shared/ui";
+import {
+  Button,
+  FormError,
+  LoadingState,
+  noticeClass,
+  Panel,
+  StateGlyph,
+  surfaceClass,
+  useErrorMessage,
+} from "@/shared/ui";
 import { sharePercent } from "../model/finance-schema";
 import { ownershipReady, requiredDocuments, unfinishedSteps } from "../model/readiness";
 import { precheckPayload, stepsWithProblems } from "../model/review";
 import type { ActiveStep } from "../model/steps";
-import { dateTimeFormat, numberFormat } from "@/shared/lib";
+import { cn, dateTimeFormat, numberFormat } from "@/shared/lib";
 import { StepActions, primaryActionClass } from "./step-actions";
 
 interface ReviewStepProps {
@@ -240,17 +249,14 @@ export function ReviewStep({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col">
+      <div data-row="2" className="card-grid grid gap-5">
         {sections.map((section) => (
-          <section
+          <Panel
             key={section.step}
-            aria-labelledby={`review-${section.step}`}
-            className="flex flex-col gap-3 border-t border-line py-5 first:border-t-0 first:pt-0"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <h3 id={`review-${section.step}`} className="font-semibold text-fg">
-                {t(`steps.${section.step}`)}
-              </h3>
+            id={`review-${section.step}`}
+            heading="h3"
+            title={t(`steps.${section.step}`)}
+            actions={
               <Button
                 type="button"
                 variant="outline"
@@ -262,39 +268,44 @@ export function ReviewStep({
               >
                 {t("review.edit")}
               </Button>
-            </div>
-            <dl className="grid gap-x-6 gap-y-2 text-sm @min-[40rem]:grid-cols-2">
+            }
+          >
+            <dl className="grid gap-x-6 gap-y-4 text-sm @min-[40rem]:grid-cols-2">
               {section.rows.map((row) => (
-                <div key={row.label} className="min-w-0">
+                <div key={row.label} className="flex min-w-0 flex-col gap-0.5">
                   <dt className="text-fg-muted">{row.label}</dt>
-                  <dd className="break-words text-fg">{row.value}</dd>
+                  <dd className="font-medium break-words text-fg">{row.value}</dd>
                 </div>
               ))}
             </dl>
-          </section>
+          </Panel>
         ))}
       </div>
 
-      <section className="flex flex-col gap-3 border-t border-line pt-5">
+      <section className="flex flex-col gap-3">
         {payload === null ? <p className="text-sm text-fg">{t("review.previewMissing")}</p> : null}
         {preview.isPending && payload !== null ? <LoadingState rows={3} /> : null}
         {preview.data ? (
           <>
             {renderRuleResults(preview.data)}
             {preview.data.overall === "eligible" ? null : (
-              <p className="rounded-lg bg-warning-soft p-3 text-sm text-fg-warning">
+              <p className={cn(noticeClass, "flex items-start gap-2.5 px-4 py-3 text-sm")}>
+                <StateGlyph tone="warning" state="attention" />
                 {t("review.previewWarning")}
               </p>
             )}
           </>
         ) : null}
-        <p className="text-xs text-fg-muted">{t("review.previewHint")}</p>
+        <p className="text-sm text-fg-muted">{t("review.previewHint")}</p>
       </section>
 
       <FormError message={submission.error ? errorMessage(submission.error) : undefined} />
       {problems.length > 0 ? (
-        <div id="review-missing" className="flex flex-col gap-2 rounded-xl bg-warning-soft p-4">
-          <p className="font-semibold text-fg">{t("review.missingTitle")}</p>
+        <div id="review-missing" className={cn(noticeClass, "flex flex-col gap-2 p-5 shadow-tile")}>
+          <p className="flex items-center gap-2.5 text-lg font-semibold text-fg">
+            <StateGlyph tone="warning" state="attention" className="size-6" />
+            {t("review.missingTitle")}
+          </p>
           <ul className="flex flex-col gap-1 text-sm text-fg">
             {problems.map((problem) => (
               <li
@@ -323,10 +334,10 @@ export function ReviewStep({
           {t(paperReady ? "review.paperConsent" : "review.paperConsentMissing")}
         </p>
       ) : (
-        <label className="flex items-start gap-3 text-sm text-fg">
+        <label className={cn(surfaceClass, "flex cursor-pointer items-start gap-3 p-5 text-fg")}>
           <input
             type="checkbox"
-            className="mt-0.5 size-4 shrink-0 accent-(--bg-accent)"
+            className="mt-0.5 size-5 shrink-0 accent-(--bg-accent)"
             checked={consent}
             aria-invalid={consentMissing}
             onChange={(event) => {

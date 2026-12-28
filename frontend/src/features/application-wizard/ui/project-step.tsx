@@ -7,16 +7,19 @@ import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { prohibitedFlagNames, type Application } from "@/entities/application";
 import { activeOptions, useRegions, useSectors, type ReferenceOption } from "@/entities/reference";
 import { isApiError } from "@/shared/api";
+import { cn } from "@/shared/lib";
 import {
   Button,
   ErrorState,
   fieldA11yProps,
   Form,
   FormField,
+  FormSection,
   Input,
   LoadingState,
   NativeSelect,
   Textarea,
+  wellClass,
 } from "@/shared/ui";
 import {
   DESCRIPTION_MIN,
@@ -128,22 +131,19 @@ function ProjectForm({ application, saver, onBack, sectors, regions }: ProjectFo
     </FormField>
   );
 
-  const legend = "mb-3 font-semibold text-fg";
-
   return (
     <Form
       own
-      className="flex flex-col gap-8"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         void form.handleSubmit(submit)(event);
       }}
     >
-      <fieldset className="flex min-w-0 flex-col gap-4">
-        <legend className={legend}>{t("groups.about")}</legend>
+      <FormSection title={t("groups.about")}>
         <FormField id="title" label={t("fields.title")} error={errorOf("title")}>
           <Input {...fieldA11yProps("title", errorOf("title"))} {...form.register("title")} />
         </FormField>
-        <div className="grid gap-4 @min-[40rem]:grid-cols-2 @min-[80rem]:grid-cols-1">
+        <div className="grid gap-5 @min-[40rem]:grid-cols-2">
           {select("sector_id", sectors)}
           {select("project_region_id", regions)}
         </div>
@@ -164,10 +164,9 @@ function ProjectForm({ application, saver, onBack, sectors, regions }: ProjectFo
             {...form.register("goals")}
           />
         </FormField>
-      </fieldset>
-      <fieldset className="min-w-0">
-        <legend className={legend}>{t("groups.schedule")}</legend>
-        <div className="grid gap-4 @min-[40rem]:grid-cols-3 @min-[80rem]:grid-cols-1">
+      </FormSection>
+      <FormSection title={t("groups.schedule")}>
+        <div className="grid gap-5 @min-[40rem]:grid-cols-3">
           <FormField
             id="new_jobs_count"
             label={t("fields.new_jobs_count")}
@@ -206,9 +205,8 @@ function ProjectForm({ application, saver, onBack, sectors, regions }: ProjectFo
             />
           </FormField>
         </div>
-      </fieldset>
-      <fieldset className="flex min-w-0 flex-col">
-        <legend className={legend}>{t("prohibitedTitle")}</legend>
+      </FormSection>
+      <FormSection title={t("prohibitedTitle")} className="gap-3">
         {prohibitedFlagNames.map((flag) => {
           const error = errorOf(`prohibited.${flag}`);
           return (
@@ -218,9 +216,13 @@ function ProjectForm({ application, saver, onBack, sectors, regions }: ProjectFo
               aria-labelledby={`${flag}-label`}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${flag}-error` : undefined}
-              className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 border-t border-line py-3 first-of-type:border-t-0 first-of-type:pt-0"
+              className={cn(
+                wellClass,
+                "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3",
+                error && "border-danger-strong",
+              )}
             >
-              <p id={`${flag}-label`} className="text-sm text-fg">
+              <p id={`${flag}-label`} className="text-fg">
                 {t(`prohibited.${flag}`)}
               </p>
               <div className="flex gap-5">
@@ -244,7 +246,7 @@ function ProjectForm({ application, saver, onBack, sectors, regions }: ProjectFo
             </div>
           );
         })}
-      </fieldset>
+      </FormSection>
       <StepActions onBack={onBack} disabled={saver.isPending}>
         <Button type="submit" className={primaryActionClass} disabled={saver.isPending}>
           {saver.isPending ? t("saving") : t("next")}

@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { useApplication, type Application } from "@/entities/application";
 import type { EvaluationResult } from "@/entities/rule-evaluation";
 import { isApiError } from "@/shared/api";
+import { cn } from "@/shared/lib";
 import {
   Breadcrumbs,
   Button,
@@ -13,6 +14,7 @@ import {
   FormError,
   LoadingState,
   PageHeader,
+  surfaceClass,
   useErrorMessage,
 } from "@/shared/ui";
 import { nextStep, previousStep } from "../model/steps";
@@ -166,7 +168,7 @@ function WizardBody({
       {error && (conflict || lost) ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft p-4 text-sm text-fg-danger"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-strong bg-surface p-4 text-sm text-fg-danger shadow-tile"
         >
           <span>{errorMessage(error)}</span>
           <Button
@@ -188,8 +190,8 @@ function WizardBody({
         <FormError message={error ? errorMessage(error) : undefined} />
       )}
       <StepEntrance value={moved}>
-        <div className="grid gap-x-7 gap-y-5 @min-[64rem]:grid-cols-[minmax(0,1fr)_16rem] @min-[80rem]:grid-cols-[11rem_minmax(0,1fr)_16rem]">
-          <div className="@min-[64rem]:col-span-2 @min-[80rem]:sticky @min-[80rem]:top-24 @min-[80rem]:col-span-1 @min-[80rem]:self-start">
+        <div className="grid gap-6 @min-[72rem]:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className="min-w-0 @min-[72rem]:col-span-2">
             <StepIndicator current={step} disabled={saver.isPending} onSelect={goTo} />
           </div>
           {step === "company" ? (
@@ -272,8 +274,8 @@ function DocumentsStep({ applicationId, saver, onBack, onNext, children }: Docum
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm text-fg-muted">{t("documentsLead")}</p>
-      {children}
+      <p className="max-w-[60rem] text-fg-muted">{t("documentsLead")}</p>
+      <div className={cn(surfaceClass, "p-5 @min-[40rem]:p-6")}>{children}</div>
       {missing.length > 0 ? (
         <p id="documents-missing" className="text-sm font-medium text-fg-warning">
           {t("files.needed", {

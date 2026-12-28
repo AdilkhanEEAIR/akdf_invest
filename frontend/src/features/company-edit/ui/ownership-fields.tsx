@@ -4,8 +4,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { accountCurrencies } from "@/entities/organization";
-import { numberFormat } from "@/shared/lib";
-import { Button, InputField, SelectField } from "@/shared/ui";
+import { cn, numberFormat } from "@/shared/lib";
+import { Button, FormSection, InputField, noticeClass, SelectField, wellClass } from "@/shared/ui";
 import {
   nextKey,
   shareDifference,
@@ -43,8 +43,7 @@ function Group({
   children: ReactNode;
 }) {
   return (
-    <fieldset className="flex min-w-0 flex-col gap-3">
-      <legend className="mb-3 font-semibold text-fg">{title}</legend>
+    <FormSection title={title} className="gap-4">
       {children}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button type="button" variant="outline" size="sm" disabled={full} onClick={onAdd}>
@@ -53,7 +52,7 @@ function Group({
         </Button>
         {note}
       </div>
-    </fieldset>
+    </FormSection>
   );
 }
 
@@ -67,7 +66,7 @@ function Row({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-2 border-b border-line pb-4">
+    <div className={cn(wellClass, "flex items-start gap-2")}>
       <div className="grid min-w-0 flex-1 gap-3 @min-[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,11rem)]">
         {children}
       </div>
@@ -102,8 +101,8 @@ export function OwnershipFields({
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <p className="rounded-lg bg-sunken px-3 py-2.5 text-sm text-fg">{t("reminder")}</p>
+    <div className="flex flex-col gap-5">
+      <p className={cn(noticeClass, "px-4 py-3 text-sm")}>{t("reminder")}</p>
       <Group
         title={t("founders")}
         addLabel={t("addFounder")}

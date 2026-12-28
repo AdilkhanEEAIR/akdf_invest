@@ -176,7 +176,7 @@ describe("ApplicationWizard", () => {
     expect(await screen.findByText("Шаг 1 из 5: Компания")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Новая заявка" })).toBeTruthy();
     expect(screen.getByRole("status").textContent).toBe("Сохраняется автоматически");
-    expect(document.querySelector("[aria-current=step]")?.textContent).toBe("1Компания");
+    expect(document.querySelector("[aria-current=step]")?.textContent).toBe("Компания");
     const needs = screen.getByRole("region", { name: "Что понадобится дальше" });
     expect(await within(needs).findByText("Бизнес-план и Финансовая модель")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Назад" })).toBeNull();

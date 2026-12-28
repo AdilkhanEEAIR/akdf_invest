@@ -27,9 +27,11 @@ import {
   Form,
   FormError,
   FormField,
+  FormSection,
   Input,
   LoadingState,
   NativeSelect,
+  surfaceClass,
   useErrorMessage,
   useToast,
 } from "@/shared/ui";
@@ -315,7 +317,7 @@ function CompanyFields({
   return (
     <Form
       own
-      className="flex flex-col gap-8"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         setChecked(true);
         void form.handleSubmit((values) => {
@@ -327,17 +329,9 @@ function CompanyFields({
     >
       <FormError message={save.error && !fieldErrors ? errorMessage(save.error) : undefined} />
       {groups.map((group) => (
-        <fieldset key={group.code} className="min-w-0">
-          <legend className="mb-3 font-semibold text-fg">{t(`groups.${group.code}`)}</legend>
-          <div
-            className={cn(
-              "grid gap-4 @min-[40rem]:grid-cols-2",
-              mode === "wizard" && "@min-[80rem]:grid-cols-1",
-            )}
-          >
-            {group.fields.map(renderField)}
-          </div>
-        </fieldset>
+        <FormSection key={group.code} title={t(`groups.${group.code}`)}>
+          <div className="grid gap-5 @min-[40rem]:grid-cols-2">{group.fields.map(renderField)}</div>
+        </FormSection>
       ))}
       <OwnershipFields
         rows={rows}
@@ -349,7 +343,12 @@ function CompanyFields({
       {renderActions ? (
         renderActions(submit)
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
+        <div
+          className={cn(
+            surfaceClass,
+            "flex flex-wrap items-center gap-3 p-4 @min-[48rem]:sticky @min-[48rem]:bottom-4 @min-[48rem]:z-10 @min-[48rem]:px-6 @min-[48rem]:shadow-slab-lift",
+          )}
+        >
           {submit}
           {saved && mode === "profile" ? (
             <p role="status" className="text-sm text-fg-muted">

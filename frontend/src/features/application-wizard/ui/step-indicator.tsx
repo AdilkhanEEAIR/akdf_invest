@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { WizardStep } from "@/entities/application";
 import { cn } from "@/shared/lib";
-import { Meter } from "@/shared/ui";
+import { MiniStepper, Stepper, surfaceClass, type StepperState } from "@/shared/ui";
 import { activeSteps, stepIndex, type ActiveStep } from "../model/steps";
 
 interface StepIndicatorProps {
@@ -14,24 +14,27 @@ interface StepIndicatorProps {
   onSelect: (step: ActiveStep) => void;
 }
 
-const markers = {
-  done: "bg-success-soft text-fg-success",
-  current: "bg-brand text-fg-on-brand",
-  next: "border border-line text-fg-muted",
-} as const;
-
-const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand";
-
 export function StepIndicator({ current, disabled, onSelect }: StepIndicatorProps) {
   const t = useTranslations("features.application-wizard");
   const listId = useId();
   const [openAt, setOpenAt] = useState<WizardStep | null>(null);
   const open = openAt === current;
   const currentIndex = stepIndex(current);
+  const states = activeSteps.map((_, index): StepperState => {
+    if (index === currentIndex) {
+      return "current";
+    }
+    return index < currentIndex ? "done" : "ahead";
+  });
 
   return (
-    <nav aria-label={t("stepsLabel")} className="flex flex-col gap-2">
+    <nav
+      aria-label={t("stepsLabel")}
+      className={cn(
+        surfaceClass,
+        "flex flex-col gap-5 p-4 @min-[48rem]:px-7 @min-[48rem]:pt-6 @min-[48rem]:pb-5",
+      )}
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -39,9 +42,9 @@ export function StepIndicator({ current, disabled, onSelect }: StepIndicatorProp
         onClick={() => {
           setOpenAt(open ? null : current);
         }}
-        className={cn("flex flex-col gap-2 rounded-lg text-left @min-[80rem]:hidden", focusRing)}
+        className="flex flex-col gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-brand @min-[48rem]:hidden"
       >
-        <span className="flex items-center justify-between gap-3 text-sm font-medium text-fg">
+        <span className="flex items-center justify-between gap-3 font-semibold text-fg">
           {t("progress", {
             current: currentIndex + 1,
             total: activeSteps.length,
@@ -50,73 +53,40 @@ export function StepIndicator({ current, disabled, onSelect }: StepIndicatorProp
           <ChevronDown
             aria-hidden="true"
             className={cn(
-              "size-4 shrink-0 text-fg-muted transition-transform duration-(--duration-fast)",
+              "size-5 shrink-0 text-fg-muted transition-transform duration-(--duration-fast)",
               open && "rotate-180",
             )}
           />
         </span>
-        <span aria-hidden="true" className="flex gap-1.5">
-          {activeSteps.map((step, index) => (
-            <span
-              key={step}
-              data-segment={index <= currentIndex ? "reached" : "ahead"}
-              className="flex-1"
-            >
-              <Meter value={index <= currentIndex ? 1 : 0} order={index} />
-            </span>
-          ))}
-        </span>
+        <MiniStepper states={states} />
       </button>
-      <ol
-        id={listId}
-        className={cn("flex-col gap-0.5 @min-[80rem]:flex", open ? "flex" : "hidden")}
-      >
-        {activeSteps.map((step, index) => {
-          const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "next";
-          const marker = (
-            <span
-              aria-hidden="true"
-              className={cn(
-                "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                markers[state],
-              )}
-            >
-              {state === "done" ? <Check className="size-3.5" /> : index + 1}
-            </span>
-          );
-          return (
-            <li key={step} data-state={state}>
-              {state === "done" ? (
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => {
-                    onSelect(step);
-                  }}
-                  className={cn(
-                    "flex min-h-9 w-full items-center gap-2.5 rounded-lg text-left text-sm text-fg underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-fg-brand hover:decoration-current disabled:opacity-60",
-                    focusRing,
-                  )}
-                >
-                  {marker}
-                  {t(`steps.${step}`)}
-                </button>
-              ) : (
-                <span
-                  aria-current={state === "current" ? "step" : undefined}
-                  className={cn(
-                    "flex min-h-9 items-center gap-2.5 text-sm",
-                    state === "current" ? "font-semibold text-fg" : "text-fg-muted",
-                  )}
-                >
-                  {marker}
-                  {t(`steps.${step}`)}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+      <div id={listId} className={cn("@min-[48rem]:block", open ? "block" : "hidden")}>
+        <Stepper
+          items={activeSteps.map((step, index) => {
+            const state = states[index] ?? "ahead";
+            const name = t(`steps.${step}`);
+            return {
+              key: step,
+              state,
+              name:
+                state === "done" ? (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => {
+                      onSelect(step);
+                    }}
+                    className="rounded text-left font-medium text-fg-brand underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) after:absolute after:inset-0 after:rounded-lg hover:decoration-current focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-line-brand disabled:opacity-60"
+                  >
+                    {name}
+                  </button>
+                ) : (
+                  name
+                ),
+            };
+          })}
+        />
+      </div>
     </nav>
   );
 }
