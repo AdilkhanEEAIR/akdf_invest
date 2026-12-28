@@ -1,6 +1,5 @@
 "use client";
 
-import { Info } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { partnerKinds, usePartners, type PartnerFilters } from "@/entities/partner";
@@ -9,8 +8,7 @@ import { PartnerApplyForm } from "@/features/partner-apply";
 import { cn } from "@/shared/lib";
 import { EmptyState, Pager, QueryState, Segmented, SelectField, surfaceClass } from "@/shared/ui";
 import { PartnerCard } from "./partner-card";
-
-const steps = ["send", "review", "publish"] as const;
+import { PartnerSteps } from "./partner-steps";
 
 export function PartnerListPage() {
   const t = useTranslations("pages.partner-list");
@@ -19,6 +17,7 @@ export function PartnerListPage() {
   const regions = useRegions();
   const [filters, setFilters] = useState<PartnerFilters>({ kind: null, regionId: null });
   const [page, setPage] = useState(1);
+  const [sent, setSent] = useState(false);
   const partners = usePartners(filters, page);
   const filtered = filters.kind !== null || filters.regionId !== null;
   const change = (patch: Partial<PartnerFilters>) => {
@@ -34,8 +33,7 @@ export function PartnerListPage() {
             {t("title")}
           </h1>
           <p className="max-w-2xl text-lg text-fg-on-inverse-muted">{t("lead")}</p>
-          <p className="mt-4 flex max-w-3xl items-start gap-3 rounded-2xl px-5 py-4 text-sm leading-relaxed ring-1 ring-fg-on-inverse/25">
-            <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          <p className="mt-4 max-w-3xl border-t border-fg-on-inverse/20 pt-4 text-sm leading-relaxed text-fg-on-inverse-muted">
             {t("disclaimer")}
           </p>
         </div>
@@ -118,7 +116,7 @@ export function PartnerListPage() {
           aria-labelledby="partner-apply-title"
           className={cn(
             surfaceClass,
-            "grid overflow-hidden rounded-3xl @min-[60rem]:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]",
+            "grid overflow-hidden @min-[60rem]:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]",
           )}
         >
           <div className="flex flex-col gap-4 bg-inverse p-6 text-fg-on-inverse @min-[40rem]:p-10">
@@ -129,28 +127,14 @@ export function PartnerListPage() {
               {t("applyTitle")}
             </h2>
             <p className="text-fg-on-inverse-muted">{t("applyLead")}</p>
-            <ol className="mt-4 flex flex-col">
-              {steps.map((step, index) => (
-                <li key={step} className="relative flex gap-4 pb-6 last:pb-0">
-                  {index < steps.length - 1 ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-8 bottom-0 left-4 w-px bg-fg-on-inverse/30"
-                    />
-                  ) : null}
-                  <span
-                    aria-hidden="true"
-                    className="grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums ring-1 ring-fg-on-inverse/50"
-                  >
-                    {index + 1}
-                  </span>
-                  <span className="pt-1">{t(`steps.${step}`)}</span>
-                </li>
-              ))}
-            </ol>
+            <PartnerSteps sent={sent} />
           </div>
           <div className="p-6 @min-[40rem]:p-10">
-            <PartnerApplyForm />
+            <PartnerApplyForm
+              onSent={() => {
+                setSent(true);
+              }}
+            />
           </div>
         </section>
       </div>

@@ -367,6 +367,48 @@ html:is([data-theme="dark"], [data-a11y-scheme]) [data-logo-mono="adaptive"] {
   }
 }
 
+.contact-wipe {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 420ms var(--motion-ease-out);
+}
+
+a:is(:hover, :focus-visible) > .contact-wipe {
+  clip-path: inset(0 0 0 0);
+}
+
+.partner-step-line {
+  scale: 1 0;
+  transform-origin: top;
+  transition: scale 520ms var(--motion-ease-out) calc(var(--step) * 520ms + 200ms);
+}
+
+.partner-step-disc {
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity 320ms var(--motion-ease-out) calc(var(--step) * 520ms),
+    scale 320ms var(--motion-ease-out) calc(var(--step) * 520ms);
+}
+
+.partner-steps[data-seen] .partner-step-line,
+.partner-steps[data-seen] .partner-step-disc {
+  opacity: 1;
+  scale: 1;
+}
+
+.partner-steps[data-sent="true"] [data-state="ahead"] .partner-step-disc {
+  opacity: 0;
+  scale: 0.8;
+}
+
+.partner-steps[data-sent="true"] [data-state="current"] .partner-step-line {
+  scale: 1 0;
+}
+
+.partner-steps[data-sent="true"] :is(.partner-step-line, .partner-step-disc) {
+  transition-delay: 0ms;
+}
+
 @keyframes glyph-sector {
   from {
     stroke-dasharray: 0 100;

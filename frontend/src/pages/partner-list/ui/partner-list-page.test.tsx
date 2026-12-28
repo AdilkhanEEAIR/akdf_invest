@@ -1,6 +1,6 @@
 import messages from "@messages/ru.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PartnerListPage } from "./partner-list-page";
@@ -68,14 +68,18 @@ describe("PartnerListPage", () => {
     show();
 
     expect(await screen.findByText("ОсОО «Вымышленный Консультант»")).toBeTruthy();
-    expect(await screen.findByText("Консультант, Чуйская область")).toBeTruthy();
-    expect(screen.getByText("partner@example.test")).toBeTruthy();
+    const card = within(screen.getByRole("article"));
+    expect(card.getByText("Консультант")).toBeTruthy();
+    expect(await card.findByText("Чуйская область")).toBeTruthy();
+    expect(
+      card.getByRole("link", { name: "Контакт: partner@example.test" }).getAttribute("href"),
+    ).toBe("mailto:partner@example.test");
     expect(screen.getByText(/Фонд не отвечает за работу партнёров/)).toBeTruthy();
   });
 
   it("filters by kind and explains an empty result", async () => {
     show();
-    await screen.findByText("partner@example.test");
+    await screen.findByRole("article");
 
     fireEvent.click(screen.getByRole("button", { name: "Юрист" }));
 
@@ -85,7 +89,7 @@ describe("PartnerListPage", () => {
 
   it("checks the request before sending it", async () => {
     show();
-    await screen.findByText("partner@example.test");
+    await screen.findByRole("article");
     const send = screen.getByRole("button", { name: "Отправить заявку" });
 
     fireEvent.click(send);
@@ -110,6 +114,7 @@ describe("PartnerListPage", () => {
     await waitFor(() => {
       expect(screen.getByText("Заявка отправлена")).toBeTruthy();
     });
+    expect(screen.getByText("Заявка сейчас на этом шаге.")).toBeTruthy();
     const body = fetchMock.mock.calls.find(([, init]) => init?.method === "POST")?.[1]?.body;
     expect(JSON.parse(body as string)).toMatchObject({ kind: "appraiser", languages: ["ru"] });
   });

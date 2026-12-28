@@ -27,7 +27,7 @@ const ABOUT_MAX = 500;
 const CONTACT_MIN = 5;
 const LINE_MAX = 200;
 
-export function PartnerApplyForm() {
+export function PartnerApplyForm({ onSent }: { onSent?: () => void }) {
   const t = useTranslations("features.partner-apply");
   const tPartner = useTranslations("entities.partner");
   const locale = useLocale();
@@ -40,7 +40,10 @@ export function PartnerApplyForm() {
   const [about, setAbout] = useState("");
   const [contact, setContact] = useState("");
   const [checked, setChecked] = useState(false);
-  const send = useMutation({ mutationFn: (input: PartnerInput) => applyAsPartner(input) });
+  const send = useMutation({
+    mutationFn: (input: PartnerInput) => applyAsPartner(input),
+    onSuccess: () => onSent?.(),
+  });
   const chosenKind = partnerKinds.find((item) => item === kind);
   const errors = {
     name: name.trim().length < NAME_MIN ? t("errors.name") : undefined,

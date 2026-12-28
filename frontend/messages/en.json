@@ -4945,13 +4945,23 @@
       "next": "Next",
       "current": "Page {page} of {pages}",
       "applyTitle": "Become a partner",
-      "applyLead": "The administrator reviews each request and either accepts the partner for up to three years or explains the refusal.",
+      "applyLead": "Three steps from a request to a card in the list.",
       "all": "All",
       "steps": {
-        "send": "Fill in the request",
-        "review": "The administrator checks it",
-        "publish": "Your card appears in the list"
-      }
+        "send": {
+          "title": "Fill in the request",
+          "hint": "Your name, how you help, languages and a work contact."
+        },
+        "review": {
+          "title": "The administrator checks it",
+          "hint": "They accept you for up to three years or explain the refusal."
+        },
+        "publish": {
+          "title": "Your card appears in the list",
+          "hint": "Everyone preparing an application to the fund will see it."
+        }
+      },
+      "stepNow": "Your request is at this step now."
     },
     "admin-partners": {
       "title": "Partners",
