@@ -11,7 +11,7 @@
 | [Основной план](03-delivery-plan.md) | 108 | 108 | 0 |
 | [План редизайна](05-redesign-plan.md) | 58 | 58 | 0 |
 | [План развития процесса](07-process-plan.md) | 58 | 58 | 0 |
-| [План расширения](08-extension-plan.md) | 163 | 148 | 15 |
+| [План расширения](08-extension-plan.md) | 168 | 162 | 6 |
 
 ## 1. Основной план
 
@@ -406,6 +406,20 @@
 | E29-C21 | `feat(forms): validate dates and times while typing` | `eecb2b9` | 2026-12-28 | готово |
 | E29-C22 | `feat(messages): send on enter and restyle toasts` | `d134330` | 2026-12-28 | готово |
 | E29-C23 | `feat(ui): redraw state signs` | `6d4ea9a` | 2026-12-28 | готово |
+| E29-C24 | `docs: describe redesign for other roles` | `3d7e855` | 2026-12-28 | готово |
+| E29-C39 | `fix(cabinet-layout): keep section active on inner pages` | `52f4b51` | 2026-12-28 | готово |
+| E29-C40 | `feat(ui): add raised slabs and a stepper` | `73bf355` | 2026-12-28 | готово |
+| E29-C25 | `feat(applicant-overview): show applications as cards` | `2492c32` | 2026-12-28 | готово |
+| E29-C26 | `feat(applicant-application): group documents by need` | `d4782d8` | 2026-12-28 | готово |
+| E29-C27 | `feat(applicant-project): rework project page` | `6843d08` | 2026-12-28 | готово |
+| E29-C28 | `feat(application-edit): rework form sections` | `7e9157a` | 2026-12-28 | готово |
+| E29-C29 | `feat(board-queue): show decisions as cards` | `557b6f4` | 2026-12-28 | готово |
+| E29-C30 | `feat(board-application): rework voting page` | `fd45813` | 2026-12-28 | готово |
+| E29-C31 | `feat(management-overview): lead with key figures` | `6a749a0` | 2026-12-28 | готово |
+| E29-C32 | `feat(contracts): show approvals as cards` | `6091d02` | 2026-12-28 | готово |
+| E29-C41 | `feat(staff-assignments): rework assignment sheet` | `b62be21` | 2026-12-28 | готово |
+| E29-C42 | `feat(letter-card): rework letter page` | `bdd31d6` | 2026-12-28 | готово |
+| E29-C43 | `feat(portfolio-dashboard): rework portfolio page` | `3a8ce35` | 2026-12-28 | готово |
 
 ## 5. Коммиты вне таблиц планов
 
@@ -413,6 +427,7 @@
 
 | Коммит | Дата | Сообщение |
 |---|---|---|
+| `73f78b4` | 2026-12-28 | `docs: refresh cabinet screenshots` |
 | `552a92e` | 2026-12-28 | `docs: refresh cabinet screenshots` |
 | `936f069` | 2026-12-28 | `docs: refresh cabinet screenshots` |
 | `3fc70b6` | 2026-12-27 | `fix(app-header): keep the row within tablet width` |
